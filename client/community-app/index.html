@@ -9,7 +9,7 @@
     <title>我们在建一座城｜超线性学院社区地图</title>
     <meta
       name="description"
-      content="超线性学院的每一位成员是一盏灯；谁给谁留过言、点过赞，两盏灯之间就亮起一条线。看看这座城是怎么一圈一圈长起来的。"
+      content="超线性学院的每一位成员是一扇窗，每个月是一栋楼；谁给谁留过言、点过赞，两扇窗之间就亮起一道光。看看这座城是怎么一个月一个月盖起来的。"
     />
     <link rel="canonical" href="https://city.lizheng.ai/" />
     <link rel="alternate" hreflang="zh-CN" href="https://city.lizheng.ai/" />
@@ -19,7 +19,7 @@
     <meta property="og:title" content="我们在建一座城" />
     <meta
       property="og:description"
-      content="超线性学院的每一位成员是一盏灯；谁给谁留过言、点过赞，两盏灯之间就亮起一条线。看看这座城是怎么一圈一圈长起来的。"
+      content="超线性学院的每一位成员是一扇窗，每个月是一栋楼；谁给谁留过言、点过赞，两扇窗之间就亮起一道光。看看这座城是怎么一个月一个月盖起来的。"
     />
     <meta
       property="og:image"
@@ -37,16 +37,15 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.jpg" />
   </head>
   <body>
-    <main class="city" id="city">
+    <main class="city skyline" id="city">
       <canvas
         class="sky"
         id="sky"
         role="img"
         aria-label="超线性学院社区地图"
       ></canvas>
-      <canvas class="guides" id="guides" aria-hidden="true"></canvas>
+      <canvas class="arcs" id="arcs" aria-hidden="true"></canvas>
       <div class="names" id="names" aria-hidden="true"></div>
-      <div class="sky-veil" aria-hidden="true"></div>
 
       <header class="intro">
         <p class="eyebrow" data-copy="eyebrow">
@@ -54,7 +53,7 @@
         </p>
         <h1 data-copy="heading">我们在建一座城</h1>
         <p class="lede" data-copy="lede">
-          每一盏灯是一位成员。谁给谁留过言、点过赞，两盏灯之间就亮起一条线。
+          每一扇窗是一位成员。谁给谁留过言、点过赞，两扇窗之间就亮起一道光。
         </p>
       </header>
 
@@ -67,7 +66,7 @@
       </div>
       <aside class="panel" id="panel" hidden></aside>
       <div class="tip" id="tip" hidden></div>
-      <p class="hint" id="hint" data-copy="hint">点一盏灯，看TA和谁连着</p>
+      <p class="hint" id="hint" data-copy="hint">点一扇窗，看TA和谁连着</p>
       <p class="status" id="status" data-copy="loading">城里的灯正在亮起</p>
 
       <footer class="bar">
@@ -165,12 +164,15 @@
             </svg>
             <span data-copy="ties.2">常来常往</span>
           </li>
-          <li class="legend-rings">
-            <svg viewBox="0 0 12 12" aria-hidden="true">
-              <circle cx="6" cy="6" r="2" />
-              <circle cx="6" cy="6" r="5" />
+          <li class="legend-building">
+            <svg viewBox="0 0 11 14" aria-hidden="true">
+              <path d="M1.5 13.5v-12h8v12z" />
+              <path
+                d="M3.5 4h1M6.5 4h1M3.5 6.5h1M6.5 6.5h1M3.5 9h1M6.5 9h1"
+                stroke-linecap="square"
+              />
             </svg>
-            <span data-copy="rings">越靠中间，来得越早</span>
+            <span data-copy="building">一栋楼，是同一个月加入的人</span>
           </li>
         </ul>
         <div class="end">
@@ -185,7 +187,7 @@
             <span aria-hidden="true">→</span>
           </a>
           <p class="note">
-            <span id="note"></span>
+            <span id="note"></span><span id="note-source"></span>
             <a href="https://www.lizheng.ai/" id="home" data-copy="home"
               >立正的主页</a
             >
@@ -201,6 +203,6 @@
         <a href="https://www.superlinear.academy/">免费加入超线性学院</a>。
       </p>
     </noscript>
-    <script type="module" src="./main.ts"></script>
+    <script type="module" src="./page.ts"></script>
   </body>
 </html>

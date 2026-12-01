@@ -1,9 +1,8 @@
 /**
- * What both community pages draw from the decoded data: every member's light
- * (size from connections, brightness from activity), every line's tie and
+ * What the map of who knows whom draws from the decoded data: every member's
+ * light (size from connections, brightness from activity), every line's tie and
  * brightness, which lights and lines brighten around one person, and a grid
- * for finding the light under the pointer. Used by the full page (main.ts)
- * and the homepage window (embed.ts).
+ * for finding the light under the pointer. Used by the window (embed.ts).
  */
 import { otherOf, type Community } from "./data";
 import type { Scene } from "./renderer";

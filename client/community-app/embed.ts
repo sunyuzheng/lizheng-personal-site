@@ -1,6 +1,7 @@
 /**
- * The homepage's window onto city.lizheng.ai: the same city, seen at an
- * angle like a city from a plane, turning slowly. The first time it comes
+ * The window onto the community as a map of who knows whom (city.lizheng.ai/window, embedded in
+ * decks; until 2026-12-01 also the homepage's chapter and, in full, city.lizheng.ai itself):
+ * every member a light on a disc, seen at an angle like a city from a plane, turning slowly. The first time it comes
  * into view its lights come on from the middle outwards (the earliest
  * members first) and its lines draw themselves. Pointing at a light lights up
  * that person's lines; the page around it decides what a click does (open
@@ -44,6 +45,47 @@ export interface CityWindowOptions {
     canGrow: boolean;
     canShrink: boolean;
   }): void;
+  /**
+   * The skyline as a page of its own (city.lizheng.ai): it fills the window, leaves the upper part
+   * of it as sky for the lines between people (arcs.ts), is built month by month as the page's
+   * timeline says, and can be magnified and dragged on any screen.
+   */
+  page?: {
+    /** CSS pixels at the foot of the picture that the page's bar lies over: the water is that deep. */
+    foot(): number;
+    /** CSS pixels at the top that the page's words take: no roof reaches into them. */
+    head(): number;
+  };
+}
+
+/** How the skyline is laid out, for what the page draws over it (device pixels, before the view). */
+export interface SkylineLayout {
+  width: number;
+  height: number;
+  dpr: number;
+  /** The waterline, the skyline's whole width, and the highest a line may rise. */
+  ground: number;
+  total: number;
+  skyTop: number;
+  /** Each member's window (its centre), and the roof straight above it. */
+  winX: Float32Array;
+  winY: Float32Array;
+  roofY: Float32Array;
+}
+
+/** How the skyline is shown just now. */
+export interface SkylineView {
+  zoom: number;
+  pan: number;
+  panY: number;
+  /** The month shown (fractional): buildings after it are not built yet. */
+  month: number;
+  /** The member whose people are lit (-1 for none), and how far that has faded in (0–1). */
+  focus: number;
+  level: number;
+  /** When the focus last changed (the same clock as requestAnimationFrame). */
+  since: number;
+  held: boolean;
 }
 
 export interface CityWindow {
@@ -58,6 +100,16 @@ export interface CityWindow {
   /** The skyline only: one step larger or smaller, and the whole skyline in view. */
   zoomStep?(direction: 1 | -1): void;
   fitAll?(): void;
+  /** The skyline as a page: the month to show, its layout, its view, and its roofs along x. */
+  setMonth?(month: number, follow?: boolean): void;
+  /** CSS pixels at the right of the picture that the page's panel covers: the city keeps clear of them. */
+  setInset?(right: number): void;
+  /** The page's words changed size (a font arrived): lay the picture out again. */
+  relayout?(): void;
+  layout?(): SkylineLayout;
+  view?(): SkylineView;
+  /** Fills `into` (one value for each device pixel of the skyline's width) with the roof's height there. */
+  roofline?(into: Float32Array): void;
   destroy(): void;
 }
 

@@ -34,7 +34,7 @@
 
 /* The page is the map, so the browser never zooms the page itself: no
    double-tap zoom (a quick second tap on + must zoom the city again), no
-   pinch zoom (main.ts, the viewport tag), and no zoom into the search box
+   pinch zoom (page.ts, the viewport tag), and no zoom into the search box
    (16px on touch screens, below). */
 html,
 body {
@@ -83,16 +83,13 @@ input {
   -webkit-user-select: none;
 }
 
-.sky,
-.guides {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
 
 .sky {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
   touch-action: none;
   cursor: grab;
 }
@@ -103,10 +100,6 @@ input {
 
 .sky.pointing {
   cursor: pointer;
-}
-
-.guides {
-  pointer-events: none;
 }
 
 /* Dark veils behind the words at the top left and along the bottom, so text
@@ -140,22 +133,6 @@ input {
   background: linear-gradient(to top, rgb(4 14 8 / 0.9), rgb(4 14 8 / 0));
 }
 
-/* A third, smaller veil behind the search at the top right. */
-.sky-veil {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 1;
-  width: min(560px, 50vw);
-  height: 200px;
-  background: radial-gradient(
-    ellipse at 100% 0,
-    rgb(4 14 8 / 0.85) 0,
-    rgb(4 14 8 / 0) 70%
-  );
-  pointer-events: none;
-}
-
 .city.focused::before {
   background: radial-gradient(
     ellipse at 0 0,
@@ -172,52 +149,6 @@ input {
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-}
-
-.name {
-  position: absolute;
-  left: 0;
-  top: 0;
-  padding-left: 9px;
-  color: var(--ink);
-  font-size: 12px;
-  line-height: 1;
-  white-space: nowrap;
-  letter-spacing: 0.02em;
-  text-shadow:
-    0 0 6px rgb(3 12 7 / 0.95),
-    0 0 2px rgb(3 12 7 / 0.95);
-  opacity: 0;
-  transition: opacity 0.35s;
-  will-change: transform, opacity;
-}
-
-.name.on {
-  opacity: 0.86;
-}
-
-.name.big {
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.name.focus {
-  font-family: var(--serif);
-  font-size: 17px;
-  font-weight: 700;
-  opacity: 1;
-}
-
-.name.ring {
-  padding-left: 0;
-  color: var(--ink-2);
-  font-family: var(--num);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-}
-
-.name.ring.on {
-  opacity: 0.8;
 }
 
 /* ---------- Intro (top left) ---------- */
@@ -598,18 +529,6 @@ html[lang="en"] .date {
   filter: drop-shadow(0 0 3px rgb(143 212 164 / 0.8));
 }
 
-.legend-rings svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: var(--ink-3);
-  stroke-width: 1;
-}
-
-.legend-rings circle:first-child {
-  fill: var(--ink-2);
-  stroke: none;
-}
 
 .end {
   display: flex;
@@ -1241,10 +1160,6 @@ html[lang="en"] .date {
     height: 110px;
   }
 
-  .legend-rings {
-    display: none !important;
-  }
-
   /* The button as wide as its words, like everything else on the left. */
   .end {
     align-items: flex-start;
@@ -1363,10 +1278,267 @@ html[lang="en"] .date {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .name,
+  .chip,
   .hint,
   .status {
     transition: none;
     animation: none;
+  }
+}
+
+/* ---------- The skyline (2026-12): the same city as on the homepage, filling the window ----------
+   The buildings are a 2D canvas (.sky); the lines between people are drawn over it (.arcs) and
+   pass behind the roofs. The night is the page's own background, so both canvases are clear
+   where the sky is. */
+
+.city.skyline {
+  background:
+    radial-gradient(
+      120% 62% at 50% 86%,
+      rgb(31 110 60 / 0.36),
+      rgb(31 110 60 / 0) 72%
+    ),
+    linear-gradient(#020b06, #04170c 58%, #03120a);
+}
+
+.arcs {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.city.skyline .sky {
+  cursor: default;
+}
+
+/* The water is dark already: only a little more night under the bar's words. */
+.city.skyline::after {
+  height: 150px;
+  background: linear-gradient(to top, rgb(3 14 8 / 0.82), rgb(3 14 8 / 0));
+}
+
+.city.skyline::before {
+  width: min(640px, 60vw);
+  height: 300px;
+  background: radial-gradient(
+    ellipse at 0 0,
+    rgb(3 12 7 / 0.78) 0,
+    rgb(3 12 7 / 0.5) 36%,
+    rgb(3 12 7 / 0) 70%
+  );
+}
+
+/* Under the search, in the sky: the foot of the picture belongs to the newest buildings. */
+.city.skyline .zoom {
+  display: flex;
+  top: calc(var(--gut) + 58px);
+  bottom: auto;
+}
+
+.city.skyline .zoom[hidden] {
+  display: none;
+}
+
+.city.skyline .zoom button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.legend-building svg {
+  width: 11px;
+  height: 14px;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+
+/* A person's panel is as tall as what it says, up to the room above the bar. */
+@media (min-width: 761px) {
+  .city.skyline .panel {
+    bottom: auto;
+    max-height: calc(100% - 2 * var(--gut) - 56px - 150px - var(--safe-b));
+  }
+}
+
+/* Names and faces at the windows of the people someone is closest to (faces.ts). */
+.city.skyline .names {
+  z-index: 2;
+}
+
+.chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s 0.35s;
+  will-change: transform, opacity;
+}
+
+/* The name on a dark plate of its own: the lines behind it are bright. */
+.chip .chip-name {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgb(4 16 9 / 0.78);
+}
+
+.chip.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chip.left {
+  flex-direction: row-reverse;
+}
+
+.chip {
+  gap: 4px;
+}
+
+.chip .face {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid rgb(143 212 164 / 0.9);
+  font-size: 11px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.6);
+}
+
+.chip .chip-name {
+  max-width: 11em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip:hover .chip-name {
+  color: var(--mint);
+  opacity: 1;
+}
+
+/* The member looked at: a label, not a button. A pinch may start on it. */
+.chip.own.on {
+  pointer-events: none;
+}
+
+.chip.own {
+  cursor: default;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.chip.own .face {
+  width: 34px;
+  height: 34px;
+  border-color: var(--ink);
+  font-size: 14px;
+}
+
+/* The legend's lines, in the colours they have in the sky. */
+.city.skyline .tie-1 {
+  stroke: rgb(255 196 120 / 0.5);
+}
+
+.city.skyline .tie-2 {
+  stroke: rgb(255 224 168 / 0.95);
+}
+
+/* Magnified, the picture has the page: the title, the timeline and the legend stand back. */
+.city.skyline .intro h1,
+.city.skyline .intro .lede,
+.city.skyline .time,
+.city.skyline .legend,
+.city.skyline .note {
+  transition: opacity 0.35s;
+}
+
+.city.skyline.near .intro h1,
+.city.skyline.near .intro .lede,
+.city.skyline.near .time,
+.city.skyline.near .legend,
+.city.skyline.near .note {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.city.skyline.near::before,
+.city.skyline.near::after {
+  opacity: 0.35;
+}
+
+@media (max-width: 760px) {
+  /* On a phone the foot of the page is the month, the timeline and the way in: the city needs
+     the room the legend took. */
+  .city.skyline .legend {
+    display: none;
+  }
+
+  .city.skyline .lede {
+    margin-top: 8px;
+  }
+
+  .city.skyline h1 {
+    font-size: 32px;
+  }
+
+  /* In the sky under the search, at the right, as on the homepage. */
+  .city.skyline .zoom {
+    top: calc(var(--find-top, 200px) + 58px);
+    bottom: auto;
+  }
+
+  .city.skyline.focused .zoom {
+    top: 52px;
+    bottom: auto;
+  }
+
+  .city.skyline .bar {
+    gap: 12px;
+  }
+
+  .city.skyline::after {
+    height: 240px;
+  }
+
+  /* The picture itself says how to move it (skyline.ts); a second line of advice has no room. */
+  .city.skyline .hint {
+    display: none;
+  }
+
+  /* The way in and, under it, one line on when the data is from: the city has the height. */
+  .city.skyline .end {
+    gap: 8px;
+  }
+
+  .city.skyline .join {
+    min-height: 42px;
+    padding: 0 18px;
+    font-size: 14.5px;
+  }
+
+  .city.skyline .note {
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .city.skyline #note-source {
+    display: none;
   }
 }

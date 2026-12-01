@@ -3432,6 +3432,13 @@
   padding-top: 26px;
 }
 
+/* The first way in is a button and the other two are links: a link stands as tall as the button,
+   so the words of all three sit on one line (they used to share only their bottom edge, which
+   left the links' words lower than the button's). */
+.lz-home .path .act .lz-link {
+  min-height: 44px;
+}
+
 /* Enterprise: one line under the three, with its room. */
 .lz-home .ent {
   display: grid;

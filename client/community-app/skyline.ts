@@ -1068,7 +1068,12 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       options.hint && pannable && settled && !dragged && hovered < 0 ? 1 : 0;
     hintLevel += (wanted - hintLevel) * (reducedMotion ? 1 : 0.08);
     if (options.hint && hintLevel > 0.02) {
-      const middle = footline();
+      // Beside the page's text (a window too narrow for the whole city, on a wide layout) the
+      // caption lies over the bottom of the water: there the hint keeps to the top of it.
+      const middle =
+        options.docked?.() === false
+          ? Math.min(footline(), shore() + (canvas.height - ground) * 0.3)
+          : footline();
       g.font = `500 ${12.5 * dpr}px ${family}`;
       g.textAlign = "center";
       g.textBaseline = "middle";

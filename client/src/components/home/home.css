@@ -2715,6 +2715,39 @@
   }
 }
 
+/* In English the same two lines are two sentences of some thirty letters. Beside the introduction
+   each keeps to one line, at the size that leaves the introduction its usual width; on a phone
+   each breaks once, evenly. */
+.lz-home .city-stage .head h2 .l {
+  display: block;
+}
+
+.lz-home.l-en .city-stage .head h2 {
+  font-size: 28px;
+  line-height: 1.22;
+  letter-spacing: 0;
+}
+
+.lz-home.l-en .city-stage .head h2 .l {
+  text-wrap: balance;
+}
+
+/* No paragraph of the introduction ends on a word alone. */
+.lz-home.l-en .city-lede p {
+  text-wrap: pretty;
+}
+
+@media (min-width: 861px) {
+  .lz-home.l-en .city-stage .head {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .lz-home.l-en .city-stage .head h2 {
+    font-size: clamp(24px, 2.3vw, 33px);
+    white-space: nowrap;
+  }
+}
+
 .lz-home .city .eyebrow {
   color: var(--lz-mint);
 }
@@ -3001,6 +3034,15 @@
   display: flex;
   width: fit-content;
   margin-top: 6px;
+}
+
+/* A link longer than a phone is wide breaks, evenly, instead of widening the page. */
+@media (max-width: 560px) {
+  .lz-home .city-caption .city-more {
+    max-width: 100%;
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 
 /* Map controls sit on their own row above the map, on the same left and

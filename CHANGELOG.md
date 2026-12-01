@@ -1,5 +1,15 @@
 # 更新记录
 
+## 2026-12-01 主页：英文页跟上中文
+
+立正问英文是不是也都改了。履历那句和后两句上一轮已经跟上，这次补齐剩下的：
+
+- **城这一章**：英文标题从「We’re building a city.」换成他文章的标题「AI will bring a second Renaissance. We need a Florence of our own.」；旁边的说明换成和中文一样的两段（文艺复兴和佛罗伦萨互相成就，链到文章；学院是什么、谁在里面）。标题两句各一行，字号33，整章在1440×900上仍然一屏；手机上四行。
+- **第二句**重新译，开头补上「I try to」（中文的「我努力」），断行不再把「with,」甩到行首：「I try to keep learning and sharing with ／ big tech in the US and China, leading startups, universities and independent creators.」
+- **名单**第二行补上 Meituan 和 Xiaohongshu，和中文同样两行。
+- **两处原来就有的毛病**：英文手机上城下面那行链接比屏幕宽20像素，改短成「See their 104,280 comments and likes」，并且以后再长也会自己换行；窗口宽度在861到1100像素左右时（比如横放的平板），「左右拖动」的提示压在城下面那行说明上，中英文都有，现在提示挪到水面上沿。
+- 没动：「加入」一章的英文标题（英文不放「不怕AI天天变」这句广告语）。
+
 ## 2026-12-01 主页：整页的字号和间距收成一套
 
 立正让把首屏下面三段用的那套字号和间距规则，在主页其余章节也过一遍。

@@ -953,16 +953,18 @@ const en: HomeCopy = {
   },
   proof: {
     label: "Organizations and peers",
+    // English puts the verb first, so the lines turn the other way round from the Chinese: what he
+    // does, then the four kinds (which take two lines of their own on a laptop).
     invited: [
-      "I keep learning from, and sharing with, big tech in the US and China,",
-      "leading startups, universities and independent creators.",
+      "I try to keep learning and sharing with",
+      "big tech in the US and China, leading startups, universities and independent creators.",
     ],
     peers: [
       "Along the way I’ve made friends from many backgrounds,",
       "and earned their recognition.",
     ],
-    // As in Chinese, one row on a laptop; English names run longer, so Meituan and Xiaohongshu
-    // wait too.
+    // The same names as in Chinese, in the same two rows. (Meituan and Xiaohongshu were left out
+    // while the names had to fit one row; until 2026-12-01.)
     orgRows: [
       [
         ["Amazon"],
@@ -972,7 +974,7 @@ const en: HomeCopy = {
         ["Pinterest"],
         ["DoorDash"],
       ],
-      [["Tencent"], ["Columbia University"]],
+      [["Tencent"], ["Meituan"], ["Xiaohongshu"], ["Columbia University"]],
     ],
     orgsMore: "and more",
     orgsLink: "See the slides",
@@ -1273,11 +1275,18 @@ const en: HomeCopy = {
   },
   city: {
     eyebrow: "Superlinear Academy",
-    title: ["We’re building a city."],
-    why: [],
+    // The Chinese chapter, said in English (2026-12-01): the title of his essay, the principle
+    // behind it, then what the academy is. (Until then: "We’re building a city.") Each paragraph
+    // is three lines beside the title on a laptop, so the chapter still fits one screen.
+    title: ["AI will bring a second Renaissance.", "We need a Florence of our own."],
+    why: [
+      "The Renaissance and Florence made each other. Without such a city there might not have been so many masters, and masters only appear in such a city. ",
+      { link: "Why is that? (in Chinese)", href: LINKS.florence },
+    ],
+    // English readers are told what language the community speaks, as everywhere else on this page.
     intro: [
-      "Superlinear Academy is a free AI community. Engineers, product managers, researchers, founders, and people from every field bring what they build with AI here and give each other real feedback. ",
-      { link: "Why a city? (essay in Chinese)", href: LINKS.florence },
+      // (The word joiner after the hyphen keeps "Chinese-language" on one line.)
+      "We’re building one: Superlinear Academy, a free Chinese-\u2060language community of people at the front of AI worldwide. Members come from OpenAI, Anthropic, Google and every other field.",
     ],
     insideLabel: "What’s inside Superlinear Academy",
     inside: [
@@ -1337,8 +1346,9 @@ const en: HomeCopy = {
       skyline: {
         caption: count =>
           `${count} windows, each one a real member. Pick any of them and see who it is.`,
-        more: connections =>
-          `See the ${connections} comments and likes between them`,
+        // Short enough for one line on a phone ("See the … comments and likes between them"
+        // ran 20px past the edge of one until 2026-12-01).
+        more: connections => `See their ${connections} comments and likes`,
         drag: () => "Drag sideways, pinch to zoom",
         beyond: count => `${count} more`,
         zoom: {

@@ -1,7 +1,8 @@
+import { Fragment } from "react";
 import type { Lang } from "@/contexts/LanguageContext";
 import CityWindow from "./CityWindow";
 import { HOME_COPY, LINKS, SECTION } from "./content";
-import { EXTERNAL, Lines, Phrases, RichText } from "./parts";
+import { EXTERNAL, Phrases, RichText } from "./parts";
 
 /**
  * Superlinear Academy, introduced for someone who has never heard of it: what
@@ -20,8 +21,15 @@ export default function City({ lang }: { lang: Lang }) {
         <div className="head">
           <div>
             <div className="eyebrow">{t.eyebrow}</div>
+            {/* Each line of the title is a line of its own; where an English line is too long
+                for a phone, it breaks evenly inside itself. */}
             <h2>
-              <Lines lines={t.title} />
+              {t.title.map((line, index) => (
+                <Fragment key={line}>
+                  {index > 0 && lang === "en" ? " " : null}
+                  <span className="l">{line}</span>
+                </Fragment>
+              ))}
             </h2>
           </div>
           <div className="city-lede">

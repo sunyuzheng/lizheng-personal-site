@@ -403,11 +403,16 @@ const zh = {
     label: "受邀机构与同行评价",
     // One row on a laptop: the names a reader knows at a glance, then 等. Binance, Safeway, Monzo,
     // FlowGPT, 华盛顿大学 and 美国统计协会 were also listed until 2026-10-12; 等 stands for them.
-    // The second and third sentences (see career.story): the rooms differ too, and so do the
-    // seats of those who speak about his work. Kinds in the sentence, names under it.
+    // The second and third sentences (see career.story), in Yuzheng's own words (2026-12-01; only
+    // the full stops are added). They carry on from the first: he keeps learning from and sharing
+    // with four kinds of people, and along the way made friends who vouch for him. Kinds in the
+    // sentence, names under it.
     // (Until 2026-12-01 the labels named kinds of thing: 受邀分享与培训, 来自同行的评价.)
-    invited: ["请我去讲的地方也各不相同：", "美国的公司，国内的公司，大学的课堂。"],
-    peers: ["评价我的人，位置也不一样：", "教授、企业高管、硅谷的技术高管、投资人。"],
+    invited: [
+      "我努力跟中美大厂、一线创业公司、高校和超级个体，",
+      "不断学习和分享。",
+    ],
+    peers: ["过程中，也结识了各个背景的朋友，", "收获了他们的认可。"],
     // Two rows, set large: the names are what this part shows.
     orgRows: [
       [
@@ -949,12 +954,12 @@ const en: HomeCopy = {
   proof: {
     label: "Organizations and peers",
     invited: [
-      "The rooms I’m asked into differ too:",
-      "companies in the US and in China, a university.",
+      "I keep learning from, and sharing with, big tech in the US and China,",
+      "leading startups, universities and independent creators.",
     ],
     peers: [
-      "So do the seats of those who speak about the work:",
-      "a professor, a corporate executive, a Silicon Valley technology executive, an investor.",
+      "Along the way I’ve made friends from many backgrounds,",
+      "and earned their recognition.",
     ],
     // As in Chinese, one row on a laptop; English names run longer, so Meituan and Xiaohongshu
     // wait too.

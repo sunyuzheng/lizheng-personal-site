@@ -47,6 +47,9 @@ export const LINKS = {
   projects: "https://www.superlinear.academy/c/share-your-projects/",
   openTrainings: "https://www.superlinear.academy/c/public/",
   collaborate: "https://www.superlinear.academy/c/collaborate/",
+  // The project wall (client/wall-app), entered from the homepage's chapter: #in opens the page
+  // already past its opening words, which the chapter has just shown.
+  wall: "/wall#in",
   // Feedback and reports on 问问立正: comments under the community post that introduced it.
   askFeedback: "https://www.superlinear.academy/c/tools/ask-lizheng",
   // AI Engineer Shanghai 2026. The event's first screen lists its organizers, Mengying Li and
@@ -67,6 +70,7 @@ export const SECTION = {
   writing: "thinking",
   ask: "ask",
   academy: "superlinear",
+  wall: "projects",
   join: "join",
   enterprise: "collaboration",
 } as const;
@@ -702,7 +706,8 @@ const zh = {
       },
       {
         title: "分享你做的东西",
-        body: `${PROJECTS_ZH}个成员项目发在这里，评论里有试用、追问和建议。`,
+        // How many is said once, under the project wall right below this list.
+        body: "成员把自己用AI做的东西发在这里，评论里有试用、追问和建议。",
         href: LINKS.projects,
       },
       {
@@ -759,6 +764,17 @@ const zh = {
       someone: "一位成员",
       updated: (date: string) => `数据更新于${date}`,
     } as WindowCopy,
+  },
+  // The project wall's door (docs/project-wall.md). The words on the band are a drawing; `title`
+  // says them to screen readers and search engines.
+  wall: {
+    eyebrow: "超线性学院 · 成员项目",
+    title: "做点真东西：成员用AI做出来的项目",
+    caption: [
+      "这几个字里的每一张图，都是一位成员用AI做出来的东西。",
+      `${PROJECTS_ZH}个项目，每天都有新的。`,
+    ],
+    enter: "打开项目墙",
   },
   join: {
     eyebrow: "加入超线性学院",
@@ -1184,7 +1200,7 @@ const en: HomeCopy = {
       },
       {
         title: "Share what you build",
-        body: `${PROJECTS_FIGURE} member projects, with tryouts, questions, and suggestions in the comments.`,
+        body: "Members post what they build with AI, with tryouts, questions, and suggestions in the comments.",
         href: LINKS.projects,
       },
       {
@@ -1239,6 +1255,15 @@ const en: HomeCopy = {
       someone: "A member",
       updated: date => `Updated ${date}`,
     },
+  },
+  wall: {
+    eyebrow: "Superlinear Academy · Member projects",
+    title: "MAKE WHAT LASTS: what members have built with AI",
+    caption: [
+      "Every picture inside these letters is something a member built with AI.",
+      `${PROJECTS_FIGURE} projects, with new ones every day. Most are written up in Chinese.`,
+    ],
+    enter: "Open the project wall",
   },
   join: {
     eyebrow: "Join Superlinear Academy",

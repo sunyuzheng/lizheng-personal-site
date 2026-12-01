@@ -164,6 +164,13 @@ async function start() {
     }, 120);
   });
   draw();
+  // Arriving through the homepage's door (/wall#in), the visitor is already inside: the page
+  // starts on the open wall instead of showing the words a second time.
+  if (location.hash === "#in")
+    window.scrollTo(
+      0,
+      Math.ceil((stage.clientHeight || window.innerHeight) * 1.16)
+    );
   onScroll();
   document.body.classList.add("ready");
 }

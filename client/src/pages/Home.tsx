@@ -8,6 +8,7 @@ import Join from "@/components/home/Join";
 import Proof from "@/components/home/Proof";
 import Scenes from "@/components/home/Scenes";
 import Talks from "@/components/home/Talks";
+import Wall from "@/components/home/Wall";
 import Works from "@/components/home/Works";
 import Writing from "@/components/home/Writing";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -93,6 +94,7 @@ export default function Home() {
         <Proof lang={lang} />
         <Scenes lang={lang} />
         <City lang={lang} />
+        <Wall lang={lang} />
         <Ask lang={lang} />
         <Talks lang={lang} />
         <Works lang={lang} />

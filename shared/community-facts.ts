@@ -54,7 +54,9 @@ export function membersAsOf(lang: "en" | "zh"): string {
   return `${name} ${year}`;
 }
 
-// Project posts in Share Your Projects: 919 published on 2026-10-31 (Circle list_posts,
-// space 1391825). There is no daily source for this one; raise it by hand at the next hundred.
-export const PROJECTS_FIGURE = "900+";
-export const PROJECTS_ZH = "900多";
+// Projects members have shared. 立正, 2026-11-30: say 上千 / 1,000+. The Share Your Projects
+// space alone held 993 project posts that day (the count the project wall reads daily,
+// docs/project-wall.md) and passes a thousand within days; members also post projects in other
+// spaces.
+export const PROJECTS_FIGURE = "1,000+";
+export const PROJECTS_ZH = "上千";

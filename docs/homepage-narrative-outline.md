@@ -34,7 +34,7 @@ Chinese social accounts:
 
 ## Evidence and boundaries
 
-- Never showcase members’ projects as Yuzheng’s own representative work. Community scale may describe the institution without adding a member-project gallery.
+- Never showcase members’ projects as Yuzheng’s own representative work. Since 2026-11-30 (立正) the homepage may show them as what they are: the project wall’s chapter sits under the city, says these are members’ projects, and every picture on the wall carries its maker’s name (docs/project-wall.md). Before that, this line read “Community scale may describe the institution without adding a member-project gallery.”
 - Preserve strong credentials and real evidence. Compression removes repetition and moves detail to its appropriate context.
 - Keep the two `CourseReviews.tsx` excerpts on About, after current work. EZ’s excerpt is the complete opening sentence that evaluates the course’s structure, live demos, principles and mental models, with a faithful Chinese translation. `PeerEndorsements.tsx` owns the four full peer quotations and their homepage excerpts; it replaces the former separate education/book quotation copies. Employer names remain reviewer attribution, not employer endorsements.
 - Preserve the real photographs, book quotation, article titles, guest identities, and product destinations.

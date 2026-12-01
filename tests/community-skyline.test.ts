@@ -36,6 +36,19 @@ describe("the skyline's buildings", () => {
     });
   });
 
+  it("start a month as a building site: last month's ground plan, a few floors, everyone in", () => {
+    for (const count of [1, 40, 180, 900, 2700, 3200]) {
+      const site = shape(28, 0, count, 0.52, 2808);
+      const full = shape(28, 0, Math.max(count, 2808), 0.52);
+      expect(site.cols).toBe(full.cols);
+      expect(site.rows).toBeLessThanOrEqual(full.rows);
+      expect(site.floorStart[site.rows]).toBeGreaterThanOrEqual(count);
+      expect(site.floorStart[site.rows - 1]).toBeLessThan(count);
+    }
+    // A finished month is laid out for itself.
+    expect(shape(27, 0, 2808, 0.52).plot).toBe(2808);
+  });
+
   it("are the same tomorrow: a month's shape depends on nothing but the month", () => {
     const a = shape(7, 100, 622, 0.52);
     const b = shape(7, 100, 622, 0.52);

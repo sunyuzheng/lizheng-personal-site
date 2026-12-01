@@ -26,6 +26,8 @@ export interface Tower {
   /** The first member of the month, and how many joined in it. */
   first: number;
   count: number;
+  /** How many members its ground plan is laid out for: more than `count` while it is being built. */
+  plot: number;
   /** Windows across at the widest floor, and floors. */
   cols: number;
   rows: number;
@@ -65,17 +67,25 @@ export function inset(tower: Tower, row: number) {
   return step < tower.steps ? tower.steps - step : 0;
 }
 
-/** Shapes one month's building so that it holds exactly its members. */
+/**
+ * Shapes one month's building so that it holds exactly its members. The month that is still
+ * running is a building site: its ground plan is laid out for `plot` members (a month like the
+ * last one), and it has only as many floors as its members fill so far.
+ */
 export function shape(
   month: number,
   first: number,
   count: number,
-  aspect: number
+  aspect: number,
+  plot = count
 ): Tower {
   // No two months are built to the same proportions: some slimmer, some broader. Which is
   // fixed by the month, not by chance, so the skyline is the same tomorrow.
   const lean = 0.8 + 0.45 * hash(month * 3.1 + 2);
-  const cols = Math.max(5, Math.round(aspect * lean * Math.sqrt(count)));
+  const cols = Math.max(
+    5,
+    Math.round(aspect * lean * Math.sqrt(Math.max(count, plot)))
+  );
   const plain = Math.ceil(count / cols);
   // Taller buildings step in towards the top, each in its own way.
   const kind = hash(month * 5.7 + 9);
@@ -89,6 +99,7 @@ export function shape(
     month,
     first,
     count,
+    plot: Math.max(count, plot),
     cols,
     rows: plain,
     steps: cols > 10 ? steps : cols > 7 ? Math.min(1, steps) : 0,
@@ -134,13 +145,17 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   const softCtx = soft.getContext("2d")!;
 
   // Members are in joining order, so each month is one run of them.
-  const runs: { month: number; first: number; count: number }[] = [];
+  const runs: { month: number; first: number; count: number; plot: number }[] =
+    [];
   for (let i = 0; i < c.count; i++) {
     const month = c.joined[i];
     const last = runs[runs.length - 1];
     if (last && last.month === month) last.count++;
-    else runs.push({ month, first: i, count: 1 });
+    else runs.push({ month, first: i, count: 1, plot: 0 });
   }
+  // The month that is still running is laid out for as many people as the month before it.
+  if (runs.length > 1 && runs[runs.length - 1].month === c.months - 1)
+    runs[runs.length - 1].plot = runs[runs.length - 2].count;
 
   // ---------- Geometry (device pixels) ----------
   let dpr = 1;
@@ -184,10 +199,15 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     // Above the tallest roof there is still a mast, or the crane, to fit under the top edge.
     const tallest = (ground - 36 * dpr) * 0.88;
 
-    const roots = runs.reduce((sum, run) => sum + Math.sqrt(run.count), 0);
+    const roots = runs.reduce(
+      (sum, run) => sum + Math.sqrt(Math.max(run.count, run.plot)),
+      0
+    );
     const room = canvas.width - 2 * margin;
     const build = (aspect: number) =>
-      runs.map(run => shape(run.month, run.first, run.count, aspect));
+      runs.map(run =>
+        shape(run.month, run.first, run.count, aspect, run.plot)
+      );
     const span = (list: Tower[], pitch: number) =>
       list.reduce((sum, tower) => sum + tower.cols * pitch, 0) +
       (list.length - 1) * Math.round(pitch * 1.6);
@@ -487,8 +507,15 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const left = tower.x + inside;
     const span = tower.cols * pitchX - 2 * inside;
     const roof = ground - tower.rows * pitchY;
-    // The frame of the floors to come: columns and slabs, no walls yet.
-    const frame = Math.max(3, Math.round(tower.rows * 0.06)) * pitchY;
+    // The frame of the floors to come: columns and slabs, no walls yet. Early in the month,
+    // when few floors are built, more of the frame stands above them.
+    const planned = Math.ceil(tower.plot / tower.cols);
+    const frame =
+      Math.max(
+        3,
+        Math.round(tower.rows * 0.06),
+        Math.min(10, Math.round((planned - tower.rows) * 0.14))
+      ) * pitchY;
     g.fillStyle = `rgba(${INK}, 0.26)`;
     const bay = Math.max(2, Math.round(tower.cols / 7)) * pitchX;
     for (let x = left; x <= left + span + 1; x += bay)

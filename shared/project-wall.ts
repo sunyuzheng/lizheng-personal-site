@@ -75,6 +75,45 @@ export function isWallFile(value: unknown): value is WallFile {
   );
 }
 
+/**
+ * The file behind the project pages and topic pages (api/wall-pages.ts): every published project
+ * post, with or without a picture, newest first.
+ */
+export const WALL_PAGES_PATH = `${WALL_BLOB_DIR}/pages.json`;
+
+export interface WallPage {
+  id: number;
+  /** Slug of the post: the page is /wall/p/<s>, the post PROJECTS_SPACE_URL + s. */
+  s: string;
+  n: string;
+  a: string;
+  d: string;
+  c: number;
+  t: string[];
+  /** Picture file stem, as in WallItem; empty when the post has no picture to show. */
+  p: string;
+  ar: number;
+  col: string;
+  /** How the post opens, in the member's words. */
+  x: string;
+  /** Where the post links outside the community. */
+  k: string[];
+  /** Keys of the topic pages it is on (shared/wall-hubs.ts). */
+  h: string[];
+}
+
+export interface WallPagesFile {
+  v: 1;
+  generatedAt: string;
+  asOf: string;
+  pages: WallPage[];
+}
+
+export function isWallPagesFile(value: unknown): value is WallPagesFile {
+  const file = value as WallPagesFile | null;
+  return Boolean(file && file.v === 1 && Array.isArray(file.pages));
+}
+
 export const wallPictureUrl = (item: WallItem, size: "s" | "l", base: string) =>
   `${base}/${size}/${item.p}.webp`;
 

@@ -1,0 +1,481 @@
+/**
+ * The project wall's pages for search (docs/project-wall.md, 「让项目被搜到」), as HTML strings:
+ * one page per project (/wall/p/<slug>), one per topic (/wall/t/<key>), one per year
+ * (/wall/<year>), and their sitemap. api/wall-pages.ts serves them from the daily data file, so
+ * they change without a deploy.
+ *
+ * They are plain HTML with no script to run: the original posts live in a web app whose text a
+ * crawler that does not run scripts never sees, and whose addresses are in no sitemap. Here each
+ * project says what it is, who made it and when, opens with the member's own first lines, and
+ * points to the post. Members' projects, with their names: never presented as Yuzheng's work.
+ */
+import {
+  PROJECTS_SPACE_URL,
+  WALL_BLOB_DIR,
+  WALL_BLOB_ORIGIN,
+  type WallPage,
+  type WallPagesFile,
+} from "./project-wall.js";
+import { hubByKey, linkLabel, WALL_HUBS, type WallHub } from "./wall-hubs.js";
+
+export const SITE = "https://www.lizheng.ai";
+export const WALL_SLUG = /^[A-Za-z0-9_-]{1,140}$/;
+const PICTURES = `${WALL_BLOB_ORIGIN}/${WALL_BLOB_DIR}`;
+const OG_FALLBACK = `${SITE}/wall-app/og.jpg`;
+
+export const projectPath = (page: WallPage) => `/wall/p/${page.s}`;
+export const hubPath = (hub: WallHub) => `/wall/t/${hub.key}`;
+const postUrl = (page: WallPage) => PROJECTS_SPACE_URL + page.s;
+const picture = (page: WallPage, size: "s" | "l") =>
+  `${PICTURES}/${size}/${page.p}.webp`;
+
+export const escapeHtml = (value: string) =>
+  value.replace(
+    /[&<>"']/g,
+    char =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        char
+      ]!
+  );
+
+const day = (value: string) => {
+  const [year, month, date] = value.split("-").map(Number);
+  return `${year}年${month}月${date}日`;
+};
+
+/** At most `length` characters, ending on a whole sentence where there is one. */
+function clip(text: string, length: number) {
+  const chars = [...text];
+  if (chars.length <= length) return text;
+  const head = chars.slice(0, length).join("");
+  const stop = Math.max(
+    head.lastIndexOf("。"),
+    head.lastIndexOf("！"),
+    head.lastIndexOf("？")
+  );
+  return stop > length * 0.5 ? head.slice(0, stop + 1) : `${head}…`;
+}
+
+const CSS = `
+:root{--night:#051a0e;--ink:#f8f1e4;--ink-2:rgb(248 241 228 / .78);--ink-3:rgb(248 241 228 / .54);--line:rgb(248 241 228 / .14);--mint:#8fd4a4;
+--serif:"Noto Serif SC","Songti SC","STSong",serif;--num:"Source Serif 4 Variable","Source Serif 4",Georgia,"Noto Serif SC",serif;
+--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--gut:clamp(18px,4vw,56px);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--night);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul,blockquote{margin:0;padding:0}
+ul{list-style:none}
+img{display:block;max-width:100%}
+:is(a,button):focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.wrap{max-width:1200px;margin-inline:auto;padding-inline:var(--gut)}
+.top{display:flex;align-items:center;gap:22px;height:64px}
+.logo{font:900 21px/1 var(--serif);letter-spacing:.12em}
+.top nav{margin-right:auto;font-size:14.5px;color:var(--ink-2)}
+.top nav a{border-bottom:1px solid var(--line)}
+.join{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:8px;background:var(--ink);color:var(--night);font-size:14px;font-weight:600;white-space:nowrap}
+.eyebrow{font-size:13.5px;letter-spacing:.16em;color:var(--mint)}
+.crumbs{padding-top:26px;font-size:13.5px;color:var(--ink-3)}
+.crumbs a{color:var(--ink-2)}
+.crumbs span{margin:0 8px}
+h1{font:900 clamp(26px,3.3vw,44px)/1.32 var(--serif);letter-spacing:.01em;text-wrap:balance}
+h2{font:900 clamp(21px,2.1vw,27px)/1.35 var(--serif)}
+.go{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;white-space:nowrap}
+.go::after{content:"→";font-family:var(--num)}
+.btn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:8px;background:var(--ink);color:var(--night);font-weight:600;white-space:nowrap}
+
+/* one project */
+.lead{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"shot title" "shot say";grid-template-rows:auto 1fr;column-gap:clamp(28px,4.4vw,64px);align-items:start;padding-block:28px clamp(56px,6vw,84px)}
+.lead.plain{grid-template-columns:minmax(0,760px);grid-template-areas:"title" "say"}
+.title{grid-area:title}
+.shot{grid-area:shot;border-radius:8px;overflow:hidden;box-shadow:0 30px 90px rgb(0 0 0 / .5)}
+.shot img{width:100%;height:auto}
+.say{grid-area:say}
+.title h1{margin-top:14px}
+.by{display:flex;flex-wrap:wrap;gap:2px 0;margin-top:16px;font-size:15px;color:var(--ink-2)}
+.by span{white-space:nowrap}
+.by span+span::before{content:"·";margin:0 .55em;color:var(--ink-3)}
+.by b{font-weight:600;color:var(--ink)}
+.quote{margin-top:26px;padding-left:18px;border-left:2px solid var(--mint)}
+.quote p{font-size:16.5px;line-height:1.9;color:var(--ink)}
+.quote cite{display:block;margin-top:10px;font-style:normal;font-size:13px;color:var(--ink-3)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:30px}
+.links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:14.5px;color:var(--ink-2)}
+.links a{border-bottom:1px solid var(--line)}
+.links a::after{content:"";display:inline-block;width:.62em;height:.62em;margin-left:.38em;opacity:.6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 8 8 2M3.5 2H8v4.5' fill='none' stroke='%23f8f1e4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.tags{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:22px;font-size:13.5px;color:var(--ink-3)}
+.tags a{color:var(--ink-2);border-bottom:1px solid var(--line)}
+
+/* lists of projects */
+.band{padding-block:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
+.band .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 30px;margin-bottom:26px}
+.hero{padding-block:clamp(34px,4.6vw,60px) clamp(30px,4vw,48px)}
+.hero h1{margin-top:14px;max-width:22em}
+.lede{max-width:44em;margin-top:18px;font-size:16.5px;line-height:1.85;color:var(--ink-2)}
+.lede small{display:block;margin-top:8px;font-size:13px;color:var(--ink-3)}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,4vw,56px)}
+.item{border-top:1px solid var(--line)}
+.item a{display:grid;grid-template-columns:168px minmax(0,1fr);gap:20px;align-items:start;padding-block:22px;height:100%}
+.item.plain a{grid-template-columns:minmax(0,1fr)}
+.thumb{border-radius:6px;overflow:hidden;aspect-ratio:16/10}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.item h3{font:900 17px/1.5 var(--serif);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.item .who{margin-top:5px;font-size:13px;color:var(--mint)}
+.item .who i{font-style:normal;color:var(--ink-3);margin-left:8px}
+.item .x{margin-top:7px;font-size:14px;line-height:1.7;color:var(--ink-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.item a:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.hubs{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:15px}
+.hubs a{color:var(--ink-2);border-bottom:1px solid var(--line)}
+.hubs a i{font:13px var(--num);font-style:normal;color:var(--ink-3);margin-left:5px}
+.hubs b{flex-basis:100%;margin-top:14px;font-size:13px;font-weight:400;letter-spacing:.1em;color:var(--ink-3)}
+.hubs b:first-child{margin-top:0}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:30px;font-size:15px}
+.foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;padding-block:clamp(48px,6vw,80px)}
+.foot h2{font-size:clamp(24px,3vw,40px)}
+.foot p{margin-top:10px;font-size:14px;color:var(--ink-3)}
+.foot .btn{background:var(--mint)}
+@media (max-width:860px){
+.lead,.lead.plain{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "shot" "say";grid-template-rows:auto}
+.lead.plain{grid-template-areas:"title" "say"}
+.shot{margin-top:24px}
+.shot img{max-height:68vh;object-fit:cover;object-position:50% 0}
+.items{grid-template-columns:1fr}
+.item a{grid-template-columns:112px minmax(0,1fr);gap:14px;padding-block:18px}
+.top nav{font-size:14px}
+}
+`;
+
+interface Head {
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+  jsonLd: unknown[];
+  /** Pages past the first of a long list stay out of the index; their links are still followed. */
+  noindex?: boolean;
+}
+
+function layout(head: Head, body: string) {
+  const canonical = SITE + head.path;
+  const json = head.jsonLd
+    .map(
+      item =>
+        `<script type="application/ld+json">${JSON.stringify(item).replace(/</g, "\\u003c")}</script>`
+    )
+    .join("");
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${escapeHtml(head.title)}</title>
+<meta name="description" content="${escapeHtml(head.description)}">
+<link rel="canonical" href="${escapeHtml(canonical)}">
+${head.noindex ? '<meta name="robots" content="noindex, follow">' : ""}
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="立正 Yuzheng Sun">
+<meta property="og:url" content="${escapeHtml(canonical)}">
+<meta property="og:title" content="${escapeHtml(head.title)}">
+<meta property="og:description" content="${escapeHtml(head.description)}">
+<meta property="og:image" content="${escapeHtml(head.image ?? OG_FALLBACK)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#051a0e">
+<link rel="icon" type="image/jpeg" href="/favicon.jpg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.jpg">
+<link rel="preconnect" href="${WALL_BLOB_ORIGIN}" crossorigin>
+<link rel="preload" as="style" href="/fonts/serif.css">
+<noscript><link rel="stylesheet" href="/fonts/serif.css"></noscript>
+<style>${CSS}</style>
+${json}
+<script defer src="/wall-app/pages.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<header class="wrap top">
+<a class="logo" href="/">立正</a>
+<nav><a href="/wall">项目墙</a></nav>
+<a class="join" href="https://www.superlinear.academy/">免费加入社区</a>
+</header>
+${body}
+<footer class="wrap foot">
+<div><h2>下一个，放你做的东西。</h2><p>这些都是超线性学院的成员用AI做出来、自己发在社区里的项目。<a class="go" href="/wall">看整面项目墙</a></p></div>
+<a class="btn" href="${PROJECTS_SPACE_URL}">去Share Your Projects发帖</a>
+</footer>
+</body>
+</html>`;
+}
+
+const breadcrumbs = (trail: [string, string][]) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: trail.map(([name, path], index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name,
+    item: SITE + path,
+  })),
+});
+
+const ACADEMY = {
+  "@type": "EducationalOrganization",
+  name: "Superlinear Academy",
+  alternateName: ["超线性学院", "Superlinear"],
+  url: "https://www.superlinear.academy/",
+};
+
+function item(page: WallPage) {
+  const who = `${page.a ? escapeHtml(page.a) : "一位成员"}<i>${day(page.d)}</i>`;
+  const thumb = page.p
+    ? `<span class="thumb" style="background:${escapeHtml(page.col)}"><img loading="lazy" decoding="async" src="${picture(page, "s")}" alt=""></span>`
+    : "";
+  return `<li class="item${page.p ? "" : " plain"}"><a href="${projectPath(page)}">${thumb}<span><h3>${escapeHtml(page.n)}</h3><p class="who">${who}</p>${page.x ? `<p class="x">${escapeHtml(clip(page.x, 90))}</p>` : ""}</span></a></li>`;
+}
+
+function hubLinks(file: WallPagesFile, except = "") {
+  const count = (key: string) =>
+    file.pages.filter(page => page.h.includes(key)).length;
+  const group = (kind: WallHub["kind"], label: string) => {
+    const hubs = WALL_HUBS.filter(
+      hub => hub.kind === kind && hub.key !== except && count(hub.key) > 0
+    );
+    return hubs.length
+      ? `<b>${label}</b>` +
+          hubs
+            .map(
+              hub =>
+                `<a href="${hubPath(hub)}">${escapeHtml(hub.name)}<i>${count(hub.key)}</i></a>`
+            )
+            .join("")
+      : "";
+  };
+  const years = [...new Set(file.pages.map(page => page.d.slice(0, 4)))]
+    .sort()
+    .reverse();
+  return `<nav class="hubs" aria-label="按主题看项目">${group("subject", "按做什么用")}${group("form", "按做成什么")}${group("stage", "按做到哪一步")}<b>按年份</b>${years
+    .map(
+      year =>
+        `<a href="/wall/${year}">${year}年<i>${file.pages.filter(page => page.d.startsWith(year)).length}</i></a>`
+    )
+    .join("")}</nav>`;
+}
+
+export function renderProjectPage(file: WallPagesFile, page: WallPage) {
+  const year = page.d.slice(0, 4);
+  const hubs = page.h
+    .map(hubByKey)
+    .filter((hub): hub is WallHub => hub !== null);
+  const first = hubs.find(hub => hub.kind === "subject") ?? hubs[0] ?? null;
+  // Others of its kind: the ones posted closest to it, so a project from 2025 shows its neighbours.
+  const at = file.pages.indexOf(page);
+  const same = first
+    ? file.pages
+        .map((other, index) => ({ other, index }))
+        .filter(({ other }) => other !== page && other.h.includes(first.key))
+        .sort((a, b) => Math.abs(a.index - at) - Math.abs(b.index - at))
+        .slice(0, 6)
+        .sort((a, b) => a.index - b.index)
+        .map(({ other }) => other)
+    : [];
+  const shown = new Set(same);
+  const near = [
+    ...file.pages.slice(Math.max(0, at - 2), at),
+    ...file.pages.slice(at + 1, at + 5),
+  ]
+    .filter(other => !shown.has(other))
+    .slice(0, 4);
+  const title = `${page.n}｜${page.a ? `${page.a}用AI做的项目` : "成员用AI做的项目"}`;
+  const description = page.x
+    ? clip(page.x, 110)
+    : `${page.a || "超线性学院的一位成员"}用AI做的项目，${day(page.d)}发在超线性学院。`;
+  const by = [
+    page.a ? `<b>${escapeHtml(page.a)}</b> 做的` : "",
+    `${day(page.d)}发在超线性学院`,
+    page.c ? `${page.c}条评论` : "",
+  ]
+    .filter(Boolean)
+    .map(part => `<span>${part}</span>`)
+    .join("");
+  const body = `<main class="wrap">
+<nav class="crumbs" aria-label="位置"><a href="/wall">项目墙</a><span>›</span><a href="/wall/${year}">${year}年</a>${first ? `<span>›</span><a href="${hubPath(first)}">${escapeHtml(first.name)}</a>` : ""}</nav>
+<article class="lead${page.p ? "" : " plain"}">
+<header class="title">
+<p class="eyebrow">超线性学院 · 成员项目</p>
+<h1>${escapeHtml(page.n)}</h1>
+<p class="by">${by}</p>
+</header>
+${page.p ? `<div class="shot" style="background:${escapeHtml(page.col)}"><img src="${picture(page, "l")}" alt="${escapeHtml(page.n)}" width="1400" height="${Math.round(1400 / (page.ar || 1.6))}"></div>` : ""}
+<div class="say">
+${page.x ? `<blockquote class="quote" cite="${escapeHtml(postUrl(page))}"><p>${escapeHtml(page.x)}</p><cite>${page.a ? `${escapeHtml(page.a)}在帖子开头写的` : "帖子的开头"}</cite></blockquote>` : ""}
+<p class="acts"><a class="btn" href="${escapeHtml(postUrl(page))}">读完整的帖子</a></p>
+${page.k.length ? `<p class="links">${page.k.map(link => `<a href="${escapeHtml(link)}" rel="ugc nofollow noopener" target="_blank">${escapeHtml(linkLabel(link))}</a>`).join("")}</p>` : ""}
+${hubs.length ? `<p class="tags">${hubs.map(hub => `<a href="${hubPath(hub)}">${escapeHtml(hub.name)}</a>`).join("")}</p>` : ""}
+</div>
+</article>
+${same.length ? `<section class="band"><div class="head"><h2>同类项目：${escapeHtml(first!.name)}</h2><a class="go" href="${hubPath(first!)}">看全部</a></div><ul class="items">${same.map(item).join("")}</ul></section>` : ""}
+${near.length ? `<section class="band"><div class="head"><h2>前后发的项目</h2><a class="go" href="/wall/${year}">${year}年的全部</a></div><ul class="items">${near.map(item).join("")}</ul></section>` : ""}
+<section class="band"><div class="head"><h2>按主题看</h2></div>${hubLinks(file)}</section>
+</main>`;
+  const trail: [string, string][] = [
+    ["项目墙", "/wall"],
+    [`${year}年`, `/wall/${year}`],
+    [page.n, projectPath(page)],
+  ];
+  return layout(
+    {
+      title,
+      description,
+      path: projectPath(page),
+      image: page.p ? picture(page, "l") : undefined,
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "CreativeWork",
+          name: page.n,
+          url: SITE + projectPath(page),
+          mainEntityOfPage: SITE + projectPath(page),
+          description,
+          inLanguage: "zh-CN",
+          datePublished: page.d,
+          ...(page.a ? { author: { "@type": "Person", name: page.a } } : {}),
+          ...(page.p ? { image: picture(page, "l") } : {}),
+          ...(page.c ? { commentCount: page.c } : {}),
+          isBasedOn: postUrl(page),
+          publisher: ACADEMY,
+        },
+        breadcrumbs(trail),
+      ],
+    },
+    body
+  );
+}
+
+/** How many projects a list page shows; longer lists continue on ?page=2. */
+export const PER_PAGE = 120;
+
+function listPage(
+  file: WallPagesFile,
+  options: {
+    path: string;
+    crumb: string;
+    heading: string;
+    title: string;
+    lede: string;
+    pages: WallPage[];
+    number: number;
+    except?: string;
+  }
+) {
+  const { pages, number } = options;
+  const last = Math.max(1, Math.ceil(pages.length / PER_PAGE));
+  const shown = pages.slice((number - 1) * PER_PAGE, number * PER_PAGE);
+  const link = (n: number) =>
+    n > 1 ? `${options.path}?page=${n}` : options.path;
+  const description = clip(options.lede.replace(/<[^>]+>/g, ""), 120);
+  const body = `<main class="wrap">
+<nav class="crumbs" aria-label="位置"><a href="/wall">项目墙</a><span>›</span>${escapeHtml(options.crumb)}</nav>
+<header class="hero">
+<p class="eyebrow">超线性学院 · 成员项目</p>
+<h1>${escapeHtml(options.heading)}</h1>
+<p class="lede">${options.lede}<small>更新于${day(file.asOf)}${last > 1 ? ` · 第${number}页，共${last}页` : ""}</small></p>
+</header>
+<ul class="items">${shown.map(item).join("")}</ul>
+${last > 1 ? `<nav class="pager" aria-label="翻页">${number > 1 ? `<a class="go" href="${link(number - 1)}">上一页</a>` : "<span></span>"}${number < last ? `<a class="go" href="${link(number + 1)}">下一页</a>` : ""}</nav>` : ""}
+<section class="band" style="margin-top:clamp(40px,5vw,64px)"><div class="head"><h2>换个主题看</h2></div>${hubLinks(file, options.except)}</section>
+</main>`;
+  return layout(
+    {
+      title: number > 1 ? `${options.title}（第${number}页）` : options.title,
+      description,
+      path: link(number),
+      noindex: number > 1,
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: options.heading,
+          url: SITE + link(number),
+          description,
+          inLanguage: "zh-CN",
+          dateModified: file.asOf,
+          about: ACADEMY,
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: pages.length,
+            itemListElement: shown.map((page, index) => ({
+              "@type": "ListItem",
+              position: (number - 1) * PER_PAGE + index + 1,
+              name: page.n,
+              url: SITE + projectPath(page),
+            })),
+          },
+        },
+        breadcrumbs([
+          ["项目墙", "/wall"],
+          [options.crumb, options.path],
+        ]),
+      ],
+    },
+    body
+  );
+}
+
+export function renderHubPage(file: WallPagesFile, hub: WallHub, number = 1) {
+  const pages = file.pages.filter(page => page.h.includes(hub.key));
+  const makers = new Set(pages.map(page => page.a).filter(Boolean)).size;
+  return listPage(file, {
+    path: hubPath(hub),
+    crumb: hub.name,
+    heading: `${hub.name}：成员用AI做的${pages.length}个项目`,
+    title: `${hub.name}：用AI做的${pages.length}个真实项目｜超线性学院项目墙`,
+    lede: `超线性学院的成员把自己用AI做的东西发在社区里。这一页是其中的${escapeHtml(hub.what)}：${pages.length}个项目，${makers}位成员做的，从新到旧。每个都能点开，看作者自己怎么介绍它。`,
+    pages,
+    number,
+    except: hub.key,
+  });
+}
+
+export function renderYearPage(file: WallPagesFile, year: string, number = 1) {
+  const pages = file.pages.filter(page => page.d.startsWith(year));
+  const makers = new Set(pages.map(page => page.a).filter(Boolean)).size;
+  return listPage(file, {
+    path: `/wall/${year}`,
+    crumb: `${year}年`,
+    heading: `${year}年：成员用AI做的${pages.length}个项目`,
+    title: `${year}年用AI做的${pages.length}个真实项目｜超线性学院项目墙`,
+    lede: `超线性学院的成员${year}年发在社区里的全部项目：${pages.length}个，${makers}位成员做的，从新到旧。每个都能点开，看作者自己怎么介绍它。`,
+    pages,
+    number,
+  });
+}
+
+export function renderMissingPage() {
+  return layout(
+    {
+      title: "没有这个项目｜超线性学院项目墙",
+      description: "这个地址下没有项目。可以去项目墙看全部。",
+      path: "/wall",
+      noindex: true,
+      jsonLd: [],
+    },
+    `<main class="wrap"><header class="hero"><p class="eyebrow">超线性学院 · 成员项目</p><h1>这个地址下没有项目。</h1><p class="lede">它可能被作者删掉了，或者地址不对。<a class="go" href="/wall">去项目墙看全部</a></p></header></main>`
+  );
+}
+
+/** Every address these pages have, for search engines. */
+export function renderSitemap(file: WallPagesFile) {
+  const urls: [string, string][] = [];
+  for (const hub of WALL_HUBS) {
+    const newest = file.pages.find(page => page.h.includes(hub.key));
+    if (newest) urls.push([hubPath(hub), newest.d]);
+  }
+  for (const year of new Set(file.pages.map(page => page.d.slice(0, 4))))
+    urls.push([
+      `/wall/${year}`,
+      file.pages.find(page => page.d.startsWith(year))!.d,
+    ]);
+  for (const page of file.pages) urls.push([projectPath(page), page.d]);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(([path, date]) => `<url><loc>${escapeHtml(SITE + path)}</loc><lastmod>${date}</lastmod></url>`).join("\n")}
+</urlset>`;
+}

@@ -25,18 +25,32 @@ Allow: /
 
 # Training controls are separate from search retrieval. The current policy
 # remains permissive; these entries do not imply a search-ranking benefit.
+# One exception: the project wall (/wall and the pages under it) carries
+# members' own words from Superlinear Academy. The academy keeps training
+# crawlers out (superlinear.academy/robots.txt), so they stay out of these
+# pages too; search and user-requested retrieval remain welcome there.
 User-agent: GPTBot
 Allow: /
+Disallow: /wall
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /wall
 
 User-agent: CCBot
 Allow: /
+Disallow: /wall
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /wall
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /wall
 
 Sitemap: https://www.lizheng.ai/sitemap.xml
 # Questions people asked Ask Lizheng, published as asked.
 Sitemap: https://www.lizheng.ai/ask/sitemap.xml
+# Projects Superlinear Academy members built with AI: one page each, and pages by topic.
+Sitemap: https://www.lizheng.ai/wall/sitemap.xml

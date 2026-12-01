@@ -20,6 +20,9 @@ export const pictureUrl = (item: WallItem, size: "s" | "l") =>
 
 export const postUrl = (item: WallItem) => PROJECTS_SPACE_URL + item.s;
 
+/** The project's own page on this site (shared/wall-pages.ts). */
+export const pageUrl = (item: WallItem) => `/wall/p/${item.s}`;
+
 export async function loadWall(): Promise<WallFile | null> {
   try {
     const response = await fetch(`${BASE}/wall.json`);

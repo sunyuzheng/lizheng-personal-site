@@ -533,6 +533,28 @@ body:not(.ready) .copy {
   border-bottom: 1px solid var(--line);
 }
 
+/* The topic pages, for readers who came for one kind of project (and for search engines). */
+.topics {
+  padding-top: 56px;
+}
+
+.topics h2 {
+  font: 900 21px/1.4 var(--serif);
+}
+
+.topics nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.topics a {
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+}
+
 .foot .btn {
   display: inline-flex;
   align-items: center;
@@ -627,6 +649,19 @@ body:not(.ready) .copy {
   gap: 6px 14px;
   font-size: 13px;
   color: var(--ink-3);
+}
+
+.box .ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+}
+
+.box .more {
+  font-size: 14.5px;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
 }
 
 .box .open {

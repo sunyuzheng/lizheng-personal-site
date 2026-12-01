@@ -8,7 +8,7 @@
  * nothing is left empty.
  */
 import type { WallFile, WallItem } from "@shared/project-wall";
-import { escapeHtml, pictureUrl, postUrl } from "./data";
+import { escapeHtml, pageUrl, pictureUrl } from "./data";
 
 export const FILTERS: [
   key: string,
@@ -46,7 +46,7 @@ function rowsHtml(
       const item = file.items[index];
       const title = escapeHtml(item.n);
       html +=
-        `<a class="tile${height > 300 ? " big" : ""}" href="${postUrl(item)}" data-index="${index}" style="width:${(item.ar * height).toFixed(1)}px;background:${item.col}">` +
+        `<a class="tile${height > 300 ? " big" : ""}" href="${pageUrl(item)}" data-index="${index}" style="width:${(item.ar * height).toFixed(1)}px;background:${item.col}">` +
         `<img loading="lazy" decoding="async" src="${pictureUrl(item, height > 250 ? "l" : "s")}" alt="${title}">` +
         `<span class="cap"><b>${title}</b>${item.a ? `<i>${escapeHtml(item.a)}</i>` : ""}</span></a>`;
     }

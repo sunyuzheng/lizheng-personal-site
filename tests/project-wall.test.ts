@@ -1,7 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { isWallFile, projectsInWords } from "../shared/project-wall";
+import {
+  isWallFile,
+  projectsInWords,
+  type WallPage,
+  type WallPagesFile,
+} from "../shared/project-wall";
+import { hubByKey, hubsOf, linkLabel } from "../shared/wall-hubs";
+import {
+  renderHubPage,
+  renderProjectPage,
+  renderSitemap,
+  renderYearPage,
+  WALL_SLUG,
+} from "../shared/wall-pages";
 import { candidates, fingerprint, score } from "../scripts/wall/pictures";
-import { cleanTitle, toWallPost } from "../scripts/wall/posts";
+import {
+  cleanTitle,
+  excerptOf,
+  linksOf,
+  toWallPost,
+} from "../scripts/wall/posts";
 
 describe("how the wall says how many projects there are", () => {
   it("says 上千 from about a thousand (立正, 2026-11-30), and the hundreds before that", () => {
@@ -117,5 +135,180 @@ describe("the data file", () => {
     expect(isWallFile({ v: 1, total: 3, hero: [], items: [] })).toBe(true);
     expect(isWallFile({ v: 2, total: 3, hero: [], items: [] })).toBe(false);
     expect(isWallFile(null)).toBe(false);
+  });
+});
+
+describe("what is kept of a post's text", () => {
+  const text = (value: string, href?: string) => ({
+    type: "text",
+    text: value,
+    ...(href ? { marks: [{ type: "link", attrs: { href } }] } : {}),
+  });
+  const body = {
+    type: "doc",
+    content: [
+      { type: "heading", content: [text("大家好")] },
+      { type: "paragraph", content: [text("https://example.com/just-a-link")] },
+      {
+        type: "paragraph",
+        content: [
+          text("我做了一个帮孩子复盘国际象棋的工具。"),
+          text("代码在这里", "https://github.com/someone/chess#readme"),
+          text("，有问题发我 me@example.com。"),
+        ],
+      },
+      {
+        type: "bulletList",
+        content: [
+          {
+            type: "listItem",
+            content: [
+              {
+                type: "paragraph",
+                content: [
+                  text("试用地址 https://chess.example.dev/ ，"),
+                  text("社区里的讨论", "https://www.superlinear.academy/c/x/y"),
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+
+  it("opens with the first real paragraphs, without bare links, greetings or e-mail addresses", () => {
+    const excerpt = excerptOf(body);
+    expect(excerpt.startsWith("我做了一个帮孩子复盘国际象棋的工具。")).toBe(
+      true
+    );
+    expect(excerpt).not.toContain("大家好");
+    expect(excerpt).not.toContain("just-a-link");
+    expect(excerpt).not.toContain("@");
+    expect(
+      [
+        ...excerptOf({
+          type: "doc",
+          content: [{ type: "paragraph", content: [text("长".repeat(600))] }],
+        }),
+      ].length
+    ).toBeLessThanOrEqual(231);
+  });
+
+  it("keeps the links that leave the community, first mention first", () => {
+    expect(linksOf(body)).toEqual([
+      "https://example.com/just-a-link",
+      "https://github.com/someone/chess",
+      "https://chess.example.dev/",
+    ]);
+    expect(
+      linksOf({
+        type: "doc",
+        content: [
+          { type: "paragraph", content: [text("x", "javascript:alert(1)")] },
+        ],
+      })
+    ).toEqual([]);
+  });
+});
+
+describe("topic pages", () => {
+  const on = (title: string, links: string[] = [], topics: string[] = []) =>
+    hubsOf({ title, links, topics });
+
+  it("reads the subject from the title", () => {
+    expect(on("学英语总坚持不下来，所以我做了一个刷视频学英语的App")).toContain(
+      "english"
+    );
+    expect(on("为了帮孩子学习国际象棋，我做了个解释失误的App")).toEqual(
+      expect.arrayContaining(["kids", "learning"])
+    );
+    expect(on("用Muse 投113份简历收到11个面试")).toContain("jobs");
+  });
+
+  it("does not take every 英文版 or JRPG for a language tool or a game", () => {
+    expect(
+      on("Superlinear Press出版吕白畅销书《从零开始做内容》英文版")
+    ).not.toContain("english");
+    expect(on("我给自己做了一个 JRPG 风格的生活计划工具")).not.toContain(
+      "games"
+    );
+  });
+
+  it("reads the form from where a project links, and the stage from the member's own topics", () => {
+    expect(on("上线了", ["https://apps.apple.com/us/app/x/id1"])).toContain(
+      "apps"
+    );
+    expect(
+      on("上线了", ["https://chromewebstore.google.com/detail/x"])
+    ).toContain("extensions");
+    expect(on("上线了", [], ["开源项目", "已有付费"])).toEqual([
+      "open-source",
+      "paid",
+    ]);
+    expect(linkLabel("https://github.com/a/b")).toBe("GitHub");
+    expect(linkLabel("https://www.example.dev/x")).toBe("example.dev");
+  });
+});
+
+describe("the pages search engines read", () => {
+  const page = (id: number, extra: Partial<WallPage> = {}): WallPage => ({
+    id,
+    s: `project-${id}`,
+    n: `项目<${id}> & "名字"`,
+    a: "作者",
+    d: `2026-11-${String(10 + id).padStart(2, "0")}`,
+    c: id,
+    t: [],
+    p: id % 2 ? `${id}-abc` : "",
+    ar: 1.6,
+    col: "#112233",
+    x: "这是帖子的开头。第二句。",
+    k: ["https://github.com/a/b"],
+    h: ["english"],
+    ...extra,
+  });
+  const file: WallPagesFile = {
+    v: 1,
+    generatedAt: "2026-11-30T00:00:00.000Z",
+    asOf: "2026-11-30",
+    pages: [page(3), page(2), page(1, { h: [] })],
+  };
+
+  it("give a project its own address, its maker, its opening lines and the way to the post", () => {
+    const html = renderProjectPage(file, file.pages[0]);
+    expect(html).toContain(
+      '<link rel="canonical" href="https://www.lizheng.ai/wall/p/project-3">'
+    );
+    expect(html).toContain("项目&lt;3&gt; &amp; &quot;名字&quot;");
+    expect(html).not.toContain("项目<3>");
+    expect(html).toContain("作者在帖子开头写的");
+    expect(html).toContain(
+      'href="https://www.superlinear.academy/c/share-your-projects/project-3"'
+    );
+    expect(html).toContain('rel="ugc nofollow noopener"');
+    expect(html).toContain('"@type":"CreativeWork"');
+    expect(html).toContain("同类项目：英语与语言学习");
+  });
+
+  it("list a topic's projects and say how many there are", () => {
+    const html = renderHubPage(file, hubByKey("english")!);
+    expect(html).toContain("英语与语言学习：成员用AI做的2个项目");
+    expect(html).toContain('href="/wall/p/project-3"');
+    expect(html).not.toContain('href="/wall/p/project-1"');
+    expect(renderYearPage(file, "2026")).toContain('href="/wall/p/project-1"');
+  });
+
+  it("name every address in the sitemap", () => {
+    const xml = renderSitemap(file);
+    for (const path of [
+      "/wall/t/english",
+      "/wall/2026",
+      "/wall/p/project-1",
+      "/wall/p/project-3",
+    ])
+      expect(xml).toContain(`<loc>https://www.lizheng.ai${path}</loc>`);
+    expect(WALL_SLUG.test("mts-iot_hackathon")).toBe(true);
+    expect(WALL_SLUG.test("../etc")).toBe(false);
   });
 });

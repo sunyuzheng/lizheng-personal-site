@@ -116,7 +116,7 @@ async function start() {
     const tile = (event.target as HTMLElement).closest<HTMLAnchorElement>(
       "a.tile"
     );
-    // A plain click opens the project here; with a modifier key the link opens the post as usual.
+    // A plain click opens the project here; with a modifier key the link opens the project's page.
     if (
       !tile ||
       event.metaKey ||

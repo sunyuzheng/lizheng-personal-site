@@ -25,9 +25,13 @@ import {
   isWallFile,
   WALL_BLOB_DIR,
   WALL_JSON_PATH,
+  WALL_PAGES_PATH,
   type WallFile,
   type WallItem,
+  type WallPage,
+  type WallPagesFile,
 } from "../shared/project-wall";
+import { hubsOf } from "../shared/wall-hubs";
 import {
   publishFile,
   publishJson,
@@ -279,6 +283,44 @@ async function main() {
   console.log(
     `Wall: ${items.length} of ${posts.length} posts have a picture to show (${kept} as before, ${looked} looked at, ${Object.keys(skipped).length} without a usable picture${unfetched ? `, ${unfetched} to look at again because a picture could not be fetched` : ""}) · ${file.hero.length} in the opening · wall.json ${(Buffer.byteLength(json) / 1024).toFixed(0)} KB (${(compressed / 1024).toFixed(0)} KB compressed)`
   );
+  // The file behind the project pages and topic pages: every post, pictured or not.
+  const pictured = new Map(items.map(item => [item.id, item]));
+  const pages: WallPage[] = posts
+    .filter(post => !hidden.has(post.id))
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : b.id - a.id))
+    .map(post => {
+      const item = pictured.get(post.id);
+      return {
+        id: post.id,
+        s: post.slug,
+        n: post.title,
+        a: post.author,
+        d: post.at.slice(0, 10),
+        c: post.comments,
+        t: post.topics,
+        p: item?.p ?? "",
+        ar: item?.ar ?? 0,
+        col: item?.col ?? "",
+        x: post.excerpt ?? "",
+        k: post.links ?? [],
+        h: hubsOf({
+          title: post.title,
+          topics: post.topics,
+          links: post.links ?? [],
+        }),
+      };
+    });
+  const pagesFile: WallPagesFile = {
+    v: 1,
+    generatedAt: file.generatedAt,
+    asOf: file.asOf,
+    pages,
+  };
+  const pagesJson = JSON.stringify(pagesFile);
+  fs.writeFileSync(path.join(outDir, "pages.json"), pagesJson);
+  console.log(
+    `Pages: ${pages.length} projects, ${pages.filter(page => page.h.length).length} on a topic page, ${pages.filter(page => page.x).length} with an opening · pages.json ${(Buffer.byteLength(pagesJson) / 1024).toFixed(0)} KB (${(zlib.brotliCompressSync(Buffer.from(pagesJson)).length / 1024).toFixed(0)} KB compressed)`
+  );
   if (unread.size)
     console.log(
       `Pictures that could not be used: ${[...unread].map(([reason, count]) => `${reason} × ${count}`).join(", ")}`
@@ -305,6 +347,12 @@ async function main() {
   });
   if (fresh.length)
     console.log(`Uploaded ${fresh.length} new pictures (two sizes each)`);
+  await publishJson<WallPagesFile>(
+    WALL_PAGES_PATH,
+    pagesJson,
+    blobToken,
+    published => published.generatedAt === pagesFile.generatedAt
+  );
   await publishJson<WallFile>(
     WALL_JSON_PATH,
     json,

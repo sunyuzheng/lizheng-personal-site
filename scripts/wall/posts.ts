@@ -5,7 +5,9 @@
  * list is kept between runs: Circle returns posts newest first, which means
  * one request a day brings in the new ones, and the whole space (about ten
  * requests) is read again once a week to pick up edits, deletions and comment
- * counts. Only what the wall shows is kept: no e-mail addresses, no post text.
+ * counts. Only what the wall and its pages show is kept: the title, the
+ * author's display name, the opening of the post and the links in it; no
+ * e-mail addresses, and not the rest of the text.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -49,9 +51,17 @@ export interface WallPost {
   topics: string[];
   /** The cover, then the pictures in the post, in order. */
   pictures: Picture[];
+  /** How the post opens, in the member's words: a sentence or three for the project's page. */
+  excerpt: string;
+  /** Where the post points outside the community (the product, the code), in order. */
+  links: string[];
 }
 
+/** Raised when what is kept of a post changes, so an older cache is read again in full. */
+const CACHE_VERSION = 2;
+
 interface PostsCache {
+  version?: number;
   fetchedAt: number;
   fullAt: number;
   posts: WallPost[];
@@ -61,6 +71,13 @@ interface RawAttachment {
   content_type?: string | null;
   url?: string | null;
   metadata?: { width?: number } | null;
+}
+
+interface RawNode {
+  type?: string;
+  text?: string;
+  marks?: { type?: string; attrs?: { href?: string } }[] | null;
+  content?: RawNode[] | null;
 }
 
 interface RawPost {
@@ -75,7 +92,10 @@ interface RawPost {
   comments_count?: number;
   topics?: number[] | null;
   cover_image_url?: string | null;
-  tiptap_body?: { inline_attachments?: RawAttachment[] | null } | null;
+  tiptap_body?: {
+    body?: RawNode | null;
+    inline_attachments?: RawAttachment[] | null;
+  } | null;
 }
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -108,6 +128,90 @@ export function cleanTitle(value?: string | null) {
     .replace(/^#+\s*/, "");
 }
 
+const EXCERPT = 230;
+const MAX_LINKS = 6;
+/** Addresses inside the community, and files, are not where a project lives. */
+const INTERNAL = /(^|\.)(superlinear\.academy|circle\.so)$/;
+
+/** The text of each block of the post (a paragraph, a heading, a list item), in order. */
+function blocks(node: RawNode | null | undefined, out: string[] = []) {
+  if (!node) return out;
+  const inline = (n: RawNode): string =>
+    n.type === "text" ? (n.text ?? "") : (n.content ?? []).map(inline).join("");
+  const children = node.content ?? [];
+  if (children.some(child => child.type === "text")) {
+    const text = inline(node).replace(/\s+/g, " ").trim();
+    if (text) out.push(text);
+  } else for (const child of children) blocks(child, out);
+  return out;
+}
+
+/**
+ * The opening of a post: its first paragraphs, up to a few sentences. Lines that are only a
+ * link or a greeting-length fragment are skipped, and the cut falls at the end of a sentence
+ * where there is one.
+ */
+export function excerptOf(body: RawNode | null | undefined) {
+  let text = "";
+  for (const block of blocks(body)) {
+    if (/^https?:\/\/\S+$/.test(block)) continue;
+    if (!text && [...block].length < 8) continue;
+    text += (text ? " " : "") + block;
+    if ([...text].length >= EXCERPT) break;
+  }
+  text = text
+    .normalize("NFC")
+    .replace(/[\p{Cc}\p{Cf}]/gu, "")
+    .replace(/\S+@\S+\.\S+/g, "")
+    .trim();
+  const chars = [...text];
+  if (chars.length <= EXCERPT) return text;
+  const head = chars.slice(0, EXCERPT).join("");
+  const stop = Math.max(
+    head.lastIndexOf("。"),
+    head.lastIndexOf("！"),
+    head.lastIndexOf("？"),
+    head.lastIndexOf(". "),
+    head.lastIndexOf("! "),
+    head.lastIndexOf("? ")
+  );
+  return stop > EXCERPT * 0.45
+    ? head.slice(0, stop + 1).trim()
+    : `${head.trim()}…`;
+}
+
+/** The addresses a post links to outside the community, first mention first. */
+export function linksOf(body: RawNode | null | undefined) {
+  const found: string[] = [];
+  const add = (value?: string) => {
+    if (!value || found.length >= MAX_LINKS) return;
+    let url: URL;
+    try {
+      url = new URL(value.trim());
+    } catch {
+      return;
+    }
+    if (url.protocol !== "https:" && url.protocol !== "http:") return;
+    if (INTERNAL.test(url.hostname) || url.username || url.password) return;
+    url.hash = "";
+    const clean = url.toString();
+    if (clean.length <= 300 && !found.includes(clean)) found.push(clean);
+  };
+  const walk = (node: RawNode | null | undefined) => {
+    if (!node) return;
+    for (const mark of node.marks ?? [])
+      if (mark.type === "link") add(mark.attrs?.href);
+    if (node.type === "text")
+      for (const match of (node.text ?? "").matchAll(
+        /https?:\/\/[^\s<>"'）)，。]+/g
+      ))
+        add(match[0]);
+    for (const child of node.content ?? []) walk(child);
+  };
+  walk(body);
+  return found;
+}
+
 export function toWallPost(raw: RawPost): WallPost | null {
   const title = cleanTitle(raw.name);
   const at = raw.published_at || raw.created_at;
@@ -132,6 +236,8 @@ export function toWallPost(raw: RawPost): WallPost | null {
     comments: raw.comments_count ?? 0,
     topics: (raw.topics ?? []).map(id => TOPICS[id]).filter(Boolean),
     pictures,
+    excerpt: excerptOf(raw.tiptap_body?.body),
+    links: linksOf(raw.tiptap_body?.body),
   };
 }
 
@@ -163,9 +269,12 @@ export async function loadPosts(options: {
   full?: boolean;
 }): Promise<WallPost[]> {
   const file = path.join(options.cacheDir, "posts.json");
-  const cached: PostsCache | null = fs.existsSync(file)
+  const stored: PostsCache | null = fs.existsSync(file)
     ? (JSON.parse(fs.readFileSync(file, "utf8")) as PostsCache)
     : null;
+  // A cache from before the posts carried what they carry now is no use without the token.
+  const current = stored?.version === CACHE_VERSION;
+  const cached = stored && (current || !options.token) ? stored : null;
   const save = (cache: PostsCache) => {
     fs.mkdirSync(options.cacheDir, { recursive: true });
     fs.writeFileSync(file, JSON.stringify(cache));
@@ -185,6 +294,7 @@ export async function loadPosts(options: {
 
   if (
     cached &&
+    current &&
     !options.full &&
     Date.now() - cached.fullAt < FULL_READ_DAYS * DAY
   ) {
@@ -206,7 +316,12 @@ export async function loadPosts(options: {
       console.log(
         `Posts: ${posts.length} (${added.length} new since ${day(cached.fetchedAt)}; full read ${day(cached.fullAt)}; 1 Admin API request)`
       );
-      save({ fetchedAt: Date.now(), fullAt: cached.fullAt, posts });
+      save({
+        version: CACHE_VERSION,
+        fetchedAt: Date.now(),
+        fullAt: cached.fullAt,
+        posts,
+      });
       return posts;
     }
     console.log(
@@ -231,6 +346,11 @@ export async function loadPosts(options: {
   console.log(
     `Posts: ${posts.length} read in full (${requests} Admin API requests)`
   );
-  save({ fetchedAt: Date.now(), fullAt: Date.now(), posts });
+  save({
+    version: CACHE_VERSION,
+    fetchedAt: Date.now(),
+    fullAt: Date.now(),
+    posts,
+  });
   return posts;
 }

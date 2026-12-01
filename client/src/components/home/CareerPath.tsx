@@ -12,21 +12,21 @@ export interface CareerStep {
 
 /**
  * The career timeline band. The last step is highlighted as the present.
- * About passes its own, more detailed steps. On the homepage the band is the
- * first of three answers under the hero (what he has done, who has had him in,
- * who vouches for him): `asked` sets its question as a heading in the same
- * left column as the two that follow, with the answer beside it.
+ * About passes its own, more detailed steps. On the homepage the band opens a
+ * story told in three sentences under the hero (where he has worked, who now
+ * asks him in, what peers say): `told` sets its own line as the first of them,
+ * in the face and size of the two that follow, with the path as its evidence.
  */
 export default function CareerPath({
   lang,
   steps = HOME_COPY[lang].career.steps,
   id,
-  asked = false,
+  told = false,
 }: {
   lang: Lang;
   steps?: readonly CareerStep[];
   id?: string;
-  asked?: boolean;
+  told?: boolean;
 }) {
   const t = HOME_COPY[lang].career;
   const path = (
@@ -49,15 +49,14 @@ export default function CareerPath({
       ))}
     </ol>
   );
-  if (asked)
+  if (told)
     return (
-      <section className="lz-career asked" aria-label={t.label} id={id}>
+      <section className="lz-career told" aria-label={t.label} id={id}>
         <div className="wrap">
-          <h2>{t.question}</h2>
-          <div className="lz-career-answer">
-            <p>{t.line}</p>
-            {path}
-          </div>
+          <h2 className="beat-line">
+            <Phrases text={t.story} />
+          </h2>
+          {path}
         </div>
       </section>
     );

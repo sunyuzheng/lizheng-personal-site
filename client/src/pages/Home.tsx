@@ -88,7 +88,7 @@ export default function Home() {
         {/* The first screen: the hero takes whatever height the career band leaves of the window. */}
         <div className="first-screen">
           <Hero lang={lang} />
-          <CareerPath lang={lang} asked />
+          <CareerPath lang={lang} told />
         </div>
         <Proof lang={lang} />
         <City lang={lang} />

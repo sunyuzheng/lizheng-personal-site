@@ -367,10 +367,11 @@ const zh = {
   career: {
     label: "履历",
     title: "履历",
-    // On the homepage the band is the first of three answers to "how good is he, and can he be
-    // trusted": what I have done, who has had me in to speak, who has said what about me. Each
-    // is headed by its question (Yuzheng, 2026-12-01).
-    question: "我做过什么",
+    // On the homepage the three parts under the hero tell one story in three sentences, each
+    // followed by the names that bear it out: where he has worked, who now asks him in, what
+    // peers say (Yuzheng, 2026-12-01: the question headings that stood here for a day answered
+    // a function and set no narrative). This is the first sentence, the band's own line.
+    story: "从研究、大厂到创业，一路离真实的用户和结果越来越近。",
     line: "从研究、大厂到创业，一路离真实的用户和结果越来越近",
     steps: [
       { org: "康奈尔大学", latin: false, role: ["经济学博士"] },
@@ -394,23 +395,28 @@ const zh = {
     label: "受邀机构与同行评价",
     // One row on a laptop: the names a reader knows at a glance, then 等. Binance, Safeway, Monzo,
     // FlowGPT, 华盛顿大学 and 美国统计协会 were also listed until 2026-10-12; 等 stands for them.
-    // The two questions a reader brings to this part of the page, as its two headings (Yuzheng,
-    // 2026-12-01: a reader should know what a piece of evidence is there to answer before reading
-    // it). Until then the labels named kinds of thing: 受邀分享与培训, 来自同行的评价.
-    orgsLabel: "谁请我去讲过",
-    peersLabel: "谁评价过我",
-    orgs: [
-      ["Amazon"],
-      ["Netflix"],
-      ["LinkedIn"],
-      ["Walmart"],
-      ["Pinterest"],
-      ["DoorDash"],
-      ["腾讯", "zh"],
-      ["美团", "zh"],
-      ["小红书", "zh"],
-      ["哥伦比亚大学", "zh"],
-    ] as Array<[string, "zh"?]>,
+    // The second and third sentences of the story the career band begins (see career.story).
+    // The direction turns: he went to work in such places, and now such places ask him in.
+    // (Until 2026-12-01 the labels named kinds of thing: 受邀分享与培训, 来自同行的评价.)
+    invited: "现在，是这些地方请我去讲。",
+    peers: "同行这样评价。",
+    // Two rows, set large: the names are what this part shows.
+    orgRows: [
+      [
+        ["Amazon"],
+        ["Netflix"],
+        ["LinkedIn"],
+        ["Walmart"],
+        ["Pinterest"],
+        ["DoorDash"],
+      ],
+      [
+        ["腾讯", "zh"],
+        ["美团", "zh"],
+        ["小红书", "zh"],
+        ["哥伦比亚大学", "zh"],
+      ],
+    ] as Array<Array<[string, "zh"?]>>,
     orgsMore: "等",
     // Where the talks and trainings can be looked at, in the label column as 读完整评价 is below.
     orgsLink: "看演讲资料",
@@ -905,7 +911,7 @@ const en: HomeCopy = {
   career: {
     label: "Career",
     title: "Path",
-    question: "What I’ve done",
+    story: "From research to big tech to building my own, each move closer to real users and results.",
     line: "From research to big tech to building my own, each move closer to real users and results",
     steps: [
       { org: "Cornell University", latin: true, role: ["PhD, Economics"] },
@@ -928,19 +934,20 @@ const en: HomeCopy = {
   },
   proof: {
     label: "Organizations and peers",
-    orgsLabel: "Who has had me in to speak",
-    peersLabel: "What peers say",
+    invited: "Now these are the places that ask me in to speak.",
+    peers: "And this is what peers say.",
     // As in Chinese, one row on a laptop; English names run longer, so Meituan and Xiaohongshu
     // wait too.
-    orgs: [
-      ["Amazon"],
-      ["Netflix"],
-      ["LinkedIn"],
-      ["Walmart"],
-      ["Pinterest"],
-      ["DoorDash"],
-      ["Tencent"],
-      ["Columbia University"],
+    orgRows: [
+      [
+        ["Amazon"],
+        ["Netflix"],
+        ["LinkedIn"],
+        ["Walmart"],
+        ["Pinterest"],
+        ["DoorDash"],
+      ],
+      [["Tencent"], ["Columbia University"]],
     ],
     orgsMore: "and more",
     orgsLink: "See the slides",

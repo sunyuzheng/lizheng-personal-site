@@ -48,7 +48,16 @@ export function Quotation({
       {parts.map((part, index) => (
         <span key={index} className="phrase">
           {index === 0 && <span className="mark">“</span>}
-          {part}
+          {index === parts.length - 1 && /[。，]$/.test(part) ? (
+            <>
+              {part.slice(0, -1)}
+              {/* Safari sets a full stop a whole character wide, which leaves a gap before the
+                  closing mark; the stylesheet closes it there. */}
+              <span className="stop">{part.slice(-1)}</span>
+            </>
+          ) : (
+            part
+          )}
           {index === parts.length - 1 && "”"}
         </span>
       ))}
@@ -57,59 +66,54 @@ export function Quotation({
 }
 
 /**
- * Third-party authority: people with standing vouching for specific work.
- * The homepage sets each one's words in full, large enough to be read as a
- * statement and not skimmed as a caption (until 2026-11-09 it showed the
- * shortest cut of each, ending in an ellipsis), signed with what the words
- * were said about (his teaching, the community, a book), as About does. The
- * question they answer is the row's heading, as it is for the organizations.
+ * Third-party authority: people with standing vouching for specific work. Each is signed
+ * first, face, name and role, because who is speaking is what a reader weighs; then their
+ * words in full, set as a statement (until 2026-11-09 the homepage showed the shortest cut of
+ * each; until 2026-12-01 the signature came after the words, small). Beside the name, what the
+ * words were said about (his teaching, the community, a book), as About does. The name opens
+ * that person's conversations with him.
  */
-export default function Peers({ lang, label }: { lang: Lang; label: string }) {
+export default function Peers({ lang }: { lang: Lang }) {
   const copy = COPY[lang];
   return (
-    <div className="proof-row peers">
-      <div className="lab">
-        <h2>{label}</h2>
-      </div>
-      <ul className="peer-list">
-        {endorsements.map(item => {
-          const text = item[lang];
-          return (
-            <li key={item.id}>
-              <figure>
-                <blockquote>
-                  <Quotation
-                    text={text.quote}
-                    soft={"soft" in text ? text.soft : undefined}
-                  />
-                </blockquote>
-                <figcaption>
-                  <img
-                    src={item.avatar}
-                    alt=""
-                    width={44}
-                    height={44}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span>
-                    <span className="who">
-                      <Link
-                        href={withLanguage(`/guests/${GUEST_PAGE[item.id]}`, lang)}
-                        aria-label={copy.talk(text.name)}
-                      >
-                        <b>{text.name}</b>
-                      </Link>
-                      <i>{text.subject}</i>
-                    </span>
-                    <small>{text.shortRole}</small>
+    <ul className="peer-list">
+      {endorsements.map(item => {
+        const text = item[lang];
+        return (
+          <li key={item.id}>
+            <figure>
+              <figcaption>
+                <img
+                  src={item.avatar}
+                  alt=""
+                  width={52}
+                  height={52}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span>
+                  <span className="who">
+                    <Link
+                      href={withLanguage(`/guests/${GUEST_PAGE[item.id]}`, lang)}
+                      aria-label={copy.talk(text.name)}
+                    >
+                      <b>{text.name}</b>
+                    </Link>
+                    <i>{text.subject}</i>
                   </span>
-                </figcaption>
-              </figure>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+                  <small>{text.shortRole}</small>
+                </span>
+              </figcaption>
+              <blockquote>
+                <Quotation
+                  text={text.quote}
+                  soft={"soft" in text ? text.soft : undefined}
+                />
+              </blockquote>
+            </figure>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -202,6 +202,9 @@ function guestsFor(lang: Lang, keys: GuestKey[]): Guest[] {
 export interface Scene {
   image: string;
   alt: string;
+  /** Whose room it is, set like the names above the pictures, so each picture answers one of them. */
+  where: string;
+  /** What he was doing there. */
   caption: string;
   /** Where the room can be seen: a page on this site ("/…"), a video or a replay. */
   href: string;
@@ -229,10 +232,13 @@ const SCENE_LINKS = [
   "https://www.superlinear.academy/c/public/sections/900177/lessons/3409683",
 ];
 
-function scenes(copy: Array<[alt: string, caption: string]>): Scene[] {
-  return copy.map(([alt, caption], index) => ({
+function scenes(
+  copy: Array<[alt: string, where: string, caption: string]>
+): Scene[] {
+  return copy.map(([alt, where, caption], index) => ({
     image: SCENE_IMAGES[index],
     alt,
+    where,
     caption,
     href: SCENE_LINKS[index],
   }));
@@ -361,6 +367,10 @@ const zh = {
   career: {
     label: "履历",
     title: "履历",
+    // On the homepage the band is the first of three answers to "how good is he, and can he be
+    // trusted": what I have done, who has had me in to speak, who has said what about me. Each
+    // is headed by its question (Yuzheng, 2026-12-01).
+    question: "我做过什么",
     line: "从研究、大厂到创业，一路离真实的用户和结果越来越近",
     steps: [
       { org: "康奈尔大学", latin: false, role: ["经济学博士"] },
@@ -384,7 +394,11 @@ const zh = {
     label: "受邀机构与同行评价",
     // One row on a laptop: the names a reader knows at a glance, then 等. Binance, Safeway, Monzo,
     // FlowGPT, 华盛顿大学 and 美国统计协会 were also listed until 2026-10-12; 等 stands for them.
-    orgsLabel: "受邀分享与培训",
+    // The two questions a reader brings to this part of the page, as its two headings (Yuzheng,
+    // 2026-12-01: a reader should know what a piece of evidence is there to answer before reading
+    // it). Until then the labels named kinds of thing: 受邀分享与培训, 来自同行的评价.
+    orgsLabel: "谁请我去讲过",
+    peersLabel: "谁评价过我",
     orgs: [
       ["Amazon"],
       ["Netflix"],
@@ -416,19 +430,23 @@ const zh = {
   scenes: scenes([
     [
       "DoorDash数据分析团队线下AI培训现场",
-      "DoorDash Analytics团队线下AI培训 · 西雅图",
+      "DoorDash",
+      "Analytics团队线下AI培训 · 西雅图",
     ],
     [
       "主持Statsig实验与因果推断辩论",
-      "主持Statsig「实验vs因果推断」辩论：Amazon、Meta、Causara",
+      "Statsig",
+      "主持「实验vs因果推断」辩论：Amazon、Meta、Causara",
     ],
     [
       "在Significance Summit的舞台上与Mike Develin对谈",
-      "Significance Summit × Acquired现场",
+      "Significance Summit × Acquired",
+      "现场",
     ],
     [
       "Pinterest数据科学团队分享",
-      "Pinterest数据科学团队分享：Augmenting Data Science in the AI Era",
+      "Pinterest",
+      "数据科学团队分享：Augmenting Data Science in the AI Era",
     ],
   ]),
   // The books chapter (the stable id stays "works"). The show is the conversations chapter and
@@ -887,6 +905,7 @@ const en: HomeCopy = {
   career: {
     label: "Career",
     title: "Path",
+    question: "What I’ve done",
     line: "From research to big tech to building my own, each move closer to real users and results",
     steps: [
       { org: "Cornell University", latin: true, role: ["PhD, Economics"] },
@@ -909,7 +928,8 @@ const en: HomeCopy = {
   },
   proof: {
     label: "Organizations and peers",
-    orgsLabel: "Invited to speak and train at",
+    orgsLabel: "Who has had me in to speak",
+    peersLabel: "What peers say",
     // As in Chinese, one row on a laptop; English names run longer, so Meituan and Xiaohongshu
     // wait too.
     orgs: [
@@ -936,19 +956,23 @@ const en: HomeCopy = {
   scenes: scenes([
     [
       "AI training session for DoorDash Analytics",
-      "AI training for the DoorDash Analytics team · Seattle",
+      "DoorDash",
+      "AI training for the Analytics team · Seattle",
     ],
     [
       "Moderating the Statsig debate on experimentation and causal inference",
-      "Moderating Statsig’s Experimentation vs. Causal Inference debate: Amazon, Meta, Causara",
+      "Statsig",
+      "Moderating the Experimentation vs. Causal Inference debate: Amazon, Meta, Causara",
     ],
     [
       "On stage with Mike Develin at Significance Summit",
-      "On stage at Significance Summit × Acquired",
+      "Significance Summit × Acquired",
+      "On stage",
     ],
     [
       "Talk for Pinterest Data Science",
-      "Pinterest Data Science: Augmenting Data Science in the AI Era",
+      "Pinterest",
+      "Data Science team: Augmenting Data Science in the AI Era",
     ],
   ]),
   works: {

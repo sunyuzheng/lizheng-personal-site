@@ -604,6 +604,61 @@
   color: var(--lz-on-forest-3);
 }
 
+/* On the homepage the band is the first of three answers under the hero, each headed by the
+   question it answers: the question in the left column, the answer beside it, on the same two
+   edges as the rows on paper below (.proof-row). Read down the left edge, the three headings say
+   what this part of the page is for. */
+.lz-career.asked {
+  padding-block: 34px 36px;
+}
+
+.lz-career.asked .wrap {
+  display: grid;
+  grid-template-columns: 8.75rem minmax(0, 1fr);
+  column-gap: 36px;
+  align-items: start;
+}
+
+.lz-career.asked h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--lz-on-forest);
+}
+
+.lz-home.l-en .lz-career.asked h2 {
+  font-family: var(--num);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+/* One line saying what the path adds up to, on the heading's first line. (The selector outweighs
+   the page's reset of every paragraph's margin.) */
+.lz-home .lz-career.asked .lz-career-answer p {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 30.8px;
+  color: var(--lz-on-forest-3);
+}
+
+/* Where six steps beside a heading would break a name across two lines (a small laptop, a tablet),
+   the question goes above its answer, as on a phone; the rows below do the same at the same width. */
+@media (max-width: 980px) {
+  .lz-career.asked .wrap {
+    display: block;
+  }
+
+  .lz-home .lz-career.asked .lz-career-answer p {
+    margin: 8px 0 24px;
+    line-height: 1.6;
+  }
+}
+
 .lz-cpath {
   position: relative;
   display: grid;
@@ -692,18 +747,20 @@
 /* ---------- Proof ---------- */
 
 .lz-home .proof {
-  padding-top: 26px;
+  padding-block: 22px clamp(20px, 2.6vw, 40px);
   background: var(--lz-paper);
 }
 
-/* Who invited him and what peers say: rows between hairlines, each with a label column on the left,
-   so every list starts at the same edge. The first row sits straight under the career band, so it
-   needs no line of its own. */
+/* Two questions a reader brings here, down the left edge as headings, each answered beside it:
+   who has had him in (the names, the rooms, the conference he co-organizes) and what peers say.
+   Read down the left edge alone, they say what this part of the page is for; a reader then only
+   has to check each answer. The first row sits straight under the career band, so it needs no
+   line of its own. */
 .lz-home .proof-row {
   display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
-  column-gap: 32px;
-  padding-block: 26px;
+  grid-template-columns: 8.75rem minmax(0, 1fr);
+  column-gap: 36px;
+  padding-block: 36px;
   border-top: 1px solid var(--lz-line);
 }
 
@@ -715,18 +772,32 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--lz-muted);
+  gap: 12px;
 }
 
-.lz-home .orgs {
-  align-items: baseline;
+.lz-home .proof-row > .lab h2 {
+  font-size: 22px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--lz-ink);
+}
+
+.lz-home.l-en .proof-row > .lab h2 {
+  font-family: var(--num);
+  font-size: 21px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+/* The answer to the first question, top to bottom: the names, the rooms, the conference. */
+.lz-home .proof-body {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
 }
 
 /* Spread across the row where it fits (a laptop); from the left, smaller, where it may not. */
-.lz-home .orgs p {
+.lz-home p.orgs {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -756,7 +827,7 @@
 }
 
 @media (max-width: 1240px) {
-  .lz-home .orgs p {
+  .lz-home p.orgs {
     justify-content: flex-start;
     gap: 6px 20px;
   }
@@ -771,11 +842,20 @@
   }
 }
 
-/* The conference he co-organizes: its name set like the organizations above (.o), one quiet line
-   saying what it is, and the way to its site at the end of the row. */
+/* The conference he co-organizes, under the rooms: what he is to it, its name set like the
+   organizations above (.o), one quiet line saying what it is, and the way to its site at the end. */
 .lz-home .cohost {
-  grid-template-columns: 8rem minmax(0, 1fr) auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: baseline;
+  column-gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--lz-line);
+}
+
+.lz-home .cohost .role {
+  font-size: 14px;
+  color: var(--lz-muted);
 }
 
 .lz-home .cohost p {
@@ -797,13 +877,14 @@
 /* Peer endorsements: each one's words in full, set as a statement in the title face, two to a row,
    signed with a face, a name and a role. */
 .lz-home .peers {
-  padding-block: 34px 44px;
+  padding-block: 40px 44px;
 }
 
 .lz-home .peer-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px 56px;
+  /* Each column keeps the width its lines were set for before the headings took their column. */
+  gap: 40px 40px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -910,26 +991,36 @@
   font-style: normal;
 }
 
-@media (max-width: 860px) {
-  /* The label goes above the row. */
+/* The question goes above its answer, from the width at which the career band does the same. */
+@media (max-width: 980px) {
   .lz-home .proof-row {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 14px;
-    padding-block: 22px;
+    row-gap: 18px;
   }
 
-  .lz-home .proof-row.orgs > .lab {
+  .lz-home .proof-row.invited > .lab {
     flex-direction: row;
     justify-content: space-between;
     align-items: baseline;
   }
+}
 
-  /* The label and the link share the first line. */
-  .lz-home .proof-row.cohost {
-    grid-template-columns: minmax(0, 1fr) auto;
+@media (max-width: 860px) {
+  .lz-home .proof-row {
+    padding-block: 30px;
   }
 
-  .lz-home .cohost > .lab {
+  .lz-home .proof-body {
+    gap: 24px;
+  }
+
+  /* What he is to the conference and the way to its site share the first line. */
+  .lz-home .cohost {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+
+  .lz-home .cohost > .role {
     grid-area: 1 / 1;
   }
 
@@ -949,12 +1040,12 @@
     content: none;
   }
 
-  .lz-home .orgs p {
+  .lz-home p.orgs {
     gap: 6px 20px;
   }
 
   .lz-home .peers {
-    padding-block: 24px 36px;
+    padding-block: 30px 36px;
   }
 }
 
@@ -971,12 +1062,9 @@
 
 /* ---------- Scenes ---------- */
 
-/* The rooms: the fullest one large, the other three in a list beside it, each a small picture with
-   its caption. Nothing moves. */
-.lz-home .scenes {
-  padding-block: 12px clamp(56px, 5.6vw, 84px);
-  background: var(--lz-paper);
-}
+/* The rooms, under the names of those who have had him in: the fullest one large, the other three
+   in a list beside it, each a small picture with whose room it is and what he did there. Nothing
+   moves. */
 
 .lz-home .scenes-grid {
   display: grid;
@@ -1027,6 +1115,18 @@
 .lz-home .scene:hover :is(figcaption, span),
 .lz-home .scene:focus-visible :is(figcaption, span) {
   color: var(--lz-ink);
+}
+
+/* Whose room it is, in the ink of the names above the pictures. */
+.lz-home .scene :is(figcaption, span) b {
+  margin-right: 0.7em;
+  font-weight: 600;
+  color: var(--lz-ink);
+}
+
+.lz-home .scene-list .scene span b {
+  display: block;
+  margin: 0 0 2px;
 }
 
 .lz-home .scene :is(figcaption, span)::after {

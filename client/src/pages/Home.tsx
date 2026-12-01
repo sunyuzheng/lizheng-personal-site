@@ -6,7 +6,6 @@ import Hero from "@/components/home/Hero";
 import Invite from "@/components/home/Invite";
 import Join from "@/components/home/Join";
 import Proof from "@/components/home/Proof";
-import Scenes from "@/components/home/Scenes";
 import Talks from "@/components/home/Talks";
 import Wall from "@/components/home/Wall";
 import Works from "@/components/home/Works";
@@ -89,10 +88,9 @@ export default function Home() {
         {/* The first screen: the hero takes whatever height the career band leaves of the window. */}
         <div className="first-screen">
           <Hero lang={lang} />
-          <CareerPath lang={lang} />
+          <CareerPath lang={lang} asked />
         </div>
         <Proof lang={lang} />
-        <Scenes lang={lang} />
         <City lang={lang} />
         <Wall lang={lang} />
         <Ask lang={lang} />

@@ -4,8 +4,8 @@ import { withLanguage } from "@/lib/language-url";
 import { Link } from "wouter";
 
 const COPY = {
-  zh: { label: "来自同行的评价", talk: (name: string) => `${name}的对话页` },
-  en: { label: "What peers say", talk: (name: string) => `${name}'s conversations` },
+  zh: { talk: (name: string) => `${name}的对话页` },
+  en: { talk: (name: string) => `${name}'s conversations` },
 } as const;
 
 // Each of the four has also sat down with him for a long conversation; their name opens that page,
@@ -62,14 +62,14 @@ export function Quotation({
  * statement and not skimmed as a caption (until 2026-11-09 it showed the
  * shortest cut of each, ending in an ellipsis), signed with what the words
  * were said about (his teaching, the community, a book), as About does. The
- * label sits in the row's label column, as the organizations' label does.
+ * question they answer is the row's heading, as it is for the organizations.
  */
-export default function Peers({ lang }: { lang: Lang }) {
+export default function Peers({ lang, label }: { lang: Lang; label: string }) {
   const copy = COPY[lang];
   return (
     <div className="proof-row peers">
       <div className="lab">
-        <span>{copy.label}</span>
+        <h2>{label}</h2>
       </div>
       <ul className="peer-list">
         {endorsements.map(item => {

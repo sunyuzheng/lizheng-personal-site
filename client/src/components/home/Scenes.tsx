@@ -29,17 +29,17 @@ function SceneLink({
 
 /**
  * Real photographs of Yuzheng on stage, standing still: the fullest room large,
- * the other three beside it, each with its caption. Every one opens where that
- * room can be seen. (Until 2026-11-09 they drifted past in a strip, four small
- * pictures of one size; a still page reads more calmly, and one large picture
- * says more than four small ones.)
+ * the other three beside it. They stand under the names of those who have had
+ * him in, as the evidence for them, so each caption begins with whose room it
+ * is, set like those names. Every one opens where that room can be seen.
+ * (Until 2026-11-09 they drifted past in a strip; until 2026-12-01 they were a
+ * section of their own after the quotations.)
  */
 export default function Scenes({ lang }: { lang: Lang }) {
   const copy = HOME_COPY[lang];
   const [lead, ...rest] = copy.scenes;
   return (
-    <section className="scenes" aria-label={copy.scenesLabel}>
-      <div className="wrap scenes-grid">
+    <div className="scenes-grid" role="group" aria-label={copy.scenesLabel}>
         <SceneLink scene={lead} lang={lang} className="scene lead">
           <figure>
             <img
@@ -50,7 +50,10 @@ export default function Scenes({ lang }: { lang: Lang }) {
               loading="lazy"
               decoding="async"
             />
-            <figcaption>{lead.caption}</figcaption>
+            <figcaption>
+              <b>{lead.where}</b>
+              {lead.caption}
+            </figcaption>
           </figure>
         </SceneLink>
         <ul className="scene-list">
@@ -65,12 +68,14 @@ export default function Scenes({ lang }: { lang: Lang }) {
                   loading="lazy"
                   decoding="async"
                 />
-                <span>{scene.caption}</span>
+                <span>
+                  <b>{scene.where}</b>
+                  {scene.caption}
+                </span>
               </SceneLink>
             </li>
           ))}
         </ul>
-      </div>
-    </section>
+    </div>
   );
 }

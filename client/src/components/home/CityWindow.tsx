@@ -119,6 +119,20 @@ export default function CityWindow({
   const readyRef = useRef(onReady);
   readyRef.current = onReady;
 
+  // On a phone the member's card sits under the picture, not over it: it covers no window, and
+  // the skyline can be dragged with someone chosen.
+  const [docked, setDocked] = useState(false);
+  const dockedRef = useRef(false);
+  dockedRef.current = docked;
+  useEffect(() => {
+    if (embed) return;
+    const narrow = window.matchMedia("(max-width: 860px)");
+    const update = () => setDocked(narrow.matches);
+    update();
+    narrow.addEventListener("change", update);
+    return () => narrow.removeEventListener("change", update);
+  }, [embed]);
+
   // Shows a member's card at their light: open, or following the pointer.
   // Only refs and state setters inside, so the window's callbacks can keep it.
   const showCard = useCallback((member: number, open: boolean) => {
@@ -126,7 +140,13 @@ export default function CityWindow({
     if (!handle) return;
     handle.highlight(member, open);
     const at = member >= 0 ? handle.locate(member) : null;
-    setCard(at ? { member, x: at[0], y: at[1], open } : null);
+    // A floating card needs its light on screen; a docked one does not (the view is still
+    // gliding to a member found by name).
+    setCard(
+      member >= 0 && (at || dockedRef.current)
+        ? { member, x: at?.[0] ?? 0, y: at?.[1] ?? 0, open }
+        : null
+    );
   }, []);
   const closeCard = useCallback(() => {
     handleRef.current?.highlight(-1);
@@ -195,12 +215,20 @@ export default function CityWindow({
             if (member >= 0) showCard(member, true);
             else closeCard();
           },
-          // Turning the city moves the lights out from under an open card.
-          onTurn: closeCard,
+          // Turning the city moves the lights out from under an open card. A docked card is
+          // not over the lights: it stays, and so do its member's lines.
+          onTurn() {
+            if (!dockedRef.current) closeCard();
+          },
+          docked: () => dockedRef.current,
+          hint: embed ? undefined : view.skyline.drag(data.startYear),
+          beyond: count => view.skyline.beyond(count.toLocaleString("en-US")),
           onResize() {
             setCard(current => {
               const at = current && handleRef.current?.locate(current.member);
-              return current && at ? { ...current, x: at[0], y: at[1] } : null;
+              if (current && at) return { ...current, x: at[0], y: at[1] };
+              // A docked card does not depend on where its light is.
+              return current && dockedRef.current ? current : null;
             });
           },
         });
@@ -212,7 +240,7 @@ export default function CityWindow({
       handleRef.current?.destroy();
       handleRef.current = null;
     };
-  }, [data, embed, showCard, closeCard]);
+  }, [data, embed, view, showCard, closeCard]);
 
   // Keep the card inside the frame: above its light, else below, else
   // against the edge farther from it. On the homepage the search box lies
@@ -221,7 +249,7 @@ export default function CityWindow({
   useBrowserLayoutEffect(() => {
     const element = cardRef.current;
     const wrap = wrapRef.current;
-    if (!card || !element || !wrap) return;
+    if (!card || !element || !wrap || docked) return;
     const width = element.offsetWidth;
     const height = element.offsetHeight;
     const room = wrap.clientHeight;
@@ -255,7 +283,7 @@ export default function CityWindow({
     }
     element.style.left = `${left}px`;
     element.style.top = `${top}px`;
-  }, [card]);
+  }, [card, docked]);
 
   // Escape closes an open card.
   useEffect(() => {
@@ -299,12 +327,36 @@ export default function CityWindow({
     else if (!openRef.current) closeCard();
   }, [showList, matches, active, showCard, closeCard]);
 
+  // On a phone the search is under the picture, and typing scrolls the picture away. Once
+  // someone is chosen the keyboard goes, and the picture comes back under the header, so the
+  // view can be seen gliding to them.
+  const bringCityBack = () => {
+    if (!dockedRef.current) return;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && findRef.current?.contains(focused))
+      focused.blur();
+    window.setTimeout(() => {
+      const field = wrapRef.current;
+      if (!field) return;
+      const box = field.getBoundingClientRect();
+      const header = 72;
+      if (box.top >= header && box.bottom <= window.innerHeight) return;
+      window.scrollTo({
+        top: window.scrollY + box.top - header,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      });
+    }, 80);
+  };
+
   // Picking someone empties the box, so it offers meeting someone at random
   // again, as on city.lizheng.ai.
   const choose = (member: number) => {
     setListOpen(false);
     setQuery("");
     showCard(member, true);
+    bringCityBack();
   };
 
   const onFindKey = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -334,6 +386,7 @@ export default function CityWindow({
         data.ranked[Math.floor(Math.random() * data.ranked.length)];
       if (data.names[member] && data.linked[member]) {
         showCard(member, true);
+        bringCityBack();
         return;
       }
     }
@@ -469,7 +522,7 @@ export default function CityWindow({
                 : view.skyline.label(count, data.months)
           }
         />
-        {card && data && links && (
+        {card && data && links && !docked && (
           <>
             <span
               className="city-ring"
@@ -499,18 +552,40 @@ export default function CityWindow({
       </div>
       {!embed && (
         <div className="city-caption">
-          <div className="city-legend" {...reserve}>
-            <p>
-              <Phrases text={caption} />
-              <a className="lz-link city-more" href={map}>
-                {more} <Arrow />
-              </a>
-              {data && (
-                <small>
-                  {view.updated(formatDate(data.generatedAt, lang))}
-                </small>
-              )}
-            </p>
+          {/* Under the picture: what it is and what to do with it; on a phone, once someone
+              is chosen, their card in its place. */}
+          <div
+            className={card && docked ? "city-legend chosen" : "city-legend"}
+            aria-live="polite"
+            {...reserve}
+          >
+            {card && data && links && docked ? (
+              <MemberCard
+                // Each member's card is its own element, so it makes its entrance again.
+                key={card.member}
+                docked
+                embed={embed}
+                lang={lang}
+                data={data}
+                links={links}
+                card={card}
+                copy={copy}
+                view={view}
+                onClose={closeCard}
+              />
+            ) : (
+              <p>
+                <Phrases text={caption} />
+                <a className="lz-link city-more" href={map}>
+                  {more} <Arrow />
+                </a>
+                {data && (
+                  <small>
+                    {view.updated(formatDate(data.generatedAt, lang))}
+                  </small>
+                )}
+              </p>
+            )}
           </div>
           <div className="city-actions">{join}</div>
         </div>
@@ -526,6 +601,7 @@ export default function CityWindow({
  */
 function MemberCard({
   element,
+  docked = false,
   embed,
   lang,
   data,
@@ -535,7 +611,9 @@ function MemberCard({
   view,
   onClose,
 }: {
-  element: Ref<HTMLDivElement>;
+  element?: Ref<HTMLDivElement>;
+  /** Under the picture, in the caption's place (a phone), instead of floating at the light. */
+  docked?: boolean;
   embed: boolean;
   lang: Lang;
   data: Community;
@@ -564,8 +642,11 @@ function MemberCard({
   return (
     <div
       ref={element}
-      className={open ? "city-tip city-card open" : "city-tip city-card"}
-      role={open ? "dialog" : undefined}
+      className={
+        (docked ? "city-card docked" : "city-tip city-card") +
+        (open ? " open" : "")
+      }
+      role={open && !docked ? "dialog" : undefined}
       aria-label={open ? name : undefined}
       aria-hidden={open ? undefined : true}
     >

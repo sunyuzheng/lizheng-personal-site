@@ -323,6 +323,10 @@ export interface WindowCopy {
     caption: (count: string) => string;
     /** The way to the full map, under the caption: what is there, in its own number. */
     more: (connections: string) => string;
+    /** On a phone the skyline is wider than the screen: said over the water until it is first dragged. */
+    drag: (year: number) => string;
+    /** With someone chosen: how many of the people they know are past an edge of the screen. */
+    beyond: (count: string) => string;
     label: (count: string, months: number) => string;
   };
   /** The way in: the frame's corner on hover, and beside the join button. */
@@ -774,6 +778,8 @@ const zh = {
           `${count}扇窗，每一扇后面是一位真实成员。随便点一扇，看看是谁。`,
         more: (connections: string) =>
           `看他们之间的${connections}次留言和点赞`,
+        drag: (year: number) => `左右拖动，从${year}年看到今天`,
+        beyond: (count: string) => `还有${count}位`,
         label: (count: string, months: number) =>
           `社区的天际线：${count}位成员，每人一扇窗，按加入的月份排成${months}栋楼，亮着的是最近来过或发过言的人。点一扇窗，看看是谁。`,
       },
@@ -1277,6 +1283,8 @@ const en: HomeCopy = {
           `${count} windows, each one a real member. Pick any of them and see who it is.`,
         more: connections =>
           `See the ${connections} comments and likes between them`,
+        drag: year => `Drag sideways, from ${year} to today`,
+        beyond: count => `${count} more`,
         label: (count, months) =>
           `The community's skyline: ${count} members, a window each, in ${months} buildings by the month they joined; the lit windows were here lately or have posted. Click a window to see who it is.`,
       },

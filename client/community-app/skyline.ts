@@ -614,11 +614,24 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   // ---------- Highlight ----------
   let hovered = -1;
   let held = false;
+  let dragged = false; // the skyline has been dragged once: no need to say that it can be
+  let hintLevel = 0;
+  let travel: number | null = null; // where the view is gliding to, to bring a member in
+  // The chosen window and how many of its people are past each edge, for the pass after the fade.
+  let edges: {
+    x: number;
+    y: number;
+    left: number;
+    right: number;
+    ready: boolean;
+  } | null = null;
   let level = 0; // 0–1, how far the highlight has faded in
   let around: { member: number; weight: number; tie: number }[] = [];
+  let since = 0; // when the highlight last changed: its lines draw themselves from then
   const setHovered = (member: number) => {
     if (member === hovered) return;
     hovered = member;
+    since = clock(performance.now());
     around = [];
     if (member < 0) return;
     for (let k = c.offsets[member]; k < c.offsets[member + 1]; k++) {
@@ -737,33 +750,148 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
 
     // One member and everyone they have been in touch with.
     if (level > 0.01 && hovered >= 0) {
-      g.fillStyle = `rgba(${NIGHT}, ${0.5 * level})`;
+      // The rest of the city steps back, so the people they know stand out. Someone who knows
+      // nobody yet has nobody to stand out: the city stays as it is around them.
+      g.fillStyle = `rgba(${NIGHT}, ${(around.length ? 0.5 : 0.12) * level})`;
       g.fillRect(0, 0, canvas.width, ground);
+      // The lines grow out of the window, the closest people first; a window lights as its
+      // line arrives. Chosen, they take their time; under a passing pointer they are quick.
+      const reveal = reducedMotion
+        ? 1
+        : clamp((now - since) / (held ? 640 : 280));
+      const shown = Math.min(around.length, 42);
+      const reached = (k: number) =>
+        k < shown ? ease(clamp(reveal * 1.6 - (k / shown) * 0.6)) : reveal;
       const grow = Math.max(1, Math.round(dpr * 0.5));
-      for (const other of around) {
-        g.fillStyle = `rgba(${MINT}, ${level * (other.tie >= 3 ? 1 : other.tie === 2 ? 0.82 : 0.6)})`;
-        g.fillRect(
-          winX[other.member] + pan - grow,
-          winY[other.member] - grow,
-          winW + 2 * grow,
-          winH + 2 * grow
-        );
+      let left = 0;
+      let right = 0;
+      // Of the people past the first lines, the closest ones in view (they are in order of
+      // closeness): wherever the skyline is dragged to, some lines arrive there.
+      const near: number[] = [];
+      for (let k = 0; k < around.length; k++) {
+        const other = around[k];
+        const at = winX[other.member] + pan;
+        if (at < 0) left++;
+        else if (at > canvas.width) right++;
+        else if (k >= shown && near.length < 14 && pannable) near.push(k);
+        const lit = clamp(reached(k) * 3 - 2);
+        if (lit <= 0) continue;
+        g.fillStyle = `rgba(${MINT}, ${lit * level * (other.tie >= 3 ? 1 : other.tie === 2 ? 0.82 : 0.6)})`;
+        g.fillRect(at - grow, winY[other.member] - grow, winW + 2 * grow, winH + 2 * grow);
       }
       // The way to the people they are closest to.
-      const shown = Math.min(around.length, 42);
       g.lineWidth = Math.max(1, dpr * 0.9);
+      if (reveal >= 1)
+        for (const k of near) {
+          const path = arc(hovered, around[k].member);
+          g.strokeStyle = `rgba(${MINT}, ${0.2 * level})`;
+          g.beginPath();
+          g.moveTo(path.x0, path.y0);
+          g.quadraticCurveTo(path.x1, path.y1, path.x2, path.y2);
+          g.stroke();
+        }
       for (let k = shown - 1; k >= 0; k--) {
+        const t = reached(k);
+        if (t <= 0) continue;
         const path = arc(hovered, around[k].member);
+        // The first part of the curve, as far as it has grown.
+        const ax = path.x0 + (path.x1 - path.x0) * t;
+        const ay = path.y0 + (path.y1 - path.y0) * t;
+        const bx = path.x1 + (path.x2 - path.x1) * t;
+        const by = path.y1 + (path.y2 - path.y1) * t;
         g.strokeStyle = `rgba(${MINT}, ${level * (0.16 + 0.5 * (1 - k / shown))})`;
         g.beginPath();
         g.moveTo(path.x0, path.y0);
-        g.quadraticCurveTo(path.x1, path.y1, path.x2, path.y2);
+        g.quadraticCurveTo(ax, ay, ax + (bx - ax) * t, ay + (by - ay) * t);
         g.stroke();
       }
       const [x, y] = centre(hovered);
       const side = Math.max(winW, winH) * 1.1 + 2 * dpr;
       g.fillStyle = `rgba(255, 250, 235, ${level})`;
       g.fillRect(x - side / 2, y - side / 2, side, side);
+
+      // Where the card sits under the picture, the picture marks the chosen window itself: a
+      // ring that travels with the city, and one ripple when it is chosen.
+      if (held && options.docked?.()) {
+        const breath = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(seconds * 2.6);
+        g.lineWidth = 1.5 * dpr;
+        g.strokeStyle = `rgba(${MINT}, ${level * (0.7 + 0.3 * breath)})`;
+        g.beginPath();
+        g.arc(x, y, (8 + 1.2 * breath) * dpr, 0, 6.2832);
+        g.stroke();
+        const ripple = reducedMotion ? 1 : clamp((now - since) / 760);
+        if (ripple < 1) {
+          g.strokeStyle = `rgba(${MINT}, ${0.55 * (1 - ripple)})`;
+          g.beginPath();
+          g.arc(x, y, (8 + 30 * ease(ripple)) * dpr, 0, 6.2832);
+          g.stroke();
+        }
+        edges = { x, y, left, right, ready: reveal >= 1 };
+      }
+    }
+
+  }
+
+  /**
+   * What is said at the edges of a skyline wider than its picture, drawn after the edges fade so
+   * that it stays legible: where the chosen window went, how many of its people are past each
+   * edge, and, before the first drag, that the skyline can be dragged.
+   */
+  function overlay() {
+    const g = ctx;
+    if (edges && held && hovered >= 0 && pannable && level > 0.01) {
+      const { x, y, left, right, ready } = edges;
+      const away = x < 0 ? -1 : x > canvas.width ? 1 : 0;
+      if (away) {
+        const at = away < 0 ? 16 * dpr : canvas.width - 16 * dpr;
+        g.fillStyle = `rgba(255, 250, 235, ${level})`;
+        g.fillRect(at - 2 * dpr, y - 2 * dpr, 4 * dpr, 4 * dpr);
+        g.lineWidth = 1.5 * dpr;
+        g.strokeStyle = `rgba(${MINT}, ${level})`;
+        g.beginPath();
+        g.arc(at, y, 7 * dpr, 0, 6.2832);
+        g.stroke();
+      }
+      if (ready && options.beyond) {
+        const middle = ground + (canvas.height - ground) * 0.6;
+        g.font = `600 ${12.5 * dpr}px ${family}`;
+        g.textBaseline = "middle";
+        g.fillStyle = `rgba(${MINT}, ${0.95 * level})`;
+        if (left) {
+          g.textAlign = "left";
+          g.fillText(`‹ ${options.beyond(left)}`, 14 * dpr, middle);
+        }
+        if (right) {
+          g.textAlign = "right";
+          g.fillText(`${options.beyond(right)} ›`, canvas.width - 14 * dpr, middle);
+        }
+      }
+    }
+    // Wider than the picture and not yet dragged: say that it can be.
+    const wanted =
+      options.hint && pannable && settled && !dragged && hovered < 0 ? 1 : 0;
+    hintLevel += (wanted - hintLevel) * (reducedMotion ? 1 : 0.08);
+    if (options.hint && hintLevel > 0.02) {
+      const middle = ground + (canvas.height - ground) * 0.6;
+      g.font = `500 ${12.5 * dpr}px ${family}`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const wide = g.measureText(options.hint).width + 26 * dpr;
+      const tall = 26 * dpr;
+      g.fillStyle = `rgba(${NIGHT}, ${0.62 * hintLevel})`;
+      g.beginPath();
+      if (g.roundRect)
+        g.roundRect(
+          canvas.width / 2 - wide / 2,
+          middle - tall / 2,
+          wide,
+          tall,
+          tall / 2
+        );
+      else g.rect(canvas.width / 2 - wide / 2, middle - tall / 2, wide, tall);
+      g.fill();
+      g.fillStyle = `rgba(${INK}, ${0.8 * hintLevel})`;
+      g.fillText(options.hint, canvas.width / 2, middle + dpr * 0.5);
     }
   }
 
@@ -862,6 +990,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         Math.abs(dx) > Math.abs(y - down.y)
       ) {
         down.dragging = true;
+        dragged = true;
+        travel = null;
         canvas.setPointerCapture(event.pointerId);
         options.onTurn?.();
       }
@@ -960,6 +1090,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       glide *= Math.exp(-dt * 3.2);
       if (Math.abs(glide) < 8 || pan === panMin || pan === panMax) glide = 0;
     }
+    if (travel !== null) {
+      pan += (travel - pan) * Math.min(1, dt * 6.5);
+      if (Math.abs(travel - pan) < 1) {
+        pan = travel;
+        travel = null;
+      }
+    }
     // A recording can point at a member (window.__cityTune.point; development only).
     const point =
       import.meta.env?.DEV &&
@@ -973,17 +1110,25 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     }
     level += ((hovered >= 0 ? 1 : 0) - level) * Math.min(1, dt * 9);
     // Standing and untouched, the city draws at half the frame rate.
-    const idle = built >= 1 && hovered < 0 && level < 0.01 && !glide && !down;
+    const idle =
+      built >= 1 &&
+      hovered < 0 &&
+      level < 0.01 &&
+      !glide &&
+      !down &&
+      travel === null;
     skip = idle && !skip;
     if (!skip) {
       draw(now);
       fadeEdges();
+      overlay();
     }
     // Once it stands, with nothing moving, there is nothing to draw again.
     const still =
       built >= 1 &&
       reducedMotion &&
       !glide &&
+      travel === null &&
       Math.abs(level - (hovered >= 0 ? 1 : 0)) < 0.01;
     if (!still) frame = requestAnimationFrame(loop);
   };
@@ -1031,10 +1176,16 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       setHovered(member);
       held = hold && member >= 0;
       // Someone found by name may be out of view on a narrow screen: bring their building in.
+      // Under a docked card the view glides there; a floating card is placed at once, so the
+      // view jumps.
       if (member >= 0 && pannable && built >= 1) {
         const x = winX[member] + pan;
-        if (x < 24 * dpr || x > canvas.width - 24 * dpr)
-          pan = clamp(canvas.width / 2 - winX[member], panMin, panMax);
+        const edge = (options.docked?.() ? 56 : 24) * dpr;
+        if (x < edge || x > canvas.width - edge) {
+          const to = clamp(canvas.width / 2 - winX[member], panMin, panMax);
+          if (options.docked?.() && !reducedMotion) travel = to;
+          else pan = to;
+        }
       }
       run();
     },

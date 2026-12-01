@@ -27,6 +27,15 @@ export interface CityWindowOptions {
   onTurn?(): void;
   /** The canvas changed size, so the lights moved. */
   onResize?(): void;
+  /**
+   * The skyline only. Whether the member's card sits under the picture instead of over it (a
+   * phone): then the picture marks the chosen window itself, and stays draggable around it.
+   */
+  docked?(): boolean;
+  /** The skyline only: what to say over the water while it is wider than the picture and has not been dragged. */
+  hint?: string;
+  /** The skyline only: how to say that so many of the chosen member's people are past an edge. */
+  beyond?(count: number): string;
 }
 
 export interface CityWindow {

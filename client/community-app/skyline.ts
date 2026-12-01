@@ -42,7 +42,14 @@ export interface Tower {
   x: number;
 }
 
+/** How strongly the water gives the city's light back. */
+const SHINE = 2.6;
 const INTRO_SECONDS = 3.8;
+/**
+ * On a phone the city goes up quickly, the newest buildings first, where the view already is:
+ * someone scrolling past sees a lit city within half a second, not an empty sky.
+ */
+const INTRO_SECONDS_NARROW = 1.9;
 /** A building's width against its height, in windows (more is squatter). */
 const ASPECT = 0.52;
 /** How lit a window is at rest, by the member's activity level (data.ts: heat 0–9). */
@@ -143,6 +150,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   const halfCtx = half.getContext("2d")!;
   const soft = document.createElement("canvas");
   const softCtx = soft.getContext("2d")!;
+  // The light the city throws on the water: one row, a value for each stretch of shore.
+  const shine = document.createElement("canvas");
+  const shineCtx = shine.getContext("2d")!;
 
   // Members are in joining order, so each month is one run of them.
   const runs: { month: number; first: number; count: number; plot: number }[] =
@@ -300,6 +310,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     half.height = Math.max(1, Math.ceil(canvas.height / 2.5));
     soft.width = Math.max(1, Math.ceil(total / 6));
     soft.height = Math.max(1, Math.ceil(canvas.height / 6));
+    // One row, coarser than a window's width: the light on the water has no windows in it.
+    shine.width = Math.max(1, Math.ceil(total / (9 * dpr)));
+    shine.height = 1;
     baseBuilt = -1;
     return true;
   }
@@ -346,7 +359,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   const standing = (tower: Tower, built: number) => {
     if (built >= 1) return tower.rows;
     const index = towers.indexOf(tower);
-    const start = (index / towers.length) * 0.72;
+    // Across a wide screen the city is built from its first month to this one. On a phone the
+    // view is at this month's end, so it is built from there back.
+    const order = pannable ? towers.length - 1 - index : index;
+    const start = (order / towers.length) * 0.72;
     return tower.rows * ease(clamp((built - start) / 0.28));
   };
 
@@ -445,22 +461,40 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     softCtx.imageSmoothingEnabled = true;
     softCtx.drawImage(half, 0, 0, soft.width, soft.height);
 
+    // The lights on the water. Each stretch of the shore throws its light straight down as one
+    // long smear, the way still water gives back a city at night. (It used to be the skyline
+    // upside down, windows and all, and on a phone that read as more buildings under the
+    // waterline, ones that could not be tapped: Yuzheng, 2026-12-01.)
     const water = base.height - ground;
+    shineCtx.globalCompositeOperation = "source-over";
+    shineCtx.globalAlpha = 1;
+    shineCtx.clearRect(0, 0, shine.width, 1);
+    shineCtx.imageSmoothingEnabled = true;
+    // How much light stands above each stretch of shore: levels of the city, added up.
+    shineCtx.globalCompositeOperation = "lighter";
+    const LEVELS = 20;
+    shineCtx.globalAlpha = SHINE / LEVELS;
+    for (let k = 0; k < LEVELS; k++)
+      shineCtx.drawImage(
+        soft,
+        0,
+        ((ground / 6) * (k + 0.5)) / LEVELS,
+        soft.width,
+        1,
+        0,
+        0,
+        shine.width,
+        1
+      );
     g.save();
-    g.beginPath();
-    g.rect(0, ground, base.width, water);
-    g.clip();
-    // The skyline upside down, shorter and blurred, as water gives it back.
-    g.globalAlpha = 0.9;
-    g.translate(0, ground * 1.42);
-    g.scale(1, -0.42);
-    g.drawImage(soft, 0, 0, soft.width, ground / 6, 0, 0, base.width, ground);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(shine, 0, 0, shine.width, 1, 0, ground, base.width, water);
     g.restore();
     g.save();
     g.globalCompositeOperation = "destination-out";
     const fade = g.createLinearGradient(0, ground, 0, base.height);
-    fade.addColorStop(0, "rgba(0, 0, 0, 0.1)");
-    fade.addColorStop(0.75, "rgba(0, 0, 0, 0.92)");
+    fade.addColorStop(0, "rgba(0, 0, 0, 0.15)");
+    fade.addColorStop(0.6, "rgba(0, 0, 0, 0.9)");
     fade.addColorStop(1, "rgba(0, 0, 0, 1)");
     g.fillStyle = fade;
     g.fillRect(0, ground, base.width, water);
@@ -1079,10 +1113,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (introStart > 0 && built < 1) {
-      built = clamp((now - introStart) / 1000 / INTRO_SECONDS, 0.0001, 1);
-      // On a narrow screen the view travels with the building, from the first month to this one.
-      if (pannable && !down)
-        pan = panMax + (panMin - panMax) * ease(clamp(built / 0.9));
+      built = clamp(
+        (now - introStart) /
+          1000 /
+          (pannable ? INTRO_SECONDS_NARROW : INTRO_SECONDS),
+        0.0001,
+        1
+      );
       if (built >= 1) settled = true;
     }
     if (glide) {
@@ -1151,15 +1188,18 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       introStart = 0;
       return;
     }
-    introStart = clock(performance.now());
+    // On a phone the first frame already has the nearest buildings part of the way up.
+    introStart =
+      clock(performance.now()) -
+      (pannable ? 0.14 * INTRO_SECONDS_NARROW * 1000 : 0);
   };
   const seen = new IntersectionObserver(
     ([entry]) => {
       visible = Boolean(entry?.isIntersecting);
-      if (entry && entry.intersectionRatio >= 0.3) startIntro();
+      if (entry && entry.intersectionRatio >= 0.12) startIntro();
       run();
     },
-    { threshold: [0, 0.3] }
+    { threshold: [0, 0.12] }
   );
   seen.observe(canvas);
   document.addEventListener("visibilitychange", run);

@@ -153,7 +153,10 @@ export default function CityWindow({
     setCard(null);
   }, []);
 
-  // Load the drawing code and the data shortly before the section is seen.
+  // Fetch the data and the drawing code once the page has settled, long before the section is
+  // seen. Fetched only when the section came near, the city appeared about 1.2 seconds after
+  // someone scrolled down to it on a phone (the data takes a second to arrive), which is long
+  // enough to have scrolled on past it (Yuzheng, 2026-12-01).
   useEffect(() => {
     // The skyline is drawn on a 2D canvas; only the aerial window needs WebGL2.
     if (embed && !supportsWebGL2()) {
@@ -164,6 +167,12 @@ export default function CityWindow({
     if (!wrap) return;
     let cancelled = false;
     const load = async () => {
+      // The drawing code alongside the data, not after it.
+      void (
+        embed
+          ? import("../../../community-app/embed")
+          : import("../../../community-app/skyline")
+      ).catch(() => undefined);
       const source = await import("../../../community-app/source");
       const community = await source.loadCommunity();
       if (cancelled) return;
@@ -174,18 +183,37 @@ export default function CityWindow({
       setLinks({ page: source.pageUrl, profile: source.profileUrl });
       setData(community);
     };
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      observer.disconnect();
+      load().catch(() => !cancelled && setMode("fallback"));
+    };
+    // Coming near still starts it, for whoever gets here before the page has settled.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        observer.disconnect();
-        load().catch(() => !cancelled && setMode("fallback"));
+        if (entry?.isIntersecting) start();
       },
-      { rootMargin: "600px 0px" }
+      { rootMargin: "1200px 0px" }
     );
     observer.observe(wrap);
+    // Someone who has asked their browser to save data fetches it only by coming near.
+    const saving = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection?.saveData;
+    let idle = 0;
+    let timer = 0;
+    if (!saving) {
+      if (typeof window.requestIdleCallback === "function")
+        idle = window.requestIdleCallback(start, { timeout: 2500 });
+      else timer = window.setTimeout(start, 1200);
+    }
     return () => {
       cancelled = true;
       observer.disconnect();
+      if (idle) window.cancelIdleCallback?.(idle);
+      if (timer) window.clearTimeout(timer);
     };
   }, [embed]);
 

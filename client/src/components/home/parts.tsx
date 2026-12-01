@@ -124,3 +124,19 @@ export function SectionLink({
 export function Arrow() {
   return <i aria-hidden="true">→</i>;
 }
+
+/**
+ * A sentence of the story under the hero, in its lines: each line keeps its phrases whole
+ * (Phrases) and starts on a line of its own.
+ */
+export function StoryLines({ lines }: { lines: readonly string[] }) {
+  return (
+    <>
+      {lines.map(line => (
+        <span key={line} className="l">
+          <Phrases text={line} />
+        </span>
+      ))}
+    </>
+  );
+}

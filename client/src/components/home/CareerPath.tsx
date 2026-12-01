@@ -1,7 +1,7 @@
 import type { Lang } from "@/contexts/LanguageContext";
 import { Fragment } from "react";
 import { HOME_COPY } from "./content";
-import { Phrases } from "./parts";
+import { Phrases, StoryLines } from "./parts";
 
 export interface CareerStep {
   org: string;
@@ -12,10 +12,10 @@ export interface CareerStep {
 
 /**
  * The career timeline band. The last step is highlighted as the present.
- * About passes its own, more detailed steps. On the homepage the band opens a
- * story told in three sentences under the hero (where he has worked, who now
- * asks him in, what peers say): `told` sets its own line as the first of them,
- * in the face and size of the two that follow, with the path as its evidence.
+ * About passes its own, more detailed steps. On the homepage the band is the
+ * first of three parts under the hero that are told one way: a modest sentence
+ * about what he can offer (he has stood in different places) with the names
+ * under it. `told` sets that sentence over the path.
  */
 export default function CareerPath({
   lang,
@@ -54,7 +54,7 @@ export default function CareerPath({
       <section className="lz-career told" aria-label={t.label} id={id}>
         <div className="wrap">
           <h2 className="beat-line">
-            <Phrases text={t.story} />
+            <StoryLines lines={t.story} />
           </h2>
           {path}
         </div>

@@ -2,21 +2,26 @@ import type { Lang } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { Link } from "wouter";
 import { HOME_COPY } from "./content";
-import { Arrow, EXTERNAL, Phrases } from "./parts";
+import { Arrow, EXTERNAL, StoryLines } from "./parts";
 import Peers from "./Peers";
 import Scenes from "./Scenes";
 
 /**
- * Under the career band, the rest of one story told in three sentences: the band says where he
- * has worked; here, who now asks him in, and what peers say. Each sentence is followed by the
- * names that bear it out, set large (the places, then the people), with everything else quiet:
- * the rooms as pictures of the first, each one's words beside the second. The reader is given the
- * story and meets the names; what to make of them is left to the reader (Yuzheng, 2026-12-01:
- * labels by kind made a reader work out what each piece was for, and question headings answered
- * a function without setting a narrative).
- * Each part ends in a way to look for oneself: the slides, the event's site, the conversation
- * pages. The figures (followers, conversations, members, learners) are not repeated here: each
- * stands where its question comes up (2026-10-29).
+ * Under the career band, the other two of three parts told one way (Yuzheng, 2026-12-01). Each
+ * opens with a modest sentence that is there for the reader: he has stood in different places
+ * (the band), is asked into different rooms, and is spoken of from different seats, so he can
+ * offer more than one view. The sentence names kinds; under it stand the names, at an
+ * unassuming size, and they do the rest. Nothing here says what to conclude.
+ *
+ * The rooms: the sentence, the places in two rows (America; China and the university), the way
+ * to the slides; beside them, on the column the smaller pictures stand in, the conference he
+ * co-organizes; under both, the pictures. The peers: each signed by position first, since the
+ * sentence is about where they sit, then name, then their words.
+ *
+ * How it got here: labels by kind made a reader work out what each piece was for; question
+ * headings answered a function and set no narrative; a story of three plain statements with the
+ * names set very large said it too directly. Each part still ends in a way to look for oneself.
+ * The figures (followers, members, learners) are not repeated here (2026-10-29).
  */
 export default function Proof({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang].proof;
@@ -25,7 +30,7 @@ export default function Proof({ lang }: { lang: Lang }) {
       <div className="wrap">
         <div className="beat invited">
           <h2 className="beat-line">
-            <Phrases text={t.invited} />
+            <StoryLines lines={t.invited} />
           </h2>
           <div className="roster">
             {t.orgRows.map((row, index) => (
@@ -50,14 +55,13 @@ export default function Proof({ lang }: { lang: Lang }) {
               </p>
             ))}
           </div>
-          {/* The way to look for oneself: at the end of the sentence's line on a laptop, under
-              the names on a phone. */}
+          {/* The way to look for oneself, under the names. */}
           <Link className="lz-link beat-more" href={withLanguage("/decks", lang)}>
             {t.orgsLink} <Arrow />
           </Link>
           <Scenes lang={lang} />
-          {/* The other direction: a conference he co-organizes. One line, with the way to
-              the event's site at its end. */}
+          {/* Another kind of room: a conference he co-organizes. Beside the names on a laptop,
+              under the pictures on a phone. */}
           <div className="cohost">
             <span className="role">{t.cohost.label}</span>
             <p>
@@ -75,7 +79,7 @@ export default function Proof({ lang }: { lang: Lang }) {
         </div>
         <div className="beat peers">
           <h2 className="beat-line">
-            <Phrases text={t.peers} />
+            <StoryLines lines={t.peers} />
           </h2>
           <Peers lang={lang} />
         </div>

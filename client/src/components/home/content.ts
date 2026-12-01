@@ -371,11 +371,15 @@ const zh = {
   career: {
     label: "履历",
     title: "履历",
-    // On the homepage the three parts under the hero tell one story in three sentences, each
-    // followed by the names that bear it out: where he has worked, who now asks him in, what
-    // peers say (Yuzheng, 2026-12-01: the question headings that stood here for a day answered
-    // a function and set no narrative). This is the first sentence, the band's own line.
-    story: "从研究、大厂到创业，一路离真实的用户和结果越来越近。",
+    // On the homepage the three parts under the hero are told one way (Yuzheng, 2026-12-01): each
+    // sentence says something modest and of use to the reader (he has stood in different places,
+    // so he can offer more than one view) and names only kinds; the names themselves stand under
+    // it, at an unassuming size, and do the rest. Two lines each: the statement, then the kinds
+    // (or, here, what it gives the reader). This is the first.
+    story: [
+      "中国和美国，研究、大厂和创业公司，我都做过。",
+      "所以讲AI的时候，能多给你几个视角。",
+    ],
     line: "从研究、大厂到创业，一路离真实的用户和结果越来越近",
     steps: [
       { org: "康奈尔大学", latin: false, role: ["经济学博士"] },
@@ -399,11 +403,11 @@ const zh = {
     label: "受邀机构与同行评价",
     // One row on a laptop: the names a reader knows at a glance, then 等. Binance, Safeway, Monzo,
     // FlowGPT, 华盛顿大学 and 美国统计协会 were also listed until 2026-10-12; 等 stands for them.
-    // The second and third sentences of the story the career band begins (see career.story).
-    // The direction turns: he went to work in such places, and now such places ask him in.
+    // The second and third sentences (see career.story): the rooms differ too, and so do the
+    // seats of those who speak about his work. Kinds in the sentence, names under it.
     // (Until 2026-12-01 the labels named kinds of thing: 受邀分享与培训, 来自同行的评价.)
-    invited: "现在，是这些地方请我去讲。",
-    peers: "同行这样评价。",
+    invited: ["请我去讲的地方也各不相同：", "美国的公司，国内的公司，大学的课堂。"],
+    peers: ["评价我的人，位置也不一样：", "教授、企业高管、硅谷的技术高管、投资人。"],
     // Two rows, set large: the names are what this part shows.
     orgRows: [
       [
@@ -918,7 +922,10 @@ const en: HomeCopy = {
   career: {
     label: "Career",
     title: "Path",
-    story: "From research to big tech to building my own, each move closer to real users and results.",
+    story: [
+      "I’ve worked in China and in the US, in research, at big companies and at startups.",
+      "So on AI, I can give you more than one point of view.",
+    ],
     line: "From research to big tech to building my own, each move closer to real users and results",
     steps: [
       { org: "Cornell University", latin: true, role: ["PhD, Economics"] },
@@ -941,8 +948,14 @@ const en: HomeCopy = {
   },
   proof: {
     label: "Organizations and peers",
-    invited: "Now these are the places that ask me in to speak.",
-    peers: "And this is what peers say.",
+    invited: [
+      "The rooms I’m asked into differ too:",
+      "companies in the US and in China, a university.",
+    ],
+    peers: [
+      "So do the seats of those who speak about the work:",
+      "a professor, a corporate executive, a Silicon Valley technology executive, an investor.",
+    ],
     // As in Chinese, one row on a laptop; English names run longer, so Meituan and Xiaohongshu
     // wait too.
     orgRows: [

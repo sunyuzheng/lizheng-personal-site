@@ -66,12 +66,13 @@ export function Quotation({
 }
 
 /**
- * Third-party authority: people with standing vouching for specific work. Each is signed
- * first, face, name and role, because who is speaking is what a reader weighs; then their
- * words in full, set as a statement (until 2026-11-09 the homepage showed the shortest cut of
- * each; until 2026-12-01 the signature came after the words, small). Beside the name, what the
- * words were said about (his teaching, the community, a book), as About does. The name opens
- * that person's conversations with him.
+ * Third-party authority: people with standing vouching for specific work. The sentence above
+ * them is about where each one sits (a professor, a corporate executive, a Silicon Valley
+ * technology executive, an investor), so each is signed by position first, in the face of the
+ * names on this part of the page; then the name, and beside it what the words were said about
+ * (his teaching, the community, a book), as About does; then their words in full, at reading
+ * size (until 2026-12-01 the words came first, large, and the signature small after them). The
+ * name opens that person's conversations with him.
  */
 export default function Peers({ lang }: { lang: Lang }) {
   const copy = COPY[lang];
@@ -92,6 +93,7 @@ export default function Peers({ lang }: { lang: Lang }) {
                   decoding="async"
                 />
                 <span>
+                  <small>{text.shortRole}</small>
                   <span className="who">
                     <Link
                       href={withLanguage(`/guests/${GUEST_PAGE[item.id]}`, lang)}
@@ -101,7 +103,6 @@ export default function Peers({ lang }: { lang: Lang }) {
                     </Link>
                     <i>{text.subject}</i>
                   </span>
-                  <small>{text.shortRole}</small>
                 </span>
               </figcaption>
               <blockquote>

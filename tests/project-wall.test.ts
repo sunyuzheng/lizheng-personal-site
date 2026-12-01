@@ -294,6 +294,10 @@ describe("the pages search engines read", () => {
   it("list a topic's projects and say how many there are", () => {
     const html = renderHubPage(file, hubByKey("english")!);
     expect(html).toContain("英语与语言学习：成员用AI做的2个项目");
+    // The heading breaks only between words: never 「成／员」 on a narrow screen.
+    expect(html).toContain(
+      '<span class="keep">英语与语言学习：</span><span class="keep"><span>成员</span><span>用AI</span>'
+    );
     expect(html).toContain('href="/wall/p/project-3"');
     expect(html).not.toContain('href="/wall/p/project-1"');
     expect(renderYearPage(file, "2026")).toContain('href="/wall/p/project-1"');

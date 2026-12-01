@@ -111,6 +111,7 @@ h2{font:900 clamp(21px,2.1vw,27px)/1.35 var(--serif)}
 .band .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 30px;margin-bottom:26px}
 .hero{padding-block:clamp(34px,4.6vw,60px) clamp(30px,4vw,48px)}
 .hero h1{margin-top:14px;max-width:22em}
+.keep,.keep span{display:inline-block}
 .lede{max-width:44em;margin-top:18px;font-size:16.5px;line-height:1.85;color:var(--ink-2)}
 .lede small{display:block;margin-top:8px;font-size:13px;color:var(--ink-3)}
 .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,4vw,56px)}
@@ -354,6 +355,18 @@ ${near.length ? `<section class="band"><div class="head"><h2>前后发的项目<
   );
 }
 
+/**
+ * The second half of a list page's heading. In the page each half stays on one line when it can
+ * (the heading breaks between the halves), and this half otherwise breaks only between words, so
+ * a narrow screen never shows 「成／员」.
+ */
+function madeWithAi(count: number, html = false) {
+  const words = ["成员", "用AI", "做的", `${count}个`, "项目"];
+  return html
+    ? `<span class="keep">${words.map(word => `<span>${word}</span>`).join("")}</span>`
+    : words.join("");
+}
+
 /** How many projects a list page shows; longer lists continue on ?page=2. */
 export const PER_PAGE = 120;
 
@@ -362,6 +375,7 @@ function listPage(
   options: {
     path: string;
     crumb: string;
+    /** The first half of the heading: 「英语与语言学习」. The second half is madeWithAi(). */
     heading: string;
     title: string;
     lede: string;
@@ -380,7 +394,7 @@ function listPage(
 <nav class="crumbs" aria-label="位置"><a href="/wall">项目墙</a><span>›</span>${escapeHtml(options.crumb)}</nav>
 <header class="hero">
 <p class="eyebrow">超线性学院 · 成员项目</p>
-<h1>${escapeHtml(options.heading)}</h1>
+<h1><span class="keep">${escapeHtml(options.heading)}：</span>${madeWithAi(pages.length, true)}</h1>
 <p class="lede">${options.lede}<small>更新于${day(file.asOf)}${last > 1 ? ` · 第${number}页，共${last}页` : ""}</small></p>
 </header>
 <ul class="items">${shown.map(item).join("")}</ul>
@@ -397,7 +411,7 @@ ${last > 1 ? `<nav class="pager" aria-label="翻页">${number > 1 ? `<a class="g
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: options.heading,
+          name: `${options.heading}：${madeWithAi(pages.length)}`,
           url: SITE + link(number),
           description,
           inLanguage: "zh-CN",
@@ -430,7 +444,7 @@ export function renderHubPage(file: WallPagesFile, hub: WallHub, number = 1) {
   return listPage(file, {
     path: hubPath(hub),
     crumb: hub.name,
-    heading: `${hub.name}：成员用AI做的${pages.length}个项目`,
+    heading: hub.name,
     title: `${hub.name}：用AI做的${pages.length}个真实项目｜超线性学院项目墙`,
     lede: `超线性学院的成员把自己用AI做的东西发在社区里。这一页是其中的${escapeHtml(hub.what)}：${pages.length}个项目，${makers}位成员做的，从新到旧。每个都能点开，看作者自己怎么介绍它。`,
     pages,
@@ -445,7 +459,7 @@ export function renderYearPage(file: WallPagesFile, year: string, number = 1) {
   return listPage(file, {
     path: `/wall/${year}`,
     crumb: `${year}年`,
-    heading: `${year}年：成员用AI做的${pages.length}个项目`,
+    heading: `${year}年`,
     title: `${year}年用AI做的${pages.length}个真实项目｜超线性学院项目墙`,
     lede: `超线性学院的成员${year}年发在社区里的全部项目：${pages.length}个，${makers}位成员做的，从新到旧。每个都能点开，看作者自己怎么介绍它。`,
     pages,

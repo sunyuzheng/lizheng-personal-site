@@ -50,6 +50,8 @@ const INTRO_SECONDS = 3.8;
  * someone scrolling past sees a lit city within half a second, not an empty sky.
  */
 const INTRO_SECONDS_NARROW = 1.9;
+/** From this magnification on, the buildings in view are painted again at their size. */
+const SHARP = 1.3;
 /** A building's width against its height, in windows (more is squatter). */
 const ASPECT = 0.52;
 /** How lit a window is at rest, by the member's activity level (data.ts: heat 0–9). */
@@ -182,8 +184,14 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   let gap = 0;
   let pannable = false;
   let pan = 0; // device pixels the skyline is shifted by
-  let panMin = 0;
+  let panMin = 0; // how far it may be shifted, as laid out (not magnified)
   let panMax = 0;
+  // Where the skyline is wider than the picture (a phone), the picture can be magnified. A
+  // point of the picture as laid out, (x, y), is drawn at (x * zoom + pan, y * zoom + panY).
+  let zoom = 1;
+  let panY = 0;
+  let zoomMin = 1; // the whole skyline across the picture
+  let zoomMax = 1; // a window the size of a fingertip
   let family = "sans-serif";
   /** Each member's window: left and top in device pixels (before the pan), tower and floor. */
   const winX = new Float32Array(c.count);
@@ -302,8 +310,15 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     // the end that is being built.
     panMax = total <= canvas.width ? Math.round((canvas.width - total) / 2) : 0;
     panMin = total <= canvas.width ? panMax : canvas.width - total;
-    pan = clamp(pan, panMin, panMax);
-    if (!settled) pan = panMin;
+    zoomMin = pannable ? Math.min(1, canvas.width / total) : 1;
+    zoomMax = pannable ? Math.max(1, (13 * dpr) / pitchX) : 1;
+    zoom = clamp(zoom, zoomMin, zoomMax);
+    if (!settled) {
+      zoom = 1;
+      pan = panMin;
+      panY = 0;
+    }
+    keepInside();
     base.width = lights.width = total;
     base.height = lights.height = canvas.height;
     half.width = Math.max(1, Math.ceil(total / 2.5));
@@ -314,8 +329,28 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     shine.width = Math.max(1, Math.ceil(total / (9 * dpr)));
     shine.height = 1;
     baseBuilt = -1;
+    told = "";
     return true;
   }
+
+  /**
+   * How far the view may be shifted at a magnification. Smaller than the picture, the city is
+   * centred and stays on its waterline; larger, any part of it can be brought into view.
+   */
+  const limits = (z: number) => {
+    const wide = total * z;
+    const fits = wide <= canvas.width;
+    const x0 = fits ? (canvas.width - wide) / 2 : canvas.width - wide;
+    const y0 = z <= 1 ? ground * (1 - z) : canvas.height * (1 - z);
+    return { x0, x1: fits ? x0 : 0, y0, y1: z <= 1 ? y0 : 0 };
+  };
+  function keepInside() {
+    const edge = limits(zoom);
+    pan = clamp(pan, edge.x0, edge.x1);
+    panY = clamp(panY, edge.y0, edge.y1);
+  }
+  /** Where the waterline is on the screen. */
+  const shore = () => ground * zoom + panY;
 
   // ---------- Colours ----------
   // Four lamps for each level of activity, so no two floors look printed: among the bright
@@ -337,10 +372,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   };
   const styles: string[] = [];
   const byStyle: number[][] = [];
+  const styleOf = new Uint8Array(c.count);
+  const buckets: number[][] = []; // the windows in view, by lamp, while magnified
   for (let heat = 0; heat < 10; heat++)
     for (let variant = 0; variant < VARIANTS; variant++) {
       styles.push(lamp(heat, variant));
       byStyle.push([]);
+      buckets.push([]);
     }
   for (let i = 0; i < c.count; i++) {
     const pick = hash(i + 0.5);
@@ -351,7 +389,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
           ? 3
           : Math.floor((pick / 0.9375) * 3)
         : Math.floor(pick * VARIANTS);
-    byStyle[Math.min(9, c.heat[i]) * VARIANTS + variant].push(i);
+    styleOf[i] = Math.min(9, c.heat[i]) * VARIANTS + variant;
+    byStyle[styleOf[i]].push(i);
   }
 
   // ---------- The skyline as a picture ----------
@@ -365,6 +404,62 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const start = (order / towers.length) * 0.72;
     return tower.rows * ease(clamp((built - start) / 0.28));
   };
+
+  /** One building, as far up as it stands: its body, its roof line and what is on the roof. */
+  function paintBody(
+    g: CanvasRenderingContext2D,
+    tower: Tower,
+    index: number,
+    up: number
+  ) {
+    const line = Math.max(1, Math.round(dpr * 0.75));
+    if (up <= 0) return;
+    const full = tower.cols * pitchX;
+    const top = ground - up * pitchY;
+    const face = g.createLinearGradient(0, top, 0, ground);
+    face.addColorStop(0, index % 2 ? "rgb(7, 29, 17)" : "rgb(6, 25, 15)");
+    face.addColorStop(1, "rgb(3, 17, 9)");
+    for (let row = 0; row < Math.ceil(up); ) {
+      // One rectangle per run of floors of the same width.
+      const inside = inset(tower, row);
+      let end = row;
+      while (end < tower.rows && inset(tower, end) === inside) end++;
+      const from = ground - Math.min(up, end) * pitchY;
+      const to = ground - row * pitchY;
+      const left = tower.x + inside * pitchX - 1;
+      const wide = full - 2 * inside * pitchX + 2;
+      g.fillStyle = face;
+      g.fillRect(left, from, wide, to - from);
+      if (up >= end) {
+        g.fillStyle = `rgba(${INK}, 0.16)`;
+        g.fillRect(left, from, wide, line);
+      }
+      row = end;
+    }
+    // What stands on a finished roof.
+    if (up < tower.rows || !tower.roof || index === towers.length - 1) return;
+    const crown = full - 2 * tower.steps * pitchX;
+    const box = Math.max(
+      2 * pitchX,
+      Math.round((crown * 0.4) / pitchX) * pitchX
+    );
+    const boxLeft = tower.x + Math.round((full - box) / 2 / pitchX) * pitchX;
+    const boxTall = Math.max(2, Math.round(pitchY * 1.6));
+    g.fillStyle = "rgb(7, 29, 17)";
+    g.fillRect(boxLeft, top - boxTall, box, boxTall);
+    g.fillStyle = `rgba(${INK}, 0.16)`;
+    g.fillRect(boxLeft, top - boxTall, box, line);
+    if (tower.roof === 2) {
+      const mast = Math.round(pitchY * (5 + 6 * hash(tower.month + 31)));
+      g.fillStyle = `rgba(${INK}, 0.34)`;
+      g.fillRect(
+        boxLeft + Math.round(box / 2),
+        top - boxTall - mast,
+        line,
+        mast
+      );
+    }
+  }
 
   function paintBase(built: number) {
     const g = baseCtx;
@@ -385,56 +480,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     g.fillRect(0, ground - tallest, base.width, tallest);
 
     // Buildings: darker than the lit air behind them, with a roof line that catches the light.
-    const line = Math.max(1, Math.round(dpr * 0.75));
-    towers.forEach((tower, index) => {
-      const up = floors[index];
-      if (up <= 0) return;
-      const full = tower.cols * pitchX;
-      const top = ground - up * pitchY;
-      const face = g.createLinearGradient(0, top, 0, ground);
-      face.addColorStop(0, index % 2 ? "rgb(7, 29, 17)" : "rgb(6, 25, 15)");
-      face.addColorStop(1, "rgb(3, 17, 9)");
-      for (let row = 0; row < Math.ceil(up); ) {
-        // One rectangle per run of floors of the same width.
-        const inside = inset(tower, row);
-        let end = row;
-        while (end < tower.rows && inset(tower, end) === inside) end++;
-        const from = ground - Math.min(up, end) * pitchY;
-        const to = ground - row * pitchY;
-        const left = tower.x + inside * pitchX - 1;
-        const wide = full - 2 * inside * pitchX + 2;
-        g.fillStyle = face;
-        g.fillRect(left, from, wide, to - from);
-        if (up >= end) {
-          g.fillStyle = `rgba(${INK}, 0.16)`;
-          g.fillRect(left, from, wide, line);
-        }
-        row = end;
-      }
-      // What stands on a finished roof.
-      if (up < tower.rows || !tower.roof || index === towers.length - 1) return;
-      const crown = full - 2 * tower.steps * pitchX;
-      const box = Math.max(
-        2 * pitchX,
-        Math.round((crown * 0.4) / pitchX) * pitchX
-      );
-      const boxLeft = tower.x + Math.round((full - box) / 2 / pitchX) * pitchX;
-      const boxTall = Math.max(2, Math.round(pitchY * 1.6));
-      g.fillStyle = "rgb(7, 29, 17)";
-      g.fillRect(boxLeft, top - boxTall, box, boxTall);
-      g.fillStyle = `rgba(${INK}, 0.16)`;
-      g.fillRect(boxLeft, top - boxTall, box, line);
-      if (tower.roof === 2) {
-        const mast = Math.round(pitchY * (5 + 6 * hash(tower.month + 31)));
-        g.fillStyle = `rgba(${INK}, 0.34)`;
-        g.fillRect(
-          boxLeft + Math.round(box / 2),
-          top - boxTall - mast,
-          line,
-          mast
-        );
-      }
-    });
+    towers.forEach((tower, index) => paintBody(g, tower, index, floors[index]));
 
     // Windows, one colour at a time, on a layer of their own.
     const l = lightsCtx;
@@ -505,28 +551,88 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       g.fillRect(0, y, base.width, Math.max(1, Math.round(dpr * 0.75)));
     g.restore();
 
-    // The waterline, and the years along it.
+    baseBuilt = built;
+  }
+
+  /**
+   * The waterline and the years along it, straight onto the screen: the same size and as sharp
+   * at any magnification.
+   */
+  function paintShore(g: CanvasRenderingContext2D, built: number) {
+    const line = Math.max(1, Math.round(dpr * 0.75));
+    const y = Math.round(shore());
+    if (y > canvas.height) return;
     g.fillStyle = `rgba(${INK}, 0.2)`;
-    g.fillRect(0, ground, base.width, Math.max(1, Math.round(dpr * 0.75)));
+    g.fillRect(0, y, canvas.width, line);
     g.font = `500 ${Math.round(11.5 * dpr)}px ${family}`;
+    g.textAlign = "left";
     g.textBaseline = "top";
     towers.forEach((tower, index) => {
       const monthOfYear = (c.startMonth - 1 + tower.month) % 12;
       if (index && monthOfYear) return;
-      if (floors[index] <= 0) return;
+      if (standing(tower, built) <= 0 || zoom >= SHARP) return;
+      const x = Math.round(tower.x * zoom + pan);
+      if (x < -60 * dpr || x > canvas.width) return;
       const year =
         c.startYear + Math.floor((c.startMonth - 1 + tower.month) / 12);
       g.fillStyle = `rgba(${INK}, 0.32)`;
-      g.fillRect(
-        tower.x - 1,
-        ground,
-        Math.max(1, Math.round(dpr * 0.75)),
-        7 * dpr
-      );
+      g.fillRect(x - 1, y, line, 7 * dpr);
       g.fillStyle = `rgba(${INK}, 0.5)`;
-      g.fillText(String(year), tower.x + 5 * dpr, ground + 7 * dpr);
+      g.fillText(String(year), x + 5 * dpr, y + 7 * dpr);
     });
-    baseBuilt = built;
+  }
+
+  /**
+   * Magnified, the buildings in view are painted again at that size, so a window stays a sharp
+   * square however large it gets (the picture kept from before would only blur).
+   */
+  function paintMagnified(g: CanvasRenderingContext2D) {
+    const left = -pan / zoom;
+    const right = (canvas.width - pan) / zoom;
+    const top = -panY / zoom;
+    const bottom = (canvas.height - panY) / zoom;
+    g.save();
+    g.setTransform(zoom, 0, 0, zoom, pan, panY);
+    const seen: number[] = [];
+    towers.forEach((tower, index) => {
+      if (tower.x + tower.cols * pitchX < left - gap || tower.x > right + gap)
+        return;
+      seen.push(index);
+      paintBody(g, tower, index, tower.rows);
+    });
+    if (seen.includes(towers.length - 1)) paintCrane(g);
+    g.restore();
+    // The windows, on whole pixels of the screen.
+    const wide = Math.max(1, Math.round(winW * zoom));
+    const tall = Math.max(1, Math.round(winH * zoom));
+    for (const bucket of buckets) bucket.length = 0;
+    for (const index of seen) {
+      const tower = towers[index];
+      const from = Math.max(0, Math.floor((ground - bottom) / pitchY) - 1);
+      const to = Math.min(tower.rows - 1, Math.ceil((ground - top) / pitchY));
+      for (let row = from; row <= to; row++) {
+        const start = tower.first + tower.floorStart[row];
+        const end =
+          tower.first + Math.min(tower.count, tower.floorStart[row + 1]);
+        for (let member = start; member < end; member++) {
+          const x = winX[member];
+          if (x + winW < left || x > right) continue;
+          buckets[styleOf[member]].push(member);
+        }
+      }
+    }
+    for (let style = 0; style < styles.length; style++) {
+      const bucket = buckets[style];
+      if (!bucket.length) continue;
+      g.fillStyle = styles[style];
+      for (const member of bucket)
+        g.fillRect(
+          Math.round(winX[member] * zoom + pan),
+          Math.round(winY[member] * zoom + panY),
+          wide,
+          tall
+        );
+    }
   }
 
   /**
@@ -624,15 +730,15 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   let flightSeed = 1;
 
   const centre = (member: number): [number, number] => [
-    winX[member] + winW / 2 + pan,
-    winY[member] + winH / 2,
+    (winX[member] + winW / 2) * zoom + pan,
+    (winY[member] + winH / 2) * zoom + panY,
   ];
   /** The way from one window to another: up over the roofs and down again. */
   const arc = (from: number, to: number) => {
     const [x0, y0] = centre(from);
     const [x2, y2] = centre(to);
     const reach = Math.abs(x2 - x0);
-    const lift = Math.min(ground * 0.5, 26 * dpr + reach * 0.3);
+    const lift = Math.min(canvas.height * 0.4, 26 * dpr + reach * 0.3);
     const x1 = (x0 + x2) / 2 + (reach < 40 * dpr ? 30 * dpr : 0);
     const y1 = Math.max(10 * dpr, Math.min(y0, y2) - lift);
     return { x0, y0, x1, y1, x2, y2 };
@@ -650,7 +756,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   let held = false;
   let dragged = false; // the skyline has been dragged once: no need to say that it can be
   let hintLevel = 0;
-  let travel: number | null = null; // where the view is gliding to, to bring a member in
+  // Where the view is gliding to, to bring a member in.
+  let travel: { x: number; y: number } | null = null;
   // The chosen window and how many of its people are past each edge, for the pass after the fade.
   let edges: {
     x: number;
@@ -685,17 +792,20 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     g.clearRect(0, 0, canvas.width, canvas.height);
     if (built <= 0) return;
     if (baseBuilt !== built) paintBase(built);
-    g.drawImage(base, pan, 0);
+    const waterline = shore();
+    g.imageSmoothingEnabled = true;
+    g.drawImage(base, pan, panY, base.width * zoom, base.height * zoom);
+    if (zoom >= SHARP && built >= 1) paintMagnified(g);
     // The lights' glow in the air above the water.
     g.save();
     g.beginPath();
-    g.rect(0, 0, canvas.width, ground);
+    g.rect(0, 0, canvas.width, waterline);
     g.clip();
     g.globalCompositeOperation = "lighter";
-    g.globalAlpha = 0.85;
-    g.imageSmoothingEnabled = true;
-    g.drawImage(soft, pan, 0, base.width, base.height);
+    g.globalAlpha = zoom >= SHARP ? 0.6 : 0.85;
+    g.drawImage(soft, pan, panY, base.width * zoom, base.height * zoom);
     g.restore();
+    paintShore(g, built);
     if (built < 1) return;
     const seconds = now / 1000;
 
@@ -704,11 +814,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       const blink = Math.pow(0.5 + 0.5 * Math.sin(seconds * 2.2), 6);
       g.fillStyle = `rgba(255, 110, 84, ${0.25 + 0.75 * blink})`;
       g.beginPath();
-      g.arc(crane.x + pan, crane.y, 1.7 * dpr, 0, 6.2832);
+      const cx = crane.x * zoom + pan;
+      const cy = crane.y * zoom + panY;
+      g.arc(cx, cy, 1.7 * dpr * Math.max(1, zoom * 0.6), 0, 6.2832);
       g.fill();
       g.fillStyle = `rgba(255, 110, 84, ${0.16 * blink})`;
       g.beginPath();
-      g.arc(crane.x + pan, crane.y, 6 * dpr, 0, 6.2832);
+      g.arc(cx, cy, 6 * dpr * Math.max(1, zoom * 0.6), 0, 6.2832);
       g.fill();
     }
 
@@ -716,7 +828,12 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     for (const light of shimmer) {
       const glow = 0.5 + 0.5 * Math.sin(seconds * light.rate + light.phase);
       g.fillStyle = `rgba(255, 236, 200, ${0.5 * glow})`;
-      g.fillRect(winX[light.member] + pan, winY[light.member], winW, winH);
+      g.fillRect(
+        winX[light.member] * zoom + pan,
+        winY[light.member] * zoom + panY,
+        winW * zoom,
+        winH * zoom
+      );
     }
     g.globalCompositeOperation = "source-over";
 
@@ -774,10 +891,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         const flash = 1 - (t - 1) / 0.35;
         g.fillStyle = `rgba(${MINT}, ${flash})`;
         g.fillRect(
-          winX[flight.to] + pan - dpr,
-          winY[flight.to] - dpr,
-          winW + 2 * dpr,
-          winH + 2 * dpr
+          winX[flight.to] * zoom + pan - dpr,
+          winY[flight.to] * zoom + panY - dpr,
+          winW * zoom + 2 * dpr,
+          winH * zoom + 2 * dpr
         );
       }
     }
@@ -787,7 +904,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       // The rest of the city steps back, so the people they know stand out. Someone who knows
       // nobody yet has nobody to stand out: the city stays as it is around them.
       g.fillStyle = `rgba(${NIGHT}, ${(around.length ? 0.5 : 0.12) * level})`;
-      g.fillRect(0, 0, canvas.width, ground);
+      g.fillRect(0, 0, canvas.width, waterline);
       // The lines grow out of the window, the closest people first; a window lights as its
       // line arrives. Chosen, they take their time; under a passing pointer they are quick.
       const reveal = reducedMotion
@@ -804,14 +921,19 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       const near: number[] = [];
       for (let k = 0; k < around.length; k++) {
         const other = around[k];
-        const at = winX[other.member] + pan;
+        const at = winX[other.member] * zoom + pan;
         if (at < 0) left++;
         else if (at > canvas.width) right++;
         else if (k >= shown && near.length < 14 && pannable) near.push(k);
         const lit = clamp(reached(k) * 3 - 2);
         if (lit <= 0) continue;
         g.fillStyle = `rgba(${MINT}, ${lit * level * (other.tie >= 3 ? 1 : other.tie === 2 ? 0.82 : 0.6)})`;
-        g.fillRect(at - grow, winY[other.member] - grow, winW + 2 * grow, winH + 2 * grow);
+        g.fillRect(
+          at - grow,
+          winY[other.member] * zoom + panY - grow,
+          winW * zoom + 2 * grow,
+          winH * zoom + 2 * grow
+        );
       }
       // The way to the people they are closest to.
       g.lineWidth = Math.max(1, dpr * 0.9);
@@ -840,9 +962,11 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         g.stroke();
       }
       const [x, y] = centre(hovered);
-      const side = Math.max(winW, winH) * 1.1 + 2 * dpr;
+      const side = Math.max(winW, winH) * zoom * 1.1 + 2 * dpr;
       g.fillStyle = `rgba(255, 250, 235, ${level})`;
       g.fillRect(x - side / 2, y - side / 2, side, side);
+      // The ring clears the window, however large the window is.
+      const ring = Math.max(8 * dpr, side * 0.72 + 3 * dpr);
 
       // Where the card sits under the picture, the picture marks the chosen window itself: a
       // ring that travels with the city, and one ripple when it is chosen.
@@ -851,13 +975,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         g.lineWidth = 1.5 * dpr;
         g.strokeStyle = `rgba(${MINT}, ${level * (0.7 + 0.3 * breath)})`;
         g.beginPath();
-        g.arc(x, y, (8 + 1.2 * breath) * dpr, 0, 6.2832);
+        g.arc(x, y, ring + 1.2 * breath * dpr, 0, 6.2832);
         g.stroke();
         const ripple = reducedMotion ? 1 : clamp((now - since) / 760);
         if (ripple < 1) {
           g.strokeStyle = `rgba(${MINT}, ${0.55 * (1 - ripple)})`;
           g.beginPath();
-          g.arc(x, y, (8 + 30 * ease(ripple)) * dpr, 0, 6.2832);
+          g.arc(x, y, ring + 30 * ease(ripple) * dpr, 0, 6.2832);
           g.stroke();
         }
         edges = { x, y, left, right, ready: reveal >= 1 };
@@ -871,8 +995,46 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
    * that it stays legible: where the chosen window went, how many of its people are past each
    * edge, and, before the first drag, that the skyline can be dragged.
    */
+  /**
+   * Magnified, the years along the waterline are usually out of view, so each building in view
+   * says its month at the foot of the picture.
+   */
+  function paintMonths(g: CanvasRenderingContext2D) {
+    if (!options.month || zoom < SHARP) return;
+    const y = Math.min(shore() + 16 * dpr, canvas.height - 16 * dpr);
+    g.font = `500 ${11.5 * dpr}px ${family}`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    for (const tower of towers) {
+      const left = Math.max(0, tower.x * zoom + pan);
+      const right = Math.min(
+        canvas.width,
+        (tower.x + tower.cols * pitchX) * zoom + pan
+      );
+      if (right - left < 70 * dpr) continue;
+      const at = tower.month + c.startMonth - 1;
+      const words = options.month(c.startYear + Math.floor(at / 12), (at % 12) + 1);
+      const wide = g.measureText(words).width + 18 * dpr;
+      const tall = 22 * dpr;
+      const x = (left + right) / 2;
+      g.fillStyle = `rgba(${NIGHT}, 0.72)`;
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x - wide / 2, y - tall / 2, wide, tall, tall / 2);
+      else g.rect(x - wide / 2, y - tall / 2, wide, tall);
+      g.fill();
+      g.fillStyle = `rgba(${INK}, 0.82)`;
+      g.fillText(words, x, y + dpr * 0.5);
+    }
+  }
+
+  const footline = () =>
+    Math.min(
+      shore() + (canvas.height - ground) * 0.6,
+      canvas.height - (zoom >= SHARP ? 44 : 18) * dpr
+    );
   function overlay() {
     const g = ctx;
+    paintMonths(g);
     if (edges && held && hovered >= 0 && pannable && level > 0.01) {
       const { x, y, left, right, ready } = edges;
       const away = x < 0 ? -1 : x > canvas.width ? 1 : 0;
@@ -887,7 +1049,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         g.stroke();
       }
       if (ready && options.beyond) {
-        const middle = ground + (canvas.height - ground) * 0.6;
+        const middle = footline();
         g.font = `600 ${12.5 * dpr}px ${family}`;
         g.textBaseline = "middle";
         g.fillStyle = `rgba(${MINT}, ${0.95 * level})`;
@@ -906,7 +1068,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       options.hint && pannable && settled && !dragged && hovered < 0 ? 1 : 0;
     hintLevel += (wanted - hintLevel) * (reducedMotion ? 1 : 0.08);
     if (options.hint && hintLevel > 0.02) {
-      const middle = ground + (canvas.height - ground) * 0.6;
+      const middle = footline();
       g.font = `500 ${12.5 * dpr}px ${family}`;
       g.textAlign = "center";
       g.textBaseline = "middle";
@@ -936,14 +1098,19 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const edge = 30 * dpr;
     g.save();
     g.globalCompositeOperation = "destination-out";
-    if (pan < panMax - 1) {
+    const side = limits(zoom);
+    if (side.x0 === side.x1) {
+      g.restore();
+      return;
+    }
+    if (pan < side.x1 - 1) {
       const fade = g.createLinearGradient(0, 0, edge, 0);
       fade.addColorStop(0, "rgba(0, 0, 0, 1)");
       fade.addColorStop(1, "rgba(0, 0, 0, 0)");
       g.fillStyle = fade;
       g.fillRect(0, 0, edge, canvas.height);
     }
-    if (pan > panMin + 1) {
+    if (pan > side.x0 + 1) {
       const fade = g.createLinearGradient(
         canvas.width - edge,
         0,
@@ -962,9 +1129,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   /** The member whose window is under a point (CSS pixels on the canvas), or -1. */
   const memberAt = (sx: number, sy: number) => {
     if (built < 1) return -1;
-    const reach = (coarse ? 9 : 4) * dpr;
-    const px = sx * dpr - pan;
-    const py = sy * dpr;
+    // A fingertip's reach on the screen, and never less than the way to the nearest window.
+    const reach = Math.max(
+      ((coarse ? 9 : 4) * dpr) / zoom,
+      Math.max(pitchX, pitchY) * 0.75
+    );
+    const px = (sx * dpr - pan) / zoom;
+    const py = (sy * dpr - panY) / zoom;
     let best = -1;
     let bestDistance = reach * reach;
     for (const tower of towers) {
@@ -998,22 +1169,79 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   const locate = (member: number): [number, number] | null => {
     if (member < 0 || member >= c.count || built < 1) return null;
     const [x, y] = centre(member);
-    return x >= 0 && x <= canvas.width ? [x / dpr, y / dpr] : null;
+    return x >= 0 && x <= canvas.width && y >= 0 && y <= canvas.height
+      ? [x / dpr, y / dpr]
+      : null;
   };
 
-  // A press that moves sideways walks along the skyline (where it is wider than the screen);
-  // one that does not is a pick. Vertical swipes scroll the page.
+  // One finger: a press that moves sideways walks along the skyline (where it is wider than the
+  // screen), and once it is moving, magnified, it moves the picture up and down as well; a press
+  // that does not move is a pick; a swipe that starts up or down scrolls the page, always. Two
+  // fingers magnify the picture and move it. A second tap on the same spot magnifies it there.
   let down: {
     id: number;
     x: number;
     y: number;
     lastX: number;
+    lastY: number;
     lastTime: number;
     speed: number;
     dragging: boolean;
   } | null = null;
   let glide = 0; // device pixels per second, after a flick
+  let fingers = 0; // touches on the picture: with two, the one-finger handlers stand aside
+  let lastTap: { x: number; y: number; time: number } | null = null;
+  // A magnification on its way: a point of the picture is held at a point of the screen.
+  let aim: {
+    zoom: number;
+    wx: number;
+    wy: number;
+    sx: number;
+    sy: number;
+  } | null = null;
+
+  // What the buttons beside the picture need to know, told only when it changes.
+  let told = "";
+  const announce = () => {
+    const state = {
+      zoomable: zoomMax > 1,
+      canGrow: zoom < zoomMax * 0.99,
+      canShrink: zoom > zoomMin * 1.01,
+    };
+    const key = `${state.zoomable}${state.canGrow}${state.canShrink}`;
+    if (key === told) return;
+    told = key;
+    options.onZoom?.(state);
+  };
+  /** Moves to a magnification, keeping what is at a point of the screen (device pixels) there. */
+  const magnify = (to: number, sx: number, sy: number) => {
+    glide = 0;
+    travel = null;
+    aim = {
+      zoom: clamp(to, zoomMin, zoomMax),
+      wx: (sx - pan) / zoom,
+      wy: (sy - panY) / zoom,
+      sx,
+      sy,
+    };
+    run();
+  };
+  /** The magnifications the buttons and the double tap step through. */
+  const stops = () =>
+    [zoomMin, 1, Math.min(zoomMax, 2.4), zoomMax].filter(
+      (stop, index, all) => index === 0 || stop > all[index - 1] * 1.05
+    );
+  const step = (direction: 1 | -1, sx: number, sy: number) => {
+    const all = stops();
+    const next =
+      direction > 0
+        ? all.find(stop => stop > zoom * 1.03)
+        : [...all].reverse().find(stop => stop < zoom * 0.97);
+    if (next !== undefined) magnify(next, sx, sy);
+  };
+
   const onMove = (event: PointerEvent) => {
+    if (fingers >= 2) return;
     const [x, y] = local(event);
     if (down && event.pointerId === down.id) {
       const dx = x - down.x;
@@ -1026,15 +1254,20 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         down.dragging = true;
         dragged = true;
         travel = null;
+        aim = null;
         canvas.setPointerCapture(event.pointerId);
         options.onTurn?.();
       }
       if (down.dragging) {
-        const step = (x - down.lastX) * dpr;
-        pan = clamp(pan + step, panMin, panMax);
+        const edge = limits(zoom);
+        const move = (x - down.lastX) * dpr;
+        pan = clamp(pan + move, edge.x0, edge.x1);
+        if (zoom > 1)
+          panY = clamp(panY + (y - down.lastY) * dpr, edge.y0, edge.y1);
         const dt = Math.max(1, event.timeStamp - down.lastTime);
-        down.speed = 0.8 * (step / dt) + 0.2 * down.speed;
+        down.speed = 0.8 * (move / dt) + 0.2 * down.speed;
         down.lastX = x;
+        down.lastY = y;
         down.lastTime = event.timeStamp;
         run();
         return;
@@ -1057,6 +1290,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     options.onHover(-1, 0, 0);
   };
   const onDown = (event: PointerEvent) => {
+    if (fingers >= 2) return;
     const [x, y] = local(event);
     glide = 0;
     down = {
@@ -1064,6 +1298,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       x,
       y,
       lastX: x,
+      lastY: y,
       lastTime: event.timeStamp,
       speed: 0,
       dragging: false,
@@ -1078,8 +1313,22 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       if (event.timeStamp - press.lastTime < 80) glide = press.speed * 1000;
       return;
     }
-    if (Math.hypot(x - press.x, y - press.y) <= 6)
-      options.onPick(memberAt(x, y));
+    if (Math.hypot(x - press.x, y - press.y) > 6) return;
+    // A second tap on the same spot magnifies the picture there; at its largest, back it goes.
+    const again =
+      event.pointerType !== "mouse" &&
+      zoomMax > 1 &&
+      lastTap &&
+      event.timeStamp - lastTap.time < 320 &&
+      Math.hypot(x - lastTap.x, y - lastTap.y) < 28;
+    if (again) {
+      lastTap = null;
+      if (zoom >= zoomMax * 0.97) magnify(1, x * dpr, y * dpr);
+      else step(1, x * dpr, y * dpr);
+      return;
+    }
+    lastTap = { x, y, time: event.timeStamp };
+    options.onPick(memberAt(x, y));
   };
   const onCancel = () => {
     down = null;
@@ -1089,6 +1338,93 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onCancel);
+
+  // Two fingers. Touch events, because only they can keep the browser from taking a two-finger
+  // gesture for itself (its own zoom of the whole page) while one finger still scrolls the page.
+  let pinch: { span: number; zoom: number; wx: number; wy: number } | null =
+    null;
+  // One finger: which way it set off. Sideways, the page must not scroll for the rest of that
+  // drag (Safari would follow the drag's every dip and rise with the page), so the picture can
+  // be steered up and down too; up or down, the page scrolls and the picture stays out of it.
+  let swipe: { x: number; y: number; sideways: boolean | null } | null = null;
+  const between = (touches: TouchList) => {
+    const rect = canvas.getBoundingClientRect();
+    const ax = (touches[0].clientX - rect.left) * dpr;
+    const ay = (touches[0].clientY - rect.top) * dpr;
+    const bx = (touches[1].clientX - rect.left) * dpr;
+    const by = (touches[1].clientY - rect.top) * dpr;
+    return {
+      x: (ax + bx) / 2,
+      y: (ay + by) / 2,
+      span: Math.max(1, Math.hypot(bx - ax, by - ay)),
+    };
+  };
+  const onTouchStart = (event: TouchEvent) => {
+    fingers = event.touches.length;
+    swipe =
+      fingers === 1
+        ? {
+            x: event.touches[0].clientX,
+            y: event.touches[0].clientY,
+            sideways: null,
+          }
+        : null;
+    if (fingers !== 2 || zoomMax <= 1 || built < 1) return;
+    event.preventDefault();
+    const mid = between(event.touches);
+    pinch = {
+      span: mid.span,
+      zoom,
+      wx: (mid.x - pan) / zoom,
+      wy: (mid.y - panY) / zoom,
+    };
+    down = null;
+    lastTap = null;
+    glide = 0;
+    travel = null;
+    aim = null;
+    dragged = true;
+    options.onTurn?.();
+  };
+  const onTouchMove = (event: TouchEvent) => {
+    if (swipe && pannable && event.touches.length === 1) {
+      if (swipe.sideways === null) {
+        const dx = event.touches[0].clientX - swipe.x;
+        const dy = event.touches[0].clientY - swipe.y;
+        if (Math.hypot(dx, dy) >= 4) swipe.sideways = Math.abs(dx) > Math.abs(dy);
+      }
+      if (swipe.sideways && event.cancelable) event.preventDefault();
+      return;
+    }
+    if (!pinch || event.touches.length < 2) return;
+    event.preventDefault();
+    const mid = between(event.touches);
+    zoom = clamp((pinch.zoom * mid.span) / pinch.span, zoomMin, zoomMax);
+    pan = mid.x - pinch.wx * zoom;
+    panY = mid.y - pinch.wy * zoom;
+    keepInside();
+    announce();
+    run();
+  };
+  const onTouchEnd = (event: TouchEvent) => {
+    fingers = event.touches.length;
+    if (!pinch || fingers >= 2) return;
+    pinch = null;
+    // Let go almost at the picture as laid out, or almost at either end: make it exactly that.
+    if (Math.abs(zoom - 1) < 0.07) magnify(1, canvas.width / 2, shore());
+    else if (zoom < zoomMin * 1.1) magnify(zoomMin, canvas.width / 2, shore());
+    else if (zoom > zoomMax * 0.94)
+      magnify(zoomMax, canvas.width / 2, canvas.height / 2);
+  };
+  // Safari's own two-finger gesture, which would zoom the page.
+  const onGesture = (event: Event) => {
+    if (zoomMax > 1) event.preventDefault();
+  };
+  canvas.addEventListener("touchstart", onTouchStart, { passive: false });
+  canvas.addEventListener("touchmove", onTouchMove, { passive: false });
+  canvas.addEventListener("touchend", onTouchEnd);
+  canvas.addEventListener("touchcancel", onTouchEnd);
+  canvas.addEventListener("gesturestart", onGesture);
 
   // A recording can drive the clock by hand (window.__cityTune.clock, in milliseconds;
   // development only), so every frame it captures is the frame it asked for.
@@ -1123,16 +1459,37 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       if (built >= 1) settled = true;
     }
     if (glide) {
-      pan = clamp(pan + glide * dt, panMin, panMax);
+      const edge = limits(zoom);
+      pan = clamp(pan + glide * dt, edge.x0, edge.x1);
       glide *= Math.exp(-dt * 3.2);
-      if (Math.abs(glide) < 8 || pan === panMin || pan === panMax) glide = 0;
+      if (Math.abs(glide) < 8 || pan === edge.x0 || pan === edge.x1) glide = 0;
     }
     if (travel !== null) {
-      pan += (travel - pan) * Math.min(1, dt * 6.5);
-      if (Math.abs(travel - pan) < 1) {
-        pan = travel;
+      const k = Math.min(1, dt * 6.5);
+      pan += (travel.x - pan) * k;
+      panY += (travel.y - panY) * k;
+      if (Math.abs(travel.x - pan) < 1 && Math.abs(travel.y - panY) < 1) {
+        pan = travel.x;
+        panY = travel.y;
         travel = null;
       }
+    }
+    if (aim) {
+      // Magnification is felt in ratios, so it is approached in ratios.
+      const k = reducedMotion ? 1 : Math.min(1, dt * 9);
+      zoom *= Math.pow(aim.zoom / zoom, k);
+      if (Math.abs(aim.zoom / zoom - 1) < 0.004) zoom = aim.zoom;
+      pan = aim.sx - aim.wx * zoom;
+      panY = aim.sy - aim.wy * zoom;
+      keepInside();
+      if (zoom === aim.zoom) aim = null;
+      announce();
+    }
+    // A test can read the view (window.__cityTune.view; development only).
+    if (import.meta.env?.DEV) {
+      const tune = (window as unknown as { __cityTune?: Record<string, unknown> })
+        .__cityTune;
+      if (tune) tune.view = { zoom, pan, panY, zoomMin, zoomMax };
     }
     // A recording can point at a member (window.__cityTune.point; development only).
     const point =
@@ -1153,6 +1510,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       level < 0.01 &&
       !glide &&
       !down &&
+      !pinch &&
+      !aim &&
       travel === null;
     skip = idle && !skip;
     if (!skip) {
@@ -1165,6 +1524,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       built >= 1 &&
       reducedMotion &&
       !glide &&
+      !aim &&
       travel === null &&
       Math.abs(level - (hovered >= 0 ? 1 : 0)) < 0.01;
     if (!still) frame = requestAnimationFrame(loop);
@@ -1205,11 +1565,12 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   document.addEventListener("visibilitychange", run);
   const resize = new ResizeObserver(() => {
     if (!layout()) return;
+    announce();
     run();
     options.onResize?.();
   });
   resize.observe(canvas);
-  layout();
+  if (layout()) announce();
 
   return {
     highlight(member: number, hold = false) {
@@ -1219,17 +1580,56 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       // Under a docked card the view glides there; a floating card is placed at once, so the
       // view jumps.
       if (member >= 0 && pannable && built >= 1) {
-        const x = winX[member] + pan;
-        const edge = (options.docked?.() ? 56 : 24) * dpr;
-        if (x < edge || x > canvas.width - edge) {
-          const to = clamp(canvas.width / 2 - winX[member], panMin, panMax);
-          if (options.docked?.() && !reducedMotion) travel = to;
-          else pan = to;
+        const [x, y] = centre(member);
+        const docked = Boolean(options.docked?.());
+        const near = (docked ? 56 : 24) * dpr;
+        const outside =
+          x < near ||
+          x > canvas.width - near ||
+          (zoom > 1 && (y < 40 * dpr || y > canvas.height - 40 * dpr));
+        if (outside) {
+          aim = null;
+          const edge = limits(zoom);
+          const to = {
+            x: clamp(
+              canvas.width / 2 - (winX[member] + winW / 2) * zoom,
+              edge.x0,
+              edge.x1
+            ),
+            y:
+              zoom > 1
+                ? clamp(
+                    canvas.height / 2 - (winY[member] + winH / 2) * zoom,
+                    edge.y0,
+                    edge.y1
+                  )
+                : panY,
+          };
+          if (docked && !reducedMotion) travel = to;
+          else {
+            pan = to.x;
+            panY = to.y;
+          }
         }
       }
       run();
     },
     locate,
+    zoomStep(direction: 1 | -1) {
+      // Around the chosen window if it is in view, else around the middle of the picture.
+      const at = held && hovered >= 0 ? centre(hovered) : null;
+      const inView =
+        at &&
+        at[0] > 0 &&
+        at[0] < canvas.width &&
+        at[1] > 0 &&
+        at[1] < canvas.height;
+      if (inView && at) step(direction, at[0], at[1]);
+      else step(direction, canvas.width / 2, canvas.height * 0.52);
+    },
+    fitAll() {
+      magnify(zoomMin, canvas.width / 2, shore());
+    },
     destroy() {
       seen.disconnect();
       resize.disconnect();
@@ -1237,6 +1637,11 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("touchstart", onTouchStart);
+      canvas.removeEventListener("touchmove", onTouchMove);
+      canvas.removeEventListener("touchend", onTouchEnd);
+      canvas.removeEventListener("touchcancel", onTouchEnd);
+      canvas.removeEventListener("gesturestart", onGesture);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onCancel);
       if (frame) cancelAnimationFrame(frame);

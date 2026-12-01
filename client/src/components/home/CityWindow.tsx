@@ -122,6 +122,12 @@ export default function CityWindow({
   // On a phone the member's card sits under the picture, not over it: it covers no window, and
   // the skyline can be dragged with someone chosen.
   const [docked, setDocked] = useState(false);
+  // Whether the skyline can be magnified (it can on a phone), and how much further each way.
+  const [zooming, setZooming] = useState({
+    zoomable: false,
+    canGrow: false,
+    canShrink: false,
+  });
   const dockedRef = useRef(false);
   dockedRef.current = docked;
   useEffect(() => {
@@ -251,6 +257,8 @@ export default function CityWindow({
           docked: () => dockedRef.current,
           hint: embed ? undefined : view.skyline.drag(data.startYear),
           beyond: count => view.skyline.beyond(count.toLocaleString("en-US")),
+          onZoom: setZooming,
+          month: view.skyline.month,
           onResize() {
             setCard(current => {
               const at = current && handleRef.current?.locate(current.member);
@@ -569,6 +577,52 @@ export default function CityWindow({
               onClose={closeCard}
             />
           </>
+        )}
+        {!embed && docked && zooming.zoomable && (
+          <div
+            className="city-zoom"
+            role="group"
+            aria-label={view.skyline.zoom.label}
+          >
+            <button
+              type="button"
+              aria-label={view.skyline.zoom.smaller}
+              disabled={!zooming.canShrink}
+              onClick={() => handleRef.current?.zoomStep?.(-1)}
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path
+                  d="M2 7h10"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label={view.skyline.zoom.larger}
+              disabled={!zooming.canGrow}
+              onClick={() => handleRef.current?.zoomStep?.(1)}
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path
+                  d="M2 7h10M7 2v10"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="all"
+              disabled={!zooming.canShrink}
+              onClick={() => handleRef.current?.fitAll?.()}
+            >
+              {view.skyline.zoom.all}
+            </button>
+          </div>
         )}
         <a
           className="city-enter"

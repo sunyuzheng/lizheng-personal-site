@@ -3587,6 +3587,47 @@
   }
 }
 
+/* On a phone the skyline can be magnified. The buttons sit in the sky at the picture's top
+   corner, where at the size it arrives in there are no windows under them. */
+.lz-home .city-zoom {
+  position: absolute;
+  top: 8px;
+  right: var(--lz-gut);
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.lz-home .city-zoom button {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgb(248 241 228 / 0.16);
+  border-radius: 12px;
+  background: rgb(4 23 12 / 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--lz-on-forest);
+  font: inherit;
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.2s;
+}
+
+.lz-home .city-zoom button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.lz-home .city-zoom button:focus-visible {
+  outline: 2px solid var(--lz-mint);
+  outline-offset: 2px;
+}
+
 /* A member's card under the picture: no box of its own, set like the caption it stands in for.
    The name and when they joined on one line, their figures on the next, then the two ways on. */
 .lz-home .city-card.docked {

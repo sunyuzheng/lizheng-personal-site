@@ -36,6 +36,14 @@ export interface CityWindowOptions {
   hint?: string;
   /** The skyline only: how to say that so many of the chosen member's people are past an edge. */
   beyond?(count: number): string;
+  /** The skyline only: how to name a month (1–12), for the buildings in view while magnified. */
+  month?(year: number, month: number): string;
+  /** The skyline only: whether it can be magnified, and whether further in either direction. */
+  onZoom?(state: {
+    zoomable: boolean;
+    canGrow: boolean;
+    canShrink: boolean;
+  }): void;
 }
 
 export interface CityWindow {
@@ -47,6 +55,9 @@ export interface CityWindow {
   highlight(member: number, hold?: boolean): void;
   /** Where a member's light is on the canvas (CSS pixels), if visible. */
   locate(member: number): [number, number] | null;
+  /** The skyline only: one step larger or smaller, and the whole skyline in view. */
+  zoomStep?(direction: 1 | -1): void;
+  fitAll?(): void;
   destroy(): void;
 }
 

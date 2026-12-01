@@ -333,6 +333,10 @@ export interface WindowCopy {
     drag: (year: number) => string;
     /** With someone chosen: how many of the people they know are past an edge of the screen. */
     beyond: (count: string) => string;
+    /** The buttons over the picture on a phone, where it can be magnified. */
+    zoom: { label: string; larger: string; smaller: string; all: string };
+    /** Magnified, each building in view says which month it is. */
+    month: (year: number, month: number) => string;
     label: (count: string, months: number) => string;
   };
   /** The way in: the frame's corner on hover, and beside the join button. */
@@ -802,8 +806,11 @@ const zh = {
           `${count}扇窗，每一扇后面是一位真实成员。随便点一扇，看看是谁。`,
         more: (connections: string) =>
           `看他们之间的${connections}次留言和点赞`,
-        drag: (year: number) => `左右拖动，从${year}年看到今天`,
+        // The year is not said here any more: the years are written along the waterline.
+        drag: () => "左右拖动，双指放大",
         beyond: (count: string) => `还有${count}位`,
+        zoom: { label: "放大或缩小这座城", larger: "放大", smaller: "缩小", all: "全城" },
+        month: (year: number, month: number) => `${year}年${month}月`,
         label: (count: string, months: number) =>
           `社区的天际线：${count}位成员，每人一扇窗，按加入的月份排成${months}栋楼，亮着的是最近来过或发过言的人。点一扇窗，看看是谁。`,
       },
@@ -1314,8 +1321,15 @@ const en: HomeCopy = {
           `${count} windows, each one a real member. Pick any of them and see who it is.`,
         more: connections =>
           `See the ${connections} comments and likes between them`,
-        drag: year => `Drag sideways, from ${year} to today`,
+        drag: () => "Drag sideways, pinch to zoom",
         beyond: count => `${count} more`,
+        zoom: {
+          label: "Zoom the city",
+          larger: "Zoom in",
+          smaller: "Zoom out",
+          all: "Whole city",
+        },
+        month: (year, month) => `${MONTHS[month - 1]} ${year}`,
         label: (count, months) =>
           `The community's skyline: ${count} members, a window each, in ${months} buildings by the month they joined; the lit windows were here lately or have posted. Click a window to see who it is.`,
       },

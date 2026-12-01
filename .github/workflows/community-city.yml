@@ -5,11 +5,21 @@ name: Community map data
 # written as graph.json (city.lizheng.ai and the homepage window) and
 # city.json (the homepage's fallback dot map) on Vercel Blob. The pages read
 # the files at runtime, so no deploy is needed.
+#
+# The same run then refreshes the project wall (docs/project-wall.md): the
+# project posts of Share Your Projects, each with its best picture, written as
+# wall.json and two sizes of every picture for www.lizheng.ai/wall.
 on:
   schedule:
     # 02:00 UTC every day (10:00 in Beijing).
     - cron: "0 2 * * *"
   workflow_dispatch:
+    inputs:
+      part:
+        description: "What to refresh"
+        type: choice
+        options: [all, map, wall]
+        default: all
 
 permissions:
   contents: read
@@ -39,6 +49,7 @@ jobs:
       # addresses) carries over between days, so most days only the newest
       # members are read; the whole list is read again about once a month.
       - uses: actions/cache@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.part != 'wall' }}
         with:
           path: |
             tmp/community-graph/members.json
@@ -50,8 +61,31 @@ jobs:
       # starting if more than 300 are needed). Data API: about 850 requests,
       # a separate allowance of 600 a minute.
       - name: Build and publish
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.part != 'wall' }}
         run: pnpm community:graph --upload --max-admin-requests=300
         env:
           CIRCLE_ADMIN_API: ${{ secrets.CIRCLE_ADMIN_API }}
           CIRCLE_DATA_API: ${{ secrets.CIRCLE_DATA_API }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+
+      # The project wall. It runs even when the map above failed: the two share
+      # the run, not their data. Its list of posts carries over between days in
+      # a cache of its own (titles, authors' display names and picture
+      # addresses; no e-mail addresses, no post text).
+      - uses: actions/cache@v4
+        if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.part != 'map') }}
+        with:
+          path: tmp/community-graph/wall/posts.json
+          key: project-wall-posts-${{ github.run_id }}
+          restore-keys: project-wall-posts-
+
+      # Admin API: 1 request on a normal day, about 10 once a week when every
+      # post is read again (stops before starting if more than 40 are needed).
+      # Pictures come from Circle's public CDN and cost no API requests; only
+      # new posts are looked at, because the published file remembers the rest.
+      - name: Project wall
+        if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.part != 'map') }}
+        run: pnpm community:wall --upload --max-admin-requests=40
+        env:
+          CIRCLE_ADMIN_API: ${{ secrets.CIRCLE_ADMIN_API }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}

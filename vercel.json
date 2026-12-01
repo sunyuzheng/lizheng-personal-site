@@ -94,6 +94,7 @@
     { "src": "^/window/?$", "has": [{ "type": "host", "value": "city\\.lizheng\\.ai" }], "dest": "/community-app/window" },
     { "src": "^/(.*)$", "has": [{ "type": "host", "value": "community\\.lizheng\\.ai" }], "status": 308, "headers": { "Location": "https://city.lizheng.ai/$1" } },
     { "src": "^/community-app(?:/.*)?$", "has": [{ "type": "host", "value": "www\\.lizheng\\.ai" }], "status": 308, "headers": { "Location": "https://city.lizheng.ai/" } },
+    { "src": "^/wall/?$", "dest": "/wall-app" },
     {
       "src": "/assets/(.*)",
       "headers": {

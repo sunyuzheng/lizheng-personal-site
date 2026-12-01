@@ -3,6 +3,7 @@
     "api/**/*",
     "client/src/**/*",
     "client/community-app/**/*",
+    "client/wall-app/**/*",
     "scripts/**/*",
     "shared/**/*",
     "server/**/*"

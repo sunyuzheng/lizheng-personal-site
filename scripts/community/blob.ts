@@ -86,6 +86,8 @@ export async function removeOthers(
       if (!keep.includes(blob.pathname)) stale.push(blob.url);
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
-  if (stale.length) await del(stale, { token });
+  // In batches: the project wall can leave more than a thousand files behind at once.
+  for (let i = 0; i < stale.length; i += 400)
+    await del(stale.slice(i, i + 400), { token });
   return stale.length;
 }

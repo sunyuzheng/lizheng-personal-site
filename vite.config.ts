@@ -51,6 +51,8 @@ export default defineConfig({
         community: path.resolve(import.meta.dirname, "client", "community-app", "index.html"),
         // city.lizheng.ai/window: the homepage's window alone, for other pages to embed.
         communityWindow: path.resolve(import.meta.dirname, "client", "community-app", "window", "index.html"),
+        // www.lizheng.ai/wall: the project wall (vercel.json serves it at that address).
+        wall: path.resolve(import.meta.dirname, "client", "wall-app", "index.html"),
       },
     },
   },

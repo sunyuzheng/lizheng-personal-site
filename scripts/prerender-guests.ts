@@ -314,6 +314,8 @@ function buildSitemapXml(guests: GuestProfile[]) {
     ),
     { loc: `${SITE_URL}/zbs`, lastmod: ZHENBENSHI_PAGE_META.lastModified },
     { loc: `${SITE_URL}/guests`, lastmod: latestGuestDate },
+    // The project wall (client/wall-app): its pictures change daily without a deploy, so no date is given.
+    { loc: `${SITE_URL}/wall` },
     {
       loc: DECKS_PAGE_META.zh.canonical,
       lastmod: DECKS_PAGE_META.zh.lastModified,

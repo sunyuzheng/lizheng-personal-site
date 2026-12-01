@@ -19,6 +19,20 @@
   --lz-on-forest-3: rgb(248 241 228 / 0.58);
   background: var(--lz-paper);
   color: var(--lz-ink);
+  /* One scale of distances down the page: a label to its title; a title or sentence to what
+     supports it; a head to its content and one block to the next; a division inside a chapter
+     (and from a chapter's rule to its head); a chapter's own air. And one ladder of sizes, a role
+     to each. Text face: 13 notes, 14 captions and roles, 15 links, buttons and the line under a
+     picture, 16 what is read in an item, 17 a chapter's introduction. Title face: 17 dates and
+     positions, 19 or 20 names, 23 an item's title and the story's sentences (--beat), 28 the lead
+     item, 50 a chapter, 68 the close, 94 the first words. */
+  --sp-1: 12px;
+  --sp-2: 22px;
+  --sp-3: 40px;
+  --sp-4: 60px;
+  --sp-5: clamp(60px, 6vw, 88px);
+  /* 19 on a phone: the first sentence's second line fits the width of one. */
+  --beat: clamp(19px, 1.6vw, 23px);
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.75;
@@ -103,6 +117,13 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+@media (max-width: 860px) {
+  .lz-home {
+    --sp-3: 30px;
+    --sp-4: 44px;
+  }
 }
 
 /* ---------- Buttons and links ----------
@@ -316,7 +337,7 @@
 .lz-home .hero .lede {
   max-width: 28em;
   margin-top: 26px;
-  font-size: clamp(16.5px, 1.45vw, 18.5px);
+  font-size: clamp(17px, 1.4vw, 18px);
   line-height: 1.85;
   color: var(--lz-on-forest-2);
 }
@@ -612,7 +633,7 @@
 .lz-home .beat-line {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(19px, 1.56vw, 22px);
+  font-size: var(--beat);
   font-weight: 700;
   line-height: 1.7;
   letter-spacing: 0.02em;
@@ -639,7 +660,7 @@
 
 /* The first sentence, over the path it describes. */
 .lz-career.told {
-  padding-block: 44px 40px;
+  padding-block: var(--sp-3);
 }
 
 .lz-career.told .beat-line {
@@ -649,7 +670,7 @@
 
 /* The places on the path, at the size of the places on paper below. */
 .lz-career.told .lz-cpath b {
-  font-size: clamp(18px, 1.5vw, 21px);
+  font-size: clamp(18px, 1.42vw, 20px);
 }
 
 .lz-cpath {
@@ -717,7 +738,7 @@
 .lz-cpath li > span {
   display: block;
   margin-top: 7px;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--lz-on-forest-2);
 }
@@ -732,8 +753,10 @@
     display: none;
   }
 
+  /* Two to a row on a phone: a role keeps to the lines it was written in. */
   .lz-cpath li {
     padding-top: 22px;
+    padding-right: 6px;
   }
 }
 
@@ -743,7 +766,7 @@
    who speak about his work. One left edge; no label column, no boxes; one hairline, between the
    two parts. */
 .lz-home .proof {
-  padding-block: 64px 56px;
+  padding-block: var(--sp-5);
   background: var(--lz-paper);
 }
 
@@ -752,8 +775,8 @@
 }
 
 .lz-home .beat + .beat {
-  margin-top: 64px;
-  padding-top: 64px;
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
   border-top: 1px solid var(--lz-line);
 }
 
@@ -778,7 +801,7 @@
 .lz-home .beat.invited > .beat-more {
   grid-area: 3 / 1;
   justify-self: start;
-  margin-top: 14px;
+  margin-top: var(--sp-1);
 }
 
 /* As tall as the sentence, the places and the link beside it, so the two links end level. */
@@ -796,7 +819,7 @@
 .lz-home .roster {
   display: grid;
   row-gap: 4px;
-  margin-top: 22px;
+  margin-top: var(--sp-2);
 }
 
 .lz-home .roster p {
@@ -846,7 +869,7 @@
 .lz-home .cohost .role {
   font-size: 14px;
   /* The sentence's line, so the two first lines sit level. */
-  line-height: calc(1.7 * clamp(19px, 1.56vw, 22px));
+  line-height: calc(1.7 * var(--beat));
   color: var(--lz-muted);
 }
 
@@ -855,15 +878,15 @@
   font-family: var(--num);
   font-size: clamp(18px, 1.42vw, 20px);
   font-weight: 600;
-  line-height: calc(1.7 * clamp(19px, 1.56vw, 22px));
+  line-height: calc(1.7 * var(--beat));
   letter-spacing: 0;
   color: var(--lz-ink);
 }
 
 .lz-home .cohost .note {
   display: block;
-  margin-top: 22px;
-  font-size: 14.5px;
+  margin-top: var(--sp-2);
+  font-size: 14px;
   line-height: 1.75;
   color: var(--lz-muted);
 }
@@ -874,7 +897,7 @@
 
 .lz-home .cohost .lz-link {
   align-self: end;
-  margin-top: 10px;
+  margin-top: var(--sp-1);
 }
 
 /* The peers, two to a row. Each is signed by position first (the sentence is about where they
@@ -882,8 +905,8 @@
 .lz-home .peer-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 44px 64px;
-  margin: 36px 0 0;
+  gap: var(--sp-3) 60px;
+  margin: var(--sp-3) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -915,7 +938,7 @@
 .lz-home .peer-list figcaption small {
   display: block;
   font-family: var(--num);
-  font-size: 17.5px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.45;
   letter-spacing: 0.02em;
@@ -950,14 +973,14 @@
 }
 
 .lz-home .peer-list figcaption i {
-  font-size: 13.5px;
+  font-size: 13px;
   font-style: normal;
   color: var(--lz-muted);
 }
 
 .lz-home .peer-list blockquote {
   margin: 16px 0 0;
-  font-size: 16.5px;
+  font-size: 16px;
   line-height: 1.85;
   letter-spacing: 0.01em;
   text-wrap: pretty;
@@ -992,15 +1015,6 @@
 }
 
 @media (max-width: 860px) {
-  .lz-home .proof {
-    padding-block: 48px 44px;
-  }
-
-  .lz-home .beat + .beat {
-    margin-top: 44px;
-    padding-top: 44px;
-  }
-
   /* One column: the sentence, the places, the way to the slides, the pictures, then the
      conference under a hairline of its own. */
   .lz-home .beat.invited {
@@ -1016,7 +1030,7 @@
   }
 
   .lz-home .beat.invited > .beat-more {
-    margin-top: 10px;
+    margin-top: var(--sp-1);
   }
 
   .lz-home .cohost {
@@ -1054,7 +1068,6 @@
   .lz-home .peer-list {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
-    margin-top: 26px;
   }
 
   .lz-home .peer-list blockquote {
@@ -1073,7 +1086,7 @@
   grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
   gap: 36px;
   align-items: stretch;
-  margin-top: 36px;
+  margin-top: var(--sp-3);
 }
 
 .lz-home .scene {
@@ -1109,7 +1122,7 @@
 
 .lz-home .scene figcaption,
 .lz-home .scene span {
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--lz-muted);
   transition: color 0.2s;
@@ -1185,7 +1198,7 @@
 /* One chapter, one screen where it can be: the same air above and below every chapter, and a head
    (label, title, a line or two) that takes no more room than it needs. */
 .lz-home .sec {
-  padding-block: clamp(60px, 6vw, 88px);
+  padding-block: var(--sp-5);
 }
 
 .lz-home .head {
@@ -1250,7 +1263,7 @@
   content: "";
   display: block;
   height: 1px;
-  margin-bottom: clamp(40px, 4vw, 56px);
+  margin-bottom: var(--sp-4);
   background: var(--lz-ink);
 }
 
@@ -1321,7 +1334,7 @@
 }
 
 .lz-home .book.feature h3 {
-  font-size: 27px;
+  font-size: 28px;
 }
 
 .lz-home.l-en .book h3,
@@ -1342,7 +1355,10 @@
 
 .lz-home .book p {
   margin-top: 10px;
-  font-size: 15.5px;
+  font-size: 15px;
+  /* A short description with its link under it: the size of the other lines that go with a link.
+     No lone last character. */
+  text-wrap: pretty;
   line-height: 1.75;
   color: var(--lz-ink-2);
 }
@@ -1386,7 +1402,7 @@
 
   .lz-home .book h3,
   .lz-home .book.feature h3 {
-    font-size: 21px;
+    font-size: 20px;
   }
 }
 
@@ -1429,7 +1445,7 @@
   display: block;
   margin-top: 12px;
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   letter-spacing: 0.02em;
   transition: color 0.2s;
@@ -1466,11 +1482,11 @@
   }
 
   .lz-home .guest b {
-    font-size: 15.5px;
+    font-size: 16px;
   }
 
   .lz-home .guest span {
-    font-size: 12.5px;
+    font-size: 13px;
   }
 }
 
@@ -1480,11 +1496,11 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px 28px;
-  margin-top: 36px;
+  margin-top: var(--sp-3);
   padding-top: 20px;
   border-top: 1px solid var(--lz-line);
   font-family: var(--serif);
-  font-size: 17.5px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.6;
   color: var(--lz-ink-2);
@@ -1630,13 +1646,13 @@
 .lz-home .call .badge {
   display: block;
   margin-top: 4px;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--lz-muted);
 }
 
 .lz-home .call h3 {
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.45;
 }
 
@@ -1645,14 +1661,15 @@
 }
 
 .lz-home .call.featured h3 {
-  font-size: 24px;
+  font-size: 23px;
   line-height: 1.4;
 }
 
 .lz-home .call .claim {
   margin-top: 8px;
   max-width: 44em;
-  font-size: 15px;
+  font-size: 16px;
+  text-wrap: pretty;
   line-height: 1.8;
   color: var(--lz-muted);
 }
@@ -1683,7 +1700,8 @@
 .lz-home .call .later {
   margin-top: 12px;
   max-width: 44em;
-  font-size: 15px;
+  font-size: 16px;
+  text-wrap: pretty;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -1695,13 +1713,13 @@
 }
 
 .lz-home .call .side {
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--lz-ink-2);
 }
 
 .lz-home .call .side .k {
   margin-bottom: 6px;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -1793,7 +1811,7 @@
 
   .lz-home .call h3,
   .lz-home .call.featured h3 {
-    font-size: 21px;
+    font-size: 20px;
   }
 
   /* A long claim in a phone's narrow column reads better as running text than one phrase a
@@ -1860,7 +1878,7 @@
   grid-column: 2;
   max-width: 40em;
   margin-top: 8px;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -1905,7 +1923,7 @@
   .lz-home .essay h3 {
     grid-column: 1;
     margin-top: 6px;
-    font-size: 19.5px;
+    font-size: 20px;
   }
 
   .lz-home .essay p {
@@ -1931,7 +1949,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   align-items: end;
   gap: 16px 64px;
-  margin: 0 0 36px;
+  margin: 0 0 var(--sp-3);
 }
 
 .lz-home .lz-ask-native-head.grain::after {
@@ -1952,7 +1970,7 @@
 .lz-home .lz-ask-native-head p {
   max-width: 30em;
   margin: 0;
-  font-size: 16.5px;
+  font-size: 17px;
   line-height: 1.8;
   color: var(--lz-muted);
 }
@@ -1964,7 +1982,6 @@
 @media (max-width: 860px) {
   .lz-home .lz-ask-native-head {
     grid-template-columns: minmax(0, 1fr);
-    margin-bottom: 28px;
   }
 }
 
@@ -2045,7 +2062,7 @@
   min-height: 34px;
   padding: 2px 0 6px;
   font: inherit;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--lz-muted);
   cursor: pointer;
@@ -2066,7 +2083,7 @@
 
 .lz-home .lz-ask-mode-hint {
   margin: 8px 20px 0;
-  font-size: 13.5px;
+  font-size: 13px;
   color: #9a9b93;
 }
 
@@ -2226,7 +2243,7 @@
   padding: 16px 0;
   border-top: 1px solid var(--lz-line-2);
   font: inherit;
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.6;
   text-align: left;
@@ -2260,7 +2277,7 @@
   grid-row: 1;
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(22px, 2vw, 26px);
+  font-size: 23px;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0.02em;
@@ -2269,7 +2286,7 @@
 .lz-home .lz-ask-discovery-head p {
   grid-column: 1;
   margin: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--lz-muted);
 }
@@ -2283,7 +2300,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--lz-green-text);
   font-variant-numeric: tabular-nums;
@@ -2587,7 +2604,7 @@
   }
 
   .lz-home .lz-ask-qcard-head b {
-    font-size: 16.5px;
+    font-size: 16px;
   }
 }
 
@@ -2619,7 +2636,7 @@
 
 .lz-home .open-context b {
   font-family: var(--num);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--lz-ink);
   transition: color 0.2s;
@@ -2630,7 +2647,7 @@
 }
 
 .lz-home .open-context p {
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--lz-muted);
 }
@@ -2906,7 +2923,7 @@
 
 .lz-home .city-tip .metric small {
   color: var(--lz-on-forest-2);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -2969,13 +2986,13 @@
   content: attr(data-note);
   grid-row: 2;
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .lz-home .city-caption small {
   display: block;
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lz-on-forest-3);
 }
 
@@ -3353,7 +3370,7 @@
   align-self: start;
   gap: 4px 20px;
   margin-top: 18px;
-  font-size: 14.5px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   color: var(--lz-on-forest-2);
 }
@@ -3381,7 +3398,7 @@
   gap: 14px 28px;
   padding-top: 26px;
   border-top: 1px solid var(--lz-forest-line);
-  font-size: 15.5px;
+  font-size: 16px;
   color: var(--lz-on-forest-2);
 }
 
@@ -3426,7 +3443,7 @@
 .lz-home .ent .price b {
   margin-left: 4px;
   font-family: var(--num);
-  font-size: 17.5px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -3463,7 +3480,7 @@
    scoped to .city-stage.) */
 .lz-home .city-stage {
   --lz-night: #04170c;
-  padding-block: clamp(48px, 4.6vw, 64px) clamp(56px, 5.6vw, 80px);
+  padding-block: var(--sp-5) var(--sp-4);
   background:
     radial-gradient(70% 46% at 50% 52%, rgb(31 110 60 / 0.3), transparent 72%),
     var(--lz-night);
@@ -3515,7 +3532,7 @@
 /* Wide and low, as a city is from the air: the window's width sets its size, and the chapter's
    title, the city and the way in fit one screen. */
 .lz-home .city-stage .city-window .field canvas {
-  height: clamp(400px, 38.5vw, 660px);
+  height: clamp(400px, 37vw, 640px);
 }
 
 /* The way to the full map is beside the caption, under the city; no second one in its corner. */
@@ -3538,7 +3555,7 @@
 }
 
 .lz-home .city-stage .city-inside {
-  margin: clamp(40px, 4.4vw, 60px) 0 0;
+  margin: var(--sp-4) 0 0;
 }
 
 /* Where the city cannot be drawn, the dot map keeps its frame, inside the text column. */
@@ -3646,7 +3663,7 @@
   backdrop-filter: blur(6px);
   color: var(--lz-on-forest);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   letter-spacing: 0.04em;
   cursor: pointer;
   touch-action: manipulation;
@@ -3729,7 +3746,7 @@
 
 .lz-home .city-card.docked .metric small {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lz-on-forest-2);
 }
 
@@ -3794,7 +3811,7 @@
 .lz-home .invite p {
   max-width: 30em;
   margin-top: 22px;
-  font-size: 17.5px;
+  font-size: 17px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -3859,7 +3876,7 @@
   --lz-night: #04170c;
   /* The text column's width, which sets the size of the words. */
   --wall-col: calc(min(100vw, var(--lz-wrap)) - 2 * var(--lz-gut));
-  padding-block: clamp(20px, 2.4vw, 36px) clamp(60px, 6vw, 88px);
+  padding-block: var(--sp-4) var(--sp-5);
   background: var(--lz-night);
   color: var(--lz-on-forest);
 }
@@ -3940,7 +3957,7 @@
 
 .lz-home .wall-foot.beside p {
   margin-bottom: 14px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 @media (max-width: 759px) {

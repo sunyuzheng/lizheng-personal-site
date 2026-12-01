@@ -2563,6 +2563,36 @@
 .lz-home .city .head a {
   border-bottom: 1px solid var(--lz-forest-line);
   color: var(--lz-on-forest);
+  /* The question stays whole: it moves to the next line before it breaks. */
+  display: inline-block;
+}
+
+/* The principle behind the title, in the brighter ink; then what the academy is. */
+.lz-home .city-lede p + p {
+  margin-top: 12px;
+}
+
+.lz-home .city .head .city-lede p:first-child:not(:only-child) {
+  color: var(--lz-on-forest);
+}
+
+/* The Chinese title is two full lines of twelve characters. Neither breaks inside itself: beside
+   the introduction its column is exactly as wide as they are, and on a phone they fill the width. */
+.lz-home:not(.l-en) .city-stage .head h2 {
+  font-size: clamp(30px, 3.05vw, 44px);
+  white-space: nowrap;
+}
+
+@media (min-width: 861px) {
+  .lz-home:not(.l-en) .city-stage .head {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .lz-home:not(.l-en) .city-stage .head h2 {
+    font-size: min(30px, calc((100vw - 2 * var(--lz-gut)) / 12.8));
+  }
 }
 
 .lz-home .city .eyebrow {
@@ -2844,6 +2874,13 @@
   margin-top: 4px;
   font-size: 12.5px;
   color: var(--lz-on-forest-3);
+}
+
+/* The way to the full map: the caption's next line, so it reads as the next thing to do. */
+.lz-home .city-caption .city-more {
+  display: flex;
+  width: fit-content;
+  margin-top: 6px;
 }
 
 /* Map controls sit on their own row above the map, on the same left and
@@ -3337,13 +3374,15 @@
 
 .lz-home .city-stage .city-window {
   position: relative;
-  /* The city's rim rises between the title and the introduction. */
-  margin-top: -14px;
+  /* The top of the picture is open sky: the heading sits in it, so the title, the city and the
+     way in fit one screen. The tallest roof stays clear of the introduction's last line. */
+  --city-rise: clamp(14px, 3.2vw, 46px);
+  margin-top: calc(-1 * var(--city-rise));
 }
 
 .lz-home .city-stage .city-window .city-tools {
   position: absolute;
-  top: 52px;
+  top: calc(38px + var(--city-rise));
   right: 0;
   left: 0;
   max-width: var(--lz-wrap);

@@ -16,7 +16,7 @@ import type { CityWindow as WindowHandle } from "../../../community-app/embed";
 import { findMembers, normalizeName } from "../../../community-app/find";
 import CityField from "./CityField";
 import { LINKS, type CityCopy, type WindowCopy } from "./content";
-import { Phrases } from "./parts";
+import { Arrow, Phrases } from "./parts";
 
 /**
  * The community section's window onto city.lizheng.ai: the city of
@@ -86,7 +86,7 @@ export default function CityWindow({
   lang,
   copy,
   view,
-  action,
+  join,
   embed = false,
   onReady,
 }: {
@@ -94,8 +94,8 @@ export default function CityWindow({
   /** The dot map's words: its fallback, search, and the card's figures. */
   copy: CityCopy;
   view: WindowCopy;
-  /** The section's calls to action, shown beside the caption. */
-  action?: ReactNode;
+  /** The section's join button, shown beside the caption. */
+  join?: ReactNode;
   /** Alone in a frame another page embeds: no caption, links in a new tab. */
   embed?: boolean;
   /** The city is drawn (or the dot map shown in its place). */
@@ -135,7 +135,8 @@ export default function CityWindow({
 
   // Load the drawing code and the data shortly before the section is seen.
   useEffect(() => {
-    if (!supportsWebGL2()) {
+    // The skyline is drawn on a 2D canvas; only the aerial window needs WebGL2.
+    if (embed && !supportsWebGL2()) {
       setMode("fallback");
       return;
     }
@@ -166,17 +167,21 @@ export default function CityWindow({
       cancelled = true;
       observer.disconnect();
     };
-  }, []);
+  }, [embed]);
 
   // Draw the city once the data is here.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!data || !canvas) return;
     let disposed = false;
-    import("../../../community-app/embed")
-      .then(({ mountCityWindow }) => {
+    // The homepage shows the city as a skyline; the window other pages embed stays the aerial view.
+    const drawing = embed
+      ? import("../../../community-app/embed").then(m => m.mountCityWindow)
+      : import("../../../community-app/skyline").then(m => m.mountSkyline);
+    drawing
+      .then(mount => {
         if (disposed) return;
-        handleRef.current = mountCityWindow({
+        handleRef.current = mount({
           canvas,
           data,
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -207,7 +212,7 @@ export default function CityWindow({
       handleRef.current?.destroy();
       handleRef.current = null;
     };
-  }, [data, showCard, closeCard]);
+  }, [data, embed, showCard, closeCard]);
 
   // Keep the card inside the frame: above its light, else below, else
   // against the edge farther from it. On the homepage the search box lies
@@ -334,17 +339,38 @@ export default function CityWindow({
     }
   };
 
+  const map = lang === "en" ? LINKS.connectionsEn : LINKS.connections;
+
   if (mode === "fallback") {
-    return <CityField lang={lang} copy={copy} action={action} />;
+    return (
+      <CityField
+        lang={lang}
+        copy={copy}
+        action={
+          <div className="city-actions">
+            <a className="lz-link" href={map}>
+              {view.enter} <Arrow />
+            </a>
+            {join}
+          </div>
+        }
+      />
+    );
   }
 
   const count = data ? data.count.toLocaleString("en-US") : "";
   const connections = data ? data.linkCount.toLocaleString("en-US") : "";
-  const caption = data ? view.caption(count) : copy.fallbackCaption;
+  // The homepage shows the skyline; under it, what it is and what to do with it, then the way
+  // to the full map. The window alone has no caption.
+  const caption = data ? view.skyline.caption(count) : copy.fallbackCaption[0];
+  const more = data ? view.skyline.more(connections) : view.enter;
   // While the data loads, the caption keeps the height of its longest
   // version (drawn invisibly by CSS), so the sections below never move.
   const reserve = {
-    "data-lines": view.caption("88,888").join("\n"),
+    "data-lines": [
+      view.skyline.caption("88,888"),
+      view.skyline.more("888,888"),
+    ].join("\n"),
     "data-note": view.updated(
       lang === "en" ? "September 28, 2026" : "2026年12月28日"
     ),
@@ -436,7 +462,11 @@ export default function CityWindow({
           className="dots"
           role="img"
           aria-label={
-            data ? view.label(count, connections) : copy.fallbackLabel
+            !data
+              ? copy.fallbackLabel
+              : embed
+                ? view.label(count, connections)
+                : view.skyline.label(count, data.months)
           }
         />
         {card && data && links && (
@@ -461,7 +491,7 @@ export default function CityWindow({
         )}
         <a
           className="city-enter"
-          href={lang === "en" ? LINKS.connectionsEn : LINKS.connections}
+          href={map}
           {...(embed ? NEW_TAB : {})}
         >
           {view.enter} <span aria-hidden="true">→</span>
@@ -471,13 +501,10 @@ export default function CityWindow({
         <div className="city-caption">
           <div className="city-legend" {...reserve}>
             <p>
-              <Phrases text={caption[0]} />
-              {caption[1] && (
-                <>
-                  <br />
-                  <Phrases text={caption[1]} />
-                </>
-              )}
+              <Phrases text={caption} />
+              <a className="lz-link city-more" href={map}>
+                {more} <Arrow />
+              </a>
               {data && (
                 <small>
                   {view.updated(formatDate(data.generatedAt, lang))}
@@ -485,7 +512,7 @@ export default function CityWindow({
               )}
             </p>
           </div>
-          {action}
+          <div className="city-actions">{join}</div>
         </div>
       )}
     </div>

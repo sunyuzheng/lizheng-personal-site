@@ -317,6 +317,14 @@ export interface CityCopy {
 export interface WindowCopy {
   caption: (count: string) => [string, string];
   label: (count: string, links: string) => string;
+  /** The same two for the homepage's skyline (the aerial window keeps the ones above). */
+  skyline: {
+    /** What the picture is, and what to do with it. */
+    caption: (count: string) => string;
+    /** The way to the full map, under the caption: what is there, in its own number. */
+    more: (connections: string) => string;
+    label: (count: string, months: number) => string;
+  };
   /** The way in: the frame's corner on hover, and beside the join button. */
   enter: string;
   /** The label under the number of people someone is in touch with. */
@@ -688,14 +696,21 @@ const zh = {
     },
   },
   city: {
-    eyebrow: "超线性学院 · 我们在建一座城",
-    // The academy's outward line (brand platform §7, 2026-10-30), word for word.
-    title: ["不怕AI天天变，", "就来超线性学院。"],
-    // What the academy is, in plain words, for someone who has never heard of it; the city is
-    // explained by the essay it comes from.
+    eyebrow: "超线性学院",
+    // The title of his essay, word for word (Yuzheng, 2026-12-01; before that the academy's
+    // outward line, 「不怕AI天天变，就来超线性学院。」).
+    title: ["AI会带来第二次文艺复兴，", "我们需要自己的佛罗伦萨。"],
+    // The principle behind the title, as Yuzheng put it (2026-12-01): the Renaissance and Florence
+    // made each other. Why is the essay's to answer.
+    why: [
+      "文艺复兴和佛罗伦萨是互相成就的。没有这样一座城，可能就不会出现那么多大师，而大师也只出现在这样的城里。",
+      { link: "为什么会这样？", href: LINKS.florence },
+    ] as Inline[],
+    // What the academy is and who is in it, in the words the community's own homepage and the
+    // intro film use (the team's standard description). What people do here is the four items
+    // under the city.
     intro: [
-      "超线性学院是一个免费的AI社区。工程师、产品经理、研究者、创业者和各行各业的人，把自己用AI做的东西拿到这里，互相给真实的反馈。",
-      { link: "为什么说是一座城？", href: LINKS.florence },
+      "我们在建的这一座，叫超线性学院：全球一线AI从业者的中文社区，免费加入。成员来自OpenAI、Anthropic、Google，也来自各行各业。",
     ] as Inline[],
     insideLabel: "超线性学院里有什么",
     inside: [
@@ -754,6 +769,14 @@ const zh = {
       ],
       label: (count: string, links: string) =>
         `社区关系图：${count}位成员，${links}条连接。点一盏灯，看看是谁。`,
+      skyline: {
+        caption: (count: string) =>
+          `${count}扇窗，每一扇后面是一位真实成员。随便点一扇，看看是谁。`,
+        more: (connections: string) =>
+          `看他们之间的${connections}次留言和点赞`,
+        label: (count: string, months: number) =>
+          `社区的天际线：${count}位成员，每人一扇窗，按加入的月份排成${months}栋楼，亮着的是最近来过或发过言的人。点一扇窗，看看是谁。`,
+      },
       // Opens city.lizheng.ai; 「进入这座城」 read like joining.
       enter: "打开完整地图",
       linked: () => "人有来往",
@@ -777,8 +800,10 @@ const zh = {
     enter: "打开项目墙",
   },
   join: {
-    eyebrow: "加入超线性学院",
-    title: ["三种方式，", "走进这座城。"],
+    eyebrow: "三种方式，走进这座城",
+    // The academy's outward line (brand platform §7, 2026-10-30), word for word. It was the city
+    // chapter's title until that became the essay's (2026-12-01).
+    title: ["不怕AI天天变，", "就来超线性学院。"],
     intro:
       "从免费社区开始。想系统地学，选AI Builders；想长期跟上变化，加入Stay Superlinear会员。",
     paths: [
@@ -1187,6 +1212,7 @@ const en: HomeCopy = {
   city: {
     eyebrow: "Superlinear Academy",
     title: ["We’re building a city."],
+    why: [],
     intro: [
       "Superlinear Academy is a free AI community. Engineers, product managers, researchers, founders, and people from every field bring what they build with AI here and give each other real feedback. ",
       { link: "Why a city? (essay in Chinese)", href: LINKS.florence },
@@ -1246,6 +1272,14 @@ const en: HomeCopy = {
       ],
       label: (count, links) =>
         `Community map: ${count} members and ${links} connections. Click a light to see who it is.`,
+      skyline: {
+        caption: count =>
+          `${count} windows, each one a real member. Pick any of them and see who it is.`,
+        more: connections =>
+          `See the ${connections} comments and likes between them`,
+        label: (count, months) =>
+          `The community's skyline: ${count} members, a window each, in ${months} buildings by the month they joined; the lit windows were here lately or have posted. Click a window to see who it is.`,
+      },
       enter: "Open the full map",
       linked: count => (count === 1 ? "person in touch" : "people in touch"),
       hint: "Click for their profile and connections",

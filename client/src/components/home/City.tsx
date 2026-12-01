@@ -1,14 +1,15 @@
 import type { Lang } from "@/contexts/LanguageContext";
 import CityWindow from "./CityWindow";
 import { HOME_COPY, LINKS, SECTION } from "./content";
-import { Arrow, EXTERNAL, Lines, Phrases, RichText } from "./parts";
+import { EXTERNAL, Lines, Phrases, RichText } from "./parts";
 
 /**
  * Superlinear Academy, introduced for someone who has never heard of it: what
- * it is and who is there, then the city, across the whole window: every member
- * a light, their comments and likes the lines between them (city.lizheng.ai;
- * the dot map where that cannot be drawn), with the way in beside its caption;
- * then what the free community holds, each opening the space itself.
+ * it is and who is there, then the city, across the whole window: a skyline
+ * at night, every member a window (the dot map where it cannot be drawn), with
+ * the way to the full map (city.lizheng.ai) under its caption and the join
+ * button beside it; then what the free community holds, each opening the space
+ * itself.
  */
 export default function City({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang].city;
@@ -23,9 +24,16 @@ export default function City({ lang }: { lang: Lang }) {
               <Lines lines={t.title} />
             </h2>
           </div>
-          <p>
-            <RichText value={t.intro} phrases />
-          </p>
+          <div className="city-lede">
+            {t.why.length > 0 && (
+              <p>
+                <RichText value={t.why} phrases />
+              </p>
+            )}
+            <p>
+              <RichText value={t.intro} phrases />
+            </p>
+          </div>
         </div>
       </div>
       {/* The city itself, outside the text column: it runs the full width of the window. */}
@@ -33,22 +41,14 @@ export default function City({ lang }: { lang: Lang }) {
         lang={lang}
         copy={t.field}
         view={t.window}
-        action={
-          <div className="city-actions">
-            <a
-              className="lz-link"
-              href={lang === "en" ? LINKS.connectionsEn : LINKS.connections}
-            >
-              {t.window.enter} <Arrow />
-            </a>
-            <a
-              className="btn btn-ivory city-join"
-              href={LINKS.community}
-              {...EXTERNAL}
-            >
-              {t.field.join}
-            </a>
-          </div>
+        join={
+          <a
+            className="btn btn-ivory city-join"
+            href={LINKS.community}
+            {...EXTERNAL}
+          >
+            {t.field.join}
+          </a>
         }
       />
       <div className="wrap">

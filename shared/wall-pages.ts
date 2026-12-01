@@ -284,8 +284,13 @@ export function renderProjectPage(file: WallPagesFile, page: WallPage) {
     .filter(other => !shown.has(other))
     .slice(0, 4);
   const title = `${page.n}｜${page.a ? `${page.a}用AI做的项目` : "成员用AI做的项目"}`;
-  const description = page.x
-    ? clip(page.x, 110)
+  // For the search result's snippet: the opening without its addresses.
+  const opening = page.x
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description = opening
+    ? clip(opening, 110)
     : `${page.a || "超线性学院的一位成员"}用AI做的项目，${day(page.d)}发在超线性学院。`;
   const by = [
     page.a ? `<b>${escapeHtml(page.a)}</b> 做的` : "",

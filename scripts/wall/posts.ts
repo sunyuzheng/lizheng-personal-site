@@ -58,7 +58,7 @@ export interface WallPost {
 }
 
 /** Raised when what is kept of a post changes, so an older cache is read again in full. */
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
 
 interface PostsCache {
   version?: number;
@@ -154,8 +154,10 @@ function blocks(node: RawNode | null | undefined, out: string[] = []) {
 export function excerptOf(body: RawNode | null | undefined) {
   let text = "";
   for (const block of blocks(body)) {
-    if (/^https?:\/\/\S+$/.test(block)) continue;
-    if (!text && [...block].length < 8) continue;
+    // A line that is a link, or a label and a link (「游戏地址：https://…」), says nothing
+    // without the link; a line of a few characters is a greeting or a heading.
+    const words = block.replace(/https?:\/\/\S+/g, "").trim();
+    if ([...words].length < 8 && (!text || words !== block)) continue;
     text += (text ? " " : "") + block;
     if ([...text].length >= EXCERPT) break;
   }

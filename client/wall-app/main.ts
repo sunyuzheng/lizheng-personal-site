@@ -4,8 +4,9 @@
  *
  * The page opens on 做点真东西 with the pictures drifting inside the words;
  * scrolling goes through a stroke into the wall, and below it every project
- * is laid out in rows, newest first. Data: scripts/build-project-wall.ts,
- * published daily; this page only reads it.
+ * is laid out in rows, newest first. From the homepage's door (/wall#in) it
+ * begins on the open wall. Data: scripts/build-project-wall.ts, published
+ * daily; this page only reads it.
  *
  *   data.ts      the data file and where it lives
  *   hero.ts      the opening (two canvases)
@@ -30,6 +31,15 @@ const $ = <T extends HTMLElement>(id: string) =>
 const clamp = (value: number, low = 0, high = 1) =>
   Math.min(high, Math.max(low, value));
 const smooth = (t: number) => t * t * (3 - 2 * t);
+
+/** Screens of scrolling it takes to push through the words (the hero's height in style.css). */
+const OPENING = 1.15;
+/**
+ * Arriving through the homepage's door (/wall#in), the visitor is already inside: the page begins
+ * on the open wall, without the words above it, so the first scroll already moves the page.
+ */
+const inside = location.hash === "#in";
+document.documentElement.classList.toggle("inside", inside);
 
 async function start() {
   const file = await loadWall();
@@ -132,7 +142,7 @@ async function start() {
   function onScroll() {
     const box = $("hero").getBoundingClientRect();
     const height = stage.clientHeight || window.innerHeight;
-    const progress = clamp(-box.top / (height * 1.15));
+    const progress = inside ? 1 : clamp(-box.top / (height * OPENING));
     hero.set(progress, box.bottom > -40);
     const leaving = clamp(1 - progress * 4);
     $("side").style.opacity = String(leaving);
@@ -164,13 +174,6 @@ async function start() {
     }, 120);
   });
   draw();
-  // Arriving through the homepage's door (/wall#in), the visitor is already inside: the page
-  // starts on the open wall instead of showing the words a second time.
-  if (location.hash === "#in")
-    window.scrollTo(
-      0,
-      Math.ceil((stage.clientHeight || window.innerHeight) * 1.16)
-    );
   onScroll();
   document.body.classList.add("ready");
 }

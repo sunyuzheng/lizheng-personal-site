@@ -144,10 +144,20 @@ body.in-wall .top {
 
 /* ---------- the opening ---------- */
 
+/* One screen for the stage, 1.15 screens of scrolling to push through the words (OPENING in
+   main.ts), and almost nothing after that: once the wall is open, the next scroll already moves
+   the page. A longer rest there read as a page that had stopped responding. */
 .hero {
   position: relative;
-  height: 300vh;
-  height: 300lvh;
+  height: 220vh;
+  height: 220lvh;
+}
+
+/* Arriving through the homepage's door (/wall#in) the page begins on the open wall: there are no
+   words above it to scroll back through. */
+html.inside .hero {
+  height: 100vh;
+  height: 100lvh;
 }
 
 /* As tall as the screen with the browser's bar tucked away, so the wall reaches the bottom edge

@@ -94,7 +94,7 @@ h2{font:900 clamp(21px,2.1vw,27px)/1.35 var(--serif)}
 .title h1{margin-top:14px}
 .by{display:flex;flex-wrap:wrap;gap:2px 0;margin-top:16px;font-size:15px;color:var(--ink-2)}
 .by span{white-space:nowrap}
-.by span+span::before{content:"·";margin:0 .55em;color:var(--ink-3)}
+.by span:not(:last-child)::after{content:"·";margin:0 .55em;color:var(--ink-3)}
 .by b{font-weight:600;color:var(--ink)}
 .quote{margin-top:26px;padding-left:18px;border-left:2px solid var(--mint)}
 .quote p{font-size:16.5px;line-height:1.9;color:var(--ink)}

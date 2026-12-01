@@ -1,5 +1,14 @@
 # 更新记录
 
+## 2026-12-01 企业页：团队方案 PDF 不再写评分人数
+
+立正说 Maven 评分后面的人数（「87 ratings」）对外不重要：不显得厉害，还要解释，哪儿都不用写。他同意把线上这份一起改掉。
+
+- **`/enterprise/AI-Builders-2027-for-Teams.pdf`**：第 1 页「5.0 / 5」下面的「87 ratings on Maven」改成「public rating on Maven」；第 7 页学员评价上面的小字改成「public Maven reviews, rated 5.0 / 5」。
+- 顺手把同一份里的「two and a half years」两处改成「three years」（第 1、6 页），这是他 11-17 定的口径。
+- 企业页上那张 PDF 第 1 页的预览图跟着重出。别的页面和版面没动（逐页比过，只有这三行字不同）。
+- PDF 的源文件在 `3-品牌营销/brand-assets/03_enterprise/ai-builders-maven-teams/2026-11-team-package/`，上一版留在它的 `archive/v4-live-until-20261201/`。
+
 ## 2026-12-01 主页：英文页跟上中文
 
 立正问英文是不是也都改了。履历那句和后两句上一轮已经跟上，这次补齐剩下的：

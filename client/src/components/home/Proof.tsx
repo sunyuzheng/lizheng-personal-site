@@ -96,42 +96,49 @@ export default function Proof({ lang }: { lang: Lang }) {
             }}
             onIntent={wantScenes}
           />
-          <div className="roster">
-            {t.orgRows.map((row, index) => (
-              <p key={row[0][0]}>
-                {row.map(([name, script], at) => {
-                  const mark = (
-                    <span key={name} className={script === "zh" ? "o zh" : "o"}>
-                      {name}
-                    </span>
-                  );
-                  // 等 keeps to the last name: it never starts a line of its own.
-                  return index === t.orgRows.length - 1 &&
-                    at === row.length - 1 ? (
-                    <span key={name} className="last">
-                      {mark}
-                      <span className="etc">{t.orgsMore}</span>
-                    </span>
-                  ) : (
-                    mark
-                  );
-                })}
-              </p>
-            ))}
-          </div>
-          {/* Another kind of room: a conference he co-organizes. One line under the places; its
-              name opens the event's own site. */}
-          <p className="cohost">
-            <span className="role">{t.cohost.label}</span>
-            <a className="o" href={t.cohost.href} {...EXTERNAL}>
-              {t.cohost.name}
-            </a>
-            <span className="note">
-              {t.cohost.note.map(part => (
-                <span key={part}>{part}</span>
+          {/* The names of this part, as one block: beside the sentence on a wide window, under it
+              elsewhere. */}
+          <div className="rooms">
+            <div className="roster">
+              {t.orgRows.map((row, index) => (
+                <p key={row[0][0]}>
+                  {row.map(([name, script], at) => {
+                    const mark = (
+                      <span
+                        key={name}
+                        className={script === "zh" ? "o zh" : "o"}
+                      >
+                        {name}
+                      </span>
+                    );
+                    // 等 keeps to the last name: it never starts a line of its own.
+                    return index === t.orgRows.length - 1 &&
+                      at === row.length - 1 ? (
+                      <span key={name} className="last">
+                        {mark}
+                        <span className="etc">{t.orgsMore}</span>
+                      </span>
+                    ) : (
+                      mark
+                    );
+                  })}
+                </p>
               ))}
-            </span>
-          </p>
+            </div>
+            {/* Another kind of room: a conference he co-organizes. One line under the places; its
+                name opens the event's own site. */}
+            <p className="cohost">
+              <span className="role">{t.cohost.label}</span>
+              <a className="o" href={t.cohost.href} {...EXTERNAL}>
+                {t.cohost.name}
+              </a>
+              <span className="note">
+                {t.cohost.note.map(part => (
+                  <span key={part}>{part}</span>
+                ))}
+              </span>
+            </p>
+          </div>
           <Fold id="proof-scenes" open={scenesOpen}>
             <Scenes lang={lang} wanted={scenesWanted} />
             {/* The ways to look for oneself, under the pictures. */}

@@ -746,6 +746,10 @@
   color: var(--lz-on-forest-2);
 }
 
+.lz-cpath li > span > .rl {
+  display: block;
+}
+
 @media (max-width: 860px) {
   .lz-cpath {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1236,6 +1240,270 @@
   .lz-home .scene-list .scene {
     grid-template-columns: 42% minmax(0, 1fr);
     gap: 14px;
+  }
+}
+
+/* ---------- The three parts as rows (a wide window) ---------- */
+
+/* Where the page is wide enough, everything that introduces him is one screen (Yuzheng,
+   2026-12-02: 「把这些内容都压进一页」): the title and the portrait above, and under them the three
+   parts as three rows on one ground. Each row is its sentence at the left and its names at the
+   right, so the left edge, read down, is what he says in three sentences, and the right is what
+   each one points to. The screen as a whole then reads one way: his words at the left, what shows
+   at the right (the portrait, then the names). What supports the names still opens in place, under
+   its row. Narrower windows and phones keep a sentence over its names, as before. */
+@media (min-width: 1200px) {
+  .lz-home {
+    /* The three rows together: measured (_workspace tools/measure_first_screen.py). */
+    --band-h: 404px;
+    /* The sentences' column: the longest line of the three (22 characters) fits it. */
+    --told-left: 440px;
+    --told-gap: 40px;
+    /* Between two rows: a hairline, with this much above and below it. */
+    --told-row: 16px;
+    --told-rule: rgb(248 241 228 / 0.14);
+  }
+
+  /* English: its sentences run to three and four lines, and its roles are longer, so the path is
+     one column. Its first screen was already taller than a window (three lines of title, five of
+     introduction): the portrait keeps the height it had. */
+  .lz-home.l-en {
+    --band-h: 535px;
+  }
+
+  .lz-home.l-en .hero {
+    --art-h: clamp(
+      500px,
+      calc(min(100vh, 1000px) - var(--hero-top) - var(--band-h)),
+      690px
+    );
+  }
+
+  .lz-home.l-en .first-screen .beat-line {
+    line-height: 1.45;
+  }
+
+  .lz-home.l-en .lz-career.told .lz-cpath {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+
+  /* The portrait gives up height to the rows; the title follows it, so the words and the two
+     buttons still end where his hands do. */
+  .lz-home .hero {
+    --art-h: clamp(
+      378px,
+      calc(min(100vh, 1000px) - var(--hero-top) - var(--band-h)),
+      690px
+    );
+  }
+
+  /* The words end a little above the rows: the two buttons keep air under them. */
+  .lz-home .hero-copy {
+    padding-block: 6px 22px;
+  }
+
+  /* Two lines of title, then what is under them (the introduction's four lines, the buttons and
+     the distances between), together as tall as the portrait. */
+  .lz-home:not(.l-en) .hero h1 {
+    font-size: clamp(
+      60px,
+      min(6.5vw, calc((var(--art-h) - 246px) / 2.2)),
+      98px
+    );
+  }
+
+  .lz-home:not(.l-en) .hero .lede {
+    margin-top: 22px;
+    font-size: 17px;
+    line-height: 1.75;
+  }
+
+  .lz-home:not(.l-en) .cta-row {
+    margin-top: 28px;
+  }
+
+  /* The sizes are the ones a phone has, where room is as tight: sentence 19, names 18 (Chinese
+     17 beside Latin), positions 17, what supports them 14. No size of the rows' own. */
+  .lz-home .first-screen .beat-line {
+    font-size: 19px;
+    line-height: 1.6;
+  }
+
+  /* The first row: the sentence, and the path as two columns read downward, each place with what
+     he did there on its line. */
+  .lz-career.told {
+    padding-block: 28px 0;
+  }
+
+  .lz-career.told .wrap {
+    display: grid;
+    grid-template-columns: var(--told-left) minmax(0, 1fr);
+    column-gap: var(--told-gap);
+    align-items: baseline;
+  }
+
+  .lz-career.told .beat-line {
+    margin-bottom: 0;
+  }
+
+  .lz-career.told .lz-cpath {
+    grid-template-rows: repeat(3, auto);
+    grid-template-columns: max-content max-content;
+    grid-auto-flow: column;
+    column-gap: 40px;
+    justify-content: start;
+  }
+
+  .lz-career.told .lz-cpath::before,
+  .lz-career.told .lz-cpath li::before {
+    display: none;
+  }
+
+  .lz-career.told .lz-cpath li {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 0;
+  }
+
+  .lz-career.told .lz-cpath b {
+    font-size: 18px;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .lz-career.told .lz-cpath li > span {
+    margin-top: 0;
+    white-space: nowrap;
+  }
+
+  .lz-career.told .lz-cpath li > span > .rl {
+    display: inline;
+  }
+
+  /* The mark the positions already use between two facts (创始人 · 全职投入). */
+  .lz-career.told .lz-cpath li > span > .rl + .rl::before {
+    content: " · ";
+  }
+
+  /* The second and third rows, on the first one's ground: the page's ink and greys stand for their
+     counterparts on the forest, so everything inside (names, captions, links, what opens) follows. */
+  .lz-home .proof {
+    --lz-ink: var(--lz-on-forest);
+    --lz-ink-2: var(--lz-on-forest-2);
+    --lz-muted: var(--lz-on-forest-2);
+    --lz-green-text: var(--lz-mint);
+    --lz-sand: rgb(248 241 228 / 0.12);
+    padding-block: 0 30px;
+    background: var(--lz-forest-3);
+    color: var(--lz-on-forest);
+  }
+
+  /* A row begins with a hairline across the page, so where one row's names end and the next
+     one's begin is never in doubt (both are names in one face and size). */
+  .lz-home .beat {
+    grid-template-columns: var(--told-left) minmax(0, 1fr);
+    /* The sentence's row is as tall as the sentence: when the names beside it grow (the words
+       opening under each), the way to more stays under its sentence. */
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--told-gap);
+    margin-top: var(--told-row);
+    padding-top: var(--told-row);
+    border-top: 1px solid var(--told-rule);
+  }
+
+  .lz-home .beat + .beat {
+    margin-top: var(--told-row);
+  }
+
+  .lz-home .beat > .beat-line {
+    grid-area: 1 / 1;
+  }
+
+  /* The way to more, under its sentence. */
+  .lz-home .beat > .lz-expand {
+    grid-area: 2 / 1;
+    justify-self: start;
+    margin-top: 6px;
+  }
+
+  /* The names stand beside the sentence and the way to more, however many lines either takes. */
+  .lz-home .beat > .rooms {
+    grid-area: 1 / 2 / span 2 / auto;
+    align-self: start;
+  }
+
+  .lz-home .rooms .roster {
+    gap: 0 26px;
+    margin-top: 0;
+  }
+
+  .lz-home .roster p {
+    gap: 0 26px;
+  }
+
+  .lz-home .roster .o {
+    font-size: 18px;
+  }
+
+  .lz-home .roster .o.zh {
+    font-size: 17px;
+  }
+
+  .lz-home .rooms .cohost {
+    margin-top: 0;
+  }
+
+  .lz-home .cohost .o {
+    font-size: 18px;
+  }
+
+  .lz-home .beat > .fold {
+    grid-area: 3 / 1 / auto / -1;
+  }
+
+  .lz-home .beat > .peer-list {
+    grid-area: 1 / 2 / span 2 / auto;
+    align-self: start;
+    /* The second column is the wider: the longest position is in it. */
+    grid-template-columns: minmax(0, 0.955fr) minmax(0, 1.045fr);
+    gap: 10px 16px;
+    /* Its first line of words on the sentence's first line. */
+    margin-top: 5px;
+  }
+
+  .lz-home .beat > .peer-list.open {
+    row-gap: 30px;
+  }
+
+  .lz-home .peer-list figcaption {
+    gap: 12px;
+  }
+
+  .lz-home .peer-list figcaption img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .lz-home .peer-list figcaption small {
+    line-height: 1.4;
+  }
+
+  .lz-home .peer-list figcaption .who {
+    margin-top: 0;
+    line-height: 1.4;
+  }
+}
+
+/* A wide window too short for the three rows under a portrait of any size (under 868px: the
+   portrait's least height, the header and the rows): the first screen is the portrait and two
+   rows, and the window ends in the air before the third row's hairline, not through its words. */
+@media (min-width: 1200px) and (max-height: 867px) {
+  .lz-home:not(.l-en) {
+    /* The first row, the second, and the air under it. */
+    --band-h: 250px;
   }
 }
 

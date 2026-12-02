@@ -1,5 +1,4 @@
 import type { Lang } from "@/contexts/LanguageContext";
-import { Fragment } from "react";
 import { HOME_COPY } from "./content";
 import { Phrases, StoryLines } from "./parts";
 
@@ -37,12 +36,13 @@ export default function CareerPath({
           className={index === steps.length - 1 ? "now" : undefined}
         >
           <b className={step.latin ? "lat" : undefined}>{step.org}</b>
+          {/* Each line of a role is a line of its own under the name; where the three parts are
+              set as rows (a wide window), the lines run on after the name. */}
           <span>
-            {step.role.map((line, lineIndex) => (
-              <Fragment key={line}>
-                {lineIndex > 0 && <br />}
+            {step.role.map(line => (
+              <span key={line} className="rl">
                 <Phrases text={line} />
-              </Fragment>
+              </span>
             ))}
           </span>
         </li>

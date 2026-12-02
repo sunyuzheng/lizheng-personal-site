@@ -85,12 +85,13 @@ export default function Home() {
     >
       <SiteHeader variant="overlay" />
       <main>
-        {/* The first screen: the hero takes whatever height the career band leaves of the window. */}
+        {/* The first screen: the hero takes whatever height the three parts under it leave of the
+            window (on a wide one; on a narrower one, what the career band leaves). */}
         <div className="first-screen">
           <Hero lang={lang} />
           <CareerPath lang={lang} told />
+          <Proof lang={lang} />
         </div>
-        <Proof lang={lang} />
         <City lang={lang} />
         <Wall lang={lang} />
         <Ask lang={lang} />

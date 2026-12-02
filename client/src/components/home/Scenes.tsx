@@ -29,13 +29,21 @@ function SceneLink({
 
 /**
  * Real photographs of Yuzheng on stage, standing still: the fullest room large,
- * the other three beside it. They stand under the names of those who have had
- * him in, as the evidence for them, so each caption begins with whose room it
- * is, set like those names. Every one opens where that room can be seen.
+ * the other three beside it. They open in place under the names of those who
+ * have had him in (Proof), as the evidence for them, so each caption begins
+ * with whose room it is, set like those names. Every one opens where that room
+ * can be seen. While closed they are out of sight, where a lazy picture is not
+ * fetched; `wanted` fetches them, as the reader goes to open them.
  * (Until 2026-11-09 they drifted past in a strip; until 2026-12-01 they were a
- * section of their own after the quotations.)
+ * section of their own after the quotations, then stood open under the names.)
  */
-export default function Scenes({ lang }: { lang: Lang }) {
+export default function Scenes({
+  lang,
+  wanted,
+}: {
+  lang: Lang;
+  wanted: boolean;
+}) {
   const copy = HOME_COPY[lang];
   const [lead, ...rest] = copy.scenes;
   return (
@@ -47,7 +55,7 @@ export default function Scenes({ lang }: { lang: Lang }) {
               alt={lead.alt}
               width={1280}
               height={720}
-              loading="lazy"
+              loading={wanted ? "eager" : "lazy"}
               decoding="async"
             />
             <figcaption>
@@ -65,7 +73,7 @@ export default function Scenes({ lang }: { lang: Lang }) {
                   alt={scene.alt}
                   width={1280}
                   height={720}
-                  loading="lazy"
+                  loading={wanted ? "eager" : "lazy"}
                   decoding="async"
                 />
                 <span>

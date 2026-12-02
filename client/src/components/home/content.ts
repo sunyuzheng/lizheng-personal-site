@@ -431,15 +431,20 @@ const zh = {
       ],
     ] as Array<Array<[string, "zh"?]>>,
     orgsMore: "等",
-    // Where the talks and trainings can be looked at, in the label column as 读完整评价 is below.
+    // What opens in place under each sentence, said plainly, and closing it again: the pictures
+    // of the rooms (with the ways to look further), and what the four said.
+    scenesMore: "看现场照片",
+    wordsMore: "读他们的原话",
+    less: "收起",
+    // Where the talks and trainings can be looked at: under the pictures.
     orgsLink: "看演讲资料",
     // The other direction, under the places that invited him: a conference he co-organizes. One
-    // line with no tense, so it reads the same before and after the event; the link opens the
-    // event's own site, whose first screen names its organizers.
+    // line with no tense, so it reads the same before and after the event; its name (and the
+    // link under the pictures) opens the event's own site, whose first screen names its organizers.
     cohost: {
       label: "联合主办",
       name: "AI Engineer 上海站",
-      // What it is, then when; side by side on a laptop, one under the other on a phone.
+      // What it is, then when: after the name on a laptop, under it on a phone.
       note: ["硅谷的AI工程师大会第一次来中国", "2026年11月5–6日"],
       link: "大会官网",
       href: LINKS.aieShanghaiZh,
@@ -977,6 +982,9 @@ const en: HomeCopy = {
       [["Tencent"], ["Meituan"], ["Xiaohongshu"], ["Columbia University"]],
     ],
     orgsMore: "and more",
+    scenesMore: "See the rooms",
+    wordsMore: "Read what they said",
+    less: "Show less",
     orgsLink: "See the slides",
     cohost: {
       label: "Co-organizer of",

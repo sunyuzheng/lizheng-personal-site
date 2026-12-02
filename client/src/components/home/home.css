@@ -463,12 +463,15 @@
      from the window: what the header and the band leave. Sizes are explicit lengths, not
      percentages of a stretched box, so every browser lays the screen out the same way. */
   .lz-home {
-    /* About how tall the career band is at this width (its roles wrap on narrower windows). */
-    --band-h: 220px;
+    /* How tall the career band is at this width, its sentence included (its roles wrap on
+       narrower windows). Measured, and to be measured again whenever the band changes
+       (_workspace tools/measure_first_screen.py): from 2026-12-01, when the sentence was set
+       over the path, until it was, the band's roles fell under the window's bottom edge. */
+    --band-h: 296px;
   }
 
   .lz-home.l-en {
-    --band-h: 242px;
+    --band-h: 307px;
   }
 
   .lz-home .first-screen {
@@ -545,11 +548,11 @@
    draws in a little and its left tip stays clear of the introduction. */
 @media (min-width: 861px) and (max-width: 1179px) {
   .lz-home {
-    --band-h: 236px;
+    --band-h: 325px;
   }
 
   .lz-home.l-en {
-    --band-h: 258px;
+    --band-h: 340px;
   }
 }
 
@@ -763,10 +766,13 @@
 /* ---------- Proof ---------- */
 
 /* The second and third parts (see .beat-line): the rooms he is asked into, and the seats of those
-   who speak about his work. One left edge; no label column, no boxes; one hairline, between the
-   two parts. */
+   who speak about his work. With the band above they introduce him, in about one screen. Each is
+   what the band is, a sentence over a row of names, on one left edge: no label column, no boxes,
+   no rules. What supports the names (the pictures, the words) opens in place (.fold). */
 .lz-home .proof {
-  padding-block: var(--sp-5);
+  /* The band above is the first part of the same story: a division's distance from it, a
+     chapter's air below. */
+  padding-block: var(--sp-4) var(--sp-5);
   background: var(--lz-paper);
 }
 
@@ -774,51 +780,87 @@
   color: var(--lz-ink);
 }
 
+/* On paper a sentence's two lines run on as one, where the page is wide enough for it. */
+.lz-home .proof .beat-line .l {
+  display: inline;
+}
+
+/* A part: the sentence, the way to more on its line at the right edge, then the names. */
+.lz-home .beat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 36px;
+  align-items: baseline;
+}
+
 .lz-home .beat + .beat {
   margin-top: var(--sp-4);
-  padding-top: var(--sp-4);
-  border-top: 1px solid var(--lz-line);
 }
 
-/* The rooms. Two columns, the ones the pictures below stand in: on the wide one the sentence,
-   the places and the way to the slides; on the narrow one the conference he co-organizes; under
-   both, the pictures. */
-.lz-home .beat.invited {
-  display: grid;
-  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
-  column-gap: 36px;
-  align-items: start;
+.lz-home .beat > * {
+  grid-column: 1 / -1;
 }
 
-.lz-home .beat.invited > .beat-line {
-  grid-area: 1 / 1;
+.lz-home .beat > .beat-line {
+  grid-column: 1;
 }
 
-.lz-home .beat.invited > .roster {
-  grid-area: 2 / 1;
+.lz-home .beat > .lz-expand {
+  position: relative;
+  grid-area: 1 / 2;
+  min-height: 0;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
-.lz-home .beat.invited > .beat-more {
-  grid-area: 3 / 1;
-  justify-self: start;
-  margin-top: var(--sp-1);
+/* More to hit than the words. */
+.lz-home .beat > .lz-expand::before {
+  content: "";
+  position: absolute;
+  inset: -12px -10px;
 }
 
-/* As tall as the sentence, the places and the link beside it, so the two links end level. */
-.lz-home .beat.invited > .cohost {
-  grid-area: 1 / 2 / 4 / 3;
-  align-self: stretch;
+/* What opens in place: no room and out of sight while closed, its own height while open. The
+   height in between is set by Fold (parts.tsx), in pixels: a grid row going from 0fr to 1fr would
+   need no script, but Safari sizes that row as if the text inside did not wrap, and showed one
+   line of each quotation. Room at the sides and below for what hangs outside the text's edge (a
+   quotation's opening mark, the ring around a focused picture or link). */
+.lz-home .fold {
+  height: 0;
+  margin-inline: -10px;
+  padding-inline: 10px;
+  overflow: hidden;
+  visibility: hidden;
+  transition:
+    height 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s 0.4s;
 }
 
-.lz-home .beat.invited > .scenes-grid {
-  grid-area: 4 / 1 / 5 / -1;
+.lz-home .fold.open {
+  height: auto;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
-/* The places, in two rows (America; China and the university): names in the title face, no
-   larger than the sentence that points to them. */
+/* Closed from a link that sits under it (a phone): at once, since the page is moved by as much
+   in the same instant (Proof). */
+.lz-home .at-once :is(.fold, .peer-list) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lz-home .fold,
+  .lz-home .peer-list {
+    transition: none;
+  }
+}
+
+/* The places, in two rows (America; China and the university) that share one line where there is
+   room: names in the title face, no larger than the sentence that points to them. */
 .lz-home .roster {
-  display: grid;
-  row-gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 30px;
   margin-top: var(--sp-2);
 }
 
@@ -827,6 +869,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 30px;
+  max-width: 100%;
 }
 
 .lz-home .roster .o {
@@ -858,57 +901,71 @@
   color: var(--lz-muted);
 }
 
-/* The conference he co-organizes: what he is to it on the sentence's first line, its name on the
-   second, then one quiet note and the way to its site. */
+/* The conference he co-organizes, one line under the places: what he is to it, its name (which
+   opens its site), then what it is and when. */
 .lz-home .cohost {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  justify-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  margin-top: 4px;
 }
 
 .lz-home .cohost .role {
   font-size: 14px;
-  /* The sentence's line, so the two first lines sit level. */
-  line-height: calc(1.7 * var(--beat));
   color: var(--lz-muted);
 }
 
 .lz-home .cohost .o {
-  display: block;
   font-family: var(--num);
   font-size: clamp(18px, 1.42vw, 20px);
   font-weight: 600;
-  line-height: calc(1.7 * var(--beat));
+  line-height: 1.7;
   letter-spacing: 0;
   color: var(--lz-ink);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.lz-home .cohost .o:hover,
+.lz-home .cohost .o:focus-visible {
+  color: var(--lz-green-text);
 }
 
 .lz-home .cohost .note {
-  display: block;
-  margin-top: var(--sp-2);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
   font-size: 14px;
-  line-height: 1.75;
+  line-height: 1.7;
   color: var(--lz-muted);
 }
 
-.lz-home .cohost .note span {
-  display: block;
+/* The ways to look further, under the pictures. */
+.lz-home .fold-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 36px;
+  margin-top: var(--sp-2);
+  padding-bottom: 6px;
 }
 
-.lz-home .cohost .lz-link {
-  align-self: end;
-  margin-top: var(--sp-1);
-}
-
-/* The peers, two to a row. Each is signed by position first (the sentence is about where they
-   sit), in the title face; then the name; then their words, at reading size. */
+/* The peers, two to a row: a face, a position (the sentence is about where they sit) in the
+   title face and on one line, a name. Their words open under each, at reading size. (Four in a
+   row was tried: two of the positions took two lines, and the words under them ran in columns
+   too narrow to break Chinese at its phrases.) */
 .lz-home .peer-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-3) 60px;
-  margin: var(--sp-3) 0 0;
+  gap: var(--sp-2) 36px;
+  margin: var(--sp-2) 0 0;
   padding: 0;
   list-style: none;
+  transition: row-gap 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.lz-home .peer-list.open {
+  row-gap: var(--sp-3);
 }
 
 .lz-home .peer-list figure {
@@ -918,7 +975,7 @@
 
 .lz-home .peer-list figcaption {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
 }
 
@@ -932,16 +989,21 @@
 }
 
 .lz-home .peer-list figcaption > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
 }
 
 .lz-home .peer-list figcaption small {
-  display: block;
   font-family: var(--num);
   font-size: 17px;
   font-weight: 700;
   line-height: 1.45;
   letter-spacing: 0.02em;
+  /* On the narrowest phones the longest position takes two lines: even ones, not one character
+     left over. */
+  text-wrap: balance;
   color: var(--lz-ink);
 }
 
@@ -950,12 +1012,7 @@
   letter-spacing: 0;
 }
 
-/* The name, and beside it what the words were said about (his teaching, the community, a book). */
 .lz-home .peer-list figcaption .who {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 10px;
   margin-top: 3px;
   font-size: 14px;
   line-height: 1.5;
@@ -972,14 +1029,18 @@
   color: var(--lz-green-text);
 }
 
-.lz-home .peer-list figcaption i {
+/* Opened: what the words were said about (his teaching, the community, a book), then the words. */
+.lz-home .peer-list .about {
+  display: block;
+  padding-top: 14px;
   font-size: 13px;
   font-style: normal;
+  line-height: 1.6;
   color: var(--lz-muted);
 }
 
 .lz-home .peer-list blockquote {
-  margin: 16px 0 0;
+  margin: 4px 0 0;
   font-size: 16px;
   line-height: 1.85;
   letter-spacing: 0.01em;
@@ -1015,13 +1076,25 @@
 }
 
 @media (max-width: 860px) {
-  /* One column: the sentence, the places, the way to the slides, the pictures, then the
-     conference under a hairline of its own. */
-  .lz-home .beat.invited {
-    display: block;
+  /* One column: the sentence, the names, then the way to more, which opens under itself. */
+  .lz-home .beat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lz-home .beat > .lz-expand {
+    grid-area: auto;
+    order: 2;
+    justify-self: start;
+    min-height: 44px;
+    margin-top: 6px;
+  }
+
+  .lz-home .beat > .fold {
+    order: 3;
   }
 
   .lz-home .roster {
+    gap: 0 20px;
     margin-top: 16px;
   }
 
@@ -1029,49 +1102,21 @@
     gap: 0 20px;
   }
 
-  .lz-home .beat.invited > .beat-more {
-    margin-top: var(--sp-1);
-  }
-
-  .lz-home .cohost {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    margin-top: 28px;
-    padding-top: 22px;
-    border-top: 1px solid var(--lz-line);
-  }
-
-  .lz-home .cohost .role,
-  .lz-home .cohost .o {
-    line-height: 1.7;
-  }
-
-  .lz-home .cohost > .role {
-    grid-area: 1 / 1;
-  }
-
-  .lz-home .cohost > .lz-link {
-    grid-area: 1 / 2;
-    margin-top: 0;
-  }
-
-  .lz-home .cohost > p {
-    grid-area: 2 / 1 / 3 / -1;
-  }
-
+  /* What the conference is, on a line of its own under its name. */
   .lz-home .cohost .note {
-    margin-top: 2px;
+    flex-basis: 100%;
   }
 }
 
 @media (max-width: 720px) {
   .lz-home .peer-list {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 18px;
+    margin-top: 16px;
   }
 
-  .lz-home .peer-list blockquote {
-    margin-top: 14px;
+  .lz-home .peer-list.open {
+    row-gap: 28px;
   }
 }
 
@@ -1086,7 +1131,8 @@
   grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
   gap: 36px;
   align-items: stretch;
-  margin-top: var(--sp-3);
+  /* Inside what opens (.fold): padding, so that closed it takes no room at all. */
+  padding-top: var(--sp-3);
 }
 
 .lz-home .scene {

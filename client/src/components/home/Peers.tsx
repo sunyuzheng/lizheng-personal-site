@@ -2,6 +2,7 @@ import { endorsements } from "@/components/PeerEndorsements";
 import type { Lang } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { Link } from "wouter";
+import { Fold } from "./parts";
 
 const COPY = {
   zh: { talk: (name: string) => `${name}的对话页` },
@@ -68,16 +69,24 @@ export function Quotation({
 /**
  * Third-party authority: people with standing vouching for specific work. The sentence above
  * them is about where each one sits (a professor, a corporate executive, a Silicon Valley
- * technology executive, an investor), so each is signed by position first, in the face of the
- * names on this part of the page; then the name, and beside it what the words were said about
- * (his teaching, the community, a book), as About does; then their words in full, at reading
- * size (until 2026-12-01 the words came first, large, and the signature small after them). The
- * name opens that person's conversations with him.
+ * technology executive, an investor). At a glance each is a face, a name and a position, the
+ * position in the face of the names on this part of the page; the name opens that person's
+ * conversations with him. Their words open in place under each (`open`): what they were said
+ * about (his teaching, the community, a book), as About does, then the words in full, at reading
+ * size. (Until 2026-12-01 the words stood open, which made this part half a screen.)
  */
-export default function Peers({ lang }: { lang: Lang }) {
+export default function Peers({
+  lang,
+  id,
+  open,
+}: {
+  lang: Lang;
+  id: string;
+  open: boolean;
+}) {
   const copy = COPY[lang];
   return (
-    <ul className="peer-list">
+    <ul id={id} className={open ? "peer-list open" : "peer-list"}>
       {endorsements.map(item => {
         const text = item[lang];
         return (
@@ -94,23 +103,24 @@ export default function Peers({ lang }: { lang: Lang }) {
                 />
                 <span>
                   <small>{text.shortRole}</small>
-                  <span className="who">
-                    <Link
-                      href={withLanguage(`/guests/${GUEST_PAGE[item.id]}`, lang)}
-                      aria-label={copy.talk(text.name)}
-                    >
-                      <b>{text.name}</b>
-                    </Link>
-                    <i>{text.subject}</i>
-                  </span>
+                  <Link
+                    className="who"
+                    href={withLanguage(`/guests/${GUEST_PAGE[item.id]}`, lang)}
+                    aria-label={copy.talk(text.name)}
+                  >
+                    <b>{text.name}</b>
+                  </Link>
                 </span>
               </figcaption>
-              <blockquote>
-                <Quotation
-                  text={text.quote}
-                  soft={"soft" in text ? text.soft : undefined}
-                />
-              </blockquote>
+              <Fold open={open}>
+                <i className="about">{text.subject}</i>
+                <blockquote>
+                  <Quotation
+                    text={text.quote}
+                    soft={"soft" in text ? text.soft : undefined}
+                  />
+                </blockquote>
+              </Fold>
             </figure>
           </li>
         );

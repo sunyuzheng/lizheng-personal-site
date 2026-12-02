@@ -1,6 +1,7 @@
 import { prefersReducedMotion, scrollToSection } from "@/lib/scroll";
 import {
   Fragment,
+  useEffect,
   useLayoutEffect,
   useRef,
   type MouseEvent,
@@ -12,6 +13,10 @@ export const EXTERNAL = {
   target: "_blank",
   rel: "noopener noreferrer",
 } as const;
+
+// The prerender has no layout; measuring only makes sense in the browser.
+const useBrowserLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Headings are authored as explicit lines; breaks stay where the design put them. */
 export function Lines({ lines }: { lines: readonly string[] }) {
@@ -212,7 +217,7 @@ export function Fold({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const settled = useRef<boolean | null>(null);
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     // The first time there is nothing to move from.

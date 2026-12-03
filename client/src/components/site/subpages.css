@@ -5,6 +5,15 @@
  * not copies. This file adds only what a subpage needs beyond them: a page head, chapters under
  * an ink rule, and each page's own lists. One sheet of paper; green only on what can be clicked;
  * no cards, shadows, icons or pills.
+ *
+ * Type is on the homepage's five levels (docs/content-system.md, 「首页的信息层级」), 2026-12-03:
+ *   1 what the page is      the page's h1
+ *   2 what a chapter is     clamp(27px, 2.7vw, 38px)
+ *   3 what to believe       item titles 23 (20 on a phone); names, companies, figures 18
+ *   4 what it means         a chapter's opening words 17; an item's explanation 15, --lz-ink-2
+ *   5 by the way            13, --lz-muted: labels, captions, sources, fine print
+ * Things to press are 15. Running text is not set bold. A new rule takes one of these sizes;
+ * tools/audit_page_type.py (in the workspace) lists what a page actually uses.
  */
 
 .lz-sub {
@@ -38,7 +47,7 @@
 .lz-sub .page-head .lede {
   max-width: 34em;
   margin-top: 22px;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -46,7 +55,7 @@
 .lz-sub .page-head .aside {
   max-width: 46em;
   margin-top: 16px;
-  font-size: 14.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--lz-muted);
 }
@@ -224,13 +233,13 @@
 
 .lz-sub .cols .t {
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--lz-muted);
 }
 
 .lz-sub .cols h3 {
-  font-size: 24px;
+  font-size: 23px;
   line-height: 1.4;
   letter-spacing: 0.02em;
 }
@@ -241,13 +250,13 @@
 
 .lz-sub .cols p {
   margin-top: 12px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
 
 .lz-sub .cols p.fit {
-  font-size: 15px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -286,14 +295,14 @@
 }
 
 .lz-sub .note-row .lab {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--lz-muted);
 }
 
 .lz-sub .note-row p {
   max-width: 50em;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -332,7 +341,7 @@
 }
 
 .lz-sub .pic-row h2 {
-  font-size: 26px;
+  font-size: 23px;
   line-height: 1.4;
   transition: color 0.2s;
 }
@@ -344,7 +353,7 @@
 .lz-sub .pic-row p {
   max-width: 34em;
   margin-top: 8px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -370,14 +379,14 @@
 }
 
 .lz-sub .points h3 {
-  font-size: 20px;
+  font-size: 23px;
   line-height: 1.5;
 }
 
 .lz-sub .points p {
   max-width: 40em;
   margin-top: 6px;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -392,7 +401,7 @@
   grid-template-columns: 2.2rem minmax(0, 1fr);
   align-items: baseline;
   padding: 16px 0;
-  font-size: 16.5px;
+  font-size: 17px;
   line-height: 1.7;
   color: var(--lz-ink);
   counter-increment: point;
@@ -428,7 +437,7 @@
 .lz-sub .split .say {
   max-width: 30em;
   margin-top: 16px;
-  font-size: 16.5px;
+  font-size: 17px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -440,7 +449,7 @@
 
 .lz-sub .split .mail {
   margin-top: 14px;
-  font-size: 14.5px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -1183,7 +1192,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: clamp(26px, 3.4vw, 48px);
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-on-forest-3);
 }
 
@@ -1228,7 +1237,7 @@
 .lz-sub .forest-head .lede {
   max-width: 32em;
   margin-top: 24px;
-  font-size: clamp(16.5px, 1.4vw, 18.5px);
+  font-size: 17px;
   line-height: 1.85;
   color: var(--lz-on-forest-2);
 }
@@ -1252,7 +1261,7 @@
 }
 
 .lz-sub .offer .t {
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--lz-mint);
 }
@@ -1270,14 +1279,14 @@
 .lz-sub .offer p {
   max-width: 26em;
   margin-top: 14px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-on-forest-2);
 }
 
 .lz-sub .offer .steps {
   margin-top: 12px;
-  font-size: 14.5px;
+  font-size: 13px;
   color: var(--lz-on-forest-3);
 }
 
@@ -1318,7 +1327,7 @@
 /* In a chapter head whose right column holds the title: the line after it, and the way on. */
 .lz-sub .head p.after {
   margin-top: 12px;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -1334,7 +1343,7 @@
 .lz-sub .cols.reviews blockquote {
   margin: 0;
   font-family: var(--num);
-  font-size: 18.5px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 1.6;
   color: var(--lz-ink);
@@ -1345,14 +1354,14 @@
   gap: 2px;
   margin-top: auto;
   padding-top: 22px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--lz-muted);
 }
 
 .lz-sub .cols.reviews figcaption b {
   font-family: var(--num);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.3;
   color: var(--lz-ink);
@@ -1364,14 +1373,14 @@
 .lz-sub .shifts-head,
 .lz-sub .shifts > li {
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.8fr);
+  grid-template-columns: 1.6rem minmax(0, 1.25fr) minmax(0, 1.3fr) minmax(0, 0.8fr);
   gap: 8px 32px;
 }
 
 .lz-sub .shifts-head {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--lz-line-2);
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -1389,21 +1398,21 @@
 
 .lz-sub .shifts .n {
   font-family: var(--num);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--lz-muted);
 }
 
 .lz-sub .shifts .q {
   font-family: var(--num);
-  font-size: 19.5px;
+  font-size: 23px;
   font-weight: 600;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--lz-ink);
 }
 
 .lz-sub .shifts .a {
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -1411,7 +1420,7 @@
 .lz-sub .shifts .e {
   padding-left: 18px;
   border-left: 1px solid var(--lz-line);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.75;
   color: var(--lz-ink);
 }
@@ -1457,7 +1466,7 @@
   }
 
   .lz-sub .shifts .q {
-    font-size: 18px;
+    font-size: 20px;
   }
 }
 
@@ -1471,15 +1480,15 @@
 
 .lz-sub .case-row .lab {
   font-family: var(--num);
-  font-size: 19.5px;
+  font-size: 23px;
   font-weight: 600;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--lz-ink);
 }
 
 .lz-sub .case-row p {
   max-width: 44em;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -1490,7 +1499,7 @@
   padding-left: 18px;
   border-left: 2px solid var(--lz-ink);
   font-family: var(--num);
-  font-size: 18.5px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 1.65;
   color: var(--lz-ink);
@@ -1498,7 +1507,7 @@
 
 .lz-sub .case-row p.fine {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -1524,7 +1533,7 @@
 .lz-sub .shifts .e .pg {
   display: block;
   margin-top: 4px;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--lz-green-text);
 }
 
@@ -1536,7 +1545,7 @@
 /* Tested before taught: three results in ink. An answer struck through and the answer that
    replaced it; six runs as six dots; two shares as two bars. */
 .lz-sub .cols.tests h3 {
-  font-size: 21px;
+  font-size: 23px;
   line-height: 1.45;
 }
 
@@ -1545,7 +1554,7 @@
   min-height: 5.4em;
   font-size: 15px;
   line-height: 1.75;
-  color: var(--lz-muted);
+  color: var(--lz-ink-2);
 }
 
 .lz-sub .tests .demo-acts {
@@ -1562,7 +1571,7 @@
   gap: 4px;
   padding: 14px 16px 16px;
   border-radius: 4px;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.65;
   background: var(--lz-sand);
   color: var(--lz-muted);
@@ -1575,7 +1584,7 @@
 
 .lz-sub .tests .act b {
   font-family: var(--num);
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 600;
   line-height: 1.3;
   color: var(--lz-muted);
@@ -1604,13 +1613,12 @@
 }
 
 .lz-sub .tests .tally .lab {
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 15px;
   color: var(--lz-ink);
 }
 
 .lz-sub .tests .tally .n {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -1649,8 +1657,7 @@
 
 .lz-sub .cols.tests .take {
   margin-top: 18px;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
   line-height: 1.7;
   color: var(--lz-ink);
 }
@@ -1658,7 +1665,7 @@
 .lz-sub .cols.tests .src {
   margin-top: auto;
   padding-top: 14px;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--lz-muted);
 }
@@ -1703,27 +1710,27 @@
 
 .lz-sub .ladder .n {
   font-family: var(--num);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--lz-muted);
 }
 
 .lz-sub .ladder .t {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .ladder h3 {
   margin-top: 2px;
-  font-size: 21px;
+  font-size: 23px;
   line-height: 1.45;
 }
 
 .lz-sub .ladder .price {
   font-family: var(--num);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.9;
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
@@ -1731,7 +1738,7 @@
 }
 
 .lz-sub .ladder .detail {
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -1743,7 +1750,7 @@
 .lz-sub .fine {
   max-width: 62em;
   margin-top: 18px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.75;
   color: var(--lz-muted);
 }
@@ -1785,8 +1792,8 @@
 }
 
 .lz-sub .doc-row h2 {
-  font-size: clamp(25px, 2.4vw, 32px);
-  line-height: 1.32;
+  font-size: 23px;
+  line-height: 1.45;
   letter-spacing: 0.02em;
 }
 
@@ -1797,14 +1804,14 @@
 .lz-sub .doc-row p {
   max-width: 34em;
   margin-top: 12px;
-  font-size: 16.5px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
 
 .lz-sub .doc-row p.fine {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -1815,7 +1822,7 @@
 /* The room, and what can be named. */
 .lz-sub .evidence {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: 32px 64px;
   align-items: center;
 }
@@ -1835,13 +1842,13 @@
 
 .lz-sub .evidence figcaption {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .evidence h2 {
-  font-size: clamp(25px, 2.5vw, 34px);
-  line-height: 1.34;
+  font-size: clamp(27px, 2.7vw, 38px);
+  line-height: 1.3;
   letter-spacing: 0.02em;
 }
 
@@ -1852,14 +1859,14 @@
 .lz-sub .say {
   max-width: 36em;
   margin-top: 16px;
-  font-size: 16.5px;
+  font-size: 17px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
 
 .lz-sub .say.small {
   font-size: 15px;
-  color: var(--lz-muted);
+  color: var(--lz-ink-2);
 }
 
 .lz-sub .named {
@@ -1869,7 +1876,7 @@
 }
 
 .lz-sub .named .t {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -1877,7 +1884,7 @@
 .lz-sub .orgs-line {
   margin-top: 6px;
   font-family: var(--num);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.6;
   color: var(--lz-ink);
@@ -1930,6 +1937,21 @@
   .lz-sub .ladder .detail,
   .lz-sub .ladder .lz-link {
     grid-column: 2;
+  }
+}
+
+/* Item titles are a size down where the column is a phone's width (after the rules it adjusts). */
+@media (max-width: 720px) {
+  .lz-sub .cols h3,
+  .lz-sub .points h3,
+  .lz-sub .pic-row h2,
+  .lz-sub .ladder h3,
+  .lz-sub .cols.tests h3,
+  .lz-sub .tests .act b,
+  .lz-sub .case-row .lab,
+  .lz-sub .shifts .q,
+  .lz-sub .doc-row h2 {
+    font-size: 20px;
   }
 }
 

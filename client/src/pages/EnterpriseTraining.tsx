@@ -506,7 +506,8 @@ const copy = {
       },
     ],
     evidenceEyebrow: "课程深度 · 企业现实",
-    evidenceTitle: "课程在公开班里反复打磨，也在企业现场接受现实检验。",
+    // The bar is a place the line may turn on a narrow screen (Phrases); it is not shown.
+    evidenceTitle: "课程在公开班里反复打磨，也在企业现场|接受现实检验。",
     evidenceBody:
       "AI Builders已经经历14期教学和3,000+名付费学员。进入企业现场，检验会变得更具体：团队是否真的采用，结果能否验收，做法能不能留下来。",
     evidenceCaption: "DoorDash Analytics团队线下培训 · 西雅图",

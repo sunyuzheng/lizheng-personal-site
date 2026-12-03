@@ -63,13 +63,14 @@ function isGuestBlock(paragraph: string): boolean {
 
 /**
  * A paragraph that is about the video's surroundings and not the conversation: links, who the
- * guests are, where to join, the chapter heading, hashtags, rules drawn with box characters.
+ * guests are, where to join, the chapter heading, hashtags, rules drawn with box characters, a discount code.
  */
 function isNotice(paragraph: string): boolean {
   return (
     paragraph.split("\n").some(isAddressLine) ||
     isGuestBlock(paragraph) ||
     /^(?:嘉宾简介|会员|完整版|\d+\s*分钟完整版|视频录制|访谈录制|不怕AI天天变|欢迎加入|在\s*App Store|[#@─])/iu.test(paragraph) ||
+    /折扣码|优惠码|promo\s*code|coupon/iu.test(paragraph) ||
     /^(?:YouTube\s*)?(?:视频)?(?:章节|时间轴|时间戳)/iu.test(paragraph) ||
     /^(?:chapters?|timestamps?)\s*[:：]?$/iu.test(paragraph)
   );
@@ -137,8 +138,10 @@ export function episodeNotes(description: string | undefined): EpisodeNotes | nu
   const run = end < 0 ? rest : rest.slice(0, end);
   while (run.length > 1 && isLeadIn(run[run.length - 1])) run.pop();
   const summary = run.map(tidy);
-  // "内容介绍:" over the opening paragraph says nothing the paragraph does not.
+  // A heading over the opening says nothing the paragraphs do not: "内容介绍:" as its first line,
+  // or a short line of its own with no sentence in it ("摘抄与阐述").
   if (summary.length) summary[0] = summary[0].replace(/^(?:内容|本期|视频|节目)?(?:介绍|简介|摘要|概要)\s*[：:]\s*\n/u, "");
+  if (summary.length > 1 && /^[^\n。？！?!…：:，,]{1,12}$/u.test(summary[0])) summary.shift();
   return { summary: summary.flatMap(proseLines), chapters };
 }
 

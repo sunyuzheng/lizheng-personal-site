@@ -119,6 +119,30 @@ describe("what a programme's description says it covers", () => {
     expect(episodeNotes(text)?.summary).toEqual([first, second]);
   });
 
+  it("leaves out a discount code and a heading that stands alone over the opening", () => {
+    const chapters = ["章节：", "00:00 开场", "05:00 中段", "10:00 结尾"];
+    const coded = [
+      "【课程信息】",
+      "https://example.org/course?promo_code=abc",
+      "课代表专属半价折扣码：KE-DAI-BIAO",
+      "",
+      "目前有效的折扣码是：leverage",
+      "",
+      "66分钟完整版：https://youtu.be/abcdefghijk",
+      "",
+      "AI 时代，我们还需要刷题吗？",
+      "",
+      ...chapters,
+    ].join("\n");
+    expect(episodeNotes(coded)?.summary).toEqual(["AI 时代，我们还需要刷题吗？"]);
+
+    const headed = ["摘抄与阐述", "", "“我不以工作时间长为荣。”", "聪明工作，而不是长时间工作。", "", ...chapters].join("\n");
+    expect(episodeNotes(headed)?.summary).toEqual(["“我不以工作时间长为荣。”\n聪明工作，而不是长时间工作。"]);
+    // A short opening that is a sentence is the description's own hook and stays.
+    const hooked = ["你确定自己真的理解A/B实验吗？", "", "如果我告诉你，教科书里的很多知识在工业界是错的，你会怎么想？", "", ...chapters].join("\n");
+    expect(episodeNotes(hooked)?.summary[0]).toBe("你确定自己真的理解A/B实验吗？");
+  });
+
   it("opens a YouTube video at the chapter's moment and leaves other addresses as they are", () => {
     expect(chapterUrl("https://www.youtube.com/watch?v=abcdefghijk", 524)).toBe("https://www.youtube.com/watch?v=abcdefghijk&t=524s");
     expect(chapterUrl("https://www.youtube.com/watch?v=abcdefghijk", 0)).toBe("https://www.youtube.com/watch?v=abcdefghijk");

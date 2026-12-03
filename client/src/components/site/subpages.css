@@ -566,7 +566,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--lz-green-text);
   transform: translateY(-50%);
   cursor: pointer;
@@ -588,7 +588,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--lz-muted);
   cursor: pointer;
@@ -619,7 +619,7 @@
 
 .lz-sub .tabs .count {
   margin-left: auto;
-  font-size: 14px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--lz-muted);
 }
@@ -638,9 +638,13 @@
 }
 
 .lz-sub .group-head h3 {
-  font-size: 24px;
+  font-size: var(--beat);
   line-height: 1.4;
   letter-spacing: 0.02em;
+}
+
+.lz-sub:not(.l-en) .group-head h3 {
+  font-weight: 700;
 }
 
 .lz-sub.l-en .group-head h3 {
@@ -648,9 +652,9 @@
 }
 
 .lz-sub .group-head p {
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.7;
-  color: var(--lz-muted);
+  color: var(--lz-ink-2);
 }
 
 /* A deck is a row: who it was for and when; what it says and for whom; the ways to it. */
@@ -700,7 +704,7 @@
 .lz-sub .deck .who b {
   display: block;
   font-family: var(--num);
-  font-size: 17.5px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.45;
   color: var(--lz-ink);
@@ -709,14 +713,17 @@
 .lz-sub .deck .who span {
   display: block;
   margin-top: 2px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
   color: var(--lz-muted);
 }
 
+/* A deck's title is a name, at the size of the name beside it; the group's title above them is
+   the size up. */
 .lz-sub .deck h3 {
-  font-size: 21px;
+  font-size: 18px;
+  font-weight: 700;
   line-height: 1.45;
   text-wrap: pretty;
 }
@@ -734,30 +741,58 @@
   color: var(--lz-green-text);
 }
 
+/* What it says, in three lines; a summary that runs longer opens in place (Take in Decks.tsx). */
 .lz-sub .deck .take {
+  display: -webkit-box;
   max-width: 44em;
   margin-top: 8px;
-  font-size: 15.5px;
+  overflow: hidden;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.lz-sub .deck .take.open {
+  display: block;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+
+.lz-sub .deck .what .lz-expand {
+  margin-top: 2px;
 }
 
 .lz-sub .deck .for {
   margin-top: 6px;
-  font-size: 14.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--lz-muted);
 }
 
+/* The ways to a deck: the first on a line of its own, the others side by side under it, then the
+   language it is in. */
 .lz-sub .deck .ways {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   align-content: start;
-  gap: 6px;
+  gap: 4px 16px;
   margin: 0;
-  padding: 2px 0 0;
+  padding: 0;
   list-style: none;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.6;
+}
+
+.lz-sub .deck .ways .first {
+  flex-basis: 100%;
+}
+
+.lz-sub .deck .ways .lz-link {
+  border-bottom: 0;
 }
 
 .lz-sub .deck .ways a {
@@ -772,13 +807,14 @@
 }
 
 .lz-sub .deck .ways :is(.pending, .lang) {
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .no-decks {
   padding: 40px 0;
   border-block: 1px solid var(--lz-line);
-  font-size: 16px;
+  font-size: 15px;
   color: var(--lz-ink-2);
 }
 
@@ -801,9 +837,11 @@
 
   .lz-sub .deck .side > .ways:only-child {
     grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 20px;
+  }
+
+  /* No slide beside them: the ways run on one line. */
+  .lz-sub .deck .side > .ways:only-child .first {
+    flex-basis: auto;
   }
 }
 
@@ -832,6 +870,11 @@
   .lz-sub .tabs .count {
     flex-basis: 100%;
     margin-left: 0;
+  }
+
+  .lz-sub .deck .take {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
   }
 }
 
@@ -2041,6 +2084,15 @@
 .lz-sub.lv5 :is(.cols .t, .cols p.fit, .fine, .split .mail, .crumb, .note-row .lab, .page-head .aside) {
   font-size: 13px;
   color: var(--lz-muted);
+}
+
+/* A picture's caption in a page head is a note; a tally's figure is a named thing. */
+.lz-sub.lv5 .page-head figcaption {
+  font-size: 13px;
+}
+
+.lz-sub.lv5 .tally b {
+  font-size: var(--beat);
 }
 
 .lz-sub.lv5 .crumb,

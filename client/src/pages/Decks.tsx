@@ -17,7 +17,13 @@ import {
 } from "@shared/deck-index";
 import { DECKS_LANGUAGE_ALTERNATES, DECKS_PAGE_META } from "@shared/page-meta";
 import { buildDeckLibraryStructuredData } from "@shared/structured-data";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Link } from "wouter";
 import { ext } from "@/lib/outbound";
 
@@ -34,7 +40,6 @@ const copy = {
     enterpriseMetric: "enterprise programs & briefings",
     publicMetric: "public talks & workshops",
     languageMetric: "working languages",
-    indexEyebrow: "The library",
     indexTitle: "Find the material you need.",
     indexIntro:
       "The collection includes enterprise programs, briefings, and selected public workshops. Original deck language is preserved.",
@@ -43,6 +48,8 @@ const copy = {
     results: (count: number) => `${count} ${count === 1 ? "item" : "items"}`,
     noResults: "No deck matches that search.",
     clear: "Clear filters",
+    more: "More",
+    less: "Less",
     openDeck: "Open deck",
     protectedDeck: "Password protected",
     readOnline: "Read online",
@@ -70,7 +77,6 @@ const copy = {
     enterpriseMetric: "套企业定制材料",
     publicMetric: "场公开演讲与工作坊",
     languageMetric: "种工作语言",
-    indexEyebrow: "全部材料",
     indexTitle: "找到你需要的那份材料。",
     indexIntro: "按主题和受众筛选；课件保留原始语言。",
     searchPlaceholder: "搜索客户、主题或受众",
@@ -78,6 +84,8 @@ const copy = {
     results: (count: number) => `${count}套材料`,
     noResults: "没有找到符合条件的材料。",
     clear: "清除筛选",
+    more: "展开",
+    less: "收起",
     openDeck: "打开课件",
     protectedDeck: "密码访问",
     readOnline: "看网页版",
@@ -103,12 +111,79 @@ const copy = {
 const slideFolder = (page: string) =>
   page.replace(/^\/decks\//, "").replaceAll("/", "-");
 
-/** One way to a deck, in the row's last column. */
-function Way({ href, children }: { href: string; children: ReactNode }) {
-  return (
+/**
+ * One way to a deck, in the row's last column. The first is the way most people want (the web
+ * version, or the deck itself): it has a line to itself and an arrow; the others follow on one
+ * line under it.
+ */
+function Way({
+  href,
+  first = false,
+  children,
+}: {
+  href: string;
+  first?: boolean;
+  children: ReactNode;
+}) {
+  return first ? (
+    <li className="first">
+      <a className="lz-link" {...ext(href)}>
+        {children} <i aria-hidden="true">→</i>
+      </a>
+    </li>
+  ) : (
     <li>
       <a {...ext(href)}>{children}</a>
     </li>
+  );
+}
+
+/**
+ * What a deck says, in three lines (four on a phone). A few summaries run to a paragraph; those
+ * get a link that opens the rest in place, so one deck does not take the room of five. The whole
+ * text is always in the page; the link appears only where the lines do not hold it.
+ */
+function Take({
+  text,
+  more,
+  less,
+}: {
+  text: string;
+  more: string;
+  less: string;
+}) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      // Open, it holds everything by definition: keep the link so it can be closed again.
+      if (el.classList.contains("open")) return;
+      setLong(el.scrollHeight > el.clientHeight + 2);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [text]);
+  return (
+    <>
+      <p ref={ref} className={open ? "take open" : "take"}>
+        {text}
+      </p>
+      {long ? (
+        <button
+          type="button"
+          className="lz-expand"
+          aria-expanded={open}
+          onClick={() => setOpen(value => !value)}
+        >
+          {open ? less : more}
+        </button>
+      ) : null}
+    </>
   );
 }
 
@@ -151,7 +226,11 @@ function DeckRow({ deck: originalDeck }: { deck: DeckEntry }) {
       </div>
       <div className="what">
         <h3 lang={deck.language === "zh" ? "zh-CN" : "en"}>{title}</h3>
-        <p className="take">{localized(deck.takeaway, lang)}</p>
+        <Take
+          text={localized(deck.takeaway, lang)}
+          more={t.more}
+          less={t.less}
+        />
         <p className="for">
           {localized(deck.audience, lang)}
           {deck.occasion ? ` · ${localized(deck.occasion, lang)}` : ""}
@@ -175,13 +254,15 @@ function DeckRow({ deck: originalDeck }: { deck: DeckEntry }) {
       <ul className="ways">
         {deck.page ? (
           <>
-            <Way href={deck.page}>
+            <Way href={deck.page} first>
               {t.readOnline}
             </Way>
             {deck.href ? <Way href={deck.href}>{t.playSlides}</Way> : null}
           </>
         ) : deck.href ? (
-          <Way href={deck.href}>{primaryLabel}</Way>
+          <Way href={deck.href} first>
+            {primaryLabel}
+          </Way>
         ) : (
           <li className="pending">{t.publicCutPending}</li>
         )}
@@ -285,7 +366,11 @@ export default function Decks() {
 
   return (
     <div
-      className={lang === "en" ? "lz-site lz-home lz-sub l-en" : "lz-site lz-home lz-sub"}
+      className={
+        lang === "en"
+          ? "lz-site lz-home lz-sub lv5 l-en"
+          : "lz-site lz-home lz-sub lv5"
+      }
       lang={lang === "en" ? "en" : "zh-CN"}
     >
       <SiteHeader current="decks" />
@@ -343,7 +428,6 @@ export default function Decks() {
           <div className="wrap">
             <div className="head">
               <div>
-                <div className="eyebrow">{t.indexEyebrow}</div>
                 <h2>{t.indexTitle}</h2>
               </div>
               <p>{t.indexIntro}</p>

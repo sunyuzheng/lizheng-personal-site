@@ -10,9 +10,13 @@ import {
   ABOUT_PAGE_META,
   BOOKS_PAGE_META,
   DECKS_PAGE_META,
+  GUEST_INVITATION_PAGE_META,
   HOME_PAGE_META,
+  PODCAST_PAGE_META,
   type SiteLang,
 } from "./page-meta.ts";
+// The homepage's own list of featured essays: its structured data names the same ones.
+import { HOME_COPY } from "../client/src/components/home/content.ts";
 import { ENTERPRISE_TRAINING_PAGE_META } from "./collab-meta.ts";
 import type { GuestProfile } from "./guest-data.ts";
 import { guestSchemaType } from "./guest-identity.ts";
@@ -147,49 +151,33 @@ function breadcrumbNode(pageUrl: string, pageName: string, homeName: string) {
   };
 }
 
-// The work the homepage leads with, tied to the same person node.
+// The essays the homepage features (代表文章), as Article nodes. They are read from the homepage's
+// own list: the two that used to be typed here stayed two while the page went on to show eight.
+function featuredEssayNodes(lang: SiteLang) {
+  const chinese = new Set(HOME_COPY.zh.writing.essays.map(essay => essay.href));
+  return HOME_COPY[lang].writing.essays.map(essay => ({
+    "@type": "Article",
+    "@id": `${essay.href}#article`,
+    // The homepage marks where a title breaks with "|".
+    headline: essay.title.replaceAll("|", ""),
+    url: essay.href,
+    // "2026.11" on the page; a year and a month is a valid ISO 8601 date.
+    datePublished: essay.date.replace(".", "-"),
+    // The English homepage lists one essay that exists only in Chinese.
+    inLanguage: chinese.has(essay.href) ? "zh-CN" : "en",
+    author: { "@id": PERSON_ID },
+    description: essay.line,
+  }));
+}
+
+// The work the homepage shows, tied to the same person node: his three books, the featured
+// essays, and the open corpus.
 function homeWorkNodes(lang: SiteLang) {
   return [
+    flpBookNode(),
     growthBookNode(),
     zhenbenshiBookNode(),
-    {
-      "@type": "Article",
-      "@id": "https://www.superlinear.academy/c/ai-resources/chatgpt#article",
-      headline: "关于ChatGPT最重要的五个问题",
-      url: "https://www.superlinear.academy/c/ai-resources/chatgpt",
-      datePublished: "2023-02",
-      inLanguage: "zh-CN",
-      author: { "@id": PERSON_ID },
-      description:
-        lang === "en"
-          ? "Written before GPT-4: ChatGPT as a natural-language interface to data and computation, and what would follow from it."
-          : "写于GPT-4发布前：ChatGPT是通往数据与算力的自然语言接口，以及由此推演出的变化。",
-    },
-    lang === "en"
-      ? {
-          "@type": "Article",
-          "@id":
-            "https://yuzheng.substack.com/p/jev-and-the-ai-narrative-trap#article",
-          headline: "Jev and the AI Narrative Trap",
-          url: "https://yuzheng.substack.com/p/jev-and-the-ai-narrative-trap",
-          datePublished: "2026-09-21",
-          inLanguage: "en",
-          author: { "@id": PERSON_ID },
-          description:
-            "To tell whether a new technology is hype, find the real benchmark: its best actual alternative.",
-        }
-      : {
-          "@type": "Article",
-          "@id":
-            "https://www.superlinear.academy/c/ai-resources/ai-builders-learning-path#article",
-          headline: "通过Jev，辨清AI新技术的叙事陷阱",
-          url: "https://www.superlinear.academy/c/ai-resources/ai-builders-learning-path",
-          datePublished: "2026-09-20",
-          inLanguage: "zh-CN",
-          author: { "@id": PERSON_ID },
-          description:
-            "判断一项新技术是不是炒作，最要紧的是找到真正的对标：它最好的替代方案是什么。",
-        },
+    ...featuredEssayNodes(lang),
     {
       "@type": "Dataset",
       "@id": "https://github.com/sunyuzheng/lizheng-open-context#dataset",
@@ -264,7 +252,7 @@ export function buildPodcastStructuredData() {
         mainEntity: { "@id": podcastId },
         about: { "@id": PERSON_ID },
         inLanguage: "zh-CN",
-        dateModified: "2026-10-30",
+        dateModified: PODCAST_PAGE_META.lastModified,
       },
       personNode("zh"),
     ],
@@ -289,7 +277,7 @@ export function buildPodcastGuestInvitationStructuredData() {
         about: { "@id": PERSON_ID },
         author: { "@id": PERSON_ID },
         inLanguage: "zh-CN",
-        dateModified: "2026-08-13",
+        dateModified: GUEST_INVITATION_PAGE_META.lastModified,
       },
       {
         "@type": "PodcastSeries",

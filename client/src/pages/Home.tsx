@@ -86,11 +86,17 @@ export default function Home() {
       <SiteHeader variant="overlay" />
       <main>
         {/* The first screen: the hero takes whatever height the three parts under it leave of the
-            window (on a wide one; on a narrower one, what the career band leaves). */}
+            window (on a wide one; on a narrower one, what the career band leaves). On a wide
+            window the three parts stand side by side as three columns on one grid (.cols; English
+            keeps them one under another: its names and positions run too long for a column). */}
         <div className="first-screen">
           <Hero lang={lang} />
-          <CareerPath lang={lang} told />
-          <Proof lang={lang} />
+          <div className={lang === "en" ? "told-band" : "told-band cols"}>
+            <div className="told-grid">
+              <CareerPath lang={lang} told />
+              <Proof lang={lang} />
+            </div>
+          </div>
         </div>
         <City lang={lang} />
         <Wall lang={lang} />

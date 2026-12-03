@@ -1,6 +1,7 @@
 import type { Lang } from "@/contexts/LanguageContext";
+import { Fragment } from "react";
 import { HOME_COPY } from "./content";
-import { Phrases, StoryLines } from "./parts";
+import { EXTERNAL, Phrases, StoryLines } from "./parts";
 
 export interface CareerStep {
   org: string;
@@ -14,7 +15,8 @@ export interface CareerStep {
  * About passes its own, more detailed steps. On the homepage the band is the
  * first of three parts under the hero that are told one way: a modest sentence
  * about what he can offer (he has stood in different places) with the names
- * under it. `told` sets that sentence over the path.
+ * under it. `told` sets that sentence over the path, and adds one line after
+ * its last step: the companies he invests in, each opening its own site.
  */
 export default function CareerPath({
   lang,
@@ -36,8 +38,8 @@ export default function CareerPath({
           className={index === steps.length - 1 ? "now" : undefined}
         >
           <b className={step.latin ? "lat" : undefined}>{step.org}</b>
-          {/* Each line of a role is a line of its own under the name; where the three parts are
-              set as rows (a wide window), the lines run on after the name. */}
+          {/* Each line of a role is a line of its own under the name; where the three parts stand
+              as three columns (a wide window), the lines run on beside the name. */}
           <span>
             {step.role.map(line => (
               <span key={line} className="rl">
@@ -47,6 +49,21 @@ export default function CareerPath({
           </span>
         </li>
       ))}
+      {told && (
+        <li className="invest">
+          <b>{t.invest.label}</b>
+          <span>
+            {t.invest.list.map((item, index) => (
+              <Fragment key={item.name}>
+                {index > 0 && <i>{t.invest.sep}</i>}
+                <a href={item.href} {...EXTERNAL}>
+                  {item.name}
+                </a>
+              </Fragment>
+            ))}
+          </span>
+        </li>
+      )}
     </ol>
   );
   if (told)

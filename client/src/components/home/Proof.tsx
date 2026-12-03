@@ -23,6 +23,10 @@ import Scenes from "./Scenes";
  * position). What supports the names opens in place for whoever wants it: the pictures of the
  * rooms and the ways to look further, and what the four said, in full.
  *
+ * On a wide window the three parts stand side by side as three columns on one grid (home.css,
+ * "three columns"): there this section lays out nothing itself, and what opens (the pictures,
+ * what the four said) opens under the columns. Each sentence is one short line (2026-12-02).
+ *
  * How it got here: labels by kind made a reader work out what each piece was for; question
  * headings answered a function and set no narrative; a story of three plain statements with the
  * names set very large said it too directly; then the pictures and the quotations stood open
@@ -51,7 +55,15 @@ export default function Proof({ lang }: { lang: Lang }) {
   ) => {
     const button = event.currentTarget;
     const root = rootRef.current;
-    const fold = document.getElementById(button.getAttribute("aria-controls") ?? "");
+    const named = document.getElementById(
+      button.getAttribute("aria-controls") ?? ""
+    );
+    // Where the three parts stand as columns, the list of the four has no box of its own (what
+    // they said stands on the band's grid): the first of what opens is measured in its place.
+    const fold =
+      named && !named.getClientRects().length
+        ? named.querySelector(".fold")
+        : named;
     if (!open) {
       // Which of the two is opened, for the owner (Vercel Analytics event "Home Fold").
       try {
@@ -96,8 +108,7 @@ export default function Proof({ lang }: { lang: Lang }) {
             }}
             onIntent={wantScenes}
           />
-          {/* The names of this part, as one block: beside the sentence on a wide window, under it
-              elsewhere. */}
+          {/* The names of this part, as one block: a column of its own on a wide window. */}
           <div className="rooms">
             <div className="roster">
               {t.orgRows.map((row, index) => (
@@ -126,17 +137,12 @@ export default function Proof({ lang }: { lang: Lang }) {
               ))}
             </div>
             {/* Another kind of room: a conference he co-organizes. One line under the places; its
-                name opens the event's own site. */}
+                name opens the event's own site. What it is and when are under the pictures. */}
             <p className="cohost">
               <span className="role">{t.cohost.label}</span>
               <a className="o" href={t.cohost.href} {...EXTERNAL}>
                 {t.cohost.name}
               </a>
-              <span className="note">
-                {t.cohost.note.map(part => (
-                  <span key={part}>{part}</span>
-                ))}
-              </span>
             </p>
           </div>
           <Fold id="proof-scenes" open={scenesOpen}>
@@ -149,6 +155,11 @@ export default function Proof({ lang }: { lang: Lang }) {
               <a className="lz-link" href={t.cohost.href} {...EXTERNAL}>
                 {t.cohost.link} <Arrow />
               </a>
+              <span className="note">
+                {t.cohost.note.map(part => (
+                  <span key={part}>{part}</span>
+                ))}
+              </span>
             </p>
           </Fold>
         </div>

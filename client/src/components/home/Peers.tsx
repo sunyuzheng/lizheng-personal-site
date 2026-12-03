@@ -113,6 +113,11 @@ export default function Peers({
                 </span>
               </figcaption>
               <Fold open={open}>
+                {/* Where the words open away from the face (a wide window: under the three
+                    columns), each says again whose they are. */}
+                <b className="by" aria-hidden="true">
+                  {text.name}
+                </b>
                 <i className="about">{text.subject}</i>
                 <blockquote>
                   <Quotation

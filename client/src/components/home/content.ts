@@ -363,7 +363,10 @@ const zh = {
     lede: [
       "我是立正，创办了",
       { strong: "超线性学院" },
-      `，${membersWan()}人在这里学着用AI做东西。从2020年起，我和顶尖研究者、创业者等${guestsZh()}嘉宾做了深度对话，再把学到的带回教学和真实的工作里。`,
+      // Two sentences, a line each on a laptop (Yuzheng, 2026-12-02: 「字儿太多了」). Until then a
+      // last clause followed (再把学到的带回教学和真实的工作里); the second of the three sentences
+      // under the hero says as much (不断学习和分享).
+      `，${membersWan()}人在这里学着用AI做东西。从2020年起，我和顶尖研究者、创业者等${guestsZh()}嘉宾做了深度对话。`,
     ] as Inline[],
     primary: "免费加入超线性学院",
     secondary: "看我的对话",
@@ -374,12 +377,24 @@ const zh = {
     // On the homepage the three parts under the hero are told one way (Yuzheng, 2026-12-01): each
     // sentence says something modest and of use to the reader (he has stood in different places,
     // so he can offer more than one view) and names only kinds; the names themselves stand under
-    // it, at an unassuming size, and do the rest. Two lines each: the statement, then the kinds
-    // (or, here, what it gives the reader). This is the first.
-    story: [
-      "中国和美国，研究、大厂和创业公司，我都做过。",
-      "所以讲AI的时候，能多给你几个视角。",
-    ],
+    // it, at an unassuming size, and do the rest. This is the first.
+    // One short line each since 2026-12-02 (Yuzheng: 「字儿太多了，想办法大幅精简和变得 punchy」):
+    // his own words with the parts the names already show taken out. Until then, two lines:
+    // 中国和美国，研究、大厂和创业公司，我都做过。／所以讲AI的时候，能多给你几个视角。
+    story: ["中美大厂、创业都做过，多给你几个视角。"],
+    // What he does beside the school, as one more line of the path (Yuzheng, 2026-12-02): the
+    // companies he has put his own money into, each opening its own site, spelled as it spells
+    // itself. Names only: no amounts, no rounds.
+    invest: {
+      label: "投资",
+      sep: "、",
+      list: [
+        { name: "Orca", href: "https://orca.dev" },
+        { name: "Cookiy AI", href: "https://cookiy.ai" },
+        { name: "AhaCreator", href: "https://www.ahacreator.com" },
+        { name: "Futamura Project", href: "https://futamura.ai" },
+      ],
+    },
     line: "从研究、大厂到创业，一路离真实的用户和结果越来越近",
     steps: [
       { org: "康奈尔大学", latin: false, role: ["经济学博士"] },
@@ -408,11 +423,11 @@ const zh = {
     // with four kinds of people, and along the way made friends who vouch for him. Kinds in the
     // sentence, names under it.
     // (Until 2026-12-01 the labels named kinds of thing: 受邀分享与培训, 来自同行的评价.)
-    invited: [
-      "我努力跟中美大厂、一线创业公司、高校和超级个体，",
-      "不断学习和分享。",
-    ],
-    peers: ["过程中，也结识了各个背景的朋友，", "收获了他们的认可。"],
+    // (Until 2026-12-02 each was two lines: 我努力跟中美大厂、一线创业公司、高校和超级个体，／不断
+    // 学习和分享。 and 过程中，也结识了各个背景的朋友，／收获了他们的认可。 The kinds are what the
+    // names under each sentence show, so the sentence no longer lists them.)
+    invited: ["不断学习和分享。"],
+    peers: ["也结识了各个背景的朋友。"],
     // Two rows, set large: the names are what this part shows.
     orgRows: [
       [
@@ -444,7 +459,8 @@ const zh = {
     cohost: {
       label: "联合主办",
       name: "AI Engineer 上海站",
-      // What it is, then when: after the name on a laptop, under it on a phone.
+      // What it is, then when: beside the way to its site, under the pictures (until 2026-12-02
+      // beside its name, where it was two more things to read at a glance).
       note: ["硅谷的AI工程师大会第一次来中国", "2026年11月5–6日"],
       link: "大会官网",
       href: LINKS.aieShanghaiZh,
@@ -924,7 +940,7 @@ const en: HomeCopy = {
     lede: [
       "I’m Yuzheng Sun. I founded ",
       { strong: "Superlinear Academy" },
-      `, where ${membersFigure()} people learn to build with AI. Since 2020 I’ve hosted long conversations with ${guestsFigure()} guests, leading researchers and founders among them, and I bring what I learn back into teaching and real work.`,
+      `, where ${membersFigure()} people learn to build with AI. Since 2020 I’ve hosted long conversations with ${guestsFigure()} guests, leading researchers and founders among them.`,
     ],
     primary: "Join the free community",
     secondary: "Watch the conversations",
@@ -933,9 +949,19 @@ const en: HomeCopy = {
     label: "Career",
     title: "Path",
     story: [
-      "I’ve worked in China and in the US, in research, at big companies and at startups.",
+      "I’ve worked at big companies and startups, in China and in the US.",
       "So on AI, I can give you more than one point of view.",
     ],
+    invest: {
+      label: "Investing in",
+      sep: ", ",
+      list: [
+        { name: "Orca", href: "https://orca.dev" },
+        { name: "Cookiy AI", href: "https://cookiy.ai" },
+        { name: "AhaCreator", href: "https://www.ahacreator.com" },
+        { name: "Futamura Project", href: "https://futamura.ai" },
+      ],
+    },
     line: "From research to big tech to building my own, each move closer to real users and results",
     steps: [
       { org: "Cornell University", latin: true, role: ["PhD, Economics"] },
@@ -958,16 +984,9 @@ const en: HomeCopy = {
   },
   proof: {
     label: "Organizations and peers",
-    // English puts the verb first, so the lines turn the other way round from the Chinese: what he
-    // does, then the four kinds (which take two lines of their own on a laptop).
-    invited: [
-      "I try to keep learning and sharing with",
-      "big tech in the US and China, leading startups, universities and independent creators.",
-    ],
-    peers: [
-      "Along the way I’ve made friends from many backgrounds,",
-      "and earned their recognition.",
-    ],
+    // One short line each, as in Chinese (2026-12-02): the kinds are what the names show.
+    invited: ["I keep learning and sharing."],
+    peers: ["Along the way I’ve made friends from many backgrounds."],
     // The same names as in Chinese, in the same two rows. (Meituan and Xiaohongshu were left out
     // while the names had to fit one row; until 2026-12-01.)
     orgRows: [

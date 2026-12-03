@@ -991,7 +991,7 @@ def draw_questions_page(c: canvas.Canvas, page: int) -> None:
     c.drawString(M + 16, proof_y + proof_h - 53, "长期教学、企业现场与公开对话，持续给这些问题提供样本。")
 
     proof_metrics = [
-        ("两年半·13期", "AI Builders持续迭代"),
+        ("三年·14期", "AI Builders持续迭代"),
         ("3,000+", "付费学员"),
         ("5.0/5", "Maven公开评分"),
     ]

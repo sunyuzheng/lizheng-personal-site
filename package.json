@@ -22,7 +22,7 @@
     "sync:ask-app": "node scripts/sync-ask-app.mjs",
     "sync:guests": "tsx scripts/sync-guests.ts",
     "sync:guest-appearances": "tsx scripts/sync-guest-appearances.ts",
-    "test:guests": "vitest run --root . tests/guest-catalog.test.ts tests/guest-identity.test.ts tests/guest-appearances.test.ts"
+    "test:guests": "vitest run --root . tests/guest-catalog.test.ts tests/guest-identity.test.ts tests/guest-appearances.test.ts tests/guest-directory.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",

@@ -1,5 +1,6 @@
 import { guestCatalog, guestArticleCatalog, guestNameTable } from "./guest-catalog-snapshot";
 import { catalogGuestDirectory } from "./guest-catalog";
+import type { EpisodeNotes } from "./guest-episode-notes";
 import type { PageMeta } from "./page-meta";
 import type { GuestEntityType } from "./guest-identity";
 
@@ -24,6 +25,8 @@ export interface GuestEpisode {
   viewCount?: number;
   isPrimary: boolean;
   index: number;
+  /** What the programme's own description says it covers, when it lists chapters. */
+  notes?: EpisodeNotes;
 }
 
 export interface GuestPersonLink { name: string; en_name?: string; slug?: string }
@@ -70,8 +73,60 @@ export interface GuestProfile {
   last_year?: number;
 }
 
+let directory: GuestProfile[] | undefined;
+
+/**
+ * Every guest, from the snapshot the build carries. The data is in the bundle, so the pages have
+ * it on their first render, in the browser and when the build writes them out as HTML.
+ */
+export function guestDirectory(): GuestProfile[] {
+  directory ??= catalogGuestDirectory(guestCatalog, guestArticleCatalog, guestNameTable);
+  return directory;
+}
+
 export async function fetchGuestDirectory(): Promise<GuestProfile[]> {
-  return catalogGuestDirectory(guestCatalog, guestArticleCatalog, guestNameTable);
+  return guestDirectory();
+}
+
+/** The day of a guest's newest programme ("2026-11-22"), or "" when no programme has a date. */
+export function guestLatestDate(guest: Pick<GuestProfile, "episodes">): string {
+  return guest.episodes.reduce((latest, episode) => {
+    const day = (episode.publishedAt || "").slice(0, 10);
+    return day > latest ? day : latest;
+  }, "");
+}
+
+/** Newest guest first: by the day of their newest programme, then by name so the order is fixed. */
+export function guestsNewestFirst(guests: readonly GuestProfile[]): GuestProfile[] {
+  return [...guests].sort((a, b) =>
+    guestLatestDate(b).localeCompare(guestLatestDate(a)) || a.guest_name.localeCompare(b.guest_name, "zh-Hans-CN")
+  );
+}
+
+export interface GuestYearGroup { year: number | null; guests: GuestProfile[] }
+
+/**
+ * The directory by year, newest first: a guest sits in the year of their newest programme, so
+ * someone who came back this year is found among this year's guests. Guests with no dated
+ * programme come last, under no year.
+ */
+export function guestsByYear(guests: readonly GuestProfile[]): GuestYearGroup[] {
+  const groups: GuestYearGroup[] = [];
+  for (const guest of guestsNewestFirst(guests)) {
+    const year = guest.last_year ?? null;
+    const last = groups[groups.length - 1];
+    if (last && last.year === year) last.guests.push(guest);
+    else groups.push({ year, guests: [guest] });
+  }
+  return groups;
+}
+
+/** The guests on either side of this one in the newest-first order. */
+export function guestNeighbours(guests: readonly GuestProfile[], slug: string): { newer?: GuestProfile; older?: GuestProfile } {
+  const ordered = guestsNewestFirst(guests);
+  const index = ordered.findIndex(guest => guest.slug === slug);
+  if (index < 0) return {};
+  return { newer: ordered[index - 1], older: ordered[index + 1] };
 }
 
 /** "2020" or "2020–2025": the years of a guest's programmes. */

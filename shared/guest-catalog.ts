@@ -1,6 +1,7 @@
 import type { GuestEpisode, GuestProfile, GuestCommunityResource } from "./guest-data";
 import type { GuestEntityType } from "./guest-identity";
 import { compareGuestEpisodesByDate } from "./guest-episode-order";
+import { episodeNotes } from "./guest-episode-notes";
 
 export interface GuestEntity {
   entity_id: string; entity_type: GuestEntityType; display_name: string;
@@ -229,6 +230,8 @@ export function catalogGuestDirectory(catalog: GuestCatalog, articles: GuestArti
   const searchNames = new Map<string, string[]>();
   for (const row of names?.names || []) for (const id of row.entity_ids) searchNames.set(id, [...(searchNames.get(id) || []), row.name]);
   const sources = new Map(catalog.sources.map(s => [s.source_id, s]));
+  // What each programme's description says it covers, where the description lists chapters.
+  const notes = new Map(catalog.sources.flatMap(s => { const read = episodeNotes(s.description); return read ? [[s.source_id, read] as const] : []; }));
   const byId = new Map(catalog.entities.map(e => [e.entity_id, e]));
   // Groups each person belongs to, so a member's page can point back to the group.
   const memberOf = new Map<string, GuestEntity[]>();
@@ -241,6 +244,7 @@ export function catalogGuestDirectory(catalog: GuestCatalog, articles: GuestArti
       videoId: s.video_id, sourceType: s.source_type, url: s.url, title: s.title, thumbnailUrl: s.thumbnail_url,
       ...(s.published_at === undefined ? {} : { publishedAt: s.published_at }),
       ...(s.view_count === undefined ? {} : { viewCount: s.view_count }), isPrimary: r.is_primary, index: r.index,
+      ...(notes.get(s.source_id) ? { notes: notes.get(s.source_id)! } : {}),
     }; }).sort(compareGuestEpisodesByDate);
     const primary = episodes.find(e => e.isPrimary)!;
     const years = episodes.flatMap(e => e.publishedAt ? [new Date(e.publishedAt).getUTCFullYear()] : []).filter(Number.isFinite);

@@ -2,15 +2,9 @@ import {
   SITE_URL,
   fetchGuestDirectory,
   getGuestPageMeta,
-  guestAskLink,
-  guestIntro,
-  guestYears,
-  introductionSource,
   getGuestsPageMeta,
-  type GuestPersonLink,
   type GuestProfile,
 } from "../shared/guest-data.ts";
-import { getGuestEnglishInsights } from "../shared/guest-insights.ts";
 import {
   PRODUCT_GUIDE_META,
   buildProductGuideStructuredData,
@@ -51,7 +45,6 @@ import {
 import { COURSES_PAGE_META, buildCoursesStructuredData } from "../shared/courses.ts";
 import App from "../client/src/App.tsx";
 import { setPrerenderRoute } from "../client/src/lib/outbound.ts";
-import { tagAnchors } from "../shared/outbound.ts";
 import { bookSitemapUrls } from "./book-pages.ts";
 import { writingSitemapUrls } from "./writing-pages.ts";
 import { deckSitemapUrls } from "./deck-pages.ts";
@@ -217,81 +210,6 @@ function buildHead(meta: {
       ? `<script type="application/ld+json" data-page-structured-data="true">${serializeJsonLd(meta.jsonLd)}</script>`
       : ""
   }`;
-}
-
-function buildGuestsNoscript(guests: GuestProfile[], description: string) {
-  const items = guests
-    .map(guest => {
-      const years = guestYears(guest);
-      return `<li><a href="${escapeHtml(guest.share_url)}">${escapeHtml(guest.guest_name)}</a>（${guest.episode_count}个视频${years ? `，${years}` : ""}）</li>`;
-    })
-    .join("\n        ");
-
-  return `
-  <main style="font-family:sans-serif;max-width:900px;margin:2rem auto;padding:1rem">
-    <h1>课代表立正 · 嘉宾与对谈（${guests.length}位嘉宾）</h1>
-    <p>${escapeHtml(description)}</p>
-    <ul>
-        ${items}
-    </ul>
-  </main>`;
-}
-
-function personLinks(people: GuestPersonLink[]) {
-  return people
-    .map(person => (person.slug ? `<a href="${SITE_URL}/guests/${escapeHtml(person.slug)}">${escapeHtml(person.name)}</a>` : escapeHtml(person.name)))
-    .join("、");
-}
-
-function buildGuestNoscript(guest: GuestProfile, description: string) {
-  const communityResources = guest.community_resources?.length
-    ? `<section id="community-resources"><h2>社区文章与活动</h2><ul>${guest.community_resources
-        .map(
-          item =>
-            `<li><a href="${escapeHtml(item.url)}">${escapeHtml(item.title)}</a>${item.author ? `（${escapeHtml(item.author)}）` : ""}<p>${escapeHtml(item.summary)}</p></li>`
-        )
-        .join("")}</ul></section>`
-    : "";
-  const insights = getGuestEnglishInsights(guest.slug)
-    .map(
-      article => `
-    <section lang="en">
-      <h2><a href="${escapeHtml(article.url)}">${escapeHtml(article.title)}</a></h2>
-      <p>${escapeHtml(article.summary)}</p>
-      ${article.takeaways?.length ? `<ul>${article.takeaways.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
-      <p><a href="${escapeHtml(article.url)}">Read the English insights</a></p>
-    </section>`
-    )
-    .join("\n");
-  // Newest first, each with its date: the order is time, not a numbering of episodes.
-  const items = guest.episodes
-    .map(episode => `<li><a href="${escapeHtml(episode.url)}">${escapeHtml(episode.title)}</a>${episode.publishedAt ? `（${escapeHtml(episode.publishedAt.slice(0, 10))}）` : ""}</li>`)
-    .join("\n        ");
-  const intro = guestIntro(guest);
-
-  return `
-  <main style="font-family:sans-serif;max-width:900px;margin:2rem auto;padding:1rem">
-    <p><a href="${SITE_URL}/guests">返回全部嘉宾</a></p>
-    <h1>${escapeHtml(guest.guest_name)}</h1>
-    <p>${escapeHtml(description)}</p>
-    ${guest.members?.length ? `<p>成员：${personLinks(guest.members)}</p>` : ""}
-    ${guest.member_of?.length ? `<p>所属组合：${personLinks(guest.member_of)}</p>` : ""}
-    ${intro ? `<p>简介：${escapeHtml(intro)}</p>` : ""}
-    ${guest.introductions?.length
-      ? `<p>节目中的介绍：</p><ul>${guest.introductions.slice(0, 4).map(item => `<li>${escapeHtml(item.text)}（<a href="${escapeHtml(item.url)}">${escapeHtml(introductionSource(item))}</a>）</li>`).join("")}</ul>`
-      : ""}
-    <p><a href="${escapeHtml(guestAskLink(guest))}">在问问立正里查这位嘉宾聊过什么</a></p>
-    ${guest.guest_bio ? `<p>${escapeHtml(guest.guest_bio)}</p>` : ""}
-    ${guest.guest_bio_en ? `<p lang="en">${escapeHtml(guest.guest_bio_en)}</p>` : ""}
-    ${guest.interview_date ? `<p>Recorded: ${escapeHtml(guest.interview_date)}</p>` : ""}
-    ${guest.youtube_playlist_url ? `<p><a href="${escapeHtml(guest.youtube_playlist_url)}">YouTube个人合集</a></p>` : ""}
-    ${insights}
-    <h2>全部视频（按时间从新到旧）</h2>
-    <ol>
-        ${items}
-    </ol>
-    ${communityResources}
-  </main>`;
 }
 
 function buildSitemapXml(guests: GuestProfile[]) {
@@ -817,17 +735,17 @@ try {
   process.exit(1);
 }
 
+// The guest pages are the app's own pages, written out with their content in place: the
+// directory by year, and one page per guest for each address that has ever named them.
 const guestsPageMeta = getGuestsPageMeta(guests);
 const guestsListHtml = injectDocument(baseHtml, {
   head: buildHead({
     ...guestsPageMeta,
     jsonLd: buildGuestsListStructuredData(guests, guestsPageMeta.description),
   }),
-  bodyHtml: tagAnchors(
-    buildGuestsNoscript(guests, guestsPageMeta.description),
-    "guests"
-  ),
+  bodyHtml: await renderApp("/guests"),
   lang: "zh-CN",
+  hydrate: true,
 });
 
 const guestsDir = path.join(ROOT, "dist", "public", "guests");
@@ -836,21 +754,20 @@ fs.writeFileSync(path.join(guestsDir, "index.html"), guestsListHtml, "utf-8");
 
 for (const guest of guests) {
   const guestPageMeta = getGuestPageMeta(guest);
-  const guestHtml = injectDocument(baseHtml, {
-    head: buildHead({
-      ...guestPageMeta,
-      type: guest.entity_type === "person" ? "profile" : "website",
-      jsonLd: buildGuestStructuredData(guest, guestPageMeta.description),
-    }),
-    bodyHtml: tagAnchors(
-      buildGuestNoscript(guest, guestPageMeta.description),
-      "guests"
-    ),
-    lang: "zh-CN",
+  const head = buildHead({
+    ...guestPageMeta,
+    type: guest.entity_type === "person" ? "profile" : "website",
+    jsonLd: buildGuestStructuredData(guest, guestPageMeta.description),
   });
 
   // Literal historical slugs retain a local page with the canonical profile URL.
   for (const slug of guest.alias_slugs) {
+    const guestHtml = injectDocument(baseHtml, {
+      head,
+      bodyHtml: await renderApp(`/guests/${slug}`),
+      lang: "zh-CN",
+      hydrate: true,
+    });
     const guestDir = path.join(guestsDir, slug);
     fs.mkdirSync(guestDir, { recursive: true });
     fs.writeFileSync(path.join(guestDir, "index.html"), guestHtml, "utf-8");

@@ -3,44 +3,58 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useGuestDirectory } from "@/hooks/useGuestDirectory";
 import { withLanguage } from "@/lib/language-url";
 import { applyPageSeo } from "@/lib/seo";
-import { getGuestsPageMeta, guestLine, guestYears, type GuestProfile } from "@shared/guest-data";
+import { getGuestsPageMeta, guestLine, guestYears, guestsByYear, guestsNewestFirst, type GuestProfile } from "@shared/guest-data";
+import { guestFilters, guestMatchesFilter } from "@shared/guest-filters";
 import { guestMatchesQuery } from "@shared/guest-search";
 import { buildGuestsListStructuredData } from "@shared/structured-data";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 
 const COPY = {
   zh: {
     title: "嘉宾与对谈",
-    lede: (people: number, programmes: number) => `${people}位嘉宾，${programmes}个视频。按名字、公司或话题找。`,
+    lede: (people: number, programmes: number, since: number) => `${people}位嘉宾，${programmes}个视频，从${since}年录到现在。`,
     search: "搜名字、公司或话题",
     clear: "清空",
+    shortcuts: "按公司或身份看",
+    shortcut: (label: string, n: number) => `${label}，${n}位`,
     found: (n: number) => `找到${n}位`,
-    none: (q: string) => `没有找到「${q}」。换个名字或话题试试。`,
+    all: "看全部嘉宾",
+    none: "没有找到。换个名字或话题试试。",
+    people: (n: number) => `${n}位`,
     episodes: (n: number) => `${n}个视频`,
     cover: (name: string) => `${name}的访谈封面`,
   },
   en: {
     title: "Guests & conversations",
-    lede: (people: number, programmes: number) => `${people} guests, ${programmes} videos. Search by name, company or topic.`,
+    lede: (people: number, programmes: number, since: number) => `${people} guests, ${programmes} videos, recorded from ${since} to now.`,
     search: "Search a name, company or topic",
     clear: "Clear",
+    shortcuts: "Browse by company or role",
+    shortcut: (label: string, n: number) => `${label}, ${n} guest${n === 1 ? "" : "s"}`,
     found: (n: number) => `${n} found`,
-    none: (q: string) => `Nothing found for “${q}”. Try another name or topic.`,
+    all: "See all guests",
+    none: "Nothing found. Try another name or topic.",
+    people: (n: number) => `${n} guest${n === 1 ? "" : "s"}`,
     episodes: (n: number) => `${n} video${n === 1 ? "" : "s"}`,
     cover: (name: string) => `Interview cover — ${name}`,
   },
 } as const;
 
-function GuestItem({ guest, lang }: { guest: GuestProfile; lang: "en" | "zh" }) {
+// What the visitor was looking at when they opened a guest: coming Back finds the same list.
+// Kept for the visit only; a fresh load starts from the whole directory, as the built page does.
+const remembered = { query: "", filter: "" };
+
+function GuestItem({ guest, lang, underYear, eager }: { guest: GuestProfile; lang: "en" | "zh"; underYear: boolean; eager: boolean }) {
   const copy = COPY[lang];
   const name = lang === "en" && guest.guest_en_name ? guest.guest_en_name : guest.guest_name;
-  const years = guestYears(guest);
+  // Under a year's heading the year is already said; only a span of years adds something.
+  const years = underYear && guest.first_year === guest.last_year ? "" : guestYears(guest);
   const intro = guestLine(guest);
   return (
     <Link href={withLanguage(`/guests/${guest.slug}`, lang)} className="lz-guest">
       <span className="lz-guest-thumb">
-        <img src={guest.primary_episode.thumbnailUrl} alt={copy.cover(name)} loading="lazy" width={320} height={180} />
+        <img src={guest.primary_episode.thumbnailUrl} alt={copy.cover(name)} loading={eager ? "eager" : "lazy"} width={320} height={180} />
       </span>
       <span className="lz-guest-name">{name}</span>
       {intro && <span className="lz-guest-intro">{intro}</span>}
@@ -52,30 +66,37 @@ function GuestItem({ guest, lang }: { guest: GuestProfile; lang: "en" | "zh" }) 
 export default function Guests() {
   const { lang } = useLanguage();
   const copy = COPY[lang];
-  const { guests, loading, error } = useGuestDirectory();
-  const [query, setQuery] = useState("");
+  const { guests } = useGuestDirectory();
+  const [query, setQuery] = useState(remembered.query);
+  const [filter, setFilter] = useState(remembered.filter);
 
   useEffect(() => {
-    const meta = guests.length
-      ? getGuestsPageMeta(guests)
-      : {
-          title: lang === "en" ? "Guests & conversations · Yuzheng Sun" : "嘉宾与对谈 · 课代表立正",
-          description: lang === "en" ? "Guests and conversations on the Yuzheng Sun / 课代表立正 channel." : "课代表立正的嘉宾与对谈。",
-          canonical: "https://www.lizheng.ai/guests",
-          ogImage: "https://www.lizheng.ai/yuzheng-sun-headshot.jpg",
-        };
-    return applyPageSeo({ ...meta, jsonLd: guests.length ? buildGuestsListStructuredData(guests, meta.description) : null });
+    remembered.query = query;
+    remembered.filter = filter;
+  }, [query, filter]);
+
+  useEffect(() => {
+    const meta = getGuestsPageMeta(guests);
+    return applyPageSeo({ ...meta, jsonLd: buildGuestsListStructuredData(guests, meta.description) });
   }, [guests, lang]);
 
-  const filtered = guests.filter(guest => guestMatchesQuery(guest, query));
-  const programmes = new Set(guests.flatMap(guest => guest.episodes.map(episode => episode.url))).size;
+  const years = useMemo(() => guestsByYear(guests), [guests]);
+  const shortcuts = useMemo(() => guestFilters(guests), [guests]);
+  const programmes = useMemo(() => new Set(guests.flatMap(guest => guest.episodes.map(episode => episode.url))).size, [guests]);
+  const since = Math.min(...guests.map(guest => guest.first_year ?? Infinity));
+
+  const narrowed = Boolean(query.trim() || filter);
+  const found = narrowed
+    ? guestsNewestFirst(guests).filter(guest => guestMatchesQuery(guest, query) && (!filter || guestMatchesFilter(guest, filter)))
+    : [];
+  const showAll = () => { setQuery(""); setFilter(""); };
 
   return (
     <GuestsLayout>
       <section className="lz-guests-stage">
         <div className="wrap">
           <h1 className="lz-guests-title">{copy.title}</h1>
-          {!loading && !error && <p className="lz-guests-lede">{copy.lede(guests.length, programmes)}</p>}
+          <p className="lz-guests-lede">{copy.lede(guests.length, programmes, since)}</p>
           <div className="lz-guests-search">
             <input
               type="text"
@@ -87,23 +108,49 @@ export default function Guests() {
             />
             {query && <button type="button" onClick={() => setQuery("")}>{copy.clear}</button>}
           </div>
+          {shortcuts.length > 0 && (
+            <ul className="lz-guests-shortcuts" aria-label={copy.shortcuts}>
+              {shortcuts.map(item => (
+                <li key={item.key}>
+                  <button type="button" aria-label={copy.shortcut(item.label[lang], item.count)} aria-pressed={filter === item.key} onClick={() => setFilter(filter === item.key ? "" : item.key)}>
+                    {item.label[lang]}<span aria-hidden="true">{item.count}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
       <div className="lz-guests-body wrap">
-        {query.trim() && !loading && !error && filtered.length > 0 && <p className="lz-guests-found">{copy.found(filtered.length)}</p>}
-        {loading && (
-          <ul className="lz-guests-grid" aria-busy="true">
-            {Array.from({ length: 8 }).map((_, index) => <li key={index}><div className="lz-guests-skeleton" /></li>)}
-          </ul>
+        {narrowed ? (
+          <>
+            <p className="lz-guests-found" role="status">
+              {found.length > 0 ? copy.found(found.length) : copy.none}
+              <button type="button" onClick={showAll}>{copy.all}</button>
+            </p>
+            {found.length > 0 && (
+              <ul className="lz-guests-grid">
+                {found.map((guest, index) => <li key={guest.slug}><GuestItem guest={guest} lang={lang} underYear={false} eager={index < 8} /></li>)}
+              </ul>
+            )}
+          </>
+        ) : (
+          years.map((group, groupIndex) => (
+            <section key={group.year ?? "undated"} className="lz-guests-year" aria-labelledby={`guests-${group.year ?? "undated"}`}>
+              {group.year !== null && (
+                <h2 id={`guests-${group.year}`}>
+                  {group.year}<span>{copy.people(group.guests.length)}</span>
+                </h2>
+              )}
+              <ul className="lz-guests-grid">
+                {group.guests.map((guest, index) => (
+                  <li key={guest.slug}><GuestItem guest={guest} lang={lang} underYear={group.year !== null} eager={groupIndex === 0 && index < 8} /></li>
+                ))}
+              </ul>
+            </section>
+          ))
         )}
-        {!loading && error && <p className="lz-guests-empty">{error}</p>}
-        {!loading && !error && filtered.length > 0 && (
-          <ul className="lz-guests-grid">
-            {filtered.map(guest => <li key={guest.slug}><GuestItem guest={guest} lang={lang} /></li>)}
-          </ul>
-        )}
-        {!loading && !error && filtered.length === 0 && query.trim() && <p className="lz-guests-empty">{copy.none(query.trim())}</p>}
       </div>
     </GuestsLayout>
   );

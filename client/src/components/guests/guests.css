@@ -121,15 +121,112 @@
   cursor: pointer;
 }
 
+/*
+ * Shortcuts: a company or a kind of work several guests share, each with how many it finds. They
+ * sit under the search box as examples of what it takes; pressing one narrows the list, pressing
+ * it again brings everyone back. One line that scrolls sideways on a phone.
+ */
+.lz-guests-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lz-guests-shortcuts li {
+  flex: none;
+}
+
+.lz-guests-shortcuts button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgb(248 241 228 / 0.24);
+  border-radius: 8px;
+  background: none;
+  color: var(--lz-on-forest-2);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.lz-guests-shortcuts button span {
+  font-size: 13px;
+  color: var(--lz-on-forest-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.lz-guests-shortcuts button:hover {
+  border-color: rgb(248 241 228 / 0.55);
+  color: var(--lz-on-forest);
+}
+
+.lz-guests-shortcuts button[aria-pressed="true"] {
+  border-color: var(--lz-ivory);
+  background: var(--lz-ivory);
+  color: var(--lz-ink);
+}
+
+.lz-guests-shortcuts button[aria-pressed="true"] span {
+  color: var(--lz-muted);
+}
+
 /* ---------- The directory ---------- */
 
 .lz-guests-body {
   padding-block: clamp(36px, 5vw, 64px) clamp(56px, 7vw, 96px);
 }
 
+/* What a search or a shortcut found, and the way back to everyone. */
 .lz-guests-found {
-  margin-bottom: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin-bottom: 14px;
   font-size: 14px;
+  color: var(--lz-muted);
+}
+
+.lz-guests-found button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lz-green-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The directory by year, newest first: the year is the chapter, the count a note beside it. */
+.lz-guests-year + .lz-guests-year {
+  margin-top: clamp(48px, 6vw, 72px);
+}
+
+.lz-guests-year h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lz-line);
+  font-size: clamp(24px, 2.6vw, 30px);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.lz-guests-year h2 span {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
   color: var(--lz-muted);
 }
 
@@ -204,24 +301,28 @@
   font-variant-numeric: tabular-nums;
 }
 
-.lz-guests-empty {
-  padding-block: 64px;
-  color: var(--lz-muted);
-}
-
-.lz-guests-skeleton {
-  height: 236px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, var(--lz-sand), var(--lz-ivory), var(--lz-sand));
-  background-size: 200% 100%;
-  animation: lz-guests-shimmer 1.6s ease-in-out infinite;
-}
-
-@keyframes lz-guests-shimmer {
-  to { background-position: -200% 0; }
-}
-
 @media (max-width: 639px) {
+  /* One line of shortcuts that runs off the right edge, so it reads as something to slide. */
+  .lz-guests-shortcuts {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--lz-gut) * -1);
+    padding-inline: var(--lz-gut);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lz-guests-shortcuts::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* The rows carry their own rules on a phone; the year needs none of its own. */
+  .lz-guests-year h2 {
+    margin-bottom: 12px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
   .lz-guests-grid {
     grid-template-columns: 1fr;
     gap: 0;
@@ -282,7 +383,7 @@
 
 .lz-guest-facts {
   margin-top: 14px;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--lz-on-forest-3);
   font-variant-numeric: tabular-nums;
 }
@@ -326,7 +427,7 @@
 }
 
 .lz-guest-introductions-label {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-on-forest-3);
 }
 
@@ -439,7 +540,7 @@
   display: block;
   margin-top: 12px;
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.5;
   transition: color 0.2s;
@@ -478,7 +579,7 @@
 
 .lz-guest-section-note {
   margin-top: 6px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -531,6 +632,128 @@
   color: var(--lz-green-text);
 }
 
+/*
+ * What a programme's description says it covers: the first paragraph in view, the rest and the
+ * chapters behind one green line. Under a row of the list it lines up with the title; on its own
+ * (a guest with one programme) it starts at the margin.
+ */
+.lz-episode-notes {
+  max-width: 40em;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--lz-ink-2);
+}
+
+.lz-episodes .lz-episode-notes {
+  margin: -6px 0 18px 198px;
+}
+
+.lz-guest-section > .lz-episode-notes {
+  margin-top: 16px;
+}
+
+.lz-episode-notes p + p,
+.lz-episode-notes details p {
+  margin-top: 10px;
+}
+
+.lz-episode-notes summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--lz-green-text);
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.lz-episode-notes summary::-webkit-details-marker {
+  display: none;
+}
+
+.lz-episode-notes details[open] summary .closed,
+.lz-episode-notes details:not([open]) summary .opened {
+  display: none;
+}
+
+.lz-episode-chapters {
+  margin: 14px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--lz-line);
+  list-style: none;
+}
+
+.lz-episode-chapters li {
+  border-bottom: 1px solid var(--lz-line);
+}
+
+/* A chapter is one link to its moment: the time is the green part, the title reads as text. */
+.lz-episode-chapters a {
+  display: grid;
+  grid-template-columns: 4.6em minmax(0, 1fr);
+  column-gap: 12px;
+  padding-block: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--lz-ink-2);
+}
+
+.lz-episode-chapters a span {
+  color: var(--lz-green-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.lz-episode-chapters a:hover {
+  color: var(--lz-ink);
+}
+
+/* The guests on either side in the directory's order, so a page does not end in a dead end. */
+.lz-guest-neighbours {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 24px;
+  margin-top: clamp(48px, 6vw, 72px);
+  padding-top: 20px;
+  border-top: 1px solid var(--lz-line);
+}
+
+.lz-guest-neighbours:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.lz-guest-neighbour {
+  display: block;
+  min-height: 44px;
+}
+
+.lz-guest-neighbour.is-older {
+  grid-column: 2;
+  text-align: right;
+}
+
+.lz-guest-neighbour span {
+  display: block;
+  font-size: 13px;
+  color: var(--lz-muted);
+}
+
+.lz-guest-neighbour strong {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  transition: color 0.2s;
+}
+
+.lz-guest-neighbour:hover strong {
+  color: var(--lz-green-text);
+}
+
 @media (max-width: 639px) {
   .lz-episode {
     grid-template-columns: 112px minmax(0, 1fr);
@@ -541,6 +764,14 @@
 
   .lz-episode-title {
     font-size: 15.5px;
+  }
+
+  .lz-episodes .lz-episode-notes {
+    margin: 0 0 14px;
+  }
+
+  .lz-guest-neighbour strong {
+    font-size: 16px;
   }
 }
 

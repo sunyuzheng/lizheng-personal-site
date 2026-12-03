@@ -664,7 +664,10 @@ export default function ZhenbenShi() {
                         </button>
                       </h3>
                     </div>
-                    <Fold id={`faq-${index + 1}`} open={openQuestions.has(index)}>
+                    <Fold
+                      id={`faq-${index + 1}`}
+                      open={openQuestions.has(index)}
+                    >
                       <p>{keepTitles(item.a)}</p>
                     </Fold>
                   </li>

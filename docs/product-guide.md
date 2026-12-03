@@ -29,7 +29,7 @@ No authenticated account details or payment data are included in the guide or it
 
 ## Whether the page states prices
 
-Every price on the page is a product's `price` and `priceNote` in `shared/product-guide.ts`, and nowhere else: the refund term sits under access, and no sentence in `ProductGuide.tsx` names a figure. `GUIDE_STATES_CONSUMER_PRICES` in that file decides whether the course plan's and the membership's price rows are shown; `false` removes both rows whole and leaves everything else. The free community's 免费 and the enterprise prices do not depend on it. The homepage has shown no course or membership price since 2026-11-16; whether this page keeps them was put to 立正 on 2026-12-03 and is his to decide.
+Every price on the page is a product's `price` and `priceNote` in `shared/product-guide.ts`, and nowhere else: the refund term sits under access, and no sentence in `ProductGuide.tsx` names a figure. `GUIDE_STATES_CONSUMER_PRICES` in that file decides whether the course plan's and the membership's price rows are shown; `false` removes both rows whole and leaves everything else. The free community's 免费 and the enterprise prices do not depend on it. The homepage has shown no course or membership price since 2026-11-16. This page keeps them: 立正 decided so on 2026-12-03, on the recommendation that a reader or an AI assistant asked what the products cost should find dated figures here rather than guess.
 
 ## Layout (2026-12-03)
 

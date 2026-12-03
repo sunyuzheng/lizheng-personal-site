@@ -50,7 +50,7 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 | 地址 | 是什么 | 这一层怎么处理 |
 | --- | --- | --- |
 | `podcast.lizheng.ai/` | 播客页。`www.lizheng.ai/podcast` 是同一页 | 两处的 canonical 都指向 `podcast.lizheng.ai/`，所以只算一页 |
-| `speaker.lizheng.ai/` | 嘉宾邀请页。`www.lizheng.ai/speaker` 是同一页 | 同上，canonical 指向 `speaker.lizheng.ai/` |
+| `speaker.lizheng.ai/` | 嘉宾邀请页。`www.lizheng.ai/speaker` 是同一页 | 同上，canonical 指向 `speaker.lizheng.ai/`。它在站点地图里（2026-12-03立正定：保留） |
 | `ask.lizheng.ai/` | 问问立正的提问页，整页由脚本画出来 | 构建最后一步往成品里写结构化数据（`WebPage` 加 `WebApplication`），并在 `<noscript>` 里加标题和「依据多少材料」一句；同步来的源文件和 `shared/ask-app-shell.js` 不动。它有自己的 `robots.txt` 和 `llms.txt`（`vercel.json` 按域名转到 `ask-app/` 下） |
 | `city.lizheng.ai/`、`/en` | 社区地图「我们在建一座城」，画在画布上 | 构建最后一步往两种语言的成品里各写一段结构化数据（`WebPage`，`about` 指向超线性学院）；标题、描述、地址读页面自己的页头 |
 | `books.lizheng.ai` | 书目的短入口 | 308 跳到 `www.lizheng.ai/books` |

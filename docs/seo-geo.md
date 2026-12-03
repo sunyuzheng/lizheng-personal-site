@@ -55,7 +55,7 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 | `city.lizheng.ai/`、`/en` | 社区地图「我们在建一座城」，画在画布上 | 构建最后一步往两种语言的成品里各写一段结构化数据（`WebPage`，`about` 指向超线性学院）；标题、描述、地址读页面自己的页头 |
 | `books.lizheng.ai` | 书目的短入口 | 308 跳到 `www.lizheng.ai/books` |
 
-这几个域名没有自己的站点地图：它们的 `robots.txt` 都写着 `https://www.lizheng.ai/sitemap.xml`（播客、邀请、城三个域名直接拿到 www 的 `robots.txt`；问问立正的那份单独加了这一行），站点地图协议允许这样由另一个域名的地图代为列出。所以 `www.lizheng.ai/sitemap.xml` 末尾列着 `podcast.`、`speaker.`、`ask.`、`city.lizheng.ai` 的首页（`scripts/prerender-discovery.ts` 加的；主站自己的条目仍由 `scripts/prerender-guests.ts` 写）。
+这几个域名没有自己的站点地图：它们的 `robots.txt` 都写着 `https://www.lizheng.ai/sitemap.xml`（播客、邀请、城三个域名直接拿到 www 的 `robots.txt`；问问立正的那份单独加了这一行），站点地图协议允许这样由另一个域名的地图代为列出。所以 `www.lizheng.ai/sitemap.xml` 末尾列着 `podcast.`、`speaker.`、`ask.`、`city.lizheng.ai` 的首页（和主站的条目一样，由 `scripts/prerender-guests.ts` 的 `buildSitemapXml` 列出；这个脚本名字里有 guests，实际是全站的预渲染和站点地图脚本）。
 
 站点地图里不写 hreflang：每组中英文页面在页头已经互相标了 `hreflang`，两处都写只会多一处要对齐的地方。
 

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { addStructuredData, addToSitemap, askNoscript, headOf } from "../scripts/discovery-heads.ts";
+import { addStructuredData, askNoscript, headOf } from "../scripts/discovery-heads.ts";
 import { askCorpusLine } from "../shared/ask-corpus.ts";
 import { buildAskHomeStructuredData, buildCityStructuredData } from "../shared/structured-data.ts";
 
@@ -57,16 +57,12 @@ describe("the heads of the pages on their own hosts", () => {
     }
   });
 
-  it("adds the other hosts' pages to the sitemap once", () => {
-    const xml = `<?xml version="1.0"?>\n<urlset>\n  <url>\n    <loc>https://www.lizheng.ai/</loc>\n  </url>\n</urlset>\n`;
-    const urls = [{ loc: "https://podcast.lizheng.ai/", lastmod: "2026-11-10" }, { loc: "https://www.lizheng.ai/" }];
-    const once = addToSitemap(xml, urls);
-    expect(once.match(/<loc>/g)).toHaveLength(2);
-    expect(once).toContain("<loc>https://podcast.lizheng.ai/</loc>\n    <lastmod>2026-11-10</lastmod>");
-    expect(addToSitemap(once, urls)).toBe(once);
-  });
-
-  it("the hosts' robots.txt name the sitemap that lists them", () => {
+  it("the sitemap lists the pages on their own hosts, and their robots.txt name that sitemap", () => {
+    // buildSitemapXml runs only inside the build script, so its source is read here.
+    const sitemap = fs.readFileSync("scripts/prerender-guests.ts", "utf8");
+    const list = sitemap.slice(sitemap.indexOf("function buildSitemapXml"), sitemap.indexOf("function latestDate"));
+    for (const address of ["PODCAST_PAGE_META.canonical", "GUEST_INVITATION_PAGE_META.canonical", '"https://ask.lizheng.ai/"', '"https://city.lizheng.ai/"', '"https://city.lizheng.ai/en"'])
+      expect(list, address).toContain(address);
     for (const file of ["client/public/robots.txt", "client/public/ask-app/robots.txt"])
       expect(fs.readFileSync(file, "utf8")).toContain("Sitemap: https://www.lizheng.ai/sitemap.xml");
   });

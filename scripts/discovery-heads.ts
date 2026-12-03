@@ -54,15 +54,3 @@ export function askNoscript(html: string, options: { heading: string; corpus: st
   }
   return html.replace("</body>", `<noscript>${heading}${corpus}</noscript>\n  </body>`);
 }
-
-/** Adds addresses the sitemap does not list yet, before its closing tag. */
-export function addToSitemap(xml: string, urls: { loc: string; lastmod?: string }[]): string {
-  const entries = urls
-    .filter(url => !xml.includes(`<loc>${escapeHtml(url.loc)}</loc>`))
-    .map(
-      url =>
-        `  <url>\n    <loc>${escapeHtml(url.loc)}</loc>\n${url.lastmod ? `    <lastmod>${url.lastmod}</lastmod>\n` : ""}  </url>\n`
-    )
-    .join("");
-  return entries && xml.includes("</urlset>") ? xml.replace("</urlset>", `${entries}</urlset>`) : xml;
-}

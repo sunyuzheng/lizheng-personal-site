@@ -318,6 +318,21 @@ function buildSitemapXml(guests: GuestProfile[]) {
     { loc: `${SITE_URL}/guests`, lastmod: latestGuestDate },
     // The project wall (client/wall-app): its pictures change daily without a deploy, so no date is given.
     { loc: `${SITE_URL}/wall` },
+    // Pages that live on their own hosts. Each host's robots.txt names this sitemap, which is
+    // what lets a sitemap on www list them: podcast., speaker. and city. are served this site's
+    // robots.txt, and ask.'s own (client/public/ask-app/robots.txt) carries the line. The
+    // question box and the city change without a deploy, so no date is given.
+    {
+      loc: PODCAST_PAGE_META.canonical,
+      lastmod: PODCAST_PAGE_META.lastModified,
+    },
+    {
+      loc: GUEST_INVITATION_PAGE_META.canonical,
+      lastmod: GUEST_INVITATION_PAGE_META.lastModified,
+    },
+    { loc: "https://ask.lizheng.ai/" },
+    { loc: "https://city.lizheng.ai/" },
+    { loc: "https://city.lizheng.ai/en" },
     {
       loc: DECKS_PAGE_META.zh.canonical,
       lastmod: DECKS_PAGE_META.zh.lastModified,

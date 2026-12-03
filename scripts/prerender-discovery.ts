@@ -11,15 +11,15 @@
  *                      The synced source (client/public/ask-app, shared/ask-app-shell.js) is left
  *                      as it is: only the built copy changes.
  *   community-app      city.lizheng.ai in both languages: structured data in the head.
- *   sitemap.xml        the pages that live on their own hosts (podcast, speaker, ask, city). Each
- *                      host's robots.txt names this sitemap, which is what lets it list them.
+ *
+ * The sitemap is not written here: scripts/prerender-guests.ts (buildSitemapXml) lists every
+ * address, the pages on their own hosts included.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { askCorpusLine } from "../shared/ask-corpus.ts";
-import { GUEST_INVITATION_PAGE_META, PODCAST_PAGE_META } from "../shared/page-meta.ts";
 import { buildAskHomeStructuredData, buildCityStructuredData } from "../shared/structured-data.ts";
-import { addStructuredData, addToSitemap, askNoscript, headOf } from "./discovery-heads.ts";
+import { addStructuredData, askNoscript, headOf } from "./discovery-heads.ts";
 import { buildAskLlmsTxt, buildLlmsTxt } from "./llms-txt.ts";
 
 const dist = path.resolve("dist/public");
@@ -73,17 +73,4 @@ for (const [file, lang] of [
   );
 }
 
-write(
-  "sitemap.xml",
-  addToSitemap(read("sitemap.xml"), [
-    { loc: PODCAST_PAGE_META.canonical, lastmod: PODCAST_PAGE_META.lastModified },
-    { loc: GUEST_INVITATION_PAGE_META.canonical, lastmod: GUEST_INVITATION_PAGE_META.lastModified },
-    { loc: "https://ask.lizheng.ai/" },
-    { loc: "https://city.lizheng.ai/" },
-    { loc: "https://city.lizheng.ai/en" },
-  ])
-);
-
-console.log(
-  "✅ llms.txt (www, ask), structured data for ask.lizheng.ai and city.lizheng.ai, and the other hosts' pages in sitemap.xml"
-);
+console.log("✅ llms.txt (www, ask) and structured data for ask.lizheng.ai and city.lizheng.ai");

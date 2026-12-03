@@ -160,7 +160,7 @@ export const COURSE_COPY = {
     faqs: [
       {
         q: "Is AI Builders one course or the whole plan?",
-        a: "Both. AI Builders 2027 is the brand of the complete four-course learning plan. AI Builders is also the second course on the core path. The course site lists the full syllabus for each.",
+        a: "Both. AI Builders 2027 is the brand of the complete three-course learning plan. AI Builders is also the second course on the core path. The course site lists the full syllabus for each.",
       },
       {
         q: "Self-paced courses or live teaching?",

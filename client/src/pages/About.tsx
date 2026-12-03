@@ -248,8 +248,6 @@ export default function About() {
       invitedTitle: "Talks and trainings",
       peersTitle: "What friends say",
       sourcesTitle: "Sources and contact",
-      reviewed:
-        "Facts last reviewed September 2, 2026. Changing figures retain their check date.",
       books: "Books",
       hosted: "Interviews I host",
       appeared: "Guest appearances",
@@ -343,7 +341,6 @@ export default function About() {
       invitedTitle: "受邀分享|与培训",
       peersTitle: "朋友的评价",
       sourcesTitle: "资料与联系",
-      reviewed: "事实最后核对：2026年9月2日。会变化的数字保留各自的核对日期。",
       books: "三本书",
       hosted: "我采访过的人",
       appeared: "我做客的节目",
@@ -369,7 +366,11 @@ export default function About() {
 
   return (
     <div
-      className={lang === "en" ? "lz-site lz-home lz-sub l-en" : "lz-site lz-home lz-sub"}
+      className={
+        lang === "en"
+          ? "lz-site lz-home lz-sub lv5 l-en"
+          : "lz-site lz-home lz-sub lv5"
+      }
       lang={lang === "en" ? "en" : "zh-CN"}
     >
       <SiteHeader current="about" />
@@ -437,12 +438,7 @@ export default function About() {
         <section className="sec ruled">
           <div className="wrap">
             <div className="chap">
-              <div>
-                <div className="eyebrow">
-                  {lang === "en" ? "Current work" : "现在在做"}
-                </div>
-                <h2>{copy.currentTitle}</h2>
-              </div>
+              <h2>{copy.currentTitle}</h2>
               <div>
                 <p className="say first">{copy.currentIntro}</p>
                 <ul className="work-rows">
@@ -566,11 +562,6 @@ export default function About() {
                     </span>
                   ))}
                 </p>
-                <p className="checked">
-                  {lang === "en"
-                    ? "Guests as listed in the guest directory; the other two figures were checked July 12, 2026."
-                    : "嘉宾数按嘉宾目录；另两项核对于2026年7月12日。"}
-                </p>
               </div>
             </div>
           </div>
@@ -581,7 +572,6 @@ export default function About() {
             <div className="chap">
               <h2>{copy.sourcesTitle}</h2>
               <div className="prose">
-                <p>Seattle / 西雅图</p>
                 <div className="links">
                   <a
                     className="lz-link"
@@ -605,7 +595,6 @@ export default function About() {
                     {copy.aieLink} <i aria-hidden="true">→</i>
                   </a>
                 </div>
-                <p className="checked">{copy.reviewed}</p>
                 <div className="cta-row">
                   <Link
                     className="btn btn-green"

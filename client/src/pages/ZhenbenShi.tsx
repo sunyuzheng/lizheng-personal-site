@@ -1,7 +1,10 @@
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader";
+import { useOpenRows } from "@/components/site/rows";
 import {
   Dotted,
+  Expand,
+  Fold,
   Phrases,
   SectionLink,
 } from "@/components/home/parts";
@@ -21,6 +24,13 @@ import { ext } from "@/lib/outbound";
  * and search engines see them without a click), and the three endorsements as rows of who and
  * what they wrote.
  *
+ * Two layers (2026-12-03): each long endorsement shows its opening sentences and opens the rest in
+ * place; the questions are rows that open their answers. Nothing is taken out of the page: what is
+ * closed is still in it (Fold). The community's own page used to be framed here, live; it showed
+ * the membership's price and whatever was on the community's home that day, and on a phone it
+ * caught the finger that was scrolling this page. The chapter now says what the community is and
+ * links to it.
+ *
  * The words are the book's (rewritten 2026-11-10 from the printed text): the opening is the
  * preface's two scenes, the three reasons are the preface's, each factor of the formula carries a
  * passage from its chapter, and the contents are the book's own 21 chapters. Until then the page
@@ -35,7 +45,6 @@ const JD_URL = "https://item.jd.com/14667625.html";
 const COURSE_URL = "https://www.superlinear.academy/c/work-wealth/";
 const BILIBILI_COURSE_URL = "https://www.bilibili.com/cheese/play/ss300796438";
 const COMMUNITY_URL = "https://www.superlinear.academy";
-const COMMUNITY_FEED_URL = "https://www.superlinear.academy/feed?iframe=true";
 
 // The book's own chat (/api/chat) gave way to 问问立正 on 2026-10-05: it answers from the 《真本事》
 // course texts and frameworks along with everything else Lizheng has said and written. The words
@@ -156,6 +165,11 @@ const PARTS: Part[] = [
 
 interface Endorser {
   quote: string;
+  /**
+   * The last words of what is shown at a glance; the rest of the quotation opens in place. The
+   * quotation itself stays whole here, so its words cannot drift from what was written.
+   */
+  glanceEnds?: string;
   name: string;
   title: string;
 }
@@ -164,6 +178,7 @@ const ENDORSEMENTS: Endorser[] = [
   {
     quote:
       "煜征是我见到最身体力行学习 AI、应用 AI、普及 AI 的超级个体之一。他不仅对AI有深度理解，更能把这种理解转化成判断、行动和持续的结果；他不仅自己坚持终身学习的理念，还一直通过自媒体，社群等方式去帮助千千万万的普通人。作为「群友」，经常看到他在社群里耐心回答一些素味平生朋友的小白问题，分享自己的最佳实践经验，非常让我感动。无论你是刚开始自己职业生涯的年轻人，还是希望在职业上有新突破的经验人士，这本书都能给你带来一些启发。AI 可能是人类历史上最重要的技术革命，它带给了普通人超乎寻常的能力，也会对世界带来非常重大的变革。普通人如何抓住机会，同时又避免焦虑？煜征的这本书给出了他对这个问题的思考。所以，这本书非常值得一读。",
+    glanceEnds: "千千万万的普通人。",
     name: "戴雨森",
     title: "真格基金",
   },
@@ -176,6 +191,7 @@ const ENDORSEMENTS: Endorser[] = [
   {
     quote:
       "我在硅谷做了二十多年高管和投资人，见过很多聪明人，煜征是少数让我印象深刻的学习能力极强、又很愿意分享学习结果的那一类。他不只履历漂亮，而更重要的是，他既能想明白，又能做到。我们做过十多次深度对话，每次他都能抓到问题的重点，进行深度思考，挖掘到我身上真正有价值的经验；并在工作、创业、投资中，把这些经验融会贯通。所以，他既能做出紧跟时代的选择，又能长期耕耘，做出有护城河的结果，而这本书是他真金白银换、长期思考带来的认知，值得每个人认真读。",
+    glanceEnds: "又能做到。",
     name: "硅谷徐老师",
     title: "GEN（财富500强企业）· 首席AI官、投资人、斯坦福商学院客座讲师",
   },
@@ -206,7 +222,8 @@ const FAQ = [
   },
   {
     q: "是否提供线下活动或一对一辅导？",
-    a: "这一页上面可以直接浏览超线性学院免费社区，具体活动以社区当期公告为准。如有合作或讲座需求，欢迎发邮件至yz@superlinear.academy。",
+    // Until 2026-12-03 this began 这一页上面可以直接浏览超线性学院免费社区; the frame it spoke of is gone.
+    a: "具体活动以超线性学院免费社区的当期公告为准。如有合作或讲座需求，欢迎发邮件至yz@superlinear.academy。",
   },
 ];
 
@@ -222,6 +239,15 @@ function keepTitles(text: string) {
   return text.replace(/《[^》]{1,6}》/g, title =>
     Array.from(title).join("\u2060")
   );
+}
+
+/** An endorsement in its two layers: what is read at a glance, and what opens under it. */
+function glanceAndRest(e: Endorser): [string, string] {
+  if (!e.glanceEnds) return [e.quote, ""];
+  const at = e.quote.indexOf(e.glanceEnds);
+  if (at < 0) return [e.quote, ""];
+  const cut = at + e.glanceEnds.length;
+  return [e.quote.slice(0, cut), e.quote.slice(cut)];
 }
 
 /** The repository's address goes to the clipboard; the button says so for two seconds. */
@@ -243,6 +269,9 @@ function CopyRepository() {
 }
 
 export default function ZhenbenShi() {
+  const [openBlurbs, toggleBlurb] = useOpenRows();
+  const [openQuestions, toggleQuestion] = useOpenRows();
+
   useEffect(() => {
     return applyPageSeo({
       ...ZHENBENSHI_PAGE_META,
@@ -253,7 +282,7 @@ export default function ZhenbenShi() {
   }, []);
 
   return (
-    <div className="lz-site lz-home lz-sub" lang="zh-CN">
+    <div className="lz-site lz-home lz-sub lv5" lang="zh-CN">
       {/* The page is in Chinese only: the language switch leads to this book on the English shelf. */}
       <SiteHeader current="book" languageHref="/en/books#zbs" />
 
@@ -501,23 +530,49 @@ export default function ZhenbenShi() {
             </div>
 
             <ul className="blurbs">
-              {ENDORSEMENTS.map(e => (
-                <li key={e.name}>
-                  <figure>
-                    <figcaption>
-                      <b>{e.name}</b>
-                      <small>{e.title}</small>
-                    </figcaption>
-                    <blockquote>
-                      <span className="mark" aria-hidden="true">
-                        “
-                      </span>
-                      {e.quote}
-                      <span aria-hidden="true">”</span>
-                    </blockquote>
-                  </figure>
-                </li>
-              ))}
+              {ENDORSEMENTS.map((e, index) => {
+                const [glance, rest] = glanceAndRest(e);
+                const id = `blurb-${index + 1}`;
+                const open = openBlurbs.has(index);
+                return (
+                  <li key={e.name}>
+                    <figure>
+                      <figcaption>
+                        <b>{e.name}</b>
+                        <small>{e.title}</small>
+                      </figcaption>
+                      <div className="wrote">
+                        <blockquote>
+                          <p>
+                            <span className="mark" aria-hidden="true">
+                              “
+                            </span>
+                            {glance}
+                            {!rest && <span aria-hidden="true">”</span>}
+                          </p>
+                          {rest && (
+                            <Fold id={id} open={open}>
+                              <p>
+                                {rest}
+                                <span aria-hidden="true">”</span>
+                              </p>
+                            </Fold>
+                          )}
+                        </blockquote>
+                        {rest && (
+                          <Expand
+                            open={open}
+                            controls={id}
+                            more="读全文"
+                            less="收起"
+                            onToggle={() => toggleBlurb(index)}
+                          />
+                        )}
+                      </div>
+                    </figure>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </section>
@@ -564,7 +619,7 @@ export default function ZhenbenShi() {
           </div>
         </section>
 
-        {/* ── The community, live ── */}
+        {/* ── The community: what it is, and the way in ── */}
         <section id="community" className="sec ruled">
           <div className="wrap">
             <div className="head">
@@ -574,17 +629,14 @@ export default function ZhenbenShi() {
                   <Phrases text="在免费社区里|把书里的方法用起来" />
                 </h2>
               </div>
-              <p>
-                超线性学院的社区长期免费开放。你可以带着书里的框架和自己的真实问题，看看其他人怎样实践，也把自己的尝试放进讨论。
-              </p>
-            </div>
-
-            <div className="feed">
-              <iframe
-                src={COMMUNITY_FEED_URL}
-                title="超线性学院社区"
-                loading="lazy"
-              />
+              <div>
+                <p>
+                  超线性学院的社区长期免费开放。你可以带着书里的框架和自己的真实问题，看看其他人怎样实践，也把自己的尝试放进讨论。
+                </p>
+                <a className="lz-link" {...ext(COMMUNITY_URL)}>
+                  免费加入超线性学院 <Arrow />
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -594,14 +646,30 @@ export default function ZhenbenShi() {
           <div className="wrap">
             <div className="split">
               <div>
-                <div className="eyebrow">常见问题</div>
                 <h2>你可能想问的</h2>
               </div>
-              <ul className="points">
-                {FAQ.map(item => (
+              <ul className="points rows">
+                {FAQ.map((item, index) => (
                   <li key={item.q}>
-                    <h3>{item.q}</h3>
-                    <p>{keepTitles(item.a)}</p>
+                    <div className="row-head">
+                      <h3>
+                        <button
+                          type="button"
+                          className="row-toggle"
+                          aria-expanded={openQuestions.has(index)}
+                          aria-controls={`faq-${index + 1}`}
+                          onClick={() => toggleQuestion(index)}
+                        >
+                          {item.q}
+                        </button>
+                      </h3>
+                    </div>
+                    <Fold
+                      id={`faq-${index + 1}`}
+                      open={openQuestions.has(index)}
+                    >
+                      <p>{keepTitles(item.a)}</p>
+                    </Fold>
                   </li>
                 ))}
               </ul>
@@ -636,13 +704,6 @@ export default function ZhenbenShi() {
                     免费加入超线性学院 <Arrow />
                   </a>
                 </div>
-                <p className="mail">
-                  ©{" "}
-                  <span suppressHydrationWarning>
-                    {new Date().getFullYear()}
-                  </span>{" "}
-                  <Dotted text="Superlinear Academy · 《真本事》版权所有 · 孙煜征" />
-                </p>
               </div>
             </div>
           </div>

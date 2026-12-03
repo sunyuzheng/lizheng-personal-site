@@ -3763,8 +3763,17 @@
 
 .lz-sub .invite-head .lede {
   max-width: 28em;
-  font-size: clamp(17.5px, 1.5vw, 20px);
   color: var(--lz-on-forest);
+}
+
+/* This page's type on the five levels (see "Five levels"): what a guest said and a moment's
+   question are things by name (18 and --beat), who said it is 15, where and when 13. */
+.lz-sub .invite-head .facts-line {
+  font-size: 15px;
+}
+
+.lz-sub #moments .head .after {
+  font-size: 17px;
 }
 
 /* Quotations on the forest: the homepage's, in ivory, between hairlines. */
@@ -3787,7 +3796,7 @@
 .lz-sub .said blockquote {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(18px, 1.5vw, 21px);
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.7;
   letter-spacing: 0.01em;
@@ -3811,7 +3820,7 @@
   align-items: baseline;
   gap: 2px 12px;
   margin-top: 12px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-on-forest-3);
 }
 
@@ -3819,7 +3828,7 @@
   display: inline-flex;
   align-items: baseline;
   min-height: 32px;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--lz-on-forest);
   transition: color 0.2s;
@@ -3831,7 +3840,7 @@
 
 .lz-sub .said .ext {
   margin-left: 6px;
-  font-size: 0.85em;
+  font-size: 13px;
   opacity: 0.6;
 }
 
@@ -3879,14 +3888,15 @@
 
 .lz-sub .moments .t {
   margin-top: 18px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .moments h3 {
   margin-top: 4px;
-  font-size: clamp(22px, 2vw, 26px);
-  line-height: 1.4;
+  font-size: var(--beat);
+  font-weight: 700;
+  line-height: 1.45;
   letter-spacing: 0.02em;
 }
 
@@ -3901,7 +3911,7 @@
 .lz-sub .moments p {
   max-width: 34em;
   margin-top: 8px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
   text-wrap: pretty;
@@ -3910,13 +3920,6 @@
 .lz-sub .moments .lz-link {
   min-height: 44px;
   margin-top: 6px;
-}
-
-/* Where and in which languages, side by side under the contact line. */
-.lz-sub .split .mail.where {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 28px;
 }
 
 .lz-sub .band .split .mail + .mail {

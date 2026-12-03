@@ -2509,7 +2509,8 @@
   font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
-  /* A name breaks at its bar or its space, never inside a Chinese word. */
+  /* A name breaks at its space or after its bar (the bar ends a phrase, see ShowName: Safari does
+     not break there on its own under keep-all), never inside a Chinese word. */
   word-break: keep-all;
   overflow-wrap: anywhere;
   transition: color 0.2s;

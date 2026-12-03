@@ -2381,10 +2381,6 @@
   color: var(--lz-muted);
 }
 
-.lz-sub .points.rows .fold .tag {
-  margin-bottom: 22px;
-}
-
 .lz-sub .after-list {
   max-width: 40em;
   margin-top: 18px;
@@ -3113,10 +3109,11 @@
   margin-left: -0.46em;
 }
 
-.lz-sub .book-head .lede {
+/* The book's question: a named thing, at the size of one (.lv5 would set a head's lede at 17). */
+.lz-sub.lv5 .book-head .lede {
   margin-top: 18px;
   font-family: var(--serif);
-  font-size: clamp(18px, 1.7vw, 23px);
+  font-size: var(--beat);
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: 0.02em;
@@ -3126,7 +3123,7 @@
   margin: 26px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.85;
   color: var(--lz-on-forest-3);
 }
@@ -3154,7 +3151,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--lz-ink-2);
   transition: color 0.2s;
 }
@@ -3165,7 +3162,7 @@
 
 /* The formula is the chapter's large line; its name above it is a caption, not a second title. */
 .lz-sub .formula-name {
-  font-size: 22px;
+  font-size: var(--beat);
   line-height: 1.4;
   letter-spacing: 0.02em;
 }
@@ -3238,13 +3235,14 @@
 }
 
 .lz-sub .factor h3 {
-  font-size: 20px;
-  line-height: 1.5;
+  font-size: var(--beat);
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 .lz-sub .factor h3 + p {
   margin-top: 8px;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -3267,7 +3265,7 @@
    turn on; the last line, what the book is, is set in ink. */
 .lz-sub .story p {
   max-width: 34em;
-  font-size: 16.5px;
+  font-size: 17px;
   line-height: 1.9;
   color: var(--lz-ink-2);
   text-wrap: pretty;
@@ -3278,14 +3276,13 @@
 }
 
 .lz-sub .story p:last-child {
-  font-weight: 500;
   color: var(--lz-ink);
 }
 
 /* The line that names the three columns under it. */
 .lz-sub .reasons-lead {
   margin: 60px 0 14px;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.7;
   color: var(--lz-ink-2);
 }
@@ -3299,7 +3296,7 @@
 .lz-sub .formula-for {
   max-width: 34em;
   margin-top: 10px;
-  font-size: 16.5px;
+  font-size: 17px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -3315,7 +3312,7 @@
   border-top: 1px solid var(--lz-line);
   font-size: 15px;
   line-height: 1.7;
-  color: var(--lz-muted);
+  color: var(--lz-ink-2);
 }
 
 /* The book's last words, on the forest the page closes on. */
@@ -3323,7 +3320,7 @@
   max-width: 30em;
   margin: 0 0 22px;
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.85;
   letter-spacing: 0.01em;
@@ -3335,7 +3332,7 @@
   display: block;
   margin-top: 10px;
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -3345,15 +3342,15 @@
 /* One line saying what a list beside a chapter's statement is. */
 .lz-sub .split .lead-in {
   margin-bottom: 12px;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.7;
   color: var(--lz-ink-2);
 }
 
-/* Product names in Latin letters take the Latin serif. */
-.lz-sub .tools h3 {
+/* Product names in Latin letters take the Latin serif, at the size of a name. */
+.lz-sub.lv5 main .tools h3 {
   font-family: var(--num);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
 }
 
@@ -3381,7 +3378,8 @@
   align-items: baseline;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--lz-ink);
-  font-size: 22px;
+  font-size: var(--beat);
+  font-weight: 700;
   line-height: 1.4;
   letter-spacing: 0.02em;
 }
@@ -3392,7 +3390,7 @@
 
 .lz-sub .module h3 small {
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
   letter-spacing: 0;
   color: var(--lz-muted);
@@ -3410,19 +3408,20 @@
   align-items: baseline;
   padding: 11px 0;
   border-bottom: 1px solid var(--lz-line);
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.7;
   color: var(--lz-ink-2);
 }
 
 .lz-sub .module .no {
   font-family: var(--num);
-  font-size: 14.5px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--lz-muted);
 }
 
-/* The endorsements: who, then what they wrote. Read down the left column and it is three names. */
+/* The endorsements: who, then what they wrote. Read down the left column and it is three names.
+   A long one shows its opening sentences; the rest opens under them (读全文). */
 .lz-sub .blurbs {
   margin: 0;
   padding: 0;
@@ -3431,7 +3430,7 @@
 }
 
 .lz-sub .blurbs li {
-  padding: 30px 0 32px;
+  padding: 28px 0;
   border-bottom: 1px solid var(--lz-line);
 }
 
@@ -3446,8 +3445,8 @@
 .lz-sub .blurbs figcaption b {
   display: block;
   font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 900;
+  font-size: var(--beat);
+  font-weight: 700;
   line-height: 1.4;
   letter-spacing: 0.02em;
 }
@@ -3455,19 +3454,31 @@
 .lz-sub .blurbs figcaption small {
   display: block;
   margin-top: 6px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.65;
   color: var(--lz-muted);
 }
 
 .lz-sub .blurbs blockquote {
-  position: relative;
   max-width: 43em;
   margin: 0;
-  font-size: 16.5px;
-  line-height: 1.95;
+  font-size: 17px;
+  line-height: 1.9;
   color: var(--lz-ink);
   text-wrap: pretty;
+}
+
+.lz-sub .blurbs blockquote p {
+  position: relative;
+}
+
+/* What opens carries on as the next paragraph of the same quotation. */
+.lz-sub .blurbs .fold p {
+  padding-top: 12px;
+}
+
+.lz-sub .blurbs .wrote .lz-expand {
+  margin-top: 10px;
 }
 
 /* The opening mark hangs in the gutter, as on the homepage. */
@@ -3511,7 +3522,7 @@
 
 .lz-sub .author .face figcaption {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -3523,7 +3534,7 @@
 
 .lz-sub .author .say {
   margin-top: 8px;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -3534,7 +3545,7 @@
 
 .lz-sub .author .points > li {
   padding: 14px 0;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
   text-wrap: pretty;
@@ -3551,19 +3562,9 @@
   margin-top: 16px;
 }
 
-/* The community's own page, live, in a plain frame. */
-.lz-sub .feed {
-  overflow: hidden;
-  border: 1px solid var(--lz-line-2);
-  border-radius: 4px;
-  background: #fff;
-}
-
-.lz-sub .feed iframe {
-  display: block;
-  width: 100%;
-  height: min(75vh, 46rem);
-  border: 0;
+/* The questions are rows that open (.row-head, .row-toggle): a question, then its answer. */
+.lz-sub .points.rows .fold > p:last-child {
+  margin-bottom: 22px;
 }
 
 /* The page closes on the green it opened on, a step lighter than the footer under it. */
@@ -3651,7 +3652,7 @@
   .lz-sub .factor .t {
     display: block;
     margin-bottom: 2px;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--lz-muted);
   }
 
@@ -3668,10 +3669,6 @@
 
   .lz-sub .author .face {
     max-width: 240px;
-  }
-
-  .lz-sub .feed iframe {
-    height: min(70vh, 40rem);
   }
 }
 

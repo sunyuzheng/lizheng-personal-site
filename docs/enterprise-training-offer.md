@@ -55,4 +55,4 @@
 - 团队问题梳理会与完整定制起价：立正2026-09-02确认的公开业务决策。
 - 可公开团队PDF的上游owner：`/Users/sunyuzheng/Desktop/superlinear/3-品牌营销/brand-assets/03_enterprise/ai-builders-maven-teams/2026-11-team-package/`（8页，2026-11-12；每条说法的出处在该目录README）；9月两页价格单在上一级目录。发布到个人站前必须移除受合同限制的客户名称，并逐页检查；换PDF时用同一个文件名，旧链接不变，并重出 `client/public/enterprise/ai-builders-2027-for-teams-preview.webp`（第1页，1224×1584）。
 
-课程价格或团队折扣变化时，先更新它们各自的产品owner，再同步本页、metadata、结构化数据与`client/public/llms.txt`。个人站不成为Maven结账信息的第二个独立owner。
+课程价格或团队折扣变化时，先更新它们各自的产品owner，再同步本页、metadata、结构化数据与`llms.txt`（正文在`scripts/llms-txt.ts`，构建时生成）。个人站不成为Maven结账信息的第二个独立owner。

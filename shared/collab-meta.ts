@@ -9,7 +9,7 @@ export const COLLAB_PAGE_META: Record<CollabLang, PageMeta> = {
       "Work with Yuzheng Sun on talks, organization sessions, AI Builders team enrollment, enterprise AI programs, advisory, and long-term projects.",
     canonical: "https://www.lizheng.ai/en/collab",
     ogImage: "https://www.lizheng.ai/english-network/doordash-ai-training.webp",
-    lastModified: "2026-09-04",
+    lastModified: "2026-11-10",
   },
   zh: {
     title: "合作 · 课代表立正",
@@ -47,7 +47,7 @@ export const ENTERPRISE_TRAINING_PAGE_META: Record<CollabLang, PageMeta> = {
       "Enterprise AI training that changes how work gets done: AI Builders team seats and private cohorts, course customization from $20,000 plus tuition, and fully custom programs from $100,000.",
     canonical: "https://www.lizheng.ai/en/collab/enterprise",
     ogImage: "https://www.lizheng.ai/english-network/doordash-ai-training.webp",
-    lastModified: "2026-09-02",
+    lastModified: "2026-11-14",
   },
   zh: {
     title: "企业AI培训与定制项目｜课代表立正",
@@ -55,6 +55,6 @@ export const ENTERPRISE_TRAINING_PAGE_META: Record<CollabLang, PageMeta> = {
       "让AI真正进入团队工作：AI Builders团队采购与专属班、学费之外$20,000起的课程定制，以及从真实岗位与流程开始的$100,000起完整企业项目。",
     canonical: "https://www.lizheng.ai/collab/enterprise",
     ogImage: "https://www.lizheng.ai/english-network/doordash-ai-training.webp",
-    lastModified: "2026-11-10",
+    lastModified: "2026-11-14",
   },
 };

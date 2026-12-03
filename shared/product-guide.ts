@@ -7,7 +7,23 @@ import {
 
 // This is a dated guide to the offers, not their commercial source of truth.
 // Owners and verification sources are recorded in docs/product-guide.md.
-export const GUIDE_REVIEWED_AT = "2026-10-15";
+export const GUIDE_REVIEWED_AT = "2026-12-03";
+
+/*
+ * Whether this page states what the course plan and the membership cost. The homepage has shown
+ * neither since 2026-11-16 (立正, on the homepage draft: 「不出现吧」); whether this page keeps
+ * them is his to decide (asked 2026-12-03). Every price on the page is a product's `price` and
+ * `priceNote` below and nowhere else, so false takes the two rows out whole and leaves the rest
+ * of each entry as it is. The free community's 免费 and the enterprise prices stay either way.
+ */
+export const GUIDE_STATES_CONSUMER_PRICES = true;
+const CONSUMER_PRODUCTS = new Set(["ai-builders", "stay"]);
+
+/** The price row of an entry, or null when this page does not state that product's price. */
+export function guidePrice(product: GuideProduct): { price: string; note?: string } | null {
+  if (!GUIDE_STATES_CONSUMER_PRICES && CONSUMER_PRODUCTS.has(product.id)) return null;
+  return { price: product.price, note: product.priceNote };
+}
 
 export const PRODUCT_GUIDE_META: Record<SiteLang, PageMeta> = {
   zh: {
@@ -90,10 +106,10 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
       format:
         "按自己的节奏自学。三门中文课程；AI Builders与AI Architect另含英文版。需要英文直播和固定班期，可另看Maven。",
       access:
-        "一次购买，三门课终身权限与后续更新；当前另含12个月Stay Superlinear会员。会员到期不影响课程权限。",
-      price: "$1,048 / ¥7,145 · 一次购买",
+        "一次购买，三门课终身权限与后续更新；当前另含12个月Stay Superlinear会员。会员到期不影响课程权限。购买后14天内可申请无理由退款。",
+      price: "$1,048 / ¥6,999 · 一次购买",
       priceNote:
-        "北京时间2027年1月1日起，美元价格调整为$1,299。当前自学计划提供购买后14天内无理由退款。",
+        "北京时间2027年1月1日起，美元价格调整为$1,299。人民币价格用微信或支付宝付款。",
       distinction:
         "需要完整学习主线和终身课程权限时，选这个计划；课程所含的12个月会员无需再重复购买。",
       links: [
@@ -120,7 +136,7 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
         "会员有效期内使用当期内容与权益。含AI Coding和《真本事》课程；不含AI Builders与AI Architect旗舰课。",
       price: "Founding年费 $149 / ¥999",
       priceNote:
-        "前3,000位新年费会员适用；连续年费续订保留Founding价格。此后新年费为$299 / ¥1,999。季度与14天付费体验方案见官网，外部工具权益按方案区分。",
+        "前3,000位新年费会员适用；连续年费续订保留Founding价格。此后新年费为$299 / ¥1,999。人民币也可以用微信或支付宝一次付12个月，到期不自动续费。14天付费体验方案见官网，外部工具权益按方案区分。",
       distinction:
         "希望持续获得内容、活动与同行交流时，可直接加入Stay；完整三门课的终身权限由AI Builders计划提供。",
       links: [
@@ -129,7 +145,7 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
           href: "https://stay.superlinear.academy/",
         },
         {
-          label: "比较年费、季度与体验方案",
+          label: "比较年费与体验方案",
           href: "https://stay.superlinear.academy/join/",
         },
       ],
@@ -161,7 +177,7 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
     {
       id: "community",
       name: "Superlinear Academy free community",
-      category: "OPEN COMMUNITY",
+      category: "Open community",
       need: "Read, explore real projects, and meet people building with AI.",
       description:
         "Public AI essays, selected training recordings, member projects, discussion, and collaboration opportunities. Start by reading or bring something you are making.",
@@ -192,7 +208,7 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
     {
       id: "ai-builders",
       name: "AI Builders 2027",
-      category: "STRUCTURED LEARNING",
+      category: "Structured learning",
       need: "Understand AI systematically and build reliable work with it.",
       description:
         "Co-taught by Yuzheng Sun and Yage. Follow AI Coding → AI Builders → AI Architect, progressing from a first build to reliable delivery and a substantial project of your own.",
@@ -201,10 +217,10 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
       format:
         "Self-paced. Three courses in Chinese; AI Builders and AI Architect also have English versions. Maven offers a separate scheduled English live-cohort option.",
       access:
-        "One purchase includes lifetime access and future updates to all three courses, plus 12 months of Stay Superlinear. Course access continues after membership ends.",
-      price: "$1,048 / ¥7,145 · one-time purchase",
+        "One purchase includes lifetime access and future updates to all three courses, plus 12 months of Stay Superlinear. Course access continues after membership ends. A no-reason refund can be requested within 14 days of purchase.",
+      price: "$1,048 / ¥6,999 · one-time purchase",
       priceNote:
-        "The USD price becomes $1,299 on January 1, 2027, Beijing time. The current self-paced plan has a 14-day, no-reason refund policy.",
+        "The USD price becomes $1,299 on January 1, 2027, Beijing time. The CNY price is paid through WeChat Pay or Alipay.",
       distinction:
         "Choose this for the complete learning path and lifetime course access. Its included 12-month membership does not need to be purchased again.",
       links: [
@@ -222,7 +238,7 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
     {
       id: "stay",
       name: "Stay Superlinear",
-      category: "ONGOING MEMBERSHIP",
+      category: "Ongoing membership",
       need: "Keep learning, discussing real questions, and using better tools.",
       description:
         "Co-founded by Yuzheng Sun and Yage: 12+ guest-led, closed-door masterclasses per membership year, monthly in-depth Q&A, analysis, courses, and a searchable recording archive. Annual plans also include curated Skills and tools such as AI Builder Space.",
@@ -234,16 +250,16 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
         "Benefits are available during membership. Current member courses include AI Coding and 真本事; the flagship AI Builders and AI Architect courses are separate.",
       price: "Founding annual plan: $149 / ¥999",
       priceNote:
-        "Available to the first 3,000 new annual members; continuous annual renewals retain the Founding price. Later new annual plans are $299 / ¥1,999. See the official site for quarterly and 14-day paid trial options; external-tool benefits vary by plan.",
+        "Available to the first 3,000 new annual members; continuous annual renewals retain the Founding price. Later new annual plans are $299 / ¥1,999. In CNY, WeChat Pay or Alipay buys 12 months in one payment, with no automatic renewal. See the official site for the 14-day paid trial; external-tool benefits vary by plan.",
       distinction:
-        "Choose Stay for ongoing content, activities, and practitioner discussion. The AI Builders plan provides lifetime access to the complete four-course path.",
+        "Choose Stay for ongoing content, activities, and practitioner discussion. The AI Builders plan provides lifetime access to the complete three-course path.",
       links: [
         {
           label: "Membership and current offer",
           href: "https://stay.superlinear.academy/",
         },
         {
-          label: "Annual, quarterly, and trial plans",
+          label: "Annual and trial plans",
           href: "https://stay.superlinear.academy/join/",
         },
       ],
@@ -251,7 +267,7 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
     {
       id: "enterprise",
       name: "Enterprise AI training & custom programs",
-      category: "ORGANIZATIONS & TEAMS",
+      category: "Organizations & teams",
       need: "Bring AI into real team workflows and delivery.",
       description:
         "Start with an organization session, standard course enrollment, or a private cohort. Add company-specific cases and material, or design a fully custom program around the work itself.",

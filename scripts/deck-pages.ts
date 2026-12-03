@@ -22,6 +22,7 @@ import {
 } from "../shared/deck-index.ts";
 import type { SiteLang } from "../shared/page-meta.ts";
 import { pageKey, tagAnchors } from "../shared/outbound.ts";
+import { fitDescription, fitTitle } from "./search-text.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CAPTURES = path.join(ROOT, "content", "decks", "pages");
@@ -556,11 +557,30 @@ function renderRelated(page: DeckPage, pages: DeckPage[]): string {
 /** Decks whose web version is written by hand (scripts/decks/) instead of generated from the slides. */
 export const FEATURES = new Set(["/decks/fake-work-fake-learning", "/decks/fake-work-fake-learning/zh"]);
 
+/**
+ * The line a search result shows: the deck's title, where it was given, and whose it is. When that
+ * is wider than a result line, the name goes first (the site's name is shown beside every result
+ * anyway), then the title gives way to the card's short title, then the occasion goes.
+ */
+export function searchTitle(page: Pick<DeckPage, "card" | "lang">): string {
+  const { card, lang } = page;
+  const suffix = ` · ${COPY[lang].titleSuffix}`;
+  const ownChannel = /课代表立正|Superlinear Academy/.test(card.organization) && card.collection === "public";
+  const where = ownChannel ? "" : lang === "zh" ? `（${card.organization}）` : ` (${card.organization})`;
+  return fitTitle([
+    `${card.title}${where}${suffix}`,
+    where && `${card.title}${where}`,
+    card.shortTitle && `${card.shortTitle}${where}${suffix}`,
+    `${card.title}${suffix}`,
+    card.title,
+  ]);
+}
+
 function jsonLd(page: DeckPage, pages: DeckPage[]) {
   const card = page.card;
   const url = `${SITE_URL}${page.path}`;
   const t = COPY[page.lang];
-  const description = localized(card.takeaway, page.lang);
+  const description = fitDescription(localized(card.takeaway, page.lang));
   const image = `${SITE_URL}/deck-slides/${page.file}/og.jpg`;
   const alternate = page.alternate ? pages.find(p => p.path === page.alternate?.path) : undefined;
   const document: Record<string, unknown> = {
@@ -618,9 +638,10 @@ function renderPage(page: DeckPage, pages: DeckPage[]): string {
   const card = page.card;
   const url = `${SITE_URL}${page.path}`;
   const occasion = card.occasion ? localized(card.occasion, page.lang) : "";
-  const description = localized(card.takeaway, page.lang);
-  const ownChannel = /课代表立正|Superlinear Academy/.test(card.organization) && card.collection === "public";
-  const title = `${card.title}${ownChannel ? "" : page.lang === "zh" ? `（${card.organization}）` : ` (${card.organization})`} · ${t.titleSuffix}`;
+  // The page shows the whole takeaway under its title; a search result gets the sentences that fit.
+  const lede = localized(card.takeaway, page.lang);
+  const description = fitDescription(lede);
+  const title = searchTitle(page);
   const image = `${SITE_URL}/deck-slides/${page.file}/og.jpg`;
   const play = slidesHref(card);
   const decks = page.lang === "en" ? "/en/decks" : "/decks";
@@ -704,7 +725,7 @@ ${hreflang}
 <div>
 <p class="kicker">${kicker.map(k => `<span>${escapeHtml(k)}</span>`).join("")}</p>
 <h1>${escapeHtml(card.title)}</h1>
-<p class="lede">${escapeHtml(description)}</p>
+<p class="lede">${escapeHtml(lede)}</p>
 <p class="facts">${escapeHtml(facts)}</p>
 <div class="actions">${actions}</div>
 </div>
@@ -739,7 +760,7 @@ export function writeDeckPages(dist: string): number {
           url: `${SITE_URL}${page.path}`,
           alternatePath: page.alternate?.path ?? "/decks",
           slides: slidesHref(page.card) ?? page.path,
-          description: localized(page.card.takeaway, page.lang),
+          description: fitDescription(localized(page.card.takeaway, page.lang)),
           jsonLd: jsonLd(page, pages),
           image: `${SITE_URL}/deck-slides/${page.file}/og.jpg`,
         })

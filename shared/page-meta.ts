@@ -5,6 +5,12 @@ export interface PageMeta {
   description: string;
   canonical: string;
   ogImage: string;
+  /**
+   * The day the page's words last changed, as the sitemap's lastmod and the page's dateModified
+   * give it. Change it with the page. A date behind the page tells a search engine there is
+   * nothing new to read (on 2026-12-03 the homepage still said 2026-11-10, three rewrites later);
+   * `pnpm page:dates` lists each page's date beside the last commits to its files.
+   */
   lastModified?: string;
   robots?: string;
 }
@@ -34,7 +40,7 @@ export const HOME_PAGE_META: Record<SiteLang, PageMeta> = {
       `Yuzheng Sun (立正), Cornell Economics PhD, founder of Superlinear Academy. Conversations with ${guestsFigure()} guests, AI researchers and founders among them; three books; dated calls on AI.`,
     canonical: "https://www.lizheng.ai/en",
     ogImage: "https://www.lizheng.ai/og/home-en.jpg",
-    lastModified: "2026-11-10",
+    lastModified: "2026-12-03",
   },
   zh: {
     title: "立正（孙煜征，课代表立正）｜学点真本事，做点真东西",
@@ -42,7 +48,7 @@ export const HOME_PAGE_META: Record<SiteLang, PageMeta> = {
       `立正（孙煜征，课代表立正），康奈尔经济学博士，超线性学院创始人，《真本事》作者。和AI研究者、创业者等${guestsZh()}嘉宾做了深度对话，关于AI的判断先写下来，再让时间检验。`,
     canonical: "https://www.lizheng.ai/",
     ogImage: "https://www.lizheng.ai/og/home-zh.jpg",
-    lastModified: "2026-11-10",
+    lastModified: "2026-12-03",
   },
 };
 
@@ -53,7 +59,7 @@ export const ABOUT_PAGE_META: Record<SiteLang, PageMeta> = {
       "Yuzheng Sun (孙煜征, 课代表立正) has a PhD in Economics from Cornell and is the founder of Superlinear Academy. His career spans Amazon, Meta, Tencent, and the early Statsig team later acquired by OpenAI.",
     canonical: "https://www.lizheng.ai/en/about",
     ogImage: "https://www.lizheng.ai/yuzheng-sun-headshot.jpg",
-    lastModified: "2026-11-10",
+    lastModified: "2026-12-02",
   },
   zh: {
     title: "课代表立正（孙煜征）· 人物简介",
@@ -61,7 +67,7 @@ export const ABOUT_PAGE_META: Record<SiteLang, PageMeta> = {
       "课代表立正（孙煜征），康奈尔大学经济学博士、超线性学院（Superlinear Academy）创始人。曾任Amazon经济学家、Meta数据科学家、腾讯IEG副总监，也是OpenAI收购团队早期成员。",
     canonical: "https://www.lizheng.ai/about",
     ogImage: "https://www.lizheng.ai/yuzheng-sun-headshot.jpg",
-    lastModified: "2026-11-10",
+    lastModified: "2026-12-02",
   },
 };
 
@@ -110,7 +116,7 @@ export const GUEST_INVITATION_PAGE_META: PageMeta = {
     "课代表立正的定向嘉宾邀请：提前读你的作品与公开表达，录制时让你的答案决定下一问。",
   canonical: "https://speaker.lizheng.ai/",
   ogImage: "https://podcast.lizheng.ai/podcast/og.png",
-  lastModified: "2026-09-04",
+  lastModified: "2026-11-10",
 };
 
 export const DECKS_PAGE_META: Record<SiteLang, PageMeta> = {
@@ -120,7 +126,7 @@ export const DECKS_PAGE_META: Record<SiteLang, PageMeta> = {
       "Enterprise AI training, strategic briefings, and workshop decks by Yuzheng Sun, designed for teams across data, engineering, investment, and knowledge work.",
     canonical: "https://www.lizheng.ai/en/decks",
     ogImage: "https://www.lizheng.ai/english-network/doordash-ai-training.webp",
-    lastModified: "2026-10-16",
+    lastModified: "2026-11-22",
   },
   zh: {
     title: "企业AI培训与课件｜课代表立正（孙煜征）",
@@ -128,7 +134,7 @@ export const DECKS_PAGE_META: Record<SiteLang, PageMeta> = {
       "课代表立正（孙煜征）的企业AI培训与课件索引：为数据、研发、投资与知识工作团队定制的战略汇报、工作坊和公开分享。",
     canonical: "https://www.lizheng.ai/decks",
     ogImage: "https://www.lizheng.ai/english-network/doordash-ai-training.webp",
-    lastModified: "2026-10-16",
+    lastModified: "2026-11-22",
   },
 };
 

@@ -115,7 +115,8 @@ const COPY = {
   en: {
     htmlLang: "en",
     locale: "en_US",
-    title: "The End of Fake Learning: what it means to learn when AI can do the work · Yuzheng Sun",
+    // A result line holds about 70 columns; the description opens with what the subtitle said.
+    title: "The End of Fake Learning (Columbia University) · Yuzheng Sun",
     kicker: ["Columbia University", "COMS W4995 Agentic Engineering", "October 2, 2026"],
     h1: "The End of Fake Learning",
     sub: "When finishing the work stopped proving you learned it",

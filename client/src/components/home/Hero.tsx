@@ -3,7 +3,8 @@ import type { Lang } from "@/contexts/LanguageContext";
 import { prefersReducedMotion } from "@/lib/scroll";
 import { useEffect, useRef } from "react";
 import { HOME_COPY, LINKS, SECTION } from "./content";
-import { EXTERNAL, Lines, RichText, SectionLink } from "./parts";
+import { Lines, RichText, SectionLink } from "./parts";
+import { ext } from "@/lib/outbound";
 
 // React 18 does not know the camelCase prop; the attribute is lowercase in HTML.
 const HIGH_PRIORITY = { fetchpriority: "high" } as Record<string, string>;
@@ -69,9 +70,8 @@ export default function Hero({ lang }: { lang: Lang }) {
           <div className="cta-row rise d4">
             <a
               className="btn btn-ivory"
-              href={LINKS.community}
+              {...ext(LINKS.community)}
               data-hero-join=""
-              {...EXTERNAL}
             >
               {t.primary}
             </a>

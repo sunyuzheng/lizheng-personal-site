@@ -14,6 +14,7 @@ import {
   buildProductGuideStructuredData,
   type GuideLink,
 } from "@shared/product-guide";
+import { ext } from "@/lib/outbound";
 
 const copy = {
   zh: {
@@ -182,7 +183,7 @@ function GuideAnchor({ href, label }: GuideLink) {
   return internal ? (
     <Link href={withLanguage(href, lang)}>{content}</Link>
   ) : (
-    <a href={href}>{content}</a>
+    <a {...ext(href)}>{content}</a>
   );
 }
 

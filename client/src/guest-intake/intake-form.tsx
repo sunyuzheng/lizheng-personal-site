@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Download,
 } from "lucide-react";
+import { extNew } from "@/lib/outbound";
 
 type Draft = {
   name: string;
@@ -465,9 +466,7 @@ export default function IntakeForm() {
               </button>
               <a
                 className="text-link"
-                href="https://www.superlinear.academy"
-                target="_blank"
-                rel="noreferrer"
+                {...extNew("https://www.superlinear.academy")}
               >
                 回社区，继续交流 <ArrowUpRight size={15} />
               </a>

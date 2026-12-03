@@ -25,8 +25,8 @@ import {
   membersFigure,
   membersWan,
 } from "../../../shared/community-facts";
+import { ext } from "@/lib/outbound";
 
-const EXTERNAL = { rel: "noopener noreferrer" } as const;
 
 /**
  * A quotation followed by who said it: the attribution stays in one piece, so a narrow column
@@ -107,7 +107,7 @@ function AppearanceRow({
 }) {
   return (
     <li>
-      <a href={appearance.href} {...EXTERNAL}>
+      <a {...ext(appearance.href)}>
         <ShowCover appearance={appearance} />
         <span className="what">
           <time dateTime={appearance.date.replaceAll(".", "-")}>
@@ -1064,11 +1064,11 @@ export default function CreatorCollab() {
                     {t.questionCta}
                   </a>
                   {lang === "en" ? (
-                    <a className="btn btn-line" href={KIT} {...EXTERNAL}>
+                    <a className="btn btn-line" {...ext(KIT)}>
                       {t.kitCta}
                     </a>
                   ) : (
-                    <a className="lz-link" href={KIT} {...EXTERNAL}>
+                    <a className="lz-link" {...ext(KIT)}>
                       {t.kitCta} <i aria-hidden="true">→</i>
                     </a>
                   )}
@@ -1123,9 +1123,8 @@ export default function CreatorCollab() {
                 <article key={conversation.name} className="case">
                   <a
                     className="shot"
-                    href={conversation.href}
+                    {...ext(conversation.href)}
                     aria-label={conversation.linkLabel}
-                    {...EXTERNAL}
                   >
                     <img
                       src={conversation.image}
@@ -1159,7 +1158,7 @@ export default function CreatorCollab() {
                         <Quoted text={conversation.quote} />
                       </blockquote>
                     )}
-                    <a className="lz-link" href={conversation.href} {...EXTERNAL}>
+                    <a className="lz-link" {...ext(conversation.href)}>
                       {conversation.linkLabel} <i aria-hidden="true">→</i>
                     </a>
                   </div>
@@ -1175,7 +1174,7 @@ export default function CreatorCollab() {
                       >
                         {conversation.evidenceImages.map(evidence => (
                           <figure key={evidence.src}>
-                            <a href={evidence.src} {...EXTERNAL}>
+                            <a {...ext(evidence.src)}>
                               <img
                                 src={evidence.src}
                                 alt={evidence.alt}
@@ -1184,7 +1183,7 @@ export default function CreatorCollab() {
                             </a>
                             <figcaption>
                               <span>{evidence.caption}</span>
-                              <a href={evidence.src} {...EXTERNAL}>
+                              <a {...ext(evidence.src)}>
                                 {lang === "zh"
                                   ? "打开完整截图"
                                   : "Open full screenshot"}
@@ -1268,7 +1267,7 @@ export default function CreatorCollab() {
             <ul className="shows">
               {featuredAppearances.map(appearance => (
                 <li key={appearance.href}>
-                  <a href={appearance.href} {...EXTERNAL}>
+                  <a {...ext(appearance.href)}>
                     <ShowCover appearance={appearance} />
                     <b>{appearance.show}</b>
                     <small>
@@ -1335,7 +1334,7 @@ export default function CreatorCollab() {
                   </div>
                   <div className="did">
                     <p>{person.story}</p>
-                    <a className="lz-link" href={person.href} {...EXTERNAL}>
+                    <a className="lz-link" {...ext(person.href)}>
                       {person.linkLabel} <i aria-hidden="true">→</i>
                     </a>
                   </div>
@@ -1356,7 +1355,7 @@ export default function CreatorCollab() {
                 <a className="lz-link" href={buildAcademyMailto(lang)}>
                   {t.academyCta} <i aria-hidden="true">→</i>
                 </a>
-                <a className="lz-link" href={ACADEMY_CALL} {...EXTERNAL}>
+                <a className="lz-link" {...ext(ACADEMY_CALL)}>
                   {t.academyPostLabel} <i aria-hidden="true">→</i>
                 </a>
               </div>
@@ -1399,8 +1398,7 @@ export default function CreatorCollab() {
                 {hostConversation && (
                   <a
                     className="host-ref"
-                    href={hostConversation.href}
-                    {...EXTERNAL}
+                    {...ext(hostConversation.href)}
                   >
                     <img
                       src={hostConversation.image}
@@ -1465,7 +1463,7 @@ export default function CreatorCollab() {
                 </h2>
                 <p className="say">{t.kitIntro}</p>
                 <div className="cta-row">
-                  <a className="btn btn-green" href={KIT} {...EXTERNAL}>
+                  <a className="btn btn-green" {...ext(KIT)}>
                     {t.pdfCta}
                   </a>
                 </div>
@@ -1511,8 +1509,7 @@ export default function CreatorCollab() {
                       <li key={fact.label}>
                         <a
                           className="lz-link"
-                          href={withLanguage(fact.href, lang)}
-                          {...(fact.href.startsWith("http") ? EXTERNAL : {})}
+                          {...ext(withLanguage(fact.href, lang))}
                         >
                           {fact.label} <i aria-hidden="true">→</i>
                         </a>

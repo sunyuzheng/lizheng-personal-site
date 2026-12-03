@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { tagAnchors } from "../shared/outbound.js";
 import { AccessError, accessEnabled, resolveIdentity } from "../shared/ask-access.js";
 import { discoveryRequestBody } from "../shared/ask-discovery-gateway.js";
 import { claimShareBonus, countShare, countShareView, createShare, isMoved, listShares, readShare, SHARE_BODY_LIMIT, shareRequest, shareUrl, type ShareBonus } from "../shared/ask-share-link.js";
@@ -29,7 +30,8 @@ function send(res: ServerResponse, status: number, type: string, body: string, h
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   for (const [name, value] of Object.entries(headers)) res.setHeader(name, value);
-  res.end(body);
+  // Links to the community and the course say they came from an answer page (shared/outbound.ts).
+  res.end(type.startsWith("text/html") ? tagAnchors(body, "ask") : body);
 }
 
 /** Its search page on www.lizheng.ai, when this answer page is a published question's: read by the

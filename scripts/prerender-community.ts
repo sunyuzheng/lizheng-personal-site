@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { COPY } from "../client/community-app/copy";
+import { tagAnchors } from "../shared/outbound";
 
 const dist = path.resolve("dist/public/community-app");
 const source = path.join(dist, "index.html");
@@ -69,5 +70,7 @@ html = html.replace(
 );
 
 fs.mkdirSync(path.join(dist, "en"), { recursive: true });
-fs.writeFileSync(path.join(dist, "en", "index.html"), html);
+// Links to the community say they came from the city page (shared/outbound.ts).
+fs.writeFileSync(path.join(dist, "en", "index.html"), tagAnchors(html, "city_en"));
+fs.writeFileSync(source, tagAnchors(fs.readFileSync(source, "utf8"), "city"));
 console.log("✅ city.lizheng.ai: English page written");

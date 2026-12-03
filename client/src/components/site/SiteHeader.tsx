@@ -14,6 +14,7 @@ import {
   SITE_PAGES,
   type SitePage,
 } from "./site-content";
+import { ext } from "@/lib/outbound";
 
 interface SiteHeaderProps {
   /**
@@ -156,7 +157,7 @@ export default function SiteHeader({
   );
 
   const shopLink = (
-    <a href={SHOP_URL} rel="noopener noreferrer" onClick={closeAll}>
+    <a {...ext(SHOP_URL)} onClick={closeAll}>
       {copy.shop}
       <span className="ext" aria-hidden="true">
         ↗
@@ -243,7 +244,7 @@ export default function SiteHeader({
             label={copy.switchLabel}
             href={languageHref}
           />
-          <a className="lz-join" href={COMMUNITY_URL} rel="noopener noreferrer">
+          <a className="lz-join" {...ext(COMMUNITY_URL)}>
             {copy.join}
           </a>
           <button
@@ -282,8 +283,7 @@ export default function SiteHeader({
             </nav>
             <a
               className="lz-join"
-              href={COMMUNITY_URL}
-              rel="noopener noreferrer"
+              {...ext(COMMUNITY_URL)}
               onClick={closeAll}
             >
               {copy.join}

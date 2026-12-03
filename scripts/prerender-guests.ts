@@ -50,6 +50,8 @@ import {
 } from "../shared/structured-data.ts";
 import { COURSES_PAGE_META, buildCoursesStructuredData } from "../shared/courses.ts";
 import App from "../client/src/App.tsx";
+import { setPrerenderRoute } from "../client/src/lib/outbound.ts";
+import { tagAnchors } from "../shared/outbound.ts";
 import { bookSitemapUrls } from "./book-pages.ts";
 import { writingSitemapUrls } from "./writing-pages.ts";
 import { deckSitemapUrls } from "./deck-pages.ts";
@@ -371,6 +373,9 @@ function routeDirectory(route: string) {
 
 // The language comes from the route itself (/en/… is English).
 async function renderApp(route: string): Promise<string> {
+  // Links that leave the site say which page they were on (shared/outbound.ts); pages are
+  // rendered one at a time, so the route named here is the one being rendered.
+  setPrerenderRoute(route);
   const app = React.createElement(App);
   const tree = React.createElement(WouterRouter, {
     ssrPath: route,
@@ -818,7 +823,10 @@ const guestsListHtml = injectDocument(baseHtml, {
     ...guestsPageMeta,
     jsonLd: buildGuestsListStructuredData(guests, guestsPageMeta.description),
   }),
-  bodyHtml: buildGuestsNoscript(guests, guestsPageMeta.description),
+  bodyHtml: tagAnchors(
+    buildGuestsNoscript(guests, guestsPageMeta.description),
+    "guests"
+  ),
   lang: "zh-CN",
 });
 
@@ -834,7 +842,10 @@ for (const guest of guests) {
       type: guest.entity_type === "person" ? "profile" : "website",
       jsonLd: buildGuestStructuredData(guest, guestPageMeta.description),
     }),
-    bodyHtml: buildGuestNoscript(guest, guestPageMeta.description),
+    bodyHtml: tagAnchors(
+      buildGuestNoscript(guest, guestPageMeta.description),
+      "guests"
+    ),
     lang: "zh-CN",
   });
 

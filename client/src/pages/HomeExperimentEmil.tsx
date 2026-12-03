@@ -12,6 +12,7 @@ import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { chapters, guests, proof, workItems } from "./HomeExperiment";
+import { ext, extNew } from "@/lib/outbound";
 
 if (typeof window !== "undefined") {
   void import("./home-experiment-emil.css");
@@ -291,7 +292,7 @@ export default function HomeExperimentEmil() {
           aria-label={lang === "en" ? "Experiment navigation" : "实验版导航"}
         >
           {copy.nav.map(([href, label]) => (
-            <a key={href} href={href}>
+            <a key={href} {...ext(href)}>
               {label}
             </a>
           ))}
@@ -325,9 +326,7 @@ export default function HomeExperimentEmil() {
               </a>
               <a
                 className="emil-button emil-button-light"
-                href="https://www.superlinear.academy"
-                target="_blank"
-                rel="noopener noreferrer"
+                {...extNew("https://www.superlinear.academy")}
               >
                 {copy.community}
                 <ArrowUpRight aria-hidden="true" />
@@ -500,9 +499,7 @@ export default function HomeExperimentEmil() {
               <span>{copy.publicJudgmentBody}</span>
             </div>
             <a
-              href="https://www.superlinear.academy/c/ai-resources/chatgpt"
-              target="_blank"
-              rel="noopener noreferrer"
+              {...extNew("https://www.superlinear.academy/c/ai-resources/chatgpt")}
             >
               {copy.publicJudgmentCta}
               <ArrowUpRight aria-hidden="true" />
@@ -554,7 +551,7 @@ export default function HomeExperimentEmil() {
                 <h3>{work[1]}</h3>
                 <span>{work[3]}</span>
               </div>
-              <a href={work[4]} target="_blank" rel="noopener noreferrer">
+              <a {...extNew(work[4])}>
                 {work[5]}
                 <ArrowUpRight aria-hidden="true" />
               </a>
@@ -657,9 +654,7 @@ export default function HomeExperimentEmil() {
           <div className="emil-actions">
             <a
               className="emil-button emil-button-dark"
-              href="https://www.superlinear.academy"
-              target="_blank"
-              rel="noopener noreferrer"
+              {...extNew("https://www.superlinear.academy")}
             >
               {copy.join}
               <ArrowUpRight aria-hidden="true" />

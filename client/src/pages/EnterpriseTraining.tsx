@@ -10,6 +10,7 @@ import { Link } from "wouter";
 import { ENTERPRISE_TRAINING_PAGE_META } from "../../../shared/collab-meta";
 import { languageAlternates } from "../../../shared/page-meta";
 import { buildEnterpriseTrainingStructuredData } from "../../../shared/structured-data";
+import { ext } from "@/lib/outbound";
 
 const copy = {
   en: {
@@ -578,7 +579,6 @@ export default function EnterpriseTraining() {
     [lang, meta]
   );
 
-  const EXTERNAL = { rel: "noopener noreferrer" } as const;
   const PDF = "/enterprise/AI-Builders-2027-for-Teams.pdf";
 
   return (
@@ -618,7 +618,7 @@ export default function EnterpriseTraining() {
                   <a className="btn btn-ivory" href="#formats">
                     {t.primaryCta}
                   </a>
-                  <a className="btn btn-line" href={PDF} {...EXTERNAL}>
+                  <a className="btn btn-line" {...ext(PDF)}>
                     {t.secondaryCta}
                   </a>
                 </div>
@@ -669,7 +669,7 @@ export default function EnterpriseTraining() {
                   </p>
                   <p className="e" data-label={t.shiftsHead[2]}>
                     {shift.proof}
-                    <a className="pg" href={`${PDF}#page=${shift.page}`} {...EXTERNAL}>
+                    <a className="pg" {...ext(`${PDF}#page=${shift.page}`)}>
                       {t.shiftsPage(shift.page)}
                     </a>
                   </p>
@@ -720,7 +720,7 @@ export default function EnterpriseTraining() {
                 </div>
                 <p className="take">{t.demo.take}</p>
                 <p className="src">
-                  <a href={t.demo.href} {...EXTERNAL}>
+                  <a {...ext(t.demo.href)}>
                     {t.demo.src}
                   </a>
                 </p>
@@ -746,7 +746,7 @@ export default function EnterpriseTraining() {
                 </div>
                 <p className="take">{t.runs.take}</p>
                 <p className="src">
-                  <a href={t.runs.href} {...EXTERNAL}>
+                  <a {...ext(t.runs.href)}>
                     {t.runs.src}
                   </a>
                 </p>
@@ -768,7 +768,7 @@ export default function EnterpriseTraining() {
                 </div>
                 <p className="take">{t.approve.take}</p>
                 <p className="src">
-                  <a href={t.approve.href} {...EXTERNAL}>
+                  <a {...ext(t.approve.href)}>
                     {t.approve.src}
                   </a>
                 </p>
@@ -792,8 +792,7 @@ export default function EnterpriseTraining() {
                 <p className="after">{t.reviewsIntro}</p>
                 <a
                   className="lz-link"
-                  href="https://maven.com/superlinear/aibuilders#reviews"
-                  {...EXTERNAL}
+                  {...ext("https://maven.com/superlinear/aibuilders#reviews")}
                 >
                   {t.reviewsCta} <i aria-hidden="true">→</i>
                 </a>
@@ -845,7 +844,6 @@ export default function EnterpriseTraining() {
                     : format.href === "advisory"
                       ? advisoryMailto
                       : format.href;
-                const isExternal = href.startsWith("http");
                 return (
                   <li
                     key={format.number}
@@ -860,11 +858,7 @@ export default function EnterpriseTraining() {
                     </div>
                     <p className="price">{format.price}</p>
                     <p className="detail">{format.detail}</p>
-                    <a
-                      className="lz-link"
-                      href={href}
-                      {...(isExternal ? EXTERNAL : {})}
-                    >
+                    <a className="lz-link" {...ext(href)}>
                       {format.cta} <i aria-hidden="true">→</i>
                     </a>
                   </li>
@@ -876,15 +870,14 @@ export default function EnterpriseTraining() {
               <p>{t.individualNote}</p>
               <a
                 className="lz-link"
-                href="https://www.superlinear.academy/"
-                {...EXTERNAL}
+                {...ext("https://www.superlinear.academy/")}
               >
                 {t.communityCta} <i aria-hidden="true">→</i>
               </a>
             </div>
 
             <div className="doc-row">
-              <a href={PDF} {...EXTERNAL} tabIndex={-1} aria-hidden="true">
+              <a {...ext(PDF)} tabIndex={-1} aria-hidden="true">
                 <img
                   src="/enterprise/ai-builders-2027-for-teams-preview.webp"
                   alt=""
@@ -902,7 +895,7 @@ export default function EnterpriseTraining() {
                 <p>{t.pdfBody}</p>
                 <p className="fine">{t.pdfMeta}</p>
                 <div className="cta-row">
-                  <a className="btn btn-green" href={PDF} {...EXTERNAL}>
+                  <a className="btn btn-green" {...ext(PDF)}>
                     {t.pdfCta}
                   </a>
                 </div>
@@ -987,7 +980,7 @@ export default function EnterpriseTraining() {
                   <Link className="lz-link" href={withLanguage("/decks", lang)}>
                     {t.decksCta} <i aria-hidden="true">→</i>
                   </Link>
-                  <a className="lz-link" href="https://www.superlinear.academy/c/public" {...EXTERNAL}>
+                  <a className="lz-link" {...ext("https://www.superlinear.academy/c/public")}>
                     {t.recordingsCta} <i aria-hidden="true">→</i>
                   </a>
                 </div>

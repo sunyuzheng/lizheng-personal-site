@@ -2,6 +2,7 @@
  * One project, large: its picture, its title, who made it, and the way to the post.
  * Arrow keys and the side buttons step through the wall in the order shown.
  */
+import { pageKey, tagged } from "@shared/outbound";
 import type { WallFile } from "@shared/project-wall";
 import { escapeHtml, formatDay, pageUrl, pictureUrl, postUrl } from "./data";
 
@@ -23,7 +24,7 @@ export function mountLightbox(file: WallFile, box: HTMLElement) {
       (item.t.length
         ? `<p class="tags">${item.t.map(topic => `<span>${escapeHtml(topic)}</span>`).join("")}</p>`
         : "") +
-      `<p class="ways"><a class="open" href="${postUrl(item)}" target="_blank" rel="noopener">打开原帖</a><a class="more" href="${pageUrl(item)}">这个项目的页面</a></p>`;
+      `<p class="ways"><a class="open" href="${escapeHtml(tagged(postUrl(item), pageKey(location.pathname, location.hostname)))}" target="_blank" rel="noopener">打开原帖</a><a class="more" href="${pageUrl(item)}">这个项目的页面</a></p>`;
   }
   function step(by: number) {
     if (!list.length) return;

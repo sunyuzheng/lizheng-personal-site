@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { SEAL } from "../shared/ask-seal.ts";
 import { growthBookAuthorIdentities, growthBookAuthorProfiles } from "../shared/book-authors.ts";
 import { FOUNDING_BOOKS_URL } from "../shared/book-links.ts";
+import { pageKey, tagAnchors } from "../shared/outbound.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = path.join(ROOT, "content", "books", "growth-data-analytics-playbook-zh");
@@ -348,7 +349,7 @@ export function writeBookPages(dist: string): number {
   const write = (route: string, html: string) => {
     const directory = path.join(dist, ...route.split("/").filter(Boolean));
     fs.mkdirSync(directory, { recursive: true });
-    fs.writeFileSync(path.join(directory, "index.html"), html, "utf-8");
+    fs.writeFileSync(path.join(directory, "index.html"), tagAnchors(html, pageKey(route)), "utf-8");
   };
   write(book.path, renderIndex(book));
   book.chapters.forEach((chapter, i) => write(chapterPath(book, chapter), renderChapter(book, i)));

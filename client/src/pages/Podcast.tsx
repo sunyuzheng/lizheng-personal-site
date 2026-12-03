@@ -1,9 +1,9 @@
-import { EXTERNAL } from "@/components/home/parts";
 import { SoloFooter, SoloHeader } from "@/components/site/SoloShell";
 import { applyPageSeo } from "@/lib/seo";
 import { PODCAST_PAGE_META } from "@shared/page-meta";
 import { buildPodcastStructuredData } from "@shared/structured-data";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ext } from "@/lib/outbound";
 
 /*
  * The podcast's own site (podcast.lizheng.ai): the show, the latest episode, every episode with
@@ -360,10 +360,10 @@ export default function Podcast() {
         brandLabel="课代表立正Podcast首页"
         small="Podcast"
       >
-        <a className="plain" href="https://www.lizheng.ai">
+        <a className="plain" {...ext("https://www.lizheng.ai")}>
           返回lizheng.ai
         </a>
-        <a className="lz-lang" href={PUBLIC_FEED_URL} {...EXTERNAL}>
+        <a className="lz-lang" {...ext(PUBLIC_FEED_URL)}>
           RSS
         </a>
       </SoloHeader>
@@ -393,7 +393,7 @@ export default function Podcast() {
                 <ul className="listen">
                   {PLATFORMS.map(({ name, href }) => (
                     <li key={name}>
-                      <a href={href} {...EXTERNAL}>
+                      <a {...ext(href)}>
                         {name}
                         <Ext />
                       </a>
@@ -454,7 +454,7 @@ export default function Podcast() {
                   >
                     再读一次
                   </button>
-                  <a className="lz-link" href={PUBLIC_FEED_URL} {...EXTERNAL}>
+                  <a className="lz-link" {...ext(PUBLIC_FEED_URL)}>
                     打开RSS <i aria-hidden="true">→</i>
                   </a>
                 </div>
@@ -493,8 +493,7 @@ export default function Podcast() {
                     </button>
                     <a
                       className="lz-link"
-                      href={latestEpisode.shareUrl}
-                      {...EXTERNAL}
+                      {...ext(latestEpisode.shareUrl)}
                     >
                       单集详情 <i aria-hidden="true">→</i>
                     </a>
@@ -618,12 +617,12 @@ export default function Podcast() {
                         >
                           {playing ? "暂停" : "播放"}
                         </button>
-                        <a href={episode.shareUrl} {...EXTERNAL}>
+                        <a {...ext(episode.shareUrl)}>
                           详情
                           <Ext />
                         </a>
                         {episode.transcriptUrl && (
-                          <a href={episode.transcriptUrl} {...EXTERNAL}>
+                          <a {...ext(episode.transcriptUrl)}>
                             文字稿
                             <Ext />
                           </a>
@@ -674,7 +673,7 @@ export default function Podcast() {
               <ul className="points platforms">
                 {PLATFORMS.map(({ name, href }) => (
                   <li key={name}>
-                    <a href={href} {...EXTERNAL}>
+                    <a {...ext(href)}>
                       <b>{name}</b>
                       <Ext />
                     </a>
@@ -692,18 +691,18 @@ export default function Podcast() {
         rights="© 2026课代表立正"
       >
         <li>
-          <a href="https://speaker.lizheng.ai">嘉宾邀请</a>
+          <a {...ext("https://speaker.lizheng.ai")}>嘉宾邀请</a>
         </li>
         <li>
-          <a href="https://www.lizheng.ai/about">关于我</a>
+          <a {...ext("https://www.lizheng.ai/about")}>关于我</a>
         </li>
         <li>
-          <a href="https://staysuperlinear.com" {...EXTERNAL}>
+          <a {...ext("https://staysuperlinear.com")}>
             Stay Superlinear会员
           </a>
         </li>
         <li>
-          <a href="https://ai-builders.com" {...EXTERNAL}>
+          <a {...ext("https://ai-builders.com")}>
             AI Builders
           </a>
         </li>
@@ -726,7 +725,7 @@ export default function Podcast() {
                 onEnded={() => setIsPlaying(false)}
               />
             </div>
-            <a className="lz-link" href={activeEpisode.shareUrl} {...EXTERNAL}>
+            <a className="lz-link" {...ext(activeEpisode.shareUrl)}>
               单集页 <i aria-hidden="true">→</i>
             </a>
             <button

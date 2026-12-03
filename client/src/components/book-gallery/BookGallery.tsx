@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Lang } from "@/contexts/LanguageContext";
 import { FLP_READ_URL } from "@shared/book-links";
 import assets from "./assets.json";
+import { ext } from "@/lib/outbound";
 
 export default function BookGallery({ lang }: { lang: Lang }) {
   const container = useRef<HTMLDivElement>(null);
@@ -39,7 +40,7 @@ export default function BookGallery({ lang }: { lang: Lang }) {
           </a>
         </header>
         <h1 lang="en">Feels Like Progress</h1>
-        <a className="book-gallery-print" href={FLP_READ_URL}>
+        <a className="book-gallery-print" {...ext(FLP_READ_URL)}>
           <img
             src={assets.cover}
             alt="Feels Like Progress"
@@ -48,7 +49,7 @@ export default function BookGallery({ lang }: { lang: Lang }) {
           />
         </a>
         <footer>
-          <a href={FLP_READ_URL}>
+          <a {...ext(FLP_READ_URL)}>
             {english ? "Read the free sample" : "免费读开头"}
           </a>
           <a href="#flp">

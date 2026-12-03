@@ -106,7 +106,6 @@ function fail(message: string) {
 function start(c: Community) {
   statusLine.classList.add("off");
   sky.setAttribute("aria-label", t.canvasLabel(c.count, c.linkCount));
-  $("note").textContent = t.note(t.date(c.generatedAt));
   $("note-source").textContent = t.noteSource;
   const bar = document.querySelector<HTMLElement>(".bar")!;
   const intro = document.querySelector<HTMLElement>(".intro")!;

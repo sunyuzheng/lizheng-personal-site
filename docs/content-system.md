@@ -111,10 +111,22 @@
 立正点「了解课程」后说「跳走了，回不来」。原因两个：外面的链接都开新标签页，在只有一个窗口的浏览器里（微信、各种App自带的浏览器、桌面App的浏览器面板）等于离开；站内每次换页都强制回到顶部，所以按了返回也是回到十屏长的主页最上面。
 
 - **链接都在本页打开，按返回回到离开时的那一行**。站内页、别的网站、刷新、前进都是。做法在 `client/src/components/site/RouteScroll.tsx`：每条浏览记录一个记号（放在 `history.state`），位置存在这个标签页的会话里；点链接去新页面仍然从顶部或链接指的那一节开始。
-- **只有「正在做的事情中间」的链接开新标签页**：问问立正那一章（正在提问或读回答）、嘉宾邀请页、嘉宾登记表、城里点开的成员主页。首页组件用 `parts.tsx` 的 `NEW_TAB`，其余用 `EXTERNAL`。
+- **只有「正在做的事情中间」的链接开新标签页**：问问立正那一章（正在提问或读回答）、嘉宾邀请页、嘉宾登记表、城里点开的成员主页。写法是 `<a {...extNew(地址)}>`，其余外面的链接写 `<a {...ext(地址)}>`（`client/src/lib/outbound.ts`）。
 - **Safari 的坑**：从别的网站返回时，Safari 把整页原样拿回来，这一刻它报的位置是0，还会发一次滚动事件，存的位置会被盖掉。所以在 `pageshow`（`persisted`）时按存的位置放回去，恢复期间不记位置。这一条只能在构建后的站上测（`launch.json` 的 `wall-dist`，3211端口，先 `pnpm build`）：开发服务器在这种返回后会自己刷新页面，测出来是假的。
 - **检查**：`tools/probe_place.py`（14项，电脑和手机各一遍）、`tools/click_everything.py`（每个链接点进去再返回，看是不是回到同一行）；上线前在 iPhone 模拟器的 Safari 里点「了解课程」再按返回。
-- 外面的链接还带 `noreferrer`，课程站、会员站的统计看不到访客是从个人站来的。没动，要不要去掉等立正定。
+- 外面的链接要不要透露来源、带不带 utm，见下面「来源和 utm」。
+
+### 来源和 utm（2026-12-03）
+
+原来所有外面的链接都带 `noreferrer`，课程站、会员站、社区的统计看不到访客是从个人站来的。立正：「改。该放自动utm的也放」。规则只写在一处，`shared/outbound.ts`；哪些站归哪一类、utm 叫什么名字，是做的时候定的，他没逐条看过，要改就改那个文件。
+
+- **透露来源**（不带 `noreferrer`，对方看到的是 `https://www.lizheng.ai/`，不含具体页面）：他自己的站（lizheng.ai 各子域名、superlinear.academy 各子域名、ai-builders.com、ai-builders.space、staysuperlinear.com、makewhatlasts.com），加上他看得到来源统计的平台（YouTube、他的 Substack、Maven）。别人的站照旧不透露。
+- **带 utm**：后台会读的才带。社区（Circle，结账页的归因也按这个算）、Maven、商店、课程站、会员站、英文书的站。问问立正、城、播客这些同属 lizheng.ai 的站不带（同一份统计），登录地址不带，YouTube 和 Substack 只认来源、不带。
+- **utm 的写法**：`utm_source=lizheng.ai&utm_medium=website&utm_campaign=lizheng_<页面>`。页面是 `home`、`about`、`courses`、`guests`（所有嘉宾页都是这一个，不带嘉宾名字）、`books`、`decks`、`collab`、`writing`、`projects`、`ask`、`city` 等，英文页加 `_en`。页面名从固定的表里取，访客在地址栏里打的字、私密地址里的口令都进不了链接。medium 没用 `referral`，因为那个词在他的报表里是会员推荐。
+- 地址上已有 utm 的不动（线下二维码那些）；其余参数和 `#` 后面的部分原样保留。只改 `<a>`，页面的规范地址、结构化数据、站点地图不带 utm。
+- **怎么接的**：React 页面里外面的链接一律 `ext()` / `extNew()`；预渲染时按当前路由取页面名（`setPrerenderRoute`）。生成的静态页（文章、课件、书、项目墙、嘉宾页的静态内容、城的独立页）和服务器写的页（公开问答、分享页、项目页）在写出或发出时过一遍 `tagAnchors`，这些页原来就透露来源，现在只是加上 utm。
+- **没接的**：问问立正 App 本身（`client/public/ask-app` 是另一处构建好拷进来的）、`/ask/support` 和 `/ask/privacy` 两张手写页、存档页。Vercel 的统计现在能看到来源；按 utm 分的报表要升级套餐才有。
+- **检查**：`pnpm exec vitest run --root . tests/outbound.test.ts`（规则，以及源码里不许再手写 `noreferrer`）；`tools/audit_outbound.py`（构建后每个页面的每个外链）；`tools/verify_outbound.py`（浏览器里看每页的链接、站内换页后页面名跟着变、实际点一下发出去的地址和 Referer）。
 
 ## 品牌、个人与产品的关系
 

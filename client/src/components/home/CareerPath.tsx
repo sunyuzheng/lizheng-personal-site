@@ -3,7 +3,8 @@ import { withLanguage } from "@/lib/language-url";
 import { Fragment } from "react";
 import { Link } from "wouter";
 import { HOME_COPY } from "./content";
-import { Arrow, EXTERNAL, Phrases, StoryLines } from "./parts";
+import { Arrow, Phrases, StoryLines } from "./parts";
+import { ext } from "@/lib/outbound";
 
 export interface CareerStep {
   org: string;
@@ -69,7 +70,7 @@ export default function CareerPath({
             {t.invest.list.map((item, index) => (
               <Fragment key={item.name}>
                 {index > 0 && <i>{t.invest.sep}</i>}
-                <a href={item.href} {...EXTERNAL}>
+                <a {...ext(item.href)}>
                   {item.name}
                 </a>
               </Fragment>

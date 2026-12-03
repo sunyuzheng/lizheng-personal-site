@@ -1,4 +1,5 @@
 import type { GuestCommunityResource } from "@shared/guest-data";
+import { ext } from "@/lib/outbound";
 
 const groups = [
   { kind: "guest_post", zh: "本人在社区的发帖", en: "Guest posts" },
@@ -32,7 +33,7 @@ export default function GuestCommunityResources({
             <ul className="lz-guest-resources">
               {items.map(item => (
                 <li key={item.url}>
-                  <a href={item.url} rel="noopener noreferrer">{item.title} ↗</a>
+                  <a {...ext(item.url)}>{item.title} ↗</a>
                   {item.author && <p>{item.author}</p>}
                   <p>{item.summary}</p>
                 </li>

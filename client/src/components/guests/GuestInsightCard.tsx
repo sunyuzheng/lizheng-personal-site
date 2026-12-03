@@ -1,4 +1,5 @@
 import type { GuestInsight } from "@shared/guest-insights";
+import { ext } from "@/lib/outbound";
 
 /** An English article about the guest, published on Superlinear Academy's Substack. */
 export default function GuestInsightCard({ article }: { article: GuestInsight }) {
@@ -13,7 +14,7 @@ export default function GuestInsightCard({ article }: { article: GuestInsight })
       {article.takeaways?.length ? (
         <ul>{article.takeaways.map(takeaway => <li key={takeaway}>{takeaway}</li>)}</ul>
       ) : null}
-      <a className="lz-guest-link" href={article.url} rel="noopener noreferrer">
+      <a className="lz-guest-link" {...ext(article.url)}>
         {article.status === "published" ? "Read the English insights ↗" : "Read the local article draft ↗"}
       </a>
     </article>

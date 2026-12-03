@@ -21,6 +21,7 @@ import {
   type DeckEntry,
 } from "../shared/deck-index.ts";
 import type { SiteLang } from "../shared/page-meta.ts";
+import { pageKey, tagAnchors } from "../shared/outbound.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CAPTURES = path.join(ROOT, "content", "decks", "pages");
@@ -743,7 +744,7 @@ export function writeDeckPages(dist: string): number {
           image: `${SITE_URL}/deck-slides/${page.file}/og.jpg`,
         })
       : renderPage(page, pages);
-    fs.writeFileSync(path.join(directory, "index.html"), html, "utf-8");
+    fs.writeFileSync(path.join(directory, "index.html"), tagAnchors(html, pageKey(page.path)), "utf-8");
   }
   return pages.length;
 }

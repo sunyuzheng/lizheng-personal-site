@@ -7,6 +7,7 @@
  */
 import { formatNumber, type Copy } from "./copy";
 import { calendar, type Community, type Neighbour } from "./data";
+import { pageKey, tagged } from "@shared/outbound";
 import { profileUrl } from "./source";
 
 export const escapeHtml = (value: string) =>
@@ -149,7 +150,7 @@ export class PersonPanel {
           .join("")}</div>`
       : "";
     const profile = c.linked[member]
-      ? `<a href="${profileUrl(c.linked[member])}" target="_blank" rel="noopener">${t.profile} ↗</a>`
+      ? `<a href="${escapeHtml(tagged(profileUrl(c.linked[member]), pageKey(location.pathname, location.hostname)))}" target="_blank" rel="noopener">${t.profile} ↗</a>`
       : "<span></span>";
     this.element.innerHTML = `
       <button type="button" class="sheet-handle" aria-expanded="false" aria-label="${t.sheet.expand}"></button>

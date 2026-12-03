@@ -1,6 +1,7 @@
 import type { Lang } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { FOUNDING_BOOKS_URL } from "@shared/book-links";
+import { ext } from "@/lib/outbound";
 
 /**
  * Where Founding Members get the three books' preview editions: one quiet line under the books,
@@ -29,7 +30,7 @@ export default function FoundingBooksLink({
           ? "三本书都有会员预览版。超线性学院的创始会员（Founding Member）登录学院账号验证后，可以读，也可以下载。"
           : "Member previews of all three books. Verify your Academy account to read and download."}
       </p>
-      <a href={FOUNDING_BOOKS_URL} className="lz-link min-h-11">
+      <a {...ext(FOUNDING_BOOKS_URL)} className="lz-link min-h-11">
         {lang === "zh"
           ? "去领取EPUB和PDF"
           : "Founding Member EPUB/PDF access"}{" "}

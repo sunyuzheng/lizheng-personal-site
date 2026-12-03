@@ -6,6 +6,7 @@ import { STATSIG_WRITING_PATH } from "@shared/writing-links";
 import LizhengMark from "./LizhengMark";
 import { CONTACT_EMAIL, SHOP_URL, SITE_COPY, SITE_PAGES } from "./site-content";
 import { SocialIcon, socialLinks } from "./social";
+import { ext } from "@/lib/outbound";
 
 /**
  * Two balanced rows: who Yuzheng is on the left and where to follow him on
@@ -36,8 +37,7 @@ export default function SiteFooter() {
               {socialLinks(lang).map(link => (
                 <li key={link.id}>
                   <a
-                    href={link.href}
-                    rel="noopener noreferrer"
+                    {...ext(link.href)}
                     data-id={link.id}
                     aria-label={link.label[lang]}
                     title={link.label[lang]}
@@ -68,7 +68,7 @@ export default function SiteFooter() {
                 </li>
               )}
               <li>
-                <a href={SHOP_URL} rel="noopener noreferrer">
+                <a {...ext(SHOP_URL)}>
                   {copy.shop}
                 </a>
               </li>

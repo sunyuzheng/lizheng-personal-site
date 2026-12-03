@@ -351,7 +351,6 @@ export interface WindowCopy {
   close: string;
   /** For a member who has asked not to be named. */
   someone: string;
-  updated: (date: string) => string;
 }
 
 const zh = {
@@ -798,7 +797,7 @@ const zh = {
     // intro film use (the team's standard description). What people do here is the four items
     // under the city.
     intro: [
-      "我们在建的这一座，叫超线性学院：全球一线AI从业者的中文社区，免费加入。成员来自OpenAI、Anthropic、Google，也来自各行各业。",
+      "我们在建的这一座，叫超线性学院：全球一线AI从业者的中文社区，免费加入。成员来自一线AI公司，也来自各行各业。",
     ] as Inline[],
     insideLabel: "超线性学院里有什么",
     inside: [
@@ -878,7 +877,6 @@ const zh = {
       explore: "看TA和谁连着",
       close: "关闭",
       someone: "一位成员",
-      updated: (date: string) => `数据更新于${date}`,
     } as WindowCopy,
   },
   // The project wall's door (docs/project-wall.md). The words on the band are a drawing; `title`
@@ -1348,7 +1346,7 @@ const en: HomeCopy = {
     // English readers are told what language the community speaks, as everywhere else on this page.
     intro: [
       // (The word joiner after the hyphen keeps "Chinese-language" on one line.)
-      "We’re building one: Superlinear Academy, a free Chinese-\u2060language community of people at the front of AI worldwide. Members come from OpenAI, Anthropic, Google and every other field.",
+      "We’re building one: Superlinear Academy, a free Chinese-\u2060language community of people at the front of AI worldwide. Members come from leading AI companies and every other field.",
     ],
     insideLabel: "What’s inside Superlinear Academy",
     inside: [
@@ -1430,7 +1428,6 @@ const en: HomeCopy = {
       explore: "See who they’re connected to",
       close: "Close",
       someone: "A member",
-      updated: date => `Updated ${date}`,
     },
   },
   wall: {

@@ -1,7 +1,8 @@
 import type { Lang } from "@/contexts/LanguageContext";
 import { useState } from "react";
 import { HOME_COPY, SECTION } from "./content";
-import { EXTERNAL, Lines, Phrases } from "./parts";
+import { Lines, Phrases } from "./parts";
+import { ext } from "@/lib/outbound";
 
 /**
  * Dated public calls, oldest first, each with its original record and, where
@@ -77,9 +78,8 @@ export default function Calls({ lang }: { lang: Lang }) {
                   {image && (
                     <a
                       className={image.video ? "media video" : "media"}
-                      href={image.href}
+                      {...ext(image.href)}
                       aria-label={imageLabel}
-                      {...EXTERNAL}
                     >
                       <img
                         src={image.src}
@@ -95,7 +95,7 @@ export default function Calls({ lang }: { lang: Lang }) {
                   <ul>
                     {item.sources.map(([label, href]) => (
                       <li key={href}>
-                        <a href={href} {...EXTERNAL}>
+                        <a {...ext(href)}>
                           {label}
                         </a>
                       </li>

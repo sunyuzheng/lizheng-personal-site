@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { tagAnchors } from "../shared/outbound.js";
 import {
   isWallPagesFile,
   WALL_BLOB_ORIGIN,
@@ -60,7 +61,8 @@ function send(
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   for (const [name, value] of Object.entries(headers))
     res.setHeader(name, value);
-  res.end(body);
+  // The way to each project's post says it came from the project pages (shared/outbound.ts).
+  res.end(type.startsWith("text/html") ? tagAnchors(body, "projects") : body);
 }
 
 export default async function handler(

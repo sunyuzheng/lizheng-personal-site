@@ -24,8 +24,8 @@ import { ABOUT_PAGE_META, languageAlternates } from "@shared/page-meta";
 import { buildAboutStructuredData } from "@shared/structured-data";
 import { Fragment, useEffect } from "react";
 import { Link } from "wouter";
+import { ext } from "@/lib/outbound";
 
-const EXTERNAL = { rel: "noopener noreferrer" } as const;
 
 // The homepage career band, with the fuller Statsig role kept on the profile.
 const career: Record<Lang, CareerStep[]> = {
@@ -202,8 +202,7 @@ export default function About() {
           developer communities in the US and China. I wrote up how the work
           behind it was done:{" "}
           <a
-            href="https://yuzheng.substack.com/p/behind-aie-shanghai-how-a-small-team"
-            rel="noopener noreferrer"
+            {...ext("https://yuzheng.substack.com/p/behind-aie-shanghai-how-a-small-team")}
             className="inline"
           >
             Behind AIE Shanghai
@@ -220,8 +219,7 @@ export default function About() {
         <>
           I wrote{" "}
           <a
-            href={FLP_AMAZON_URL}
-            rel="noopener noreferrer"
+            {...ext(FLP_AMAZON_URL)}
             className="inline"
           >
             Feels Like Progress
@@ -235,8 +233,7 @@ export default function About() {
           </Link>{" "}
           (<span lang="zh-CN">真本事</span>), a book in Chinese, and co-authored{" "}
           <a
-            href={GROWTH_BOOK_AMAZON_URL}
-            rel="noopener noreferrer"
+            {...ext(GROWTH_BOOK_AMAZON_URL)}
             className="inline"
           >
             Growth Data Analytics Playbook
@@ -271,8 +268,7 @@ export default function About() {
       why: [
         <>
           <a
-            href={LINKS.chatgptEssay}
-            rel="noopener noreferrer"
+            {...ext(LINKS.chatgptEssay)}
             className="inline"
           >
             2023年，我就看到了这场巨变
@@ -282,16 +278,14 @@ export default function About() {
         <>
           大洪水中，人们需要
           <a
-            href={LINKS.aiBuilders}
-            rel="noopener noreferrer"
+            {...ext(LINKS.aiBuilders)}
             className="inline"
           >
             学会游泳与造船
           </a>
           ；文艺复兴，需要
           <a
-            href={LINKS.florence}
-            rel="noopener noreferrer"
+            {...ext(LINKS.florence)}
             className="inline"
           >
             佛罗伦萨
@@ -307,8 +301,7 @@ export default function About() {
           2026年11月，我和李孟颖联合主办了AI
           Engineer上海站，这是硅谷的AI工程师大会第一次来中国。我参与议程筹划和嘉宾邀请，也帮中美两边的开发者社区牵线。幕后是怎么做的，我写了一篇
           <a
-            href="https://www.superlinear.academy/c/ai-resources/aie-shanghai-ai-workflow-retrospective"
-            rel="noopener noreferrer"
+            {...ext("https://www.superlinear.academy/c/ai-resources/aie-shanghai-ai-workflow-retrospective")}
             className="inline"
           >
             复盘
@@ -325,8 +318,7 @@ export default function About() {
         <>
           我写了
           <a
-            href={FLP_AMAZON_URL}
-            rel="noopener noreferrer"
+            {...ext(FLP_AMAZON_URL)}
             className="inline"
           >
             《Feels Like Progress》
@@ -340,8 +332,7 @@ export default function About() {
           </Link>
           ，合著了
           <a
-            href={GROWTH_BOOK_AMAZON_URL}
-            rel="noopener noreferrer"
+            {...ext(GROWTH_BOOK_AMAZON_URL)}
             className="inline"
           >
             《Growth Data Analytics Playbook》
@@ -473,7 +464,7 @@ export default function About() {
                             {label} <i aria-hidden="true">→</i>
                           </Link>
                         ) : (
-                          <a className="lz-link" href={item.href} {...EXTERNAL}>
+                          <a className="lz-link" {...ext(item.href)}>
                             {label} <i aria-hidden="true">→</i>
                           </a>
                         )}
@@ -594,8 +585,7 @@ export default function About() {
                 <div className="links">
                   <a
                     className="lz-link"
-                    href="https://economics.cornell.edu/historical-placement-phd-students"
-                    {...EXTERNAL}
+                    {...ext("https://economics.cornell.edu/historical-placement-phd-students")}
                   >
                     {lang === "en"
                       ? "Cornell Economics placement record"
@@ -610,8 +600,7 @@ export default function About() {
                   )}
                   <a
                     className="lz-link"
-                    href={`${lang === "en" ? LINKS.aieShanghai : LINKS.aieShanghaiZh}#organizers`}
-                    {...EXTERNAL}
+                    {...ext(`${lang === "en" ? LINKS.aieShanghai : LINKS.aieShanghaiZh}#organizers`)}
                   >
                     {copy.aieLink} <i aria-hidden="true">→</i>
                   </a>
@@ -626,8 +615,7 @@ export default function About() {
                   </Link>
                   <a
                     className="lz-link"
-                    href="https://github.com/sunyuzheng/yuzheng-profile"
-                    {...EXTERNAL}
+                    {...ext("https://github.com/sunyuzheng/yuzheng-profile")}
                   >
                     {lang === "en" ? "Public source kit" : "公开事实资料库"}{" "}
                     <i aria-hidden="true">→</i>

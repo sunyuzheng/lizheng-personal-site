@@ -56,8 +56,7 @@ export interface Copy {
   random: string;
   randomLabel: string;
   join: string;
-  /** When the data is from, and (left out on a phone) what counts as a connection. */
-  note: (date: string) => string;
+  /** What counts as a connection (left out on a phone). */
   noteSource: string;
   home: string;
   date: (iso: string) => string;
@@ -115,7 +114,6 @@ const zh: Copy = {
   random: "随机遇见一位",
   randomLabel: "随机遇见一位成员",
   join: "免费加入，一起建这座城",
-  note: date => `数据更新于${date}。`,
   noteSource: "连接来自帖子里的评论和点赞，不含私信。",
   home: "立正的主页",
   date: iso => {
@@ -185,7 +183,6 @@ const en: Copy = {
   random: "At random",
   randomLabel: "Meet someone at random",
   join: "Join free and help build it",
-  note: date => `Updated ${date}. `,
   noteSource:
     "Lines come from comments and likes on posts, never private messages. ",
   home: "Yuzheng's homepage",

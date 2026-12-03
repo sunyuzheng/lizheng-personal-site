@@ -20,7 +20,8 @@ import { changedDiscoveryIds, watchDiscoveryLists } from "@shared/ask-discovery-
 // What we tell people about public Q&A, shared with ask.lizheng.ai and the privacy policy (synced from ask-lizheng).
 import { answerService, publicQaCopy } from "@shared/ask-public-qa.js";
 import { HOME_COPY, LINKS } from "./content";
-import { Arrow, NEW_TAB, Phrases } from "./parts";
+import { Arrow, Phrases } from "./parts";
+import { extNew } from "@/lib/outbound";
 
 /*
  * 问问立正 on the homepage is a way in (2026-10-15; the owner chose it so that one asking page is kept,
@@ -256,7 +257,7 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
     return (
       <article key={card.public_id} className="lz-ask-qcard">
         <div className="lz-ask-qcard-row">
-          <a className="lz-ask-qcard-head" href={discoveryLink(card.public_id, card.share_url)} {...NEW_TAB}
+          <a className="lz-ask-qcard-head" {...extNew(discoveryLink(card.public_id, card.share_url))}
             onClick={() => { markUsage("d_open"); track("Ask Discovery Open", { surface: "home", view: discoveryTab }); }}>
             {often ? (
               <small className="often">{c.discoveryCount(similar)}</small>
@@ -294,7 +295,7 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
           <p>
             <Phrases text={t.body} />
           </p>
-          <a className="lz-link" href={LINKS.askLizheng} {...NEW_TAB}>
+          <a className="lz-link" {...extNew(LINKS.askLizheng)}>
             {c.full} <Arrow />
           </a>
         </div>
@@ -385,7 +386,7 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
                 </button>
               )}
               {discoveryMore && (
-                <a className="lz-ask-discovery-more" href={`${LINKS.askLizheng}#${discoveryTab}`} {...NEW_TAB}
+                <a className="lz-ask-discovery-more" {...extNew(`${LINKS.askLizheng}#${discoveryTab}`)}
                   onClick={() => { markUsage("d_more"); track("Ask Discovery More", { surface: "home", view: discoveryTab }); }}>{c.discoveryMore} <Arrow /></a>
               )}
             </div>

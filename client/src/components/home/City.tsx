@@ -2,7 +2,8 @@ import { Fragment } from "react";
 import type { Lang } from "@/contexts/LanguageContext";
 import CityWindow from "./CityWindow";
 import { HOME_COPY, LINKS, SECTION } from "./content";
-import { EXTERNAL, Phrases, RichText } from "./parts";
+import { Phrases, RichText } from "./parts";
+import { ext } from "@/lib/outbound";
 
 /**
  * Superlinear Academy, introduced for someone who has never heard of it: what
@@ -52,8 +53,7 @@ export default function City({ lang }: { lang: Lang }) {
         join={
           <a
             className="btn btn-ivory city-join"
-            href={LINKS.community}
-            {...EXTERNAL}
+            {...ext(LINKS.community)}
           >
             {t.field.join}
           </a>
@@ -63,7 +63,7 @@ export default function City({ lang }: { lang: Lang }) {
         <ul className="city-inside" aria-label={t.insideLabel}>
           {t.inside.map(place => (
             <li key={place.title}>
-              <a href={place.href} {...EXTERNAL}>
+              <a {...ext(place.href)}>
                 <b>
                   {place.title} <i aria-hidden="true">→</i>
                 </b>

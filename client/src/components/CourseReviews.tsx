@@ -1,5 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Quotation } from "@/components/home/Peers";
+import { ext } from "@/lib/outbound";
 
 // Public Maven learner reviews; Chinese text translates the selected excerpts.
 // EZ: use the opening course evaluation, not the following general view about tools.
@@ -67,8 +68,7 @@ export default function CourseReviews() {
         </span>
         <a
           className="lz-link"
-          href="https://maven.com/superlinear/aibuilders#reviews"
-          rel="noopener noreferrer"
+          {...ext("https://maven.com/superlinear/aibuilders#reviews")}
         >
           {lang === "en" ? "Read on Maven" : "在Maven读原文"}{" "}
           <i aria-hidden="true">→</i>

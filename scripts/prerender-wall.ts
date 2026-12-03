@@ -9,6 +9,7 @@
  * links are still written and the list is left out.
  */
 import fs from "node:fs";
+import { tagAnchors } from "../shared/outbound";
 import path from "node:path";
 import {
   isWallFile,
@@ -84,7 +85,8 @@ async function main() {
       `${NOSCRIPT}<h2 class="noscript">最近的项目</h2><ul class="noscript">${list}</ul>`
     );
   }
-  fs.writeFileSync(page, html);
+  // Links to the community say they came from the project wall (shared/outbound.ts).
+  fs.writeFileSync(page, tagAnchors(html, "projects"));
   console.log(
     `✅ 项目墙：写了 ${WALL_HUBS.length} 个主题页的链接${wall ? `和最近 ${Math.min(LISTED, wall.items.length)} 个项目的页面链接` : ""}`
   );

@@ -5,10 +5,11 @@ import { useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "wouter";
 import { HOME_COPY } from "./content";
-import { Arrow, Expand, EXTERNAL, Fold, StoryLines } from "./parts";
+import { Arrow, Expand, Fold, StoryLines } from "./parts";
 import Peers from "./Peers";
 import Roster from "./Roster";
 import Scenes from "./Scenes";
+import { ext } from "@/lib/outbound";
 
 /**
  * Under the career band, the other two of three parts told one way (Yuzheng, 2026-12-01). Each
@@ -117,7 +118,7 @@ export default function Proof({ lang }: { lang: Lang }) {
                 name opens the event's own site. What it is and when are under the pictures. */}
             <p className="cohost">
               <span className="role">{t.cohost.label}</span>
-              <a className="o" href={t.cohost.href} {...EXTERNAL}>
+              <a className="o" {...ext(t.cohost.href)}>
                 {t.cohost.name}
               </a>
             </p>
@@ -129,7 +130,7 @@ export default function Proof({ lang }: { lang: Lang }) {
               <Link className="lz-link" href={withLanguage("/decks", lang)}>
                 {t.orgsLink} <Arrow />
               </Link>
-              <a className="lz-link" href={t.cohost.href} {...EXTERNAL}>
+              <a className="lz-link" {...ext(t.cohost.href)}>
                 {t.cohost.link} <Arrow />
               </a>
               <span className="note">

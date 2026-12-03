@@ -14,6 +14,7 @@ import {
 import { useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { membersFigure, membersWan, PROJECTS_FIGURE, PROJECTS_ZH } from "@shared/community-facts";
+import { extNew } from "@/lib/outbound";
 
 if (typeof window !== "undefined") {
   void import("./home-experiment.css");
@@ -509,9 +510,7 @@ export default function HomeExperiment() {
               </a>
               <a
                 className="exp-button exp-button-secondary"
-                href="https://www.superlinear.academy"
-                target="_blank"
-                rel="noopener noreferrer"
+                {...extNew("https://www.superlinear.academy")}
               >
                 {copy.secondary}
                 <ArrowUpRight aria-hidden="true" />
@@ -549,9 +548,7 @@ export default function HomeExperiment() {
             ].map(([label, href, Icon]) => (
               <a
                 key={label as string}
-                href={href as string}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...extNew(href as string)}
                 aria-label={label as string}
               >
                 <Icon aria-hidden="true" />
@@ -676,9 +673,7 @@ export default function HomeExperiment() {
               <h3>{page.judgmentTitle}</h3>
               <p>{page.judgmentBody}</p>
               <a
-                href="https://www.superlinear.academy/c/ai-resources/chatgpt"
-                target="_blank"
-                rel="noopener noreferrer"
+                {...extNew("https://www.superlinear.academy/c/ai-resources/chatgpt")}
               >
                 {page.judgmentCta}
                 <ArrowUpRight aria-hidden="true" />
@@ -746,9 +741,7 @@ export default function HomeExperiment() {
                   </div>
                   <p className="exp-row-detail">{detail}</p>
                   <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...extNew(href)}
                     aria-label={`${cta}: ${title}`}
                   >
                     {cta}
@@ -850,18 +843,14 @@ export default function HomeExperiment() {
           <div className="exp-actions">
             <a
               className="exp-button exp-button-primary"
-              href="https://www.superlinear.academy"
-              target="_blank"
-              rel="noopener noreferrer"
+              {...extNew("https://www.superlinear.academy")}
             >
               {page.join}
               <ArrowUpRight aria-hidden="true" />
             </a>
             <a
               className="exp-button exp-button-secondary"
-              href="https://ai-builders.com"
-              target="_blank"
-              rel="noopener noreferrer"
+              {...extNew("https://ai-builders.com")}
             >
               {page.builders}
               <ArrowUpRight aria-hidden="true" />

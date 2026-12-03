@@ -19,6 +19,7 @@ import { DECKS_LANGUAGE_ALTERNATES, DECKS_PAGE_META } from "@shared/page-meta";
 import { buildDeckLibraryStructuredData } from "@shared/structured-data";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "wouter";
+import { ext } from "@/lib/outbound";
 
 type CategoryFilter = "all" | DeckCategory;
 type ScopeFilter = "all" | DeckCollection;
@@ -97,27 +98,16 @@ const copy = {
   },
 };
 
-const EXTERNAL = { rel: "noopener noreferrer" } as const;
 
 /** Where a web version's slide pictures are: /decks/a/zh keeps them in deck-slides/a-zh. */
 const slideFolder = (page: string) =>
   page.replace(/^\/decks\//, "").replaceAll("/", "-");
 
 /** One way to a deck, in the row's last column. */
-function Way({
-  href,
-  external = true,
-  children,
-}: {
-  href: string;
-  external?: boolean;
-  children: ReactNode;
-}) {
+function Way({ href, children }: { href: string; children: ReactNode }) {
   return (
     <li>
-      <a href={href} {...(external ? EXTERNAL : {})}>
-        {children}
-      </a>
+      <a {...ext(href)}>{children}</a>
     </li>
   );
 }
@@ -143,7 +133,7 @@ function DeckRow({ deck: originalDeck }: { deck: DeckEntry }) {
     // The web version is a static page outside the React app, so a plain link.
     <a href={deck.page}>{deck.title}</a>
   ) : deck.href ? (
-    <a href={deck.href} {...EXTERNAL}>
+    <a {...ext(deck.href)}>
       {deck.title}
     </a>
   ) : (
@@ -185,7 +175,7 @@ function DeckRow({ deck: originalDeck }: { deck: DeckEntry }) {
       <ul className="ways">
         {deck.page ? (
           <>
-            <Way href={deck.page} external={false}>
+            <Way href={deck.page}>
               {t.readOnline}
             </Way>
             {deck.href ? <Way href={deck.href}>{t.playSlides}</Way> : null}
@@ -196,7 +186,7 @@ function DeckRow({ deck: originalDeck }: { deck: DeckEntry }) {
           <li className="pending">{t.publicCutPending}</li>
         )}
         {deck.alternateEdition?.page ? (
-          <Way href={deck.alternateEdition.page} external={false}>
+          <Way href={deck.alternateEdition.page}>
             {language(deck.alternateEdition.language)}
           </Way>
         ) : deck.alternateEdition ? (

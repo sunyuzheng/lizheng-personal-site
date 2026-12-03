@@ -2,7 +2,6 @@ import SiteFooter from "@/components/site/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader";
 import {
   Dotted,
-  EXTERNAL,
   Phrases,
   SectionLink,
 } from "@/components/home/parts";
@@ -12,6 +11,7 @@ import { ZHENBENSHI_PAGE_META } from "@shared/page-meta";
 import { buildZhenbenshiStructuredData } from "@shared/structured-data";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
+import { ext } from "@/lib/outbound";
 
 /*
  * The page of one book, 《真本事》, in Chinese only. It wears the site's language (see
@@ -283,10 +283,10 @@ export default function ZhenbenShi() {
 
                 {/* The book's two shops. The course it grew out of is under the contents. */}
                 <div className="cta-row">
-                  <a className="btn btn-ivory" href={WEREAD_URL} {...EXTERNAL}>
+                  <a className="btn btn-ivory" {...ext(WEREAD_URL)}>
                     微信读书
                   </a>
-                  <a className="btn btn-line" href={JD_URL} {...EXTERNAL}>
+                  <a className="btn btn-line" {...ext(JD_URL)}>
                     京东购买
                   </a>
                 </div>
@@ -438,10 +438,10 @@ export default function ZhenbenShi() {
             {/* The course the book grew out of: named once, with where to watch and buy it. */}
             <p className="course-note">
               <span>这本书由同名B站课程扩写而来。想看视频：</span>
-              <a className="lz-link" href={BILIBILI_COURSE_URL} {...EXTERNAL}>
+              <a className="lz-link" {...ext(BILIBILI_COURSE_URL)}>
                 在B站看课程 <Arrow />
               </a>
-              <a className="lz-link" href={COURSE_URL} {...EXTERNAL}>
+              <a className="lz-link" {...ext(COURSE_URL)}>
                 在学院购买课程 <Arrow />
               </a>
             </p>
@@ -462,7 +462,7 @@ export default function ZhenbenShi() {
                   }
                 </p>
                 <div className="cta-row">
-                  <a className="btn btn-green" href={ASK_LIZHENG_URL}>
+                  <a className="btn btn-green" {...ext(ASK_LIZHENG_URL)}>
                     去问问立正
                   </a>
                 </div>
@@ -481,7 +481,7 @@ export default function ZhenbenShi() {
                 </ul>
                 <div className="cta-row">
                   <CopyRepository />
-                  <a className="lz-link" href={SKILL_SOURCE_URL} {...EXTERNAL}>
+                  <a className="lz-link" {...ext(SKILL_SOURCE_URL)}>
                     查看Skill源文件 <Arrow />
                   </a>
                 </div>
@@ -626,13 +626,13 @@ export default function ZhenbenShi() {
                   可以在微信读书读，也可以买纸质书。想看别人怎样把这些方法用起来，欢迎进入超线性学院的免费社区。
                 </p>
                 <div className="cta-row">
-                  <a className="btn btn-ivory" href={WEREAD_URL} {...EXTERNAL}>
+                  <a className="btn btn-ivory" {...ext(WEREAD_URL)}>
                     微信读书
                   </a>
-                  <a className="btn btn-line" href={JD_URL} {...EXTERNAL}>
+                  <a className="btn btn-line" {...ext(JD_URL)}>
                     京东购买
                   </a>
-                  <a className="lz-link" href={COMMUNITY_URL} {...EXTERNAL}>
+                  <a className="lz-link" {...ext(COMMUNITY_URL)}>
                     免费加入超线性学院 <Arrow />
                   </a>
                 </div>

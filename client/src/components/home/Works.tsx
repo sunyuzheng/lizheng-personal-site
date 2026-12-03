@@ -3,7 +3,8 @@ import { withLanguage } from "@/lib/language-url";
 import { Link } from "wouter";
 import FoundingBooksLink from "@/components/FoundingBooksLink";
 import { HOME_COPY, LINKS, SECTION } from "./content";
-import { Arrow, EXTERNAL, Lines, Phrases } from "./parts";
+import { Arrow, Lines, Phrases } from "./parts";
+import { ext } from "@/lib/outbound";
 
 /**
  * The books chapter (its id stays "works" for older links). The show has its
@@ -19,8 +20,7 @@ export default function Works({ lang }: { lang: Lang }) {
     <a
       key="flp"
       className="book feature"
-      href={LINKS.flpAmazon}
-      {...EXTERNAL}
+      {...ext(LINKS.flpAmazon)}
     >
       <span className="stand">
         <img
@@ -84,8 +84,7 @@ export default function Works({ lang }: { lang: Lang }) {
       key="growth"
       className="book"
       // Chinese readers get the free Chinese edition on this site; English readers the book on Amazon.
-      href={lang === "zh" ? LINKS.growthBookZh : LINKS.growthBook}
-      {...(lang === "zh" ? {} : EXTERNAL)}
+      {...ext(lang === "zh" ? LINKS.growthBookZh : LINKS.growthBook)}
     >
       <span className="stand">
         <img

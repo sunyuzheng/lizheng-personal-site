@@ -1,11 +1,12 @@
 import { Quotation } from "@/components/home/Peers";
-import { Dotted, NEW_TAB } from "@/components/home/parts";
+import { Dotted } from "@/components/home/parts";
 import { SoloFooter, SoloHeader } from "@/components/site/SoloShell";
 import { applyPageSeo } from "@/lib/seo";
 import { guestsFigure } from "@shared/guest-facts";
 import { GUEST_INVITATION_PAGE_META } from "@shared/page-meta";
 import { buildPodcastGuestInvitationStructuredData } from "@shared/structured-data";
 import { useEffect } from "react";
+import { ext, extNew } from "@/lib/outbound";
 
 /*
  * The page a guest receives with a personal invitation (speaker.lizheng.ai). It reads as a short
@@ -104,7 +105,7 @@ export default function GuestInvitation() {
         brandLabel="课代表立正Podcast首页"
         small="对话"
       >
-        <a className="plain" href={PODCAST_URL}>
+        <a className="plain" {...ext(PODCAST_URL)}>
           回到Podcast
         </a>
         <a className="lz-lang" href={mailto}>
@@ -149,7 +150,7 @@ export default function GuestInvitation() {
                         <Quotation text={item.quote} />
                       </blockquote>
                       <figcaption>
-                        <a href={item.href} {...NEW_TAB}>
+                        <a {...extNew(item.href)}>
                           {item.name}
                           <span className="ext" aria-hidden="true">
                             ↗
@@ -193,9 +194,8 @@ export default function GuestInvitation() {
                 <article key={item.label}>
                   <a
                     className="still"
-                    href={item.href}
+                    {...extNew(item.href)}
                     aria-label={`从时间点观看${item.label}对话`}
-                    {...NEW_TAB}
                   >
                     <img
                       src={item.image}
@@ -207,12 +207,12 @@ export default function GuestInvitation() {
                   </a>
                   <div className="t">{item.label}</div>
                   <h3>
-                    <a href={item.href} {...NEW_TAB}>
+                    <a {...extNew(item.href)}>
                       {item.title}
                     </a>
                   </h3>
                   <p>{item.body}</p>
-                  <a className="lz-link" href={item.href} {...NEW_TAB}>
+                  <a className="lz-link" {...extNew(item.href)}>
                     从{item.at}看起 <i aria-hidden="true">→</i>
                   </a>
                 </article>
@@ -273,13 +273,13 @@ export default function GuestInvitation() {
 
       <SoloFooter name="课代表立正 · 对话" label="相关页面">
         <li>
-          <a href={PODCAST_URL}>Podcast</a>
+          <a {...ext(PODCAST_URL)}>Podcast</a>
         </li>
         <li>
-          <a href="https://www.lizheng.ai/guests">全部对话</a>
+          <a {...ext("https://www.lizheng.ai/guests")}>全部对话</a>
         </li>
         <li>
-          <a href="https://www.lizheng.ai">关于立正</a>
+          <a {...ext("https://www.lizheng.ai")}>关于立正</a>
         </li>
       </SoloFooter>
     </div>

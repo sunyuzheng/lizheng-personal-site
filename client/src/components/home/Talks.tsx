@@ -8,7 +8,8 @@ import {
   type AlsoGuest,
   type Guest,
 } from "./content";
-import { EXTERNAL, Lines, Phrases } from "./parts";
+import { Lines, Phrases } from "./parts";
+import { ext } from "@/lib/outbound";
 
 function GuestCard({ guest, lang }: { guest: Guest; lang: Lang }) {
   const body = (
@@ -37,7 +38,7 @@ function GuestCard({ guest, lang }: { guest: Guest; lang: Lang }) {
       {body}
     </Link>
   ) : (
-    <a className="guest" href={guest.href} {...EXTERNAL}>
+    <a className="guest" {...ext(guest.href)}>
       {body}
     </a>
   );
@@ -48,7 +49,7 @@ function AlsoName({ guest, lang }: { guest: AlsoGuest; lang: Lang }) {
   return guest.slug ? (
     <Link href={withLanguage(`/guests/${guest.slug}`, lang)}>{guest.name}</Link>
   ) : (
-    <a href={guest.href} {...EXTERNAL}>
+    <a {...ext(guest.href)}>
       {guest.name}
     </a>
   );
@@ -75,7 +76,7 @@ export default function Talks({ lang }: { lang: Lang }) {
               <Link className="btn btn-green" href={withLanguage("/guests", lang)}>
                 {t.all}
               </Link>
-              <a className="btn btn-line" href={LINKS.youtube} {...EXTERNAL}>
+              <a className="btn btn-line" {...ext(LINKS.youtube)}>
                 {t.subscribe}
               </a>
             </div>

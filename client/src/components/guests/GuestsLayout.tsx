@@ -5,6 +5,7 @@ import { withLanguage } from "@/lib/language-url";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 import { Link } from "wouter";
+import { ext } from "@/lib/outbound";
 
 interface GuestsLayoutProps {
   children: ReactNode;
@@ -19,7 +20,7 @@ export default function GuestsLayout({ children }: GuestsLayoutProps) {
       <main className="relative z-10">{children}</main>
       <p className="lz-guests-credit wrap">
         <span>{lang === "en" ? "Interview videos © their rights holders" : "访谈视频版权所有"}</span>
-        <a href="https://www.youtube.com/@kedaibiao" rel="noopener noreferrer">
+        <a {...ext("https://www.youtube.com/@kedaibiao")}>
           {lang === "en" ? "Subscribe on YouTube ↗" : "订阅频道 ↗"}
         </a>
         <Link href={withLanguage("/collab/creators", lang)}>

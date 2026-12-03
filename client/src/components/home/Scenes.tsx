@@ -3,7 +3,7 @@ import { withLanguage } from "@/lib/language-url";
 import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { HOME_COPY, type Scene } from "./content";
-import { EXTERNAL } from "./parts";
+import { ext } from "@/lib/outbound";
 
 function SceneLink({
   scene,
@@ -21,7 +21,7 @@ function SceneLink({
       {children}
     </Link>
   ) : (
-    <a className={className} href={scene.href} {...EXTERNAL}>
+    <a className={className} {...ext(scene.href)}>
       {children}
     </a>
   );

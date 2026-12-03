@@ -2,7 +2,8 @@ import type { Lang } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { Link } from "wouter";
 import { HOME_COPY, SECTION } from "./content";
-import { Arrow, EXTERNAL, Lines, Phrases } from "./parts";
+import { Arrow, Lines, Phrases } from "./parts";
+import { ext } from "@/lib/outbound";
 
 /** The three ways into Superlinear Academy, plus the enterprise line. */
 export default function Join({ lang }: { lang: Lang }) {
@@ -44,11 +45,11 @@ export default function Join({ lang }: { lang: Lang }) {
               </div>
               <div className="act">
                 {path.main ? (
-                  <a className="btn btn-ivory" href={path.href} {...EXTERNAL}>
+                  <a className="btn btn-ivory" {...ext(path.href)}>
                     {path.cta}
                   </a>
                 ) : (
-                  <a className="lz-link" href={path.href} {...EXTERNAL}>
+                  <a className="lz-link" {...ext(path.href)}>
                     {path.cta} <Arrow />
                   </a>
                 )}

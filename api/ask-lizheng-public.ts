@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { tagAnchors } from "../shared/outbound.js";
 import { AccessError } from "../shared/ask-access.js";
 import { publicJson, type PublicSource } from "../shared/ask-public-files.js";
 import { followUpsOf } from "../shared/ask-conversation.js";
@@ -36,7 +37,8 @@ function send(res: ServerResponse, status: number, type: string, body: string, h
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   for (const [name, value] of Object.entries(headers)) res.setHeader(name, value);
-  res.end(body);
+  // Links to the community and the course say they came from an answer page (shared/outbound.ts).
+  res.end(type.startsWith("text/html") ? tagAnchors(body, "ask") : body);
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {

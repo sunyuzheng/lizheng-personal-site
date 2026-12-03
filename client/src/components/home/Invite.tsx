@@ -4,7 +4,8 @@ import type { Lang } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { Link } from "wouter";
 import { HOME_COPY, LINKS } from "./content";
-import { Arrow, EXTERNAL, Lines, Phrases } from "./parts";
+import { Arrow, Lines, Phrases } from "./parts";
+import { ext } from "@/lib/outbound";
 
 /**
  * The page's last words, set like the first (left, large), and signed: the 立正 seal that stands
@@ -23,13 +24,13 @@ export default function Invite({ lang }: { lang: Lang }) {
             <Phrases text={t.body} />
           </p>
           <div className="cta-row">
-            <a className="btn btn-green" href={LINKS.community} {...EXTERNAL}>
+            <a className="btn btn-green" {...ext(LINKS.community)}>
               {t.primary}
             </a>
             <Link className="btn btn-line" href={withLanguage("/collab", lang)}>
               {t.secondary}
             </Link>
-            <a className="lz-link shop-link" href={SHOP_URL} {...EXTERNAL}>
+            <a className="lz-link shop-link" {...ext(SHOP_URL)}>
               {t.shop} <Arrow />
             </a>
           </div>

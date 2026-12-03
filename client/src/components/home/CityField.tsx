@@ -13,6 +13,7 @@ import {
 import { CITY_DATA_URL, MAP_MEMBERS } from "@shared/community-facts";
 import type { CityCopy } from "./content";
 import { Phrases } from "./parts";
+import { extNew, extWindow } from "@/lib/outbound";
 
 /**
  * The community as a city: one dot per member. Members arrive sorted by
@@ -161,7 +162,7 @@ function formatDate(value: string, lang: Lang) {
 }
 
 function openProfile(id: string) {
-  window.open(PROFILE_BASE + id, "_blank", "noopener,noreferrer");
+  window.open(...extWindow(PROFILE_BASE + id));
 }
 
 interface Tip {
@@ -824,9 +825,7 @@ export default function CityField({
             ]
               .filter(Boolean)
               .join(" ")}
-            href={PROFILE_BASE + tipId}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...extNew(PROFILE_BASE + tipId)}
             style={{ left: tip.x, top: tip.y }}
             tabIndex={tip.sticky ? 0 : -1}
             aria-label={tipLabel}

@@ -16,6 +16,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { BOOKS_PAGE_META, languageAlternates } from "@shared/page-meta";
 import { buildBooksStructuredData } from "@shared/structured-data";
+import { ext } from "@/lib/outbound";
 
 const books = {
   en: [
@@ -208,8 +209,7 @@ function SmartLink({
   if (external) {
     return (
       <a
-        href={href}
-        rel="noopener noreferrer"
+        {...ext(href)}
         className={className}
       >
         {children}
@@ -282,8 +282,7 @@ export default function Books() {
                           <span key={a.id}>
                             {i > 0 && " · "}
                             <a
-                              href={a.linkedin}
-                              rel="noreferrer"
+                              {...ext(a.linkedin)}
                             >
                               {zh && a.name === "Yuzheng Sun"
                                 ? "孙煜征"
@@ -414,14 +413,12 @@ export default function Books() {
                 <div className="book-actions">
                   <a
                     className="reading-primary"
-                    href={WHITE_LYU_AMAZON_URL}
-                    rel="noreferrer"
+                    {...ext(WHITE_LYU_AMAZON_URL)}
                   >
                     {zh ? "在Amazon看英文版" : "View the English edition"}
                   </a>
                   <a
-                    href="https://www.superlinear.academy/c/recording/lvbai-one-sword-marketing-compounding"
-                    rel="noreferrer"
+                    {...ext("https://www.superlinear.academy/c/recording/lvbai-one-sword-marketing-compounding")}
                   >
                     {zh ? "看我和吕白的对谈" : "Watch our conversation (中文)"}
                   </a>

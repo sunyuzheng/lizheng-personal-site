@@ -17,6 +17,7 @@ import { findMembers, normalizeName } from "../../../community-app/find";
 import CityField from "./CityField";
 import { LINKS, type CityCopy, type WindowCopy } from "./content";
 import { Arrow, Phrases } from "./parts";
+import { ext, extNew } from "@/lib/outbound";
 
 /**
  * The community section's window onto city.lizheng.ai: the city of
@@ -73,22 +74,10 @@ interface Guest {
 }
 
 // Embedded in another page, the ways on open in a new tab instead of inside the frame.
-const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 // The prerender has no layout; measuring only makes sense in the browser.
 const useBrowserLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-function formatDate(value: string, lang: Lang) {
-  const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "zh-CN", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
 
 /** "Joined in March 2025", from the months since the community opened. */
 function joinedText(data: Community, member: number, copy: CityCopy) {
@@ -510,7 +499,7 @@ export default function CityWindow({
         copy={copy}
         action={
           <div className="city-actions">
-            <a className="lz-link" href={map}>
+            <a className="lz-link" {...ext(map)}>
               {view.enter} <Arrow />
             </a>
             {join}
@@ -533,9 +522,6 @@ export default function CityWindow({
       view.skyline.caption("88,888"),
       view.skyline.more("888,888"),
     ].join("\n"),
-    "data-note": view.updated(
-      lang === "en" ? "September 28, 2026" : "2026年12月28日"
-    ),
   };
 
   return (
@@ -736,8 +722,7 @@ export default function CityWindow({
         )}
         <a
           className="city-enter"
-          href={map}
-          {...(embed ? NEW_TAB : {})}
+          {...(embed ? extNew(map) : ext(map))}
         >
           {view.enter} <span aria-hidden="true">→</span>
         </a>
@@ -768,14 +753,9 @@ export default function CityWindow({
             ) : (
               <p>
                 <Phrases text={caption} />
-                <a className="lz-link city-more" href={map}>
+                <a className="lz-link city-more" {...ext(map)}>
                   {more} <Arrow />
                 </a>
-                {data && (
-                  <small>
-                    {view.updated(formatDate(data.generatedAt, lang))}
-                  </small>
-                )}
               </p>
             )}
           </div>
@@ -852,13 +832,11 @@ function MemberCard({
       {open && uid ? (
         <span className="ways">
           <a
-            href={links.profile(uid)}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...extNew(links.profile(uid))}
           >
             {view.profile} <span aria-hidden="true">↗</span>
           </a>
-          <a href={links.page(lang, uid)} {...(embed ? NEW_TAB : {})}>
+          <a {...(embed ? extNew(links.page(lang, uid)) : ext(links.page(lang, uid)))}>
             {view.explore} <span aria-hidden="true">→</span>
           </a>
         </span>

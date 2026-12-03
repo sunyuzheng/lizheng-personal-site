@@ -1,6 +1,7 @@
 import type { Lang } from "@/contexts/LanguageContext";
 import { HOME_COPY, SECTION } from "./content";
-import { EXTERNAL, Lines, Phrases } from "./parts";
+import { Lines, Phrases } from "./parts";
+import { ext } from "@/lib/outbound";
 
 export default function Writing({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang].writing;
@@ -21,7 +22,7 @@ export default function Writing({ lang }: { lang: Lang }) {
         <ul className="essays">
           {t.essays.map(essay => (
             <li key={essay.href}>
-              <a className="essay" href={essay.href} {...EXTERNAL}>
+              <a className="essay" {...ext(essay.href)}>
                 <div className="meta">{essay.date}</div>
                 <h3>
                   <Phrases text={essay.title} />

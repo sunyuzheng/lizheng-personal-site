@@ -15,6 +15,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect } from "react";
 import { track } from "@vercel/analytics";
 import { Link } from "wouter";
+import { ext } from "@/lib/outbound";
 
 export default function Courses() {
   const { lang } = useLanguage();
@@ -51,7 +52,7 @@ export default function Courses() {
           <div className="course-actions">
             <a
               className="course-primary"
-              href={COURSE_SITE}
+              {...ext(COURSE_SITE)}
               onClick={() =>
                 track("Course Link", {
                   destination: "ai-builders.com",
@@ -118,7 +119,7 @@ export default function Courses() {
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </Link>
                 ) : (
-                  <a href={teacher.href}>
+                  <a {...ext(teacher.href)}>
                     {teacher.link}
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
@@ -152,7 +153,7 @@ export default function Courses() {
             <div className="course-actions">
               <a
                 className="course-primary"
-                href={COURSE_SITE}
+                {...ext(COURSE_SITE)}
                 onClick={() =>
                   track("Course Link", {
                     destination: "ai-builders.com",
@@ -165,7 +166,7 @@ export default function Courses() {
                 <ArrowUpRight size={18} aria-hidden="true" />
               </a>
               <a
-                href={MAVEN_COURSE}
+                {...ext(MAVEN_COURSE)}
                 onClick={() =>
                   track("Course Link", {
                     destination: "maven.com",
@@ -180,7 +181,7 @@ export default function Courses() {
             </div>
             <a
               className="course-free"
-              href="https://www.superlinear.academy/c/ai-resources"
+              {...ext("https://www.superlinear.academy/c/ai-resources")}
             >
               {text.free}
               <ArrowRight size={16} aria-hidden="true" />

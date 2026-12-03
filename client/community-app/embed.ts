@@ -35,6 +35,13 @@ export interface CityWindowOptions {
   docked?(): boolean;
   /** The skyline only: what to say over the water while it is wider than the picture and has not been dragged. */
   hint?: string;
+  /**
+   * The skyline only. Left alone, the city introduces its people one at a time: it rings a
+   * window and draws that member's closest lines, and says here whose window it is and where
+   * (CSS pixels on the canvas), so the page can put their name beside it. -1 when the
+   * introduction is over; `quick` when the visitor has taken over and the name goes at once.
+   */
+  onGuest?(member: number, x: number, y: number, quick?: boolean): void;
   /** The skyline only: how to say that so many of the chosen member's people are past an edge. */
   beyond?(count: number): string;
   /** The skyline only: how to name a month (1–12), for the buildings in view while magnified. */
@@ -99,6 +106,8 @@ export interface CityWindow {
   locate(member: number): [number, number] | null;
   /** The skyline only: one step larger or smaller, and the whole skyline in view. */
   zoomStep?(direction: 1 | -1): void;
+  /** The skyline only: the pointer is on the introduced member's name (it stays), or has left it. */
+  holdGuest?(hold: boolean): void;
   fitAll?(): void;
   /** The skyline as a page: the month to show, its layout, its view, and its roofs along x. */
   setMonth?(month: number, follow?: boolean): void;

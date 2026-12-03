@@ -31,6 +31,11 @@ import { Arrow, Phrases } from "./parts";
  * the browser cannot draw it (no WebGL2) or the data does not load, the
  * section falls back to the dot map (CityField).
  *
+ * Left alone, the homepage's skyline introduces its people one at a time
+ * (skyline.ts): a window is rung and its member's name stands beside it, a
+ * small plate that opens their card. It is how someone who gives the picture
+ * five seconds sees that every window is a person and can be opened.
+ *
  * The drawing code and data load only when the section nears the screen.
  *
  * `embed` is the same window alone, for city.lizheng.ai/window (which other
@@ -55,6 +60,17 @@ interface Links {
 // The card keeps this far from its light and from the frame's edges.
 const GAP = 14;
 const EDGE = 8;
+// A name the city puts beside a window keeps clear of the ring around it.
+const GUEST_GAP = 20;
+
+/** Someone the city is introducing: where their window is on the canvas (CSS pixels). */
+interface Guest {
+  member: number;
+  x: number;
+  y: number;
+  /** The introduction is over: the name is fading. */
+  leaving: boolean;
+}
 
 // Embedded in another page, the ways on open in a new tab instead of inside the frame.
 const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -72,6 +88,16 @@ function formatDate(value: string, lang: Lang) {
     day: "numeric",
     timeZone: "UTC",
   }).format(date);
+}
+
+/** "Joined in March 2025", from the months since the community opened. */
+function joinedText(data: Community, member: number, copy: CityCopy) {
+  const month =
+    data.startYear * 12 +
+    data.startMonth -
+    1 +
+    Math.max(0, data.joined[member]);
+  return copy.joined(Math.floor(month / 12), (month % 12) + 1);
 }
 
 function supportsWebGL2() {
@@ -110,6 +136,9 @@ export default function CityWindow({
   const [data, setData] = useState<Community | null>(null);
   const [links, setLinks] = useState<Links | null>(null);
   const [card, setCard] = useState<Card | null>(null);
+  const [guest, setGuest] = useState<Guest | null>(null);
+  const guestRef = useRef<HTMLButtonElement>(null);
+  const guestTimer = useRef(0);
   const [query, setQuery] = useState("");
   const [listOpen, setListOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -255,6 +284,22 @@ export default function CityWindow({
             if (!dockedRef.current) closeCard();
           },
           docked: () => dockedRef.current,
+          // The city introduces someone: their name beside their window, until the
+          // introduction is over (it fades) or the visitor takes over (it goes).
+          onGuest: embed
+            ? undefined
+            : (member, x, y, quick) => {
+                window.clearTimeout(guestTimer.current);
+                if (member >= 0) setGuest({ member, x, y, leaving: false });
+                else if (quick) setGuest(null);
+                else {
+                  setGuest(current => current && { ...current, leaving: true });
+                  guestTimer.current = window.setTimeout(
+                    () => setGuest(null),
+                    320
+                  );
+                }
+              },
           hint: embed ? undefined : view.skyline.drag(data.startYear),
           beyond: count => view.skyline.beyond(count.toLocaleString("en-US")),
           onZoom: setZooming,
@@ -266,6 +311,10 @@ export default function CityWindow({
               // A docked card does not depend on where its light is.
               return current && dockedRef.current ? current : null;
             });
+            setGuest(current => {
+              const at = current && handleRef.current?.locate(current.member);
+              return current && at ? { ...current, x: at[0], y: at[1] } : null;
+            });
           },
         });
         readyRef.current?.();
@@ -273,10 +322,34 @@ export default function CityWindow({
       .catch(() => setMode("fallback"));
     return () => {
       disposed = true;
+      window.clearTimeout(guestTimer.current);
+      setGuest(null);
       handleRef.current?.destroy();
       handleRef.current = null;
     };
   }, [data, embed, view, showCard, closeCard]);
+
+  // The introduced member's name: above their window, else below it, and inside the frame;
+  // its stem points at the window wherever the plate had to move to.
+  useBrowserLayoutEffect(() => {
+    const element = guestRef.current;
+    const wrap = wrapRef.current;
+    if (!guest || !element || !wrap) return;
+    const width = element.offsetWidth;
+    const height = element.offsetHeight;
+    const left = Math.max(
+      EDGE,
+      Math.min(guest.x - width / 2, wrap.clientWidth - width - EDGE)
+    );
+    const above = guest.y - GUEST_GAP - height;
+    element.style.left = `${left}px`;
+    element.style.top = `${above >= EDGE ? above : guest.y + GUEST_GAP}px`;
+    element.dataset.side = above >= EDGE ? "above" : "below";
+    element.style.setProperty(
+      "--stem",
+      `${Math.max(14, Math.min(guest.x - left, width - 14))}px`
+    );
+  }, [guest]);
 
   // Keep the card inside the frame: above its light, else below, else
   // against the edge farther from it. On the homepage the search box lies
@@ -578,6 +651,43 @@ export default function CityWindow({
             />
           </>
         )}
+        {guest && data && !(card && (card.open || docked)) && (
+          // Not in the reading order: the search box and "meet someone" open the same cards.
+          <button
+            // Each member's name makes its own entrance.
+            key={guest.member}
+            ref={guestRef}
+            type="button"
+            className={
+              "city-guest" +
+              (guest.leaving ? " leaving" : "") +
+              // Set back while the visitor points at another window; still there to be opened.
+              (card ? " aside" : "")
+            }
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={() => showCard(guest.member, true)}
+            onPointerEnter={() => handleRef.current?.holdGuest?.(true)}
+            onPointerLeave={() => handleRef.current?.holdGuest?.(false)}
+          >
+            <span className="who">
+              {data.names[guest.member] || view.someone}
+            </span>
+            <span className="since">
+              {joinedText(data, guest.member, copy)}
+            </span>
+            <svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true">
+              <path
+                d="M1 1l4.5 4.5L1 10"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
         {!embed && docked && zooming.zoomable && (
           <div
             className="city-zoom"
@@ -708,11 +818,6 @@ function MemberCard({
   const { member, open } = card;
   const name = data.names[member] || view.someone;
   const uid = data.linked[member];
-  const month =
-    data.startYear * 12 +
-    data.startMonth -
-    1 +
-    Math.max(0, data.joined[member]);
   const figures = (
     [
       [data.posts[member], copy.posts],
@@ -733,9 +838,7 @@ function MemberCard({
       aria-hidden={open ? undefined : true}
     >
       <span className="who">{name}</span>
-      <span className="since">
-        {copy.joined(Math.floor(month / 12), (month % 12) + 1)}
-      </span>
+      <span className="since">{joinedText(data, member, copy)}</span>
       {figures.length > 0 && (
         <span className="metrics">
           {figures.map(([value, label]) => (

@@ -3890,6 +3890,115 @@
   font-size: 12px;
 }
 
+/* The city introducing someone (skyline.ts rings their window): their name on a small plate
+   beside it. Not their card: it says a window is a person and can be opened, and opens them.
+   Set like the picture's own labels (the month under a building, "drag sideways"), with the
+   mint that marks what can be touched here. CityWindow places it and says where its stem goes. */
+.lz-home .city-guest {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  padding: 6px 11px 6px 13px;
+  border: 1px solid rgb(143 212 164 / 0.46);
+  border-radius: 999px;
+  background: rgb(6 28 15 / 0.86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 32px -14px rgb(0 0 0 / 0.85);
+  color: var(--lz-on-forest);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    opacity 0.28s,
+    transform 0.28s;
+  animation: lz-city-guest 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) 0.14s both;
+}
+
+/* A finger needs more to land on than the plate shows. */
+.lz-home .city-guest::before {
+  position: absolute;
+  inset: -9px -6px;
+  content: "";
+}
+
+/* The stem, from the plate to the ring around the window. */
+.lz-home .city-guest::after {
+  position: absolute;
+  top: 100%;
+  left: var(--stem, 50%);
+  width: 1px;
+  height: 8px;
+  background: rgb(143 212 164 / 0.6);
+  content: "";
+}
+
+.lz-home .city-guest[data-side="below"]::after {
+  top: auto;
+  bottom: 100%;
+}
+
+.lz-home .city-guest .who {
+  overflow: hidden;
+  max-width: 12em;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.lz-home .city-guest .since {
+  color: var(--lz-on-forest-2);
+  font-size: 12px;
+}
+
+.lz-home .city-guest svg {
+  flex: none;
+  margin-left: 1px;
+  color: var(--lz-mint);
+  transition: transform 0.2s;
+}
+
+.lz-home .city-guest:hover {
+  border-color: var(--lz-mint);
+  background: rgb(10 44 24 / 0.94);
+}
+
+.lz-home .city-guest:hover svg {
+  transform: translateX(2px);
+}
+
+/* The visitor is pointing at another window: that member's card is what to read. */
+.lz-home .city-guest.aside:not(:hover) {
+  opacity: 0.55;
+}
+
+.lz-home .city-guest.leaving {
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+}
+
+@keyframes lz-city-guest {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lz-home .city-guest {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* A person's card in the window. CityWindow places it (left and top), so it
    needs no transform; open, it takes clicks and offers the ways on. */
 .lz-home .city-card {

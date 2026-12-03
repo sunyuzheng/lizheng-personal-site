@@ -1,5 +1,6 @@
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
+import { Phrases, SectionLink } from "@/components/home/parts";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { applyPageSeo } from "@/lib/seo";
@@ -11,11 +12,25 @@ import {
   MAVEN_COURSE,
   buildCoursesStructuredData,
 } from "@shared/courses";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { track } from "@vercel/analytics";
 import { Link } from "wouter";
 import { ext } from "@/lib/outbound";
+
+/*
+ * The courses, on this site: what the three are, who they are for, who teaches, and the way to
+ * the course's own site, where the syllabus, the reviews and the prices live (no price here).
+ *
+ * Until 2026-12-03 the page had a style system of its own (small labels in green capitals, white
+ * cards on a sand band, taglines in bold green, icons on links). It now wears the site's language
+ * (components/site/subpages.css): one sheet of paper, chapters under an ink rule, the three
+ * courses as columns between hairlines, green only on what can be clicked. The words are the same
+ * (shared/courses.ts); pages/courses.css holds the two rules that are this page's own.
+ */
+
+function Arrow() {
+  return <i aria-hidden="true">→</i>;
+}
 
 export default function Courses() {
   const { lang } = useLanguage();
@@ -34,59 +49,70 @@ export default function Courses() {
     [lang]
   );
 
-  return (
-    <div className={`product-guide course-page${lang === "en" ? " l-en" : ""}`}>
-      <a className="guide-skip" href="#course-main">
-        {lang === "zh" ? "跳到正文" : "Skip to content"}
-      </a>
-      <SiteHeader current="courses" />
-      <main id="course-main">
-        <header className="guide-hero guide-wrap course-hero">
-          <p className="guide-eyebrow">AI BUILDERS · 2027 EDITION</p>
-          <h1>
-            {text.title.map(line => (
-              <span key={line}>{line}</span>
-            ))}
-          </h1>
-          <p className="course-intro">{text.intro}</p>
-          <div className="course-actions">
-            <a
-              className="course-primary"
-              {...ext(COURSE_SITE)}
-              onClick={() =>
-                track("Course Link", {
-                  destination: "ai-builders.com",
-                  placement: "hero",
-                  language: lang,
-                })
-              }
-            >
-              {text.primary}
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-            <a href="#learning-path">
-              {text.secondary}
-              <ArrowRight size={17} aria-hidden="true" />
-            </a>
-          </div>
-        </header>
+  const toCourseSite = (placement: string) => () =>
+    track("Course Link", {
+      destination: "ai-builders.com",
+      placement,
+      language: lang,
+    });
 
-        <section
-          className="course-path"
-          id="learning-path"
-          aria-labelledby="path-title"
-        >
-          <div className="guide-wrap">
-            <h2 id="path-title">{text.pathTitle}</h2>
-            <p className="course-section-intro">{text.pathIntro}</p>
-            <div className="course-grid">
+  return (
+    <div
+      className={
+        lang === "en"
+          ? "lz-site lz-home lz-sub lv5 courses l-en"
+          : "lz-site lz-home lz-sub lv5 courses"
+      }
+      lang={lang === "en" ? "en" : "zh-CN"}
+    >
+      <SiteHeader current="courses" />
+
+      <main>
+        <section className="page-head">
+          <div className="wrap">
+            <h1>
+              {text.title.map((line, index) => (
+                <Fragment key={line}>
+                  {index > 0 && <br />}
+                  {line}
+                </Fragment>
+              ))}
+            </h1>
+            <p className="lede">{text.intro}</p>
+            <div className="cta-row">
+              <a
+                className="btn btn-green"
+                {...ext(COURSE_SITE)}
+                onClick={toCourseSite("hero")}
+              >
+                {text.primary}
+              </a>
+              <SectionLink to="learning-path" className="lz-link">
+                {text.secondary} <Arrow />
+              </SectionLink>
+            </div>
+          </div>
+        </section>
+
+        {/* ── The three courses, in the order they are taken ── */}
+        <section id="learning-path" className="sec ruled">
+          <div className="wrap">
+            <div className="head">
+              <div>
+                <h2>
+                  <Phrases text={text.pathTitle} />
+                </h2>
+              </div>
+              <p>{text.pathIntro}</p>
+            </div>
+            <div className="cols">
               {text.courses.map((course, index) => (
                 <article key={course.id} id={course.id}>
-                  <p className="guide-eyebrow">
+                  <p className="t">
                     0{index + 1} · {course.language}
                   </p>
-                  <h3>{course.name}</h3>
-                  <p className="course-role">{course.role}</p>
+                  <h3 lang="en">{course.name}</h3>
+                  <p className="role">{course.role}</p>
                   <p>{course.body}</p>
                 </article>
               ))}
@@ -94,98 +120,122 @@ export default function Courses() {
           </div>
         </section>
 
-        <section
-          className="guide-wrap course-section course-fit"
-          aria-labelledby="fit-title"
-        >
-          <h2 id="fit-title">{text.fitTitle}</h2>
-          <p>{text.fit}</p>
-        </section>
-
-        <section
-          className="guide-wrap course-section"
-          aria-labelledby="teachers-title"
-        >
-          <h2 id="teachers-title">{text.teachersTitle}</h2>
-          <div className="course-teachers">
-            {text.teachers.map(teacher => (
-              <article key={teacher.name}>
-                <p className="guide-eyebrow">{teacher.role}</p>
-                <h3>{teacher.name}</h3>
-                <p>{teacher.body}</p>
-                {teacher.href.startsWith("/") ? (
-                  <Link href={withLanguage(teacher.href, lang)}>
-                    {teacher.link}
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <a {...ext(teacher.href)}>
-                    {teacher.link}
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                )}
-              </article>
-            ))}
+        {/* ── Who it is for ── */}
+        <section className="sec ruled">
+          <div className="wrap">
+            <div className="head lone">
+              <div>
+                <h2>
+                  <Phrases text={text.fitTitle} />
+                </h2>
+              </div>
+              <p>{text.fit}</p>
+            </div>
           </div>
         </section>
 
-        <section
-          className="guide-wrap course-section course-faq"
-          aria-labelledby="faq-title"
-        >
-          <h2 id="faq-title">{text.faqTitle}</h2>
-          {text.faqs.map(faq => (
-            <div key={faq.q}>
-              <h3>{faq.q}</h3>
-              <p>{faq.a}</p>
+        {/* ── Who teaches ── */}
+        <section className="sec ruled">
+          <div className="wrap">
+            <div className="head solo">
+              <div>
+                <h2>{text.teachersTitle}</h2>
+              </div>
             </div>
-          ))}
-          <Link href={withLanguage("/for-agents", lang)}>
-            {text.guide}
-            <ArrowRight size={17} aria-hidden="true" />
-          </Link>
+            <div className="cols pair">
+              {text.teachers.map(teacher => (
+                <article key={teacher.name}>
+                  <p className="t">{teacher.role}</p>
+                  <h3>{teacher.name}</h3>
+                  <p>{teacher.body}</p>
+                  <div className="links">
+                    {teacher.href.startsWith("/") ? (
+                      <Link
+                        className="lz-link"
+                        href={withLanguage(teacher.href, lang)}
+                      >
+                        {teacher.link} <Arrow />
+                      </Link>
+                    ) : (
+                      <a className="lz-link" {...ext(teacher.href)}>
+                        {teacher.link} <Arrow />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <section className="course-enroll" aria-labelledby="enroll-title">
-          <div className="guide-wrap">
-            <h2 id="enroll-title">{text.enrollTitle}</h2>
-            <p>{text.enrollIntro}</p>
-            <div className="course-actions">
-              <a
-                className="course-primary"
-                {...ext(COURSE_SITE)}
-                onClick={() =>
-                  track("Course Link", {
-                    destination: "ai-builders.com",
-                    placement: "enrollment",
-                    language: lang,
-                  })
-                }
-              >
-                {text.primary}
-                <ArrowUpRight size={18} aria-hidden="true" />
-              </a>
-              <a
-                {...ext(MAVEN_COURSE)}
-                onClick={() =>
-                  track("Course Link", {
-                    destination: "maven.com",
-                    placement: "enrollment",
-                    language: lang,
-                  })
-                }
-              >
-                {text.maven}
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </a>
+        {/* ── Before enrolling ── */}
+        <section className="sec ruled">
+          <div className="wrap">
+            <div className="split">
+              <div>
+                <h2>{text.faqTitle}</h2>
+              </div>
+              <div>
+                <ul className="points">
+                  {text.faqs.map(faq => (
+                    <li key={faq.q}>
+                      <h3>
+                        <Phrases text={faq.q} />
+                      </h3>
+                      <p>{faq.a}</p>
+                    </li>
+                  ))}
+                </ul>
+                <div className="cta-row">
+                  <Link
+                    className="lz-link"
+                    href={withLanguage("/for-agents", lang)}
+                  >
+                    {text.guide} <Arrow />
+                  </Link>
+                </div>
+              </div>
             </div>
-            <a
-              className="course-free"
-              {...ext("https://www.superlinear.academy/c/ai-resources")}
-            >
-              {text.free}
-              <ArrowRight size={16} aria-hidden="true" />
-            </a>
+          </div>
+        </section>
+
+        {/* ── The way to the course's own site ── */}
+        <section className="sec band closing grain">
+          <div className="wrap">
+            <div className="split">
+              <h2>{text.enrollTitle}</h2>
+              <div>
+                <p className="say first">{text.enrollIntro}</p>
+                <div className="cta-row">
+                  <a
+                    className="btn btn-ivory"
+                    {...ext(COURSE_SITE)}
+                    onClick={toCourseSite("enrollment")}
+                  >
+                    {text.primary}
+                  </a>
+                  <a
+                    className="lz-link"
+                    {...ext(MAVEN_COURSE)}
+                    onClick={() =>
+                      track("Course Link", {
+                        destination: "maven.com",
+                        placement: "enrollment",
+                        language: lang,
+                      })
+                    }
+                  >
+                    {text.maven} <Arrow />
+                  </a>
+                  <a
+                    className="lz-link"
+                    {...ext("https://www.superlinear.academy/c/ai-resources")}
+                  >
+                    {text.free} <Arrow />
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>

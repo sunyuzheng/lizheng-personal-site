@@ -3,6 +3,7 @@ import { catalogGuestDirectory } from "./guest-catalog";
 import type { EpisodeNotes } from "./guest-episode-notes";
 import type { PageMeta } from "./page-meta";
 import type { GuestEntityType } from "./guest-identity";
+import { DESCRIPTION_COLUMNS, columns, fitTitle } from "./search-text";
 
 export const SITE_URL = "https://www.lizheng.ai";
 // Public guest metadata is derived only from the pinned Open Context catalog.
@@ -171,25 +172,42 @@ export function introductionSource(intro: Pick<GuestQuotedIntroduction, "title" 
   return lang === "en" ? `${intro.year ? `${intro.year}, ` : ""}“${title}”` : `${intro.year ? `${intro.year}年` : ""}《${title}》`;
 }
 
+/**
+ * The line a search result shows for a guest: the name, then the about line the page shows under it.
+ * People search a guest by name and what they do (「周楠 投资人」「ryo lu cursor」), so the line says
+ * both when it fits; the company alone when the whole line is too wide; the name alone otherwise.
+ */
+export function guestSearchTitle(guest: Pick<GuestProfile, "guest_name" | "guest_company" | "guest_title">): string {
+  const about = guestIntro(guest);
+  const suffix = "｜课代表立正对谈";
+  return fitTitle([
+    about && `${guest.guest_name}：${about}${suffix}`,
+    guest.guest_company && guest.guest_title && `${guest.guest_name}：${guest.guest_company}${suffix}`,
+    `${guest.guest_name} · 课代表立正`,
+  ]);
+}
+
 export function getGuestPageMeta(guest: GuestProfile): PageMeta {
   const latest = guest.introductions?.[0];
-  const about = truncateMetaText(guestIntro(guest), 48);
-  const leadTitle = guest.primary_episode?.title
-    ? truncateMetaText(guest.primary_episode.title, 56)
-    : "";
+  const about = guestIntro(guest);
   const years = guestYears(guest);
-  // The catalog's line is an "about"; an introduction is labelled as the programme's own, with its year,
-  // so a search result never presents either as a current job.
-  const quoted = latest ? `${latest.year ? `${latest.year}年` : ""}节目中的介绍：${truncateMetaText(latest.text, 52)}。` : "";
-  const lead = leadTitle || guest.primary_episode.title;
+  const lead = guest.primary_episode.title;
+  // Who the guest is comes first: a result shows only the start of a description. The catalog's
+  // line is an "about"; an introduction is labelled as the programme's own, with its year, so a
+  // search result never presents either as a current job.
+  const who = about ? `${guest.guest_name}：${about}。` : "";
+  const subject = who ? "" : guest.guest_name;
   // One recording is often several videos (a full version, parts, clips), so the page counts videos.
   const programmes = guest.episode_count === 1
-    ? `${guest.guest_name}在「课代表立正」的对谈${years ? `（${years}）` : ""}：《${lead}》。`
-    : `${guest.guest_name}在「课代表立正」的对谈，共${guest.episode_count}个视频${years ? `（${years}）` : ""}，包括《${lead}》。`;
-  const description = `${programmes}${about ? `简介：${about}。` : ""}${quoted}`;
+    ? `${subject}在「课代表立正」的对谈${years ? `（${years}）` : ""}：《${lead}》。`
+    : `${subject}在「课代表立正」的对谈共${guest.episode_count}个视频${years ? `（${years}）` : ""}，包括《${lead}》。`;
+  const quoted = latest ? `${latest.year ? `${latest.year}年` : ""}节目中的介绍：${latest.text}。` : "";
+  // Whole sentences only: the introduction is left out when it does not fit, nothing is cut short.
+  const core = `${who}${programmes}`;
+  const description = quoted && columns(core + quoted) <= DESCRIPTION_COLUMNS ? core + quoted : core;
 
   return {
-    title: `${guest.guest_name} · 课代表立正`,
+    title: guestSearchTitle(guest),
     description,
     canonical: guest.share_url,
     ogImage: new URL(
@@ -197,10 +215,4 @@ export function getGuestPageMeta(guest: GuestProfile): PageMeta {
       SITE_URL
     ).href,
   };
-}
-
-function truncateMetaText(value: string, maxLength: number): string {
-  return value.length > maxLength
-    ? `${value.slice(0, maxLength - 1).trimEnd()}…`
-    : value;
 }

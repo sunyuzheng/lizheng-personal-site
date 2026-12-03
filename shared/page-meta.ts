@@ -59,7 +59,7 @@ export const ABOUT_PAGE_META: Record<SiteLang, PageMeta> = {
       "Yuzheng Sun (孙煜征, 课代表立正) has a PhD in Economics from Cornell and is the founder of Superlinear Academy. His career spans Amazon, Meta, Tencent, and the early Statsig team later acquired by OpenAI.",
     canonical: "https://www.lizheng.ai/en/about",
     ogImage: "https://www.lizheng.ai/yuzheng-sun-headshot.jpg",
-    lastModified: "2026-12-02",
+    lastModified: "2026-12-03",
   },
   zh: {
     title: "课代表立正（孙煜征）· 人物简介",
@@ -67,7 +67,7 @@ export const ABOUT_PAGE_META: Record<SiteLang, PageMeta> = {
       "课代表立正（孙煜征），康奈尔大学经济学博士、超线性学院（Superlinear Academy）创始人。曾任Amazon经济学家、Meta数据科学家、腾讯IEG副总监，也是OpenAI收购团队早期成员。",
     canonical: "https://www.lizheng.ai/about",
     ogImage: "https://www.lizheng.ai/yuzheng-sun-headshot.jpg",
-    lastModified: "2026-12-02",
+    lastModified: "2026-12-03",
   },
 };
 
@@ -98,7 +98,7 @@ export const ZHENBENSHI_PAGE_META: PageMeta = {
     "孙煜征所著《真本事：从会工作到会赚钱》，由人民邮电出版社出版。关于工作、能力、副业与长期价值的一套实践框架。",
   canonical: "https://www.lizheng.ai/zbs",
   ogImage: "https://www.lizheng.ai/book/cover-front.png",
-  lastModified: "2026-11-10",
+  lastModified: "2026-12-03",
 };
 
 export const PODCAST_PAGE_META: PageMeta = {
@@ -107,7 +107,7 @@ export const PODCAST_PAGE_META: PageMeta = {
     "课代表立正（孙煜征）的中文播客：AI到底怎么用，钱到底怎么赚？他替你去问硅谷和国内一线的研究者、创业者、投资人。嘉宾有Databricks联合创始人Reynold Xin、Cursor设计负责人Ryo Lu、前Meta FAIR研究总监田渊栋、清华教授刘嘉等。",
   canonical: "https://podcast.lizheng.ai/",
   ogImage: "https://podcast.lizheng.ai/podcast/avatar.png",
-  lastModified: "2026-11-10",
+  lastModified: "2026-12-03",
 };
 
 export const GUEST_INVITATION_PAGE_META: PageMeta = {
@@ -116,7 +116,7 @@ export const GUEST_INVITATION_PAGE_META: PageMeta = {
     "课代表立正的定向嘉宾邀请：提前读你的作品与公开表达，录制时让你的答案决定下一问。",
   canonical: "https://speaker.lizheng.ai/",
   ogImage: "https://podcast.lizheng.ai/podcast/og.png",
-  lastModified: "2026-11-10",
+  lastModified: "2026-12-03",
 };
 
 export const DECKS_PAGE_META: Record<SiteLang, PageMeta> = {
@@ -126,7 +126,7 @@ export const DECKS_PAGE_META: Record<SiteLang, PageMeta> = {
       "Enterprise AI training, strategic briefings, and workshop decks by Yuzheng Sun, designed for teams across data, engineering, investment, and knowledge work.",
     canonical: "https://www.lizheng.ai/en/decks",
     ogImage: "https://www.lizheng.ai/english-network/doordash-ai-training.webp",
-    lastModified: "2026-11-22",
+    lastModified: "2026-12-03",
   },
   zh: {
     title: "企业AI培训与课件｜课代表立正（孙煜征）",
@@ -134,7 +134,7 @@ export const DECKS_PAGE_META: Record<SiteLang, PageMeta> = {
       "课代表立正（孙煜征）的企业AI培训与课件索引：为数据、研发、投资与知识工作团队定制的战略汇报、工作坊和公开分享。",
     canonical: "https://www.lizheng.ai/decks",
     ogImage: "https://www.lizheng.ai/english-network/doordash-ai-training.webp",
-    lastModified: "2026-11-22",
+    lastModified: "2026-12-03",
   },
 };
 

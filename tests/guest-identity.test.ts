@@ -45,7 +45,13 @@ describe("canonical identity presentation", () => {
     const list = buildGuestsListStructuredData([p], "Synthetic description");
     expect(detail["@type"]).toBe(entity_type === "person" ? "ProfilePage" : "CollectionPage");
     expect(detail.mainEntity["@type"]).toBe(entity_type === "person" ? "Person" : "Thing");
-    expect(list.itemListElement[0].item["@type"]).toBe(entity_type === "person" ? "Person" : "Thing");
+    expect(list.mainEntity.itemListElement[0].item["@type"]).toBe(entity_type === "person" ? "Person" : "Thing");
+    // The about line the page shows is the entity's description; the page belongs to the site, the programmes to their host.
+    expect(detail.mainEntity.description).toBe("Historical company · Historical title");
+    expect(detail.isPartOf["@id"]).toBe("https://www.lizheng.ai/#website");
+    expect(detail.hasPart.every(part => part["@type"] !== "CreativeWork" || !("creator" in part) || part.creator["@id"] === "https://www.lizheng.ai/#person")).toBe(true);
+    expect(list["@type"]).toBe("CollectionPage");
+    expect(list.name).toBe("嘉宾与对谈 · 课代表立正");
     for (const value of [detail, list]) {
       expect(JSON.stringify(value)).not.toContain('"jobTitle"'); expect(JSON.stringify(value)).not.toContain('"worksFor"');
     }
@@ -59,10 +65,17 @@ describe("introductions stay the programmes' own", () => {
     const p = { ...profile("卢蔚（Cooper）", "lu-wei", "abcdefghijk"), first_year: 2020, last_year: 2025, episode_count: 7 };
     const meta = getGuestPageMeta(p);
     expect(meta.description).toContain("（2020–2025）");
-    // Without a quoted introduction the catalog's line is only an "about", never the programmes' words.
-    expect(meta.description).toContain("简介：Historical company · Historical title");
+    // Who the guest is comes first, as the page says it under the name. Without a quoted introduction
+    // the catalog's line is only an "about", never the programmes' words.
+    expect(meta.description.startsWith("卢蔚（Cooper）：Historical company · Historical title。在「课代表立正」的对谈共7个视频")).toBe(true);
     expect(meta.description).not.toContain("节目中的介绍");
-    expect(meta.description.startsWith("卢蔚（Cooper）在「课代表立正」")).toBe(true);
+    // The title carries the about line when a result line has room for it, the company alone when
+    // the whole line is too wide, and the name alone when there is no about line.
+    expect(meta.title).toBe("卢蔚（Cooper）：Historical company · Historical title｜课代表立正对谈");
+    expect(getGuestPageMeta({ ...p, guest_title: "A title that goes on for much longer than one line of a search result can show" }).title)
+      .toBe("卢蔚（Cooper）：Historical company｜课代表立正对谈");
+    expect(getGuestPageMeta({ ...p, guest_company: "", guest_title: "" }).title).toBe("卢蔚（Cooper） · 课代表立正");
+    expect(getGuestPageMeta({ ...p, guest_company: "", guest_title: "" }).description.startsWith("卢蔚（Cooper）在「课代表立正」")).toBe(true);
     expect(guestAskLink(p)).toBe("https://ask.lizheng.ai/?q=%E5%8D%A2%E8%94%9A%EF%BC%88Cooper%EF%BC%89&mode=find");
     const quoted = getGuestPageMeta({ ...p, introductions: [
       { text: "清华本科，Meta机器学习工程师", quote: "我是清华的本科", title: "Web3是一场白日梦吗？", url: "https://www.youtube.com/watch?v=abcdefghijk&t=30s", year: 2023 }] });
@@ -73,8 +86,13 @@ describe("introductions stay the programmes' own", () => {
     expect(guestLine({ guest_company: "", guest_title: "", introductions: [{ text: "清华本科，Meta机器学习工程师", quote: "我是清华的本科", title: "Web3是一场白日梦吗？", url: "https://www.youtube.com/watch?v=abcdefghijk&t=30s", year: 2023 }] })).toBe("清华本科，Meta机器学习工程师");
     expect(guestLine({ guest_company: "", guest_title: "" })).toBe("");
     // The about line stays with a quoted introduction, and comes first: who they are, then what the programme said.
-    expect(quoted.description.indexOf("简介：Historical company · Historical title")).toBeGreaterThan(0);
-    expect(quoted.description.indexOf("简介：")).toBeLessThan(quoted.description.indexOf("2023年节目中的介绍："));
+    expect(quoted.description.indexOf("卢蔚（Cooper）：Historical company · Historical title。")).toBe(0);
+    expect(quoted.description.endsWith("2023年节目中的介绍：清华本科，Meta机器学习工程师。")).toBe(true);
+    // Sentences are whole: an introduction that would not fit is left out, never cut.
+    const long = getGuestPageMeta({ ...p, introductions: [
+      { text: "很长的介绍".repeat(40), quote: "原话", title: "Web3是一场白日梦吗？", url: "https://www.youtube.com/watch?v=abcdefghijk&t=30s", year: 2023 }] });
+    expect(long.description).toBe(meta.description);
+    expect(long.description).not.toContain("…");
   });
   it("resolves quoted introductions to their programme and time, newest first", async () => {
     const { catalogGuestDirectory } = await import("../shared/guest-catalog");

@@ -9,7 +9,7 @@
  * Type is on the homepage's five levels (docs/content-system.md, 「首页的信息层级」), 2026-12-03:
  *   1 what the page is      the page's h1
  *   2 what a chapter is     clamp(27px, 2.7vw, 38px)
- *   3 what to believe       item titles 23 (20 on a phone); names, companies, figures 18
+ *   3 what to believe       item titles --beat (23; 19 on a phone); names, companies, figures 18
  *   4 what it means         a chapter's opening words 17; an item's explanation 15, --lz-ink-2
  *   5 by the way            13, --lz-muted: labels, captions, sources, fine print
  * Things to press are 15. Running text is not set bold. A new rule takes one of these sizes;
@@ -239,7 +239,7 @@
 }
 
 .lz-sub .cols h3 {
-  font-size: 23px;
+  font-size: var(--beat);
   line-height: 1.4;
   letter-spacing: 0.02em;
 }
@@ -341,7 +341,7 @@
 }
 
 .lz-sub .pic-row h2 {
-  font-size: 23px;
+  font-size: var(--beat);
   line-height: 1.4;
   transition: color 0.2s;
 }
@@ -379,7 +379,7 @@
 }
 
 .lz-sub .points h3 {
-  font-size: 23px;
+  font-size: var(--beat);
   line-height: 1.5;
 }
 
@@ -917,7 +917,7 @@
 }
 
 .lz-sub .about-top .eyebrow {
-  color: var(--lz-mint);
+  color: var(--lz-on-forest-3);
 }
 
 .lz-sub .about-top h1 {
@@ -1259,8 +1259,9 @@
   align-items: end;
 }
 
+/* A label is a note, not something to press: the muted tone, not the mint that links wear here. */
 .lz-sub .forest-head .eyebrow {
-  color: var(--lz-mint);
+  color: var(--lz-on-forest-3);
 }
 
 .lz-sub .forest-head h1 {
@@ -1308,7 +1309,7 @@
 .lz-sub .offer .t {
   font-size: 13px;
   letter-spacing: 0.04em;
-  color: var(--lz-mint);
+  color: var(--lz-on-forest-3);
 }
 
 .lz-sub .offer .price {
@@ -1450,7 +1451,7 @@
 
 .lz-sub .shifts .q {
   font-family: var(--num);
-  font-size: 23px;
+  font-size: var(--beat);
   font-weight: 600;
   line-height: 1.5;
   color: var(--lz-ink);
@@ -1509,10 +1510,6 @@
     grid-template-columns: 1.4rem minmax(0, 1fr);
     gap: 8px 14px;
   }
-
-  .lz-sub .shifts .q {
-    font-size: 20px;
-  }
 }
 
 /* One learner's story under the list: what it is on the left, the account and her words on the right. */
@@ -1525,7 +1522,7 @@
 
 .lz-sub .case-row .lab {
   font-family: var(--num);
-  font-size: 23px;
+  font-size: var(--beat);
   font-weight: 600;
   line-height: 1.5;
   color: var(--lz-ink);
@@ -1590,7 +1587,7 @@
 /* Tested before taught: three results in ink. An answer struck through and the answer that
    replaced it; six runs as six dots; two shares as two bars. */
 .lz-sub .cols.tests h3 {
-  font-size: 23px;
+  font-size: var(--beat);
   line-height: 1.45;
 }
 
@@ -1629,7 +1626,7 @@
 
 .lz-sub .tests .act b {
   font-family: var(--num);
-  font-size: 23px;
+  font-size: var(--beat);
   font-weight: 600;
   line-height: 1.3;
   color: var(--lz-muted);
@@ -1767,7 +1764,7 @@
 
 .lz-sub .ladder h3 {
   margin-top: 2px;
-  font-size: 23px;
+  font-size: var(--beat);
   line-height: 1.45;
 }
 
@@ -1837,7 +1834,7 @@
 }
 
 .lz-sub .doc-row h2 {
-  font-size: 23px;
+  font-size: var(--beat);
   line-height: 1.45;
   letter-spacing: 0.02em;
 }
@@ -1985,20 +1982,7 @@
   }
 }
 
-/* Item titles are a size down where the column is a phone's width (after the rules it adjusts). */
-@media (max-width: 720px) {
-  .lz-sub .cols h3,
-  .lz-sub .points h3,
-  .lz-sub .pic-row h2,
-  .lz-sub .ladder h3,
-  .lz-sub .cols.tests h3,
-  .lz-sub .tests .act b,
-  .lz-sub .case-row .lab,
-  .lz-sub .shifts .q,
-  .lz-sub .doc-row h2 {
-    font-size: 20px;
-  }
-}
+/* An item's title is --beat everywhere (home.css): 23 on a wide screen, 19 on a phone. */
 
 /* ---------- Creators: the head's picture and facts ---------- */
 
@@ -2309,7 +2293,7 @@
 .lz-sub .metrics b {
   display: block;
   font-family: var(--num);
-  font-size: 23px;
+  font-size: var(--beat);
   font-weight: 600;
   line-height: 1.25;
   font-variant-numeric: lining-nums;
@@ -2560,7 +2544,7 @@
 }
 
 .lz-sub .band .eyebrow {
-  color: var(--lz-mint);
+  color: var(--lz-on-forest-3);
 }
 
 .lz-sub .band .split .say {

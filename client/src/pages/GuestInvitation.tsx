@@ -99,7 +99,7 @@ export default function GuestInvitation() {
   const mailto = buildMailto();
 
   return (
-    <div className="lz-site lz-home lz-sub" lang="zh-CN">
+    <div className="lz-site lz-home lz-sub lv5" lang="zh-CN">
       <SoloHeader
         brandHref={PODCAST_URL}
         brandLabel="课代表立正Podcast首页"
@@ -256,14 +256,6 @@ export default function GuestInvitation() {
                 </div>
                 <p className="mail">
                   <Dotted text="也可联系商务负责人喵老师 · 微信 FM13870617" />
-                </p>
-                <p className="mail where">
-                  <span>
-                    <Dotted text="Seattle · Remote" />
-                  </span>
-                  <span>
-                    <Dotted text="中文 · English" />
-                  </span>
                 </p>
               </div>
             </div>

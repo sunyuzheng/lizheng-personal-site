@@ -575,7 +575,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--lz-green-text);
   transform: translateY(-50%);
   cursor: pointer;
@@ -597,7 +597,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--lz-muted);
   cursor: pointer;
@@ -628,7 +628,7 @@
 
 .lz-sub .tabs .count {
   margin-left: auto;
-  font-size: 14px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--lz-muted);
 }
@@ -647,9 +647,13 @@
 }
 
 .lz-sub .group-head h3 {
-  font-size: 24px;
+  font-size: var(--beat);
   line-height: 1.4;
   letter-spacing: 0.02em;
+}
+
+.lz-sub:not(.l-en) .group-head h3 {
+  font-weight: 700;
 }
 
 .lz-sub.l-en .group-head h3 {
@@ -657,9 +661,9 @@
 }
 
 .lz-sub .group-head p {
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.7;
-  color: var(--lz-muted);
+  color: var(--lz-ink-2);
 }
 
 /* A deck is a row: who it was for and when; what it says and for whom; the ways to it. */
@@ -709,7 +713,7 @@
 .lz-sub .deck .who b {
   display: block;
   font-family: var(--num);
-  font-size: 17.5px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.45;
   color: var(--lz-ink);
@@ -718,14 +722,17 @@
 .lz-sub .deck .who span {
   display: block;
   margin-top: 2px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
   color: var(--lz-muted);
 }
 
+/* A deck's title is a name, at the size of the name beside it; the group's title above them is
+   the size up. */
 .lz-sub .deck h3 {
-  font-size: 21px;
+  font-size: 18px;
+  font-weight: 700;
   line-height: 1.45;
   text-wrap: pretty;
 }
@@ -743,30 +750,58 @@
   color: var(--lz-green-text);
 }
 
+/* What it says, in three lines; a summary that runs longer opens in place (Take in Decks.tsx). */
 .lz-sub .deck .take {
+  display: -webkit-box;
   max-width: 44em;
   margin-top: 8px;
-  font-size: 15.5px;
+  overflow: hidden;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.lz-sub .deck .take.open {
+  display: block;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+
+.lz-sub .deck .what .lz-expand {
+  margin-top: 2px;
 }
 
 .lz-sub .deck .for {
   margin-top: 6px;
-  font-size: 14.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--lz-muted);
 }
 
+/* The ways to a deck: the first on a line of its own, the others side by side under it, then the
+   language it is in. */
 .lz-sub .deck .ways {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   align-content: start;
-  gap: 6px;
+  gap: 4px 16px;
   margin: 0;
-  padding: 2px 0 0;
+  padding: 0;
   list-style: none;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.6;
+}
+
+.lz-sub .deck .ways .first {
+  flex-basis: 100%;
+}
+
+.lz-sub .deck .ways .lz-link {
+  border-bottom: 0;
 }
 
 .lz-sub .deck .ways a {
@@ -781,13 +816,14 @@
 }
 
 .lz-sub .deck .ways :is(.pending, .lang) {
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .no-decks {
   padding: 40px 0;
   border-block: 1px solid var(--lz-line);
-  font-size: 16px;
+  font-size: 15px;
   color: var(--lz-ink-2);
 }
 
@@ -810,9 +846,11 @@
 
   .lz-sub .deck .side > .ways:only-child {
     grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 20px;
+  }
+
+  /* No slide beside them: the ways run on one line. */
+  .lz-sub .deck .side > .ways:only-child .first {
+    flex-basis: auto;
   }
 }
 
@@ -841,6 +879,11 @@
   .lz-sub .tabs .count {
     flex-basis: 100%;
     margin-left: 0;
+  }
+
+  .lz-sub .deck .take {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
   }
 }
 
@@ -2065,6 +2108,28 @@
   color: var(--lz-muted);
 }
 
+/* The row with a picture is one thing with a name; a numbered point is a sentence to read. */
+.lz-sub.lv5 .pic-row h2 {
+  font-size: var(--beat);
+}
+
+.lz-sub.lv5:not(.l-en) .pic-row h2 {
+  font-weight: 700;
+}
+
+.lz-sub.lv5 ol.points > li {
+  font-size: 17px;
+}
+
+/* A picture's caption in a page head is a note; a tally's figure is a named thing. */
+.lz-sub.lv5 .page-head figcaption {
+  font-size: 13px;
+}
+
+.lz-sub.lv5 .tally b {
+  font-size: var(--beat);
+}
+
 .lz-sub.lv5 .crumb,
 .lz-sub.lv5 .band .split .mail {
   color: var(--lz-on-forest-3);
@@ -2466,7 +2531,8 @@
   font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
-  /* A name breaks at its bar or its space, never inside a Chinese word. */
+  /* A name breaks at its space or after its bar (the bar ends a phrase, see ShowName: Safari does
+     not break there on its own under keep-all), never inside a Chinese word. */
   word-break: keep-all;
   overflow-wrap: anywhere;
   transition: color 0.2s;
@@ -3720,8 +3786,17 @@
 
 .lz-sub .invite-head .lede {
   max-width: 28em;
-  font-size: clamp(17.5px, 1.5vw, 20px);
   color: var(--lz-on-forest);
+}
+
+/* This page's type on the five levels (see "Five levels"): what a guest said and a moment's
+   question are things by name (18 and --beat), who said it is 15, where and when 13. */
+.lz-sub .invite-head .facts-line {
+  font-size: 15px;
+}
+
+.lz-sub #moments .head .after {
+  font-size: 17px;
 }
 
 /* Quotations on the forest: the homepage's, in ivory, between hairlines. */
@@ -3744,7 +3819,7 @@
 .lz-sub .said blockquote {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(18px, 1.5vw, 21px);
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.7;
   letter-spacing: 0.01em;
@@ -3768,7 +3843,7 @@
   align-items: baseline;
   gap: 2px 12px;
   margin-top: 12px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-on-forest-3);
 }
 
@@ -3776,7 +3851,7 @@
   display: inline-flex;
   align-items: baseline;
   min-height: 32px;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--lz-on-forest);
   transition: color 0.2s;
@@ -3788,7 +3863,7 @@
 
 .lz-sub .said .ext {
   margin-left: 6px;
-  font-size: 0.85em;
+  font-size: 13px;
   opacity: 0.6;
 }
 
@@ -3836,14 +3911,15 @@
 
 .lz-sub .moments .t {
   margin-top: 18px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .moments h3 {
   margin-top: 4px;
-  font-size: clamp(22px, 2vw, 26px);
-  line-height: 1.4;
+  font-size: var(--beat);
+  font-weight: 700;
+  line-height: 1.45;
   letter-spacing: 0.02em;
 }
 
@@ -3858,7 +3934,7 @@
 .lz-sub .moments p {
   max-width: 34em;
   margin-top: 8px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
   text-wrap: pretty;
@@ -3867,13 +3943,6 @@
 .lz-sub .moments .lz-link {
   min-height: 44px;
   margin-top: 6px;
-}
-
-/* Where and in which languages, side by side under the contact line. */
-.lz-sub .split .mail.where {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 28px;
 }
 
 .lz-sub .band .split .mail + .mail {
@@ -3930,7 +3999,7 @@
 .lz-sub .pod-head .lede {
   margin-top: 16px;
   font-family: var(--serif);
-  font-size: clamp(19px, 1.9vw, 26px);
+  font-size: var(--beat);
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: 0.02em;
@@ -3939,7 +4008,7 @@
 
 .lz-sub .pod-head .aside {
   max-width: 36em;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.85;
 }
 
@@ -3957,7 +4026,7 @@
   display: inline-flex;
   align-items: baseline;
   min-height: 44px;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 44px;
   color: var(--lz-on-forest);
@@ -3970,23 +4039,31 @@
 
 .lz-sub.pod .ext {
   margin-left: 6px;
-  font-size: 0.85em;
+  font-size: 13px;
   opacity: 0.6;
+}
+
+/* This page's type on the five levels (see "Five levels"): the show's line and an episode's title
+   are things by name (--beat; 18 in the list), what explains them is 15 (a chapter's introduction
+   17), and which episode, when, how long is a note (13). */
+.lz-sub.pod .facts-line {
+  font-size: 15px;
+}
+
+.lz-sub.pod .head .after {
+  font-size: 15px;
+}
+
+.lz-sub.pod .split .say {
+  font-size: 17px;
 }
 
 .lz-sub .facts-line b.in {
   margin-inline: 4px;
 }
 
-/* A chapter head with a small fact on its right (when the feed last changed). */
 .lz-sub.pod .head {
   margin-bottom: 26px;
-}
-
-.lz-sub .head .updated {
-  justify-self: end;
-  font-size: 14px;
-  color: var(--lz-muted);
 }
 
 /* An episode's picture is a button that plays it. Covers are wide frames inside a black square:
@@ -4019,7 +4096,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 14px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.7;
   font-variant-numeric: tabular-nums;
   color: var(--lz-muted);
@@ -4050,8 +4127,9 @@
 
 .lz-sub .latest h3 {
   margin-top: 8px;
-  font-size: clamp(24px, 2.4vw, 34px);
-  line-height: 1.35;
+  font-size: var(--beat);
+  font-weight: 700;
+  line-height: 1.45;
   letter-spacing: 0.01em;
 }
 
@@ -4059,8 +4137,8 @@
   -webkit-line-clamp: 4;
   line-clamp: 4;
   max-width: 40em;
-  margin-top: 14px;
-  font-size: 16px;
+  margin-top: 12px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -4086,8 +4164,7 @@
 }
 
 .lz-sub.pod .count {
-  min-height: 1.7em;
-  font-size: 14.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--lz-muted);
 }
@@ -4117,7 +4194,8 @@
 
 .lz-sub .episodes h3 {
   margin-top: 2px;
-  font-size: 20px;
+  font-size: 18px;
+  font-weight: 700;
   line-height: 1.5;
   letter-spacing: 0.01em;
 }
@@ -4174,14 +4252,15 @@
 
 .lz-sub .no-episodes h3,
 .lz-sub .feed-error h3 {
-  font-size: 22px;
+  font-size: var(--beat);
+  font-weight: 700;
   line-height: 1.45;
 }
 
 .lz-sub .no-episodes p,
 .lz-sub .feed-error p {
   margin-top: 6px;
-  font-size: 15.5px;
+  font-size: 15px;
   color: var(--lz-ink-2);
 }
 
@@ -4245,7 +4324,7 @@
 
 .lz-sub .platforms b {
   font-family: var(--num);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.5;
 }
@@ -4295,7 +4374,7 @@
 
 .lz-sub .player .now p {
   overflow: hidden;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
@@ -4319,7 +4398,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--lz-ink-2);
   cursor: pointer;
 }
@@ -4333,12 +4412,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The cover says whose show this is; on a phone it is a mark above the name, and the latest
+     episode starts within the first screen. */
   .lz-sub .pod-head .cover {
-    max-width: 260px;
-  }
-
-  .lz-sub .head .updated {
-    justify-self: start;
+    max-width: 148px;
   }
 
   .lz-sub .latest {
@@ -4360,10 +4437,6 @@
 
   .lz-sub .episodes > li.on {
     padding-left: 12px;
-  }
-
-  .lz-sub .episodes h3 {
-    font-size: 18px;
   }
 
   .lz-sub .acts {

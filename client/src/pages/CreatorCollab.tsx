@@ -77,6 +77,25 @@ function appearanceTitle(appearance: GuestAppearance, lang: "en" | "zh") {
     : appearance.title;
 }
 
+/**
+ * A show's name in phrases: it turns after its bar ("What's Next｜科技早知道") and not inside the
+ * Chinese half. Chrome breaks after a full-width bar under word-break: keep-all and Safari does not,
+ * so the place to turn is given here, not left to the browser.
+ */
+function ShowName({ name }: { name: string }) {
+  const parts = name.match(/[^｜]+｜?/g) ?? [name];
+  if (parts.length < 2) return <>{name}</>;
+  return (
+    <>
+      {parts.map((part, index) => (
+        <span key={index} className="phrase">
+          {part}
+        </span>
+      ))}
+    </>
+  );
+}
+
 /** A show's cover, or its first character on paper where there is no cover to show. */
 function ShowCover({ appearance }: { appearance: GuestAppearance }) {
   const show = SHOWS[appearance.href];
@@ -1328,7 +1347,9 @@ export default function CreatorCollab() {
                     title={appearanceTitle(appearance, lang)}
                   >
                     <ShowCover appearance={appearance} />
-                    <b>{appearance.show}</b>
+                    <b>
+                      <ShowName name={appearance.show} />
+                    </b>
                     <small>
                       {t.audienceLabel(
                         audience(SHOWS[appearance.href].subscribers, lang)

@@ -1,6 +1,6 @@
 # lizheng.ai SEO / GEO 维护说明
 
-最后核对：2026-11-13。
+最后核对：2026-12-03（全站体检，做了什么见文末「2026-12-03这一轮」）。
 
 ## 原则
 
@@ -10,8 +10,8 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 2. 中英文页面各有稳定 URL、self-canonical 和 reciprocal hreflang。
 3. 人物、别名、履历、Seattle、当前项目和常见误解在可见页面中说清楚。
 4. JSON-LD 只用来消除歧义，而不是堆关键词。所有页面共用 `https://www.lizheng.ai/#person`。
-5. 日期、数字与书目信息必须可核对；不知道真实更新日期时，sitemap 宁可不写 `lastmod`。
-6. `llms.txt` 是辅助索引，不代替网页正文。
+5. 日期、数字与书目信息必须可核对；不知道真实更新日期时，sitemap 宁可不写 `lastmod`。每页的 `lastModified`（`shared/page-meta.ts`、`shared/collab-meta.ts`、`shared/courses.ts`、`shared/product-guide.ts`）同时是 sitemap 的 `lastmod` 和页面的 `dateModified`，正文改了就跟着改；`pnpm page:dates` 把每页写的日期和这页文件最近几次提交并排列出来，供核对。
+6. `llms.txt` 是辅助索引，不代替网页正文。它在构建时由 `scripts/llms-txt.ts` 写出：数字读站内的事实模块，代表文章读主页自己的那份列表，所以不再手工维护，也不会和主页各说各的。
 7. 人物事实以 `yuzheng-profile/facts.json` 与 `EVIDENCE.md` 为准；公开个人主线与各项目关系从 `CONTEXT.md`、`ECOSYSTEM.md` 选择性呈现。内部 `yuzheng-context-private/` 只帮助决策，不得被搜索引擎或公开页面直接读取。
 
 ## 当前路由
@@ -29,6 +29,11 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 | `/collab/enterprise` | `/en/collab/enterprise` | 企业AI培训                               |
 | `/decks`             | `/en/decks`             | 企业AI培训、战略汇报、公开演讲与课件索引 |
 | `/decks/<slug>`      | （按deck原语言，一个地址） | 每套deck的网页版                         |
+| `/for-agents`        | `/en/for-agents`        | 产品与资料指南：机构关系、四个产品、公开资料入口 |
+| `/zbs`               | （只有中文）            | 《真本事》                               |
+| `/guests`、`/guests/<slug>` | （一个地址，页内切换语言） | 嘉宾目录与每位嘉宾一页            |
+| `/wall`、`/wall/p/<slug>`、`/wall/t/<主题>`、`/wall/year/<年>` | （只有中文） | 成员项目墙：每个项目、主题、年份各一页 |
+| `/ask`、`/ask/<日期>/<slug>` | （只有中文）     | 问问立正的公开问答：列表和每段对话一页   |
 
 2026-10-21起书目规范地址为`/books`与`/en/books`，旧`/book`与`/en/book`308跳转到新地址。`books.lizheng.ai`是书目的短入口，308跳到`https://www.lizheng.ai/books`；`books.lizheng.ai/en`跳到英文书目。目录、语言切换、canonical、hreflang与sitemap统一使用新地址。
 
@@ -40,10 +45,24 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 
 `/zbs` 与 `/guests` 是中文为主的内容页。问问立正公开的问答在 `/ask`（列表）和 `/ask/<public_id>`（每条一页），由函数在服务端渲染，另有 `/ask/sitemap.xml`；收录规则见 [ask-lizheng.md](ask-lizheng.md) 「公开问答页与搜索」。嘉宾目录和嘉宾页只有一个地址：直接打开是中文，从英文页面点进来保持英文，页头的语言按钮原地切换，不产生新地址。
 
+### 不在 www 上的页面
+
+| 地址 | 是什么 | 这一层怎么处理 |
+| --- | --- | --- |
+| `podcast.lizheng.ai/` | 播客页。`www.lizheng.ai/podcast` 是同一页 | 两处的 canonical 都指向 `podcast.lizheng.ai/`，所以只算一页 |
+| `speaker.lizheng.ai/` | 嘉宾邀请页。`www.lizheng.ai/speaker` 是同一页 | 同上，canonical 指向 `speaker.lizheng.ai/` |
+| `ask.lizheng.ai/` | 问问立正的提问页，整页由脚本画出来 | 构建最后一步往成品里写结构化数据（`WebPage` 加 `WebApplication`），并在 `<noscript>` 里加标题和「依据多少材料」一句；同步来的源文件和 `shared/ask-app-shell.js` 不动。它有自己的 `robots.txt` 和 `llms.txt`（`vercel.json` 按域名转到 `ask-app/` 下） |
+| `city.lizheng.ai/`、`/en` | 社区地图「我们在建一座城」，画在画布上 | 构建最后一步往两种语言的成品里各写一段结构化数据（`WebPage`，`about` 指向超线性学院）；标题、描述、地址读页面自己的页头 |
+| `books.lizheng.ai` | 书目的短入口 | 308 跳到 `www.lizheng.ai/books` |
+
+这几个域名没有自己的站点地图：它们的 `robots.txt` 都写着 `https://www.lizheng.ai/sitemap.xml`（播客、邀请、城三个域名直接拿到 www 的 `robots.txt`；问问立正的那份单独加了这一行），站点地图协议允许这样由另一个域名的地图代为列出。所以 `www.lizheng.ai/sitemap.xml` 末尾列着 `podcast.`、`speaker.`、`ask.`、`city.lizheng.ai` 的首页（`scripts/prerender-discovery.ts` 加的；主站自己的条目仍由 `scripts/prerender-guests.ts` 写）。
+
+站点地图里不写 hreflang：每组中英文页面在页头已经互相标了 `hreflang`，两处都写只会多一处要对齐的地方。
+
 ## 首页（2026-09-30改版后）
 
 - 分享图：`/og/home-zh.jpg`与`/og/home-en.jpg`，1200×630 JPG，取自新版hero（标题、介绍、肖像与立正印章）。WebP在LinkedIn、微信等平台显示不稳定，分享图一律用JPG。
-- JSON-LD：首页图谱除人物与机构外，还包含两本书、两篇置顶的公开判断（2023年2月ChatGPT、2026年9月Jev）和`立正 · Open Context`（Dataset）。
+- JSON-LD：首页图谱除人物与机构外，还包含三本书（《Feels Like Progress》《Growth Data Analytics Playbook》《真本事》）、主页「代表文章」里的每一篇（`Article`，中文页8篇、英文页7篇）和`立正 · Open Context`（Dataset）。文章这一组直接读主页自己的列表（`client/src/components/home/content.ts` 的 `writing.essays`），主页换了文章，结构化数据跟着换，不用再改 `shared/structured-data.ts`。2026-12-03之前这里手写着一本书、两篇文章，主页早已换成三本书、八篇。
 - 公开语料：首页问问立正卡片下方链接[`lizheng-open-context`](https://github.com/sunyuzheng/lizheng-open-context)（「想自己做一个？」），`llms.txt`有单独一节。
 - 社区地图的数据在Vercel Blob上，由浏览器读取，不进初始HTML，也不产生成员主页的可抓取链接。
 
@@ -53,7 +72,10 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 
 - `pnpm check`
 - `pnpm build`
+- `pnpm test:discovery`（`llms.txt`、`/for-agents` 的价格只在一处、子域名页头）与 `pnpm test:decks`（标题和描述的宽度）
 - `vercel build --yes`
+- 标题不超过70列、描述不超过约300列（一个汉字算2列，`scripts/search-text.ts`）。
+- `dist/public/llms.txt` 里的每个站内链接在构建成品里都有对应的页面。
 - 核心页初始 HTML 内存在唯一 `h1` 和完整正文。
 - sitemap URL 与 canonical 一一对应，不含 `changefreq` 或 `priority`。
 - 不存在的页面和资源返回 404，不是首页 HTML。
@@ -87,3 +109,37 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 - 课程页出站点击记录为Vercel Analytics的`Course Link`，只含目标站、hero／enrollment位置和语言。
 - 嘉宾条目只有`entity_type=person`使用`ProfilePage`与`og:type=profile`。组合、虚拟角色、匿名标签或未决身份保留其`Thing`实体，以`CollectionPage`整理相关节目，避免为满足人物富结果而伪造`Person`。
 - 部署后核对新页面及受影响嘉宾页的初始HTML，再在Search Console验证ProfilePage修复、检查新课程页的收录与查询表现。已发现未收录不等于页面代码故障；不要承诺提交后即收录或排名。
+
+## 不执行脚本的读者在每类页面读到什么
+
+多数AI助手取网页时不执行脚本，只读第一次返回的HTML。2026-12-03对构建成品逐页量过（字数是 `<main>` 里的可读文字，一个汉字算一个字）：
+
+| 页面 | 读得到 | 薄在哪 |
+| --- | --- | --- |
+| 主页、关于、课程、书、合作、企业培训、《真本事》、课件索引、`/for-agents` | 全文。中文页1,300到8,000字 | 没有 |
+| 课件网页版（19页）、增长书各章（12页）、Statsig文章（20页） | 全文，最短的也有1,300字 | 没有 |
+| 嘉宾目录 `/guests` | 每位嘉宾的名字、身份和链接 | 没有 |
+| 嘉宾单页（158页） | 名字、一行身份、节目里的一句介绍（130位有）、每期节目的标题和日期 | 最薄的一类：中位数389字，83页不到400字。读不到这位嘉宾聊了什么 |
+| 问问立正公开问答 `/ask/…` | 问题、回答全文、出处（函数在服务端写好） | 没有 |
+| 项目墙 `/wall` | 标题、一句话、18个主题和3个年份的链接；`<noscript>` 里有最新80个项目的链接 | 入口页本身只有386字，是图墙。每个项目、主题、年份各有一张写全了的静态页，都在 `/wall/sitemap.xml` 里。训练类爬虫按 `robots.txt` 不进这一块，是有意的 |
+| `ask.lizheng.ai` | `<noscript>` 里的标题、一句说明、依据多少材料、去公开问答的链接；页头的结构化数据 | 提问本身要脚本。读内容应去 `/ask` |
+| `city.lizheng.ai` | 标题和一句说明；页头的结构化数据 | 成员和连线在画布上，数据由浏览器从Vercel Blob读，不进HTML，也不想进（成员信息） |
+| `podcast.lizheng.ai`、`speaker.lizheng.ai` | 全文，411字和748字 | 播客页偏短：节目单在嘉宾目录里 |
+
+嘉宾单页是现在最值得充实的一类：Search Console 里除了他本人的名字，带来搜索展示最多的就是嘉宾的名字（见下一节）。可用的材料在 Open Context：420期有嘉宾的节目里，297期有公开的逐句文字稿（`corpus/dialogues/<id>.json`，每句带时间码），节目简介只有15期存了（`catalog/guests.json` 的 `sources[].description`；这个字段是2026-11-10才加的，收录字幕时顺手存、已有的不覆盖，更早的四百来期没有回填），没有章节和摘要。要让嘉宾页写出「这期聊了什么」，先要在 Open Context 里把简介回填或者从文字稿整理出要点；本仓库只读它的发布快照。
+
+## Search Console 快照（2026-12-03，只读）
+
+属性 `https://www.lizheng.ai/`。已收录351页，未收录276页：其中238页是「已抓取、尚未收录」，列出的170个例子全是 `/ask/<日期>/<slug>` 的公开问答（87个）和 `/wall/p/<slug>` 的项目页（82个），外加 `/wall` 入口页，都是12月1日刚抓的；另有18页「已发现、尚未收录」、9页 noindex、9页跳转、2页是带正确 canonical 的另一个地址。已收录的例子里有主站各页和嘉宾页。这两类新页面数量大、上线不久，属于谷歌自己排队的状态，不是页面代码的问题。
+
+近三个月（9月2日到12月1日）：1,980次点击、3.76万次展示、平均排名6.1。查询词前几名是「课代表立正」（364次点击）、「周楠」及其变体（「周楠 投资人」等，合计一百多次点击）、「yuzheng sun」「问问立正」「孙煜征」；再往下大量是嘉宾的名字（石扬、屠龙博士、梁津晶、Ryo Lu、田渊栋、刘嘉、Reynold Xin……），其中不少有展示、没点击、排名在第7到12位。「superlinear academy」有1,380次展示、11次点击。企业培训有人用整句话来搜（「是否有适合大型企业团队的定制ai培训项目？」），落在企业培训页，排名第3。
+
+## 2026-12-03这一轮
+
+1. 标题和描述：课件网页版、增长书两章、一篇Statsig文章的标题或描述过宽或过短，改成按结果行宽度取（`scripts/search-text.ts`，`tests/search-text.test.ts`）。
+2. `llms.txt` 改成构建时生成（见「原则」第6条），补了代表文章、问问立正、项目墙主题、吕白的英文书、各子域名和三张站点地图；改掉了过期的说法（四门课、AIE上海「尚未举办」、两个不一致的成员数）。`ask.lizheng.ai/llms.txt` 是新加的。
+3. `/for-agents`：事实改到现状、价格收在一处、版面按五级字号重排，见 [product-guide.md](product-guide.md)。
+4. 主页结构化数据和主页看得见的内容对齐（见「首页」）；各页的 `lastModified` 改成正文真正改动的那天，加了 `pnpm page:dates`。
+5. `ask.lizheng.ai` 和 `city.lizheng.ai` 补了结构化数据，问问立正不执行脚本时也有标题；四个子域名的首页进了站点地图（见「不在 www 上的页面」）。
+6. 没有改的：`robots.txt` 里训练类爬虫不进 `/wall`（有意）；`/wall` 入口页的字数（它是图墙，内容在各自的页面里）；站点地图不加 hreflang；嘉宾页的正文（归嘉宾页自己的那一轮）。
+

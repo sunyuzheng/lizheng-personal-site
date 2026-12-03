@@ -1,5 +1,5 @@
 import { Quotation } from "@/components/home/Peers";
-import { Dotted, EXTERNAL } from "@/components/home/parts";
+import { Dotted, NEW_TAB } from "@/components/home/parts";
 import { SoloFooter, SoloHeader } from "@/components/site/SoloShell";
 import { applyPageSeo } from "@/lib/seo";
 import { guestsFigure } from "@shared/guest-facts";
@@ -149,7 +149,7 @@ export default function GuestInvitation() {
                         <Quotation text={item.quote} />
                       </blockquote>
                       <figcaption>
-                        <a href={item.href} {...EXTERNAL}>
+                        <a href={item.href} {...NEW_TAB}>
                           {item.name}
                           <span className="ext" aria-hidden="true">
                             ↗
@@ -195,7 +195,7 @@ export default function GuestInvitation() {
                     className="still"
                     href={item.href}
                     aria-label={`从时间点观看${item.label}对话`}
-                    {...EXTERNAL}
+                    {...NEW_TAB}
                   >
                     <img
                       src={item.image}
@@ -207,12 +207,12 @@ export default function GuestInvitation() {
                   </a>
                   <div className="t">{item.label}</div>
                   <h3>
-                    <a href={item.href} {...EXTERNAL}>
+                    <a href={item.href} {...NEW_TAB}>
                       {item.title}
                     </a>
                   </h3>
                   <p>{item.body}</p>
-                  <a className="lz-link" href={item.href} {...EXTERNAL}>
+                  <a className="lz-link" href={item.href} {...NEW_TAB}>
                     从{item.at}看起 <i aria-hidden="true">→</i>
                   </a>
                 </article>

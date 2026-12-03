@@ -185,7 +185,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
                     {guest.introductions.slice(0, 4).map(item => (
                       <li key={item.url}>
                         <Phrases text={phrased(item.text)} />
-                        <a href={item.url} target="_blank" rel="noopener noreferrer" title={copy.quote(item.quote)}>{introductionSource(item, lang)} ↗</a>
+                        <a href={item.url} rel="noopener noreferrer" title={copy.quote(item.quote)}>{introductionSource(item, lang)} ↗</a>
                       </li>
                     ))}
                   </ul>
@@ -193,21 +193,21 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
               )}
               {bio && <p className="lz-guest-bio">{bio}</p>}
               <div className="lz-guest-actions">
-                <a className="lz-guest-watch" href={featured.url} target="_blank" rel="noopener noreferrer">
+                <a className="lz-guest-watch" href={featured.url} rel="noopener noreferrer">
                   {isCircle ? copy.watchCircle : copy.watch}
                 </a>
-                <a className="lz-guest-ask" href={guestAskLink(guest)} target="_blank" rel="noopener noreferrer">{guest.entity_type === "group" ? copy.askGroup : copy.ask}</a>
+                <a className="lz-guest-ask" href={guestAskLink(guest)} rel="noopener noreferrer">{guest.entity_type === "group" ? copy.askGroup : copy.ask}</a>
               </div>
               {!!(guest.xiaohongshu_url || guest.linkedin_url || guest.youtube_playlist_url || guest.community_resources?.length) && (
                 <p className="lz-guest-links">
-                  {guest.xiaohongshu_url && <a href={guest.xiaohongshu_url} target="_blank" rel="noopener noreferrer">{copy.xiaohongshu}</a>}
-                  {guest.linkedin_url && <a href={guest.linkedin_url} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>}
-                  {guest.youtube_playlist_url && <a href={guest.youtube_playlist_url} target="_blank" rel="noopener noreferrer">{copy.playlist}</a>}
+                  {guest.xiaohongshu_url && <a href={guest.xiaohongshu_url} rel="noopener noreferrer">{copy.xiaohongshu}</a>}
+                  {guest.linkedin_url && <a href={guest.linkedin_url} rel="noopener noreferrer">LinkedIn ↗</a>}
+                  {guest.youtube_playlist_url && <a href={guest.youtube_playlist_url} rel="noopener noreferrer">{copy.playlist}</a>}
                   {!!guest.community_resources?.length && <a href="#community-resources">{copy.community(guest.community_resources.length)}</a>}
                 </p>
               )}
             </div>
-            <a className="lz-guest-featured" href={featured.url} target="_blank" rel="noopener noreferrer">
+            <a className="lz-guest-featured" href={featured.url} rel="noopener noreferrer">
               <img src={featured.thumbnailUrl} alt={featured.title} width={640} height={360} />
               <span className="lz-guest-featured-title">{featured.title}</span>
               {episodeMeta(featured, lang) && <span className="lz-guest-featured-meta">{episodeMeta(featured, lang)}</span>}
@@ -226,7 +226,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
           <ol className="lz-episodes">
             {guest.episodes.map(episode => (
               <li key={episode.url}>
-                <a className="lz-episode" href={episode.url} target="_blank" rel="noopener noreferrer">
+                <a className="lz-episode" href={episode.url} rel="noopener noreferrer">
                   <img src={episode.thumbnailUrl} alt="" loading="lazy" width={352} height={198} />
                   <span>
                     <span className="lz-episode-meta">{episodeMeta(episode, lang)}</span>

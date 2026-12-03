@@ -68,7 +68,6 @@ export default function CourseReviews() {
         <a
           className="lz-link"
           href="https://maven.com/superlinear/aibuilders#reviews"
-          target="_blank"
           rel="noopener noreferrer"
         >
           {lang === "en" ? "Read on Maven" : "在Maven读原文"}{" "}

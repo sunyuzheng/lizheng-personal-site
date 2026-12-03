@@ -97,7 +97,7 @@ const copy = {
   },
 };
 
-const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
+const EXTERNAL = { rel: "noopener noreferrer" } as const;
 
 /** Where a web version's slide pictures are: /decks/a/zh keeps them in deck-slides/a-zh. */
 const slideFolder = (page: string) =>

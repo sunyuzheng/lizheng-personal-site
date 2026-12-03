@@ -37,7 +37,6 @@ export default function SiteFooter() {
                 <li key={link.id}>
                   <a
                     href={link.href}
-                    target="_blank"
                     rel="noopener noreferrer"
                     data-id={link.id}
                     aria-label={link.label[lang]}
@@ -69,7 +68,7 @@ export default function SiteFooter() {
                 </li>
               )}
               <li>
-                <a href={SHOP_URL} target="_blank" rel="noopener noreferrer">
+                <a href={SHOP_URL} rel="noopener noreferrer">
                   {copy.shop}
                 </a>
               </li>

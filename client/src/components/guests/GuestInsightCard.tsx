@@ -13,7 +13,7 @@ export default function GuestInsightCard({ article }: { article: GuestInsight })
       {article.takeaways?.length ? (
         <ul>{article.takeaways.map(takeaway => <li key={takeaway}>{takeaway}</li>)}</ul>
       ) : null}
-      <a className="lz-guest-link" href={article.url} target="_blank" rel="noopener noreferrer">
+      <a className="lz-guest-link" href={article.url} rel="noopener noreferrer">
         {article.status === "published" ? "Read the English insights ↗" : "Read the local article draft ↗"}
       </a>
     </article>

@@ -32,7 +32,7 @@ export default function GuestCommunityResources({
             <ul className="lz-guest-resources">
               {items.map(item => (
                 <li key={item.url}>
-                  <a href={item.url} target="_blank" rel="noopener noreferrer">{item.title} ↗</a>
+                  <a href={item.url} rel="noopener noreferrer">{item.title} ↗</a>
                   {item.author && <p>{item.author}</p>}
                   <p>{item.summary}</p>
                 </li>

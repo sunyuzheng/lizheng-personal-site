@@ -9,7 +9,21 @@ import {
 } from "react";
 import type { Inline } from "./content";
 
+/**
+ * A link that leaves the site. It opens in the tab the visitor is in, like any other link, so
+ * Back returns them to the place they left (RouteScroll) in every browser, and in the in-app
+ * browsers that have no tabs. These used to open a new tab; on a phone that reads as being
+ * carried off with no way back (Yuzheng, 2026-12-02: 「跳走了，回不来」).
+ */
 export const EXTERNAL = {
+  rel: "noopener noreferrer",
+} as const;
+
+/**
+ * For a link inside something the visitor is in the middle of (a question being answered, the
+ * city being explored): leaving in this tab could lose it, so these alone open a new one.
+ */
+export const NEW_TAB = {
   target: "_blank",
   rel: "noopener noreferrer",
 } as const;

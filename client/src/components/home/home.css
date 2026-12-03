@@ -21,12 +21,24 @@
   color: var(--lz-ink);
   /* One scale of distances down the page: a label to its title; a title or sentence to what
      supports it; a head to its content and one block to the next; a division inside a chapter
-     (and from a chapter's rule to its head); a chapter's own air. And one ladder of sizes, a role
-     to each. Text face: 13 notes, 14 captions and roles, 15 links, buttons and the line under a
-     picture, 16 what is read in an item, 17 a chapter's introduction. Title face: 17 dates,
-     positions and the names in the first screen's three columns (their Latin letters 18, which
-     look as large), 19 or 20 names elsewhere, 23 an item's title and the story's sentences
-     (--beat), 28 the lead item, 50 a chapter, 68 the close, 94 the first words. */
+     (and from a chapter's rule to its head); a chapter's own air.
+
+     The type says what level a piece of information is on, and a level looks the same in every
+     chapter (Yuzheng, 2026-12-02: the hierarchy did not read as purposeful; one job had been
+     given two or three sizes a pixel apart). Five levels, by how long a visitor has to stay to
+     reach them:
+       1. the page's one line: the first words, 94, and their echo at the close, 68;
+       2. a chapter's claim: its title, 50 (the city's is 44: two full lines of twelve characters).
+          Titles alone, read down the page, say what he has done;
+       3. the evidence by name. A thing with its own explanation (a book, a call, an essay, a way
+          in, the three sentences under the first screen) is 23 (--beat), 20 on a phone; a name in
+          a list (a guest, a place, a count, a date) is 18, or 17 for Chinese beside Latin 18;
+       4. the explanation, in the text face: a chapter's introduction 17, what explains an item 15;
+       5. the note: a date's badge, a role, a source, a label, 13, in the muted ink.
+     What can be pressed is 15 and, on paper, green; green is not used for what cannot be.
+     Weight follows level: 900 for levels 1 and 2, 700 for 3, none in running text.
+     The three columns under the first screen are a table set on fixed rows and keep their own
+     small size, 14; the city's cards and tooltips keep theirs. */
   --sp-1: 12px;
   --sp-2: 22px;
   --sp-3: 40px;
@@ -84,6 +96,13 @@
 
 .lz-home.l-en main :is(h1, h2, h3):lang(zh) {
   font-weight: 900;
+}
+
+/* The weight says which level a title is on. The page's words and each chapter's title are the
+   heaviest; the things a chapter holds (a book, a call, an essay, a way in) take the weight below,
+   the same as the three sentences under the first screen. */
+.lz-home:not(.l-en) main :is(.book, .call, .essay, .path) h3 {
+  font-weight: 700;
 }
 
 .lz-home main p {
@@ -1817,13 +1836,13 @@
   max-width: 30em;
   font-size: 17px;
   line-height: 1.8;
-  color: var(--lz-muted);
+  color: var(--lz-ink-2);
 }
 
 /* The chapter's name, in ink: on paper, green is kept for what can be clicked. */
 .lz-home .eyebrow {
   margin-bottom: 12px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--lz-ink-2);
@@ -1914,7 +1933,7 @@
 }
 
 .lz-home .book .meta {
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.02em;
   color: var(--lz-muted);
 }
@@ -1928,7 +1947,7 @@
 }
 
 .lz-home .book.feature h3 {
-  font-size: 28px;
+  font-size: 23px;
 }
 
 .lz-home.l-en .book h3,
@@ -1945,6 +1964,11 @@
 /* The English shelf names 真本事 by its English title and keeps the Chinese name beside it. */
 .lz-home .book h3 .zh-name {
   color: var(--lz-muted);
+}
+
+/* The line that closes the shelf is an explanation with a link beside it: the size of both. */
+.lz-home .works .shelf + aside > p {
+  font-size: 15px;
 }
 
 .lz-home .book p {
@@ -2039,7 +2063,7 @@
   display: block;
   margin-top: 12px;
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.02em;
   transition: color 0.2s;
@@ -2058,7 +2082,7 @@
 .lz-home .guest span {
   display: block;
   margin-top: 4px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--lz-muted);
 }
@@ -2118,7 +2142,7 @@
 
 .lz-home .names .lab {
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--lz-muted);
 }
@@ -2178,7 +2202,7 @@
 
 .lz-home .talks-stage figcaption {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.02em;
   color: var(--lz-muted);
 }
@@ -2246,8 +2270,8 @@
 }
 
 .lz-home .call h3 {
-  font-size: 20px;
-  line-height: 1.45;
+  font-size: 23px;
+  line-height: 1.4;
 }
 
 .lz-home.l-en .call h3 {
@@ -2262,10 +2286,10 @@
 .lz-home .call .claim {
   margin-top: 8px;
   max-width: 44em;
-  font-size: 16px;
+  font-size: 15px;
   text-wrap: pretty;
   line-height: 1.8;
-  color: var(--lz-muted);
+  color: var(--lz-ink-2);
 }
 
 /* The key line: the title's typeface at reading size, not a second headline. */
@@ -2294,7 +2318,7 @@
 .lz-home .call .later {
   margin-top: 12px;
   max-width: 44em;
-  font-size: 16px;
+  font-size: 15px;
   text-wrap: pretty;
   line-height: 1.8;
   color: var(--lz-ink-2);
@@ -2307,7 +2331,7 @@
 }
 
 .lz-home .call .side {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--lz-ink-2);
 }
 
@@ -2472,14 +2496,14 @@
   grid-column: 2;
   max-width: 40em;
   margin-top: 8px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
 
 .lz-home.l-en .essay p {
   font-family: var(--num);
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .lz-home .essay .go {
@@ -2566,7 +2590,7 @@
   margin: 0;
   font-size: 17px;
   line-height: 1.8;
-  color: var(--lz-muted);
+  color: var(--lz-ink-2);
 }
 
 .lz-home .lz-ask-native-head .lz-link {
@@ -2656,7 +2680,7 @@
   min-height: 34px;
   padding: 2px 0 6px;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--lz-muted);
   cursor: pointer;
@@ -2688,7 +2712,7 @@
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.65;
   color: var(--lz-ink);
   resize: none;
@@ -2837,7 +2861,7 @@
   padding: 16px 0;
   border-top: 1px solid var(--lz-line-2);
   font: inherit;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.6;
   text-align: left;
@@ -2896,7 +2920,7 @@
   margin: 0;
   font-size: 13px;
   font-weight: 600;
-  color: var(--lz-green-text);
+  color: var(--lz-ink-2);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -3107,8 +3131,8 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  font-weight: 600;
-  color: var(--lz-green-text);
+  font-weight: 400;
+  color: var(--lz-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3241,7 +3265,7 @@
 }
 
 .lz-home .open-context p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.7;
   color: var(--lz-muted);
 }
@@ -3369,7 +3393,7 @@
 .lz-home .city-inside b {
   display: block;
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--lz-on-forest);
@@ -3979,23 +4003,32 @@
 }
 
 .lz-home .path .t {
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.06em;
   color: var(--lz-mint);
 }
 
 .lz-home .path h3 {
   margin-top: 8px;
-  font-size: 28px;
+  font-size: 23px;
 }
 
 .lz-home.l-en .path h3 {
   font-family: var(--num);
 }
 
+/* On a phone a thing's title is 20 wherever it stands: a book, a call, an essay, a way in, and
+   the list of what others ask. */
+@media (max-width: 860px) {
+  .lz-home .path h3,
+  .lz-home .lz-ask-discovery-head h3 {
+    font-size: 20px;
+  }
+}
+
 .lz-home .path p {
   margin-top: 10px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.75;
   color: var(--lz-on-forest-2);
 }
@@ -4006,7 +4039,7 @@
   align-self: start;
   gap: 4px 20px;
   margin-top: 18px;
-  font-size: 14px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--lz-on-forest-2);
 }
@@ -4014,7 +4047,7 @@
 .lz-home .path .s b {
   margin-right: 4px;
   font-family: var(--num);
-  font-size: 23px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--lz-on-forest);
 }
@@ -4041,7 +4074,7 @@
   gap: 14px 28px;
   padding-top: 26px;
   border-top: 1px solid var(--lz-forest-line);
-  font-size: 16px;
+  font-size: 15px;
   color: var(--lz-on-forest-2);
 }
 
@@ -4062,7 +4095,7 @@
 
 .lz-home .ent .note {
   margin-top: 6px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-on-forest-3);
 }
 

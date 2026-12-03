@@ -209,7 +209,6 @@ function SmartLink({
     return (
       <a
         href={href}
-        target="_blank"
         rel="noopener noreferrer"
         className={className}
       >
@@ -284,7 +283,6 @@ export default function Books() {
                             {i > 0 && " · "}
                             <a
                               href={a.linkedin}
-                              target="_blank"
                               rel="noreferrer"
                             >
                               {zh && a.name === "Yuzheng Sun"
@@ -417,14 +415,12 @@ export default function Books() {
                   <a
                     className="reading-primary"
                     href={WHITE_LYU_AMAZON_URL}
-                    target="_blank"
                     rel="noreferrer"
                   >
                     {zh ? "在Amazon看英文版" : "View the English edition"}
                   </a>
                   <a
                     href="https://www.superlinear.academy/c/recording/lvbai-one-sword-marketing-compounding"
-                    target="_blank"
                     rel="noreferrer"
                   >
                     {zh ? "看我和吕白的对谈" : "Watch our conversation (中文)"}

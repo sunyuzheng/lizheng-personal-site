@@ -4,6 +4,7 @@ import NotFound from "@/pages/NotFound";
 import { Analytics } from "@vercel/analytics/react";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import RouteScroll from "./components/site/RouteScroll";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import GuestDetail from "./pages/GuestDetail";
@@ -20,7 +21,7 @@ import GuestInvitation from "./pages/GuestInvitation";
 import Decks from "./pages/Decks";
 import ProductGuide from "./pages/ProductGuide";
 import Courses from "./pages/Courses";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense } from "react";
 import { useLocation } from "wouter";
 
 function PublicAnalytics() { const [location] = useLocation(); return location.startsWith("/ops/") ? null : <Analytics />; }
@@ -60,25 +61,6 @@ function FamilyPartyCueCardsRoute() {
       <FamilyPartyCueCards />
     </Suspense>
   );
-}
-
-function RouteScroll() {
-  const [location] = useLocation();
-
-  useEffect(() => {
-    // Wait for the destination DOM, then honor a section link when present.
-    const frame = window.requestAnimationFrame(() => {
-      const target = document.getElementById(window.location.hash.slice(1));
-      if (target) {
-        target.scrollIntoView({ block: "start", behavior: "auto" });
-      } else {
-        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-      }
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [location]);
-
-  return null;
 }
 
 function Router() {

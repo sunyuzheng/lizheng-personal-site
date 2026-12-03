@@ -26,7 +26,7 @@ import {
   membersWan,
 } from "../../../shared/community-facts";
 
-const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
+const EXTERNAL = { rel: "noopener noreferrer" } as const;
 
 /**
  * A quotation followed by who said it: the attribution stays in one piece, so a narrow column

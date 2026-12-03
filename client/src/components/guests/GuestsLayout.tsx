@@ -19,7 +19,7 @@ export default function GuestsLayout({ children }: GuestsLayoutProps) {
       <main className="relative z-10">{children}</main>
       <p className="lz-guests-credit wrap">
         <span>{lang === "en" ? "Interview videos © their rights holders" : "访谈视频版权所有"}</span>
-        <a href="https://www.youtube.com/@kedaibiao" target="_blank" rel="noopener noreferrer">
+        <a href="https://www.youtube.com/@kedaibiao" rel="noopener noreferrer">
           {lang === "en" ? "Subscribe on YouTube ↗" : "订阅频道 ↗"}
         </a>
         <Link href={withLanguage("/collab/creators", lang)}>

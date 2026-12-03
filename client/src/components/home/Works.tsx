@@ -100,7 +100,9 @@ export default function Works({ lang }: { lang: Lang }) {
       </span>
       <div className="about">
         <div className="meta">{t.growth.meta}</div>
-        <h3>{t.growth.title}</h3>
+        {/* An English title in both languages: tagged so it is set in the same Latin face as the
+            other English title on the shelf, not in the Chinese face's Latin letters. */}
+        <h3 lang="en">{t.growth.title}</h3>
         <p>{t.growth.body}</p>
         <span className="go lz-link">
           {t.growth.go} <Arrow />

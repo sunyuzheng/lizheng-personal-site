@@ -578,7 +578,7 @@ export default function EnterpriseTraining() {
     [lang, meta]
   );
 
-  const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
+  const EXTERNAL = { rel: "noopener noreferrer" } as const;
   const PDF = "/enterprise/AI-Builders-2027-for-Teams.pdf";
 
   return (

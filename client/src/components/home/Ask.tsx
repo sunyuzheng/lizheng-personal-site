@@ -2,7 +2,7 @@ import { SocialIcon } from "@/components/site/social";
 import type { Lang } from "@/contexts/LanguageContext";
 import AskLizheng from "./AskLizheng";
 import { HOME_COPY, SECTION } from "./content";
-import { Arrow, EXTERNAL } from "./parts";
+import { Arrow, NEW_TAB } from "./parts";
 
 /**
  * Ask Lizheng as its own chapter, right after the academy: the one thing on
@@ -19,7 +19,7 @@ export default function Ask({ lang }: { lang: Lang }) {
     <section className="sec ask" id={SECTION.ask}>
       <div className="wrap">
         <AskLizheng lang={lang}>
-          <a className="open-context" href={t.openContext.href} {...EXTERNAL}>
+          <a className="open-context" href={t.openContext.href} {...NEW_TAB}>
             <SocialIcon id="github" className="gh" />
             <div>
               <b>{t.openContext.title}</b>

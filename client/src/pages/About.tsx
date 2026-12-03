@@ -25,7 +25,7 @@ import { buildAboutStructuredData } from "@shared/structured-data";
 import { Fragment, useEffect } from "react";
 import { Link } from "wouter";
 
-const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
+const EXTERNAL = { rel: "noopener noreferrer" } as const;
 
 // The homepage career band, with the fuller Statsig role kept on the profile.
 const career: Record<Lang, CareerStep[]> = {
@@ -203,7 +203,6 @@ export default function About() {
           behind it was done:{" "}
           <a
             href="https://yuzheng.substack.com/p/behind-aie-shanghai-how-a-small-team"
-            target="_blank"
             rel="noopener noreferrer"
             className="inline"
           >
@@ -222,7 +221,6 @@ export default function About() {
           I wrote{" "}
           <a
             href={FLP_AMAZON_URL}
-            target="_blank"
             rel="noopener noreferrer"
             className="inline"
           >
@@ -238,7 +236,6 @@ export default function About() {
           (<span lang="zh-CN">真本事</span>), a book in Chinese, and co-authored{" "}
           <a
             href={GROWTH_BOOK_AMAZON_URL}
-            target="_blank"
             rel="noopener noreferrer"
             className="inline"
           >
@@ -275,7 +272,6 @@ export default function About() {
         <>
           <a
             href={LINKS.chatgptEssay}
-            target="_blank"
             rel="noopener noreferrer"
             className="inline"
           >
@@ -287,7 +283,6 @@ export default function About() {
           大洪水中，人们需要
           <a
             href={LINKS.aiBuilders}
-            target="_blank"
             rel="noopener noreferrer"
             className="inline"
           >
@@ -296,7 +291,6 @@ export default function About() {
           ；文艺复兴，需要
           <a
             href={LINKS.florence}
-            target="_blank"
             rel="noopener noreferrer"
             className="inline"
           >
@@ -314,7 +308,6 @@ export default function About() {
           Engineer上海站，这是硅谷的AI工程师大会第一次来中国。我参与议程筹划和嘉宾邀请，也帮中美两边的开发者社区牵线。幕后是怎么做的，我写了一篇
           <a
             href="https://www.superlinear.academy/c/ai-resources/aie-shanghai-ai-workflow-retrospective"
-            target="_blank"
             rel="noopener noreferrer"
             className="inline"
           >
@@ -333,7 +326,6 @@ export default function About() {
           我写了
           <a
             href={FLP_AMAZON_URL}
-            target="_blank"
             rel="noopener noreferrer"
             className="inline"
           >
@@ -349,7 +341,6 @@ export default function About() {
           ，合著了
           <a
             href={GROWTH_BOOK_AMAZON_URL}
-            target="_blank"
             rel="noopener noreferrer"
             className="inline"
           >

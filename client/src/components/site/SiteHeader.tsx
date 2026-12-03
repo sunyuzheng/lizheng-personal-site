@@ -156,12 +156,7 @@ export default function SiteHeader({
   );
 
   const shopLink = (
-    <a
-      href={SHOP_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={closeAll}
-    >
+    <a href={SHOP_URL} rel="noopener noreferrer" onClick={closeAll}>
       {copy.shop}
       <span className="ext" aria-hidden="true">
         ↗
@@ -248,12 +243,7 @@ export default function SiteHeader({
             label={copy.switchLabel}
             href={languageHref}
           />
-          <a
-            className="lz-join"
-            href={COMMUNITY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="lz-join" href={COMMUNITY_URL} rel="noopener noreferrer">
             {copy.join}
           </a>
           <button
@@ -293,7 +283,6 @@ export default function SiteHeader({
             <a
               className="lz-join"
               href={COMMUNITY_URL}
-              target="_blank"
               rel="noopener noreferrer"
               onClick={closeAll}
             >

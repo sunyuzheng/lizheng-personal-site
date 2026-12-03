@@ -119,7 +119,7 @@ describe("what a programme's description says it covers", () => {
     expect(episodeNotes(text)?.summary).toEqual([first, second]);
   });
 
-  it("leaves out a discount code and a heading that stands alone over the opening", () => {
+  it("leaves out a discount code, somebody's contact and a heading that stands alone over the opening", () => {
     const chapters = ["章节：", "00:00 开场", "05:00 中段", "10:00 结尾"];
     const coded = [
       "【课程信息】",
@@ -135,6 +135,9 @@ describe("what a programme's description says it covers", () => {
       ...chapters,
     ].join("\n");
     expect(episodeNotes(coded)?.summary).toEqual(["AI 时代，我们还需要刷题吗？"]);
+
+    const contact = ["这期聊了什么。", "", "感兴趣的话，可以加团队负责人微信：someone-id", "", "投递邮箱：someone@example.org", "", ...chapters].join("\n");
+    expect(episodeNotes(contact)?.summary).toEqual(["这期聊了什么。"]);
 
     const headed = ["摘抄与阐述", "", "“我不以工作时间长为荣。”", "聪明工作，而不是长时间工作。", "", ...chapters].join("\n");
     expect(episodeNotes(headed)?.summary).toEqual(["“我不以工作时间长为荣。”\n聪明工作，而不是长时间工作。"]);

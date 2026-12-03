@@ -61,9 +61,12 @@ function isGuestBlock(paragraph: string): boolean {
   return more.length === 0 || /[：:]$/u.test(first.trim());
 }
 
+/** Somebody's contact: an email address, or a WeChat ID after its label. The page does not pass these on. */
+const CONTACT = /[\w.+-]+@[\w-]+\.[a-z]{2,}|(?:微信|WeChat|vx)(?:号|ID)?\s*[:：]\s*\S/iu;
+
 /**
  * A paragraph that is about the video's surroundings and not the conversation: links, who the
- * guests are, where to join, the chapter heading, hashtags, rules drawn with box characters, a discount code.
+ * guests are, where to join, the chapter heading, hashtags, rules drawn with box characters, a discount code, somebody's contact.
  */
 function isNotice(paragraph: string): boolean {
   return (
@@ -71,6 +74,7 @@ function isNotice(paragraph: string): boolean {
     isGuestBlock(paragraph) ||
     /^(?:嘉宾简介|会员|完整版|\d+\s*分钟完整版|视频录制|访谈录制|不怕AI天天变|欢迎加入|在\s*App Store|[#@─])/iu.test(paragraph) ||
     /折扣码|优惠码|promo\s*code|coupon/iu.test(paragraph) ||
+    CONTACT.test(paragraph) ||
     /^(?:YouTube\s*)?(?:视频)?(?:章节|时间轴|时间戳)/iu.test(paragraph) ||
     /^(?:chapters?|timestamps?)\s*[:：]?$/iu.test(paragraph)
   );

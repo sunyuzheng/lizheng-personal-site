@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite --host",
-    "build": "tsx scripts/sync-community-count.ts && tsx scripts/sync-ask-corpus.ts && tsx scripts/verify-guest-release.ts && tsx scripts/sync-guest-appearances.ts --check && vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist && tsx scripts/prerender-guests.ts && tsx scripts/prerender-book.ts && tsx scripts/prerender-writing.ts && tsx scripts/prerender-decks.ts && tsx scripts/prerender-community.ts && tsx scripts/prerender-wall.ts",
+    "build": "tsx scripts/sync-community-count.ts && tsx scripts/sync-ask-corpus.ts && tsx scripts/verify-guest-release.ts && tsx scripts/sync-guest-appearances.ts --check && vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist && tsx scripts/prerender-guests.ts && tsx scripts/prerender-book.ts && tsx scripts/prerender-writing.ts && tsx scripts/prerender-decks.ts && tsx scripts/prerender-community.ts && tsx scripts/prerender-wall.ts && tsx scripts/prerender-discovery.ts",
     "start": "NODE_ENV=production node dist/index.js",
     "preview": "vite preview --host",
     "check": "tsc --noEmit",
@@ -19,6 +19,7 @@
     "community:wall": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/build-project-wall.ts",
     "test:ask-lizheng": "vitest run --config vitest.ask-lizheng.config.ts",
     "test:decks": "vitest run --root . tests/deck-pages.test.ts tests/search-text.test.ts",
+    "test:discovery": "vitest run --root . tests/llms-txt.test.ts",
     "sync:ask-app": "node scripts/sync-ask-app.mjs",
     "sync:guests": "tsx scripts/sync-guests.ts",
     "sync:guest-appearances": "tsx scripts/sync-guest-appearances.ts",

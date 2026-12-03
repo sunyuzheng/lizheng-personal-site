@@ -1960,7 +1960,7 @@
 
 .lz-sub .forest-head figcaption {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--lz-on-forest-3);
 }
@@ -1987,7 +1987,7 @@
 }
 
 .lz-sub .facts-band dt {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-on-forest-3);
 }
 
@@ -2006,41 +2006,159 @@
   max-width: 22em;
 }
 
-/* ---------- Creators: a collaboration in full ---------- */
+/* ---------- Five levels (pages whose root wears .lv5) ---------- */
 
+/* The homepage's five levels of type (home.css, top), for the subpages that went through the
+   2026-12-03 round. A page's root wears .lv5 and every piece of text takes one level's size,
+   colour and weight. The rules these pages share with pages that have not been through it are
+   left alone above; what differs is said here, once.
+     1. the page's line: the head's h1;
+     2. a chapter's title: 38;
+     3. a thing by name: an item's title is --beat (23; 19 on a phone), a name in a list 18;
+     4. the explanation, in --lz-ink-2: a chapter's introduction 17, what explains an item 15;
+     5. the note, in the muted ink: 13.
+   What can be pressed is 15. An item's title weighs 700 in Chinese; running text is never bold. */
+.lz-sub.lv5 :is(.forest-head, .page-head) .lede,
+.lz-sub.lv5 :is(.split, .chap, .kit) .say {
+  font-size: 17px;
+}
+
+.lz-sub.lv5 :is(.cols, .points) h3 {
+  font-size: var(--beat);
+  line-height: 1.45;
+}
+
+.lz-sub.lv5:not(.l-en) main :is(.cols, .points, .case) h3 {
+  font-weight: 700;
+}
+
+.lz-sub.lv5 :is(.cols p, .points p, .note-row p, .pic-row p) {
+  font-size: 15px;
+}
+
+.lz-sub.lv5 :is(.cols .t, .cols p.fit, .fine, .split .mail, .crumb, .note-row .lab, .page-head .aside) {
+  font-size: 13px;
+  color: var(--lz-muted);
+}
+
+.lz-sub.lv5 .crumb,
+.lz-sub.lv5 .band .split .mail {
+  color: var(--lz-on-forest-3);
+}
+
+/* ---------- Opening in place ---------- */
+
+/* A row whose title opens what is under it: the whole row is the thing to press, and a chevron in
+   green at its right edge says so. The title is the button; the rest of the row is its hit area. */
+.lz-sub .row-head {
+  position: relative;
+  padding: 18px 44px 18px 0;
+}
+
+.lz-sub .row-toggle {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.lz-sub .row-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.lz-sub .row-toggle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  margin-top: -6px;
+  border-right: 1.5px solid var(--lz-green-text);
+  border-bottom: 1.5px solid var(--lz-green-text);
+  transform: rotate(45deg);
+}
+
+.lz-sub .row-toggle[aria-expanded="true"]::after {
+  margin-top: -2px;
+  transform: rotate(-135deg);
+}
+
+/* Only where there is a pointer to hover with: a tap leaves no title green behind it. */
+@media (hover: hover) {
+  .lz-sub .row-head:hover .row-toggle {
+    color: var(--lz-green-text);
+  }
+}
+
+/* Open on a wide screen, where there is room for it; on a phone one link under the group opens
+   it. The link is not in the page at all where it has nothing to do. */
+.lz-sub .narrow-only {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  .lz-sub .narrow-fold .fold {
+    height: auto !important;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+    visibility: visible;
+  }
+}
+
+@media (max-width: 860px) {
+  .lz-sub .narrow-only {
+    display: block;
+    margin-top: 4px;
+  }
+
+  .lz-sub .cols.narrow-fold > *,
+  .lz-sub .cols.narrow-fold > * + * {
+    padding-block: 16px;
+  }
+
+  .lz-sub .cols.narrow-fold.open > * {
+    padding-bottom: 22px;
+  }
+}
+
+/* ---------- Creators: three collaborations side by side ---------- */
+
+/* One column a collaboration, under the title's three phrases: the episode's picture, what the
+   case proves, its name, who with, what it reached, the way to it. The account behind the figures
+   opens under the column. */
 .lz-sub .cases {
-  border-top: 1px solid var(--lz-line-2);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 64px;
+  border-block: 1px solid var(--lz-line-2);
+  border-bottom-color: var(--lz-line);
 }
 
 .lz-sub .case {
-  display: grid;
-  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
-  gap: 28px 56px;
-  align-items: start;
-  padding-block: clamp(36px, 4vw, 56px);
-  border-bottom: 1px solid var(--lz-line);
+  min-width: 0;
+  padding: 28px 0 22px;
 }
 
-/* The picture and the words share the first row; the screenshots open under both. */
+/* The rule between two columns stands in the middle of the gap, so the three are equally wide and
+   every layer (picture, name, figures) sits on one line across them. */
+.lz-sub .case + .case {
+  margin-left: -32px;
+  padding-left: 32px;
+  border-left: 1px solid var(--lz-line);
+}
+
 .lz-sub .case .shot {
-  grid-area: 1 / 1;
-}
-
-.lz-sub .case .body {
-  grid-area: 1 / 2;
-}
-
-/* The second case mirrors the first. */
-.lz-sub .case:nth-child(even) {
-  grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
-}
-
-.lz-sub .case:nth-child(even) .shot {
-  grid-area: 1 / 2;
-}
-
-.lz-sub .case:nth-child(even) .body {
-  grid-area: 1 / 1;
+  display: block;
 }
 
 .lz-sub .case .shot img {
@@ -2053,14 +2171,15 @@
 }
 
 .lz-sub .case .t {
-  font-size: 14px;
+  margin-top: 18px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .case h3 {
   margin-top: 6px;
-  font-size: clamp(24px, 2.3vw, 30px);
-  line-height: 1.36;
+  font-size: var(--beat);
+  line-height: 1.45;
   letter-spacing: 0.02em;
 }
 
@@ -2069,60 +2188,74 @@
 }
 
 .lz-sub .case .role {
-  margin-top: 4px;
-  font-size: 14.5px;
+  margin-top: 6px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
-/* What it reached: figures side by side between hairlines, each with what it counts and why it
-   stands out. */
+/* What it reached: four figures, two to a row between hairlines, each with what it counts and why
+   it stands out. */
 .lz-sub .metrics {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  margin: 22px 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
   border-block: 1px solid var(--lz-line);
 }
 
 .lz-sub .metrics li {
-  padding: 14px 10px 14px 0;
+  padding: 12px 10px 12px 0;
 }
 
-.lz-sub .metrics li + li {
+.lz-sub .metrics li:nth-child(even) {
   padding-left: 14px;
   border-left: 1px solid var(--lz-line);
+}
+
+.lz-sub .metrics li:nth-child(n + 3) {
+  border-top: 1px solid var(--lz-line);
 }
 
 .lz-sub .metrics b {
   display: block;
   font-family: var(--num);
-  font-size: 26px;
+  font-size: 23px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
   font-variant-numeric: lining-nums;
   color: var(--lz-ink);
 }
 
 .lz-sub .metrics span {
   display: block;
-  margin-top: 3px;
-  font-size: 14px;
+  margin-top: 2px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--lz-ink-2);
 }
 
 .lz-sub .metrics small {
   display: block;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--lz-muted);
 }
 
+/* The two ways on from a case: to the episode, and into the account. */
+.lz-sub .case .ways {
+  display: grid;
+  justify-items: start;
+  margin-top: 14px;
+}
+
+.lz-sub .case .ways .lz-link {
+  min-height: 36px;
+  white-space: normal;
+}
+
 .lz-sub .case .note {
-  margin-top: 18px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -2145,10 +2278,6 @@
 .lz-sub.l-en .case blockquote {
   font-family: var(--num);
   font-weight: 500;
-}
-
-.lz-sub .case .body > .lz-link {
-  margin-top: 16px;
 }
 
 /* Things kept closed until asked for (screenshots, a long bio, the full record): a text toggle
@@ -2188,20 +2317,19 @@
 }
 
 .lz-sub .case .shots {
-  grid-area: 2 / 1 / 3 / -1;
-  border-top: 1px solid var(--lz-line);
+  margin-top: 10px;
 }
 
 .lz-sub .shots .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  gap: 20px 16px;
   align-items: start;
-  padding-block: 12px 8px;
+  padding-block: 8px 8px;
 }
 
 .lz-sub .shots .grid.one {
-  grid-template-columns: minmax(0, 520px);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .lz-sub .shots figure {
@@ -2225,33 +2353,48 @@
   justify-content: space-between;
   gap: 4px 16px;
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--lz-muted);
 }
 
 .lz-sub .shots figcaption a {
+  font-size: 15px;
   color: var(--lz-green-text);
 }
 
 /* ---------- Creators: questions, shows, the invitation, the record, the kit ---------- */
 
+/* Questions as rows that open: the title stands; what the episode would follow and where the
+   material comes from are under it. */
+.lz-sub .points.rows > li {
+  padding: 0;
+}
+
+.lz-sub .points.rows .fold p:first-child {
+  margin-top: 0;
+}
+
 .lz-sub .points .tag {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
+}
+
+.lz-sub .points.rows .fold .tag {
+  margin-bottom: 22px;
 }
 
 .lz-sub .after-list {
   max-width: 40em;
   margin-top: 18px;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
 
-/* Shows that had him on, by their covers: four to a row between hairlines. Under each cover the
-   show, its audience, the episode, and when. */
+/* Shows that had him on: four to a row between hairlines, each its cover, its name and how many
+   follow it. The episode itself is a click away, and listed in full in the record below. */
 .lz-sub .shows {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2267,13 +2410,16 @@
 
 .lz-sub .shows a {
   display: grid;
-  align-content: start;
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: 16px;
+  align-content: center;
+  align-items: center;
   height: 100%;
-  padding: 26px 28px 24px 0;
+  padding: 18px 20px 18px 0;
 }
 
 .lz-sub .shows li:not(:nth-child(4n + 1)) a {
-  padding-left: 28px;
+  padding-left: 20px;
   border-left: 1px solid var(--lz-line);
 }
 
@@ -2289,14 +2435,15 @@
 }
 
 .lz-sub .shows .cover {
-  width: 104px;
-  margin-bottom: 18px;
+  grid-row: 1 / span 2;
+  width: 64px;
 }
 
 /* Show names mix Latin and Chinese: Latin letters and the apostrophe from the Latin serif. */
 .lz-sub .shows b {
+  align-self: end;
   font-family: var(--num);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
   /* A name breaks at its bar or its space, never inside a Chinese word. */
@@ -2310,22 +2457,10 @@
 }
 
 .lz-sub .shows small {
-  margin-top: 3px;
-  font-size: 13.5px;
-  font-variant-numeric: tabular-nums;
-  color: var(--lz-muted);
-}
-
-.lz-sub .shows span {
-  margin-top: 12px;
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: var(--lz-ink-2);
-}
-
-.lz-sub .shows time {
-  margin-top: 8px;
+  align-self: start;
+  margin-top: 2px;
   font-size: 13px;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
   color: var(--lz-muted);
 }
@@ -2374,13 +2509,13 @@
 }
 
 .lz-sub .host-ref .t {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .host-ref b {
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.45;
   transition: color 0.2s;
@@ -2396,7 +2531,7 @@
 }
 
 .lz-sub .host-ref .note {
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.7;
   color: var(--lz-ink-2);
 }
@@ -2405,60 +2540,59 @@
   margin-top: 6px;
 }
 
-/* Plain facts in two columns (how a recording is arranged). */
+/* Plain facts side by side (how a recording is arranged), closing the chapter they belong to. */
 .lz-sub .facts-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: clamp(32px, 3.4vw, 48px) 0 0;
   border-top: 1px solid var(--lz-line-2);
 }
 
 .lz-sub .facts-grid > div {
-  padding: 16px 20px 16px 0;
-  border-bottom: 1px solid var(--lz-line);
+  padding: 16px 20px 0 0;
 }
 
 .lz-sub .facts-grid dt {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .facts-grid dd {
   margin: 4px 0 0;
-  font-size: 16.5px;
+  font-size: 15px;
   line-height: 1.6;
   color: var(--lz-ink);
 }
 
 /* The complete record of appearances: one line to open, then three columns of rows. */
 .lz-sub .archive {
-  margin-top: clamp(36px, 4vw, 52px);
-  border-block: 1px solid var(--lz-line);
+  margin-top: clamp(28px, 3vw, 40px);
+  border-bottom: 1px solid var(--lz-line);
 }
 
 .lz-sub .archive > summary {
   position: relative;
   display: grid;
   gap: 2px;
-  padding: 20px 44px 20px 0;
+  padding: 0 44px 18px 0;
 }
 
 .lz-sub .archive > summary::after {
   position: absolute;
   top: 50%;
-  right: 8px;
-  margin: -6px 0 0;
+  right: 10px;
+  margin: -12px 0 0;
   color: var(--lz-green-text);
 }
 
 .lz-sub .archive > summary .t {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .archive > summary b {
   font-family: var(--serif);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.45;
   color: var(--lz-green-text);
@@ -2471,7 +2605,7 @@
 
 .lz-sub .archive > summary .note {
   max-width: 50em;
-  font-size: 14.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--lz-muted);
 }
@@ -2488,7 +2622,7 @@
 .lz-sub .archive .year h3 {
   padding-top: 14px;
   font-family: var(--num);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -2527,7 +2661,7 @@
   display: grid;
   place-items: center;
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1;
   color: var(--lz-muted);
@@ -2539,13 +2673,13 @@
 }
 
 .lz-sub .archive-list time {
-  font-size: 13.5px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--lz-muted);
 }
 
 .lz-sub .archive-list b {
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
   color: var(--lz-ink);
@@ -2564,12 +2698,13 @@
 }
 
 .lz-sub .archive-list .what > span {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
-  color: var(--lz-muted);
+  color: var(--lz-ink-2);
 }
 
-/* Members of the Academy a show could have on: who, what they did, what they could talk about. */
+/* Members of the Academy a show could have on. A row each: the name, and who they are. The row
+   opens to what they did, the post to read first, and what they could talk about. */
 .lz-sub .people {
   margin: 0;
   padding: 0;
@@ -2578,30 +2713,40 @@
 }
 
 .lz-sub .people > li {
-  display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.42fr) minmax(0, 1fr);
-  gap: 20px 48px;
-  align-items: start;
-  padding: 28px 0 30px;
   border-bottom: 1px solid var(--lz-line);
+}
+
+.lz-sub .people .row-head {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 2px 32px;
+  align-items: baseline;
 }
 
 .lz-sub .people h3 {
   font-family: var(--num);
-  font-size: 23px;
+  font-size: 18px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
-.lz-sub .people .whois p {
-  margin-top: 6px;
-  font-size: 14.5px;
+.lz-sub .people .who {
+  font-size: 15px;
   line-height: 1.7;
-  color: var(--lz-muted);
+  color: var(--lz-ink-2);
+}
+
+.lz-sub .people .about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 20px 48px;
+  align-items: start;
+  margin-left: calc(13rem + 32px);
+  padding: 4px 44px 28px 0;
 }
 
 .lz-sub .people .did p {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -2611,12 +2756,12 @@
 }
 
 .lz-sub .people .t {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .people .topics ul {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -2642,7 +2787,7 @@
 
 .lz-sub .people-after p {
   max-width: 44em;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -2656,19 +2801,26 @@
 /* The host kit: what to download on the left, what to copy on the right. */
 .lz-sub .kit {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 32px 64px;
   align-items: start;
 }
 
 .lz-sub .kit h2 {
-  font-size: clamp(25px, 2.4vw, 34px);
-  line-height: 1.32;
+  font-size: clamp(27px, 2.7vw, 38px);
+  line-height: 1.3;
   letter-spacing: 0.02em;
 }
 
 .lz-sub.l-en .kit h2 {
   letter-spacing: 0;
+}
+
+.lz-sub .kit .say {
+  max-width: 30em;
+  margin-top: 16px;
+  line-height: 1.85;
+  color: var(--lz-ink-2);
 }
 
 .lz-sub .kit .cta-row {
@@ -2702,7 +2854,7 @@
   align-items: baseline;
   gap: 4px 16px;
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -2720,13 +2872,13 @@
 }
 
 .lz-sub .kit-rows .t {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .kit-rows p {
   margin-top: 8px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -2737,7 +2889,7 @@
 
 .lz-sub .kit-rows p.line {
   font-family: var(--serif);
-  font-size: 23px;
+  font-size: var(--beat);
   font-weight: 700;
   line-height: 1.5;
   color: var(--lz-ink);
@@ -2765,30 +2917,42 @@
   margin-top: clamp(36px, 4vw, 52px);
 }
 
-@media (max-width: 860px) {
-  .lz-sub .facts-band {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 4px;
-  }
-
-  .lz-sub .case,
-  .lz-sub .case:nth-child(even),
-  .lz-sub .kit {
+/* Between a phone and a full screen, a case lies on its side: the picture beside its words. */
+@media (max-width: 999px) {
+  .lz-sub .cases {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .lz-sub .case .shot,
-  .lz-sub .case:nth-child(even) .shot {
-    grid-area: 1 / 1;
+  .lz-sub .case,
+  .lz-sub .case + .case {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 28px;
+    align-content: start;
+    margin-left: 0;
+    padding: 28px 0 22px;
+    border-left: 0;
   }
 
-  .lz-sub .case .body,
-  .lz-sub .case:nth-child(even) .body {
-    grid-area: 2 / 1;
+  .lz-sub .case + .case {
+    border-top: 1px solid var(--lz-line);
   }
 
-  .lz-sub .case .shots {
-    grid-area: 3 / 1;
+  .lz-sub .case > * {
+    grid-column: 2;
+  }
+
+  .lz-sub .case > .shot {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+  }
+
+  .lz-sub .case > .t {
+    margin-top: 0;
+  }
+
+  .lz-sub .case > .fold {
+    grid-column: 1 / -1;
   }
 
   .lz-sub .shows {
@@ -2804,9 +2968,37 @@
     padding-left: 20px;
     border-left: 1px solid var(--lz-line);
   }
+}
 
-  .lz-sub .shows a {
-    padding-right: 20px;
+@media (max-width: 860px) {
+  /* On a phone the facts come before the picture: who is asking, then the room. */
+  .lz-sub .creators-top {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lz-sub .creators-top .cols2 {
+    display: contents;
+  }
+
+  .lz-sub .creators-top .facts-band {
+    order: 1;
+    margin-top: 30px;
+  }
+
+  .lz-sub .creators-top figure {
+    order: 2;
+    margin-top: 30px;
+  }
+
+  .lz-sub .facts-band,
+  .lz-sub .facts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 4px;
+  }
+
+  .lz-sub .kit {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lz-sub .archive-list {
@@ -2817,12 +3009,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .lz-sub .people > li {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .lz-sub .people .row-head {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .lz-sub .people .whois {
-    grid-column: 1 / -1;
+  .lz-sub .people .about {
+    margin-left: 0;
+    padding-right: 0;
   }
 
   .lz-sub .people-after {
@@ -2831,25 +3024,20 @@
 }
 
 @media (max-width: 560px) {
-  /* Four figures become two rows of two. */
-  .lz-sub .metrics {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .lz-sub .case,
+  .lz-sub .case + .case {
+    display: block;
+    padding: 24px 0 18px;
   }
 
-  .lz-sub .metrics li:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .lz-sub .metrics li:nth-child(n + 3) {
-    border-top: 1px solid var(--lz-line);
+  .lz-sub .case > .t {
+    margin-top: 16px;
   }
 
   .lz-sub .shots .grid,
-  .lz-sub .facts-grid,
   .lz-sub .archive-list,
-  .lz-sub .link-list {
+  .lz-sub .link-list,
+  .lz-sub .people .about {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -2857,33 +3045,35 @@
     border-top: 1px solid var(--lz-line);
   }
 
-  .lz-sub .shows .cover {
-    width: 76px;
-    margin-bottom: 14px;
+  /* One show to a line: no name is broken to fit beside another. */
+  .lz-sub .shows {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .lz-sub .shows a {
-    padding-top: 20px;
-    padding-bottom: 20px;
-    padding-right: 14px;
-  }
-
+  .lz-sub .shows a,
   .lz-sub .shows li:nth-child(even) a {
-    padding-left: 14px;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 12px 0;
+    border-left: 0;
+  }
+
+  .lz-sub .shows .cover {
+    width: 48px;
   }
 
   .lz-sub .shows b {
     font-size: 17px;
   }
 
-  .lz-sub .shows span {
-    font-size: 14px;
+  /* Four facts, one to a line: none is broken in the middle of a name. */
+  .lz-sub .facts-band {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
   }
 
-  .lz-sub .people > li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    padding: 24px 0 26px;
+  .lz-sub .facts-band > div {
+    padding: 12px 0 0;
   }
 }
 

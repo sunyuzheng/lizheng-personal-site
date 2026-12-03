@@ -1,10 +1,11 @@
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader";
-import { Dotted, Phrases } from "@/components/home/parts";
+import { useOpenRows } from "@/components/site/rows";
+import { Dotted, Expand, Fold, Phrases } from "@/components/home/parts";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { applyPageSeo } from "@/lib/seo";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { CREATOR_COLLAB_PAGE_META } from "../../../shared/collab-meta";
 import { guestsFigure, guestsZh } from "../../../shared/guest-facts";
@@ -127,7 +128,6 @@ function AppearanceRow({
 const copy = {
   en: {
     navSub: "Podcast & video invitations",
-    eyebrow: "Podcasts · Video · Long-form",
     h1: "Take one real question all the way—and help the conversation travel farther.",
     intro: [
       "You set the question. I’ll bring first-hand experience and evidence, and we’ll follow the question wherever it leads. We can use your usual format; my team can also help with editing, clips, and co-publishing.",
@@ -480,6 +480,9 @@ const copy = {
     academyCta: "Ask me for an introduction",
     academyPostLabel: "See the call for guests in the community (Chinese)",
     panelLabel: "Panel",
+    caseMore: "How it went, with screenshots",
+    formatsMore: "Read the three",
+    less: "Show less",
     agreementsEyebrow: "How I work",
     agreementsTitle: "Respect the show, and bring a point of view.",
     agreements: [
@@ -506,8 +509,7 @@ const copy = {
     ],
     coproduction:
       "For a jointly published episode, we can agree in advance on the primary cut, editing responsibility, clip rights, and release timing.",
-    logisticsEyebrow: "Recording details",
-    logisticsTitle: "Production details, without ceremony.",
+    logisticsLabel: "Recording details",
     logistics: [
       { label: "Languages", value: "Mandarin or English" },
       {
@@ -568,7 +570,6 @@ const copy = {
   },
   zh: {
     navSub: "播客与视频节目合作",
-    eyebrow: "播客与视频创作者 · 节目合作",
     h1: "一起做一期节目，\n聊聊彼此的看法。",
     intro: [
       "聊AI怎么改变工作，也聊职业选择、创业和组织管理。我会带来自己的经历和案例，也想听听你的观察和不同看法。",
@@ -868,6 +869,9 @@ const copy = {
     academyCta: "请我介绍嘉宾",
     academyPostLabel: "看社区里的征集帖",
     panelLabel: "圆桌",
+    caseMore: "看经过和截图",
+    formatsMore: "展开这三段",
+    less: "收起",
     agreementsEyebrow: "怎么一起录",
     agreementsTitle: "录之前把边界说清，录的时候就可以放开聊。",
     agreements: [
@@ -894,8 +898,7 @@ const copy = {
     ],
     coproduction:
       "如果双方都要发，录前把谁来剪主版、素材怎么用、什么时候发说清楚，后面就省事。",
-    logisticsEyebrow: "录制信息",
-    logisticsTitle: "录制怎么安排",
+    logisticsLabel: "录制怎么安排",
     logistics: [
       { label: "语言", value: "中文或英文" },
       {
@@ -983,6 +986,12 @@ export default function CreatorCollab() {
   const hostConversation = t.conversations.find(
     conversation => conversation.priority === "supporting"
   );
+  // The page in two layers: what a producer weighs at a glance stays out; the account behind it
+  // opens where it stands. Everything closed is still in the page.
+  const [openCases, toggleCase] = useOpenRows();
+  const [openQuestions, toggleQuestion] = useOpenRows();
+  const [openPeople, togglePerson] = useOpenRows();
+  const [formatsOpen, setFormatsOpen] = useState(false);
 
   useEffect(
     () =>
@@ -1016,15 +1025,20 @@ export default function CreatorCollab() {
 
   return (
     <div
-      className={lang === "en" ? "lz-site lz-home lz-sub l-en" : "lz-site lz-home lz-sub"}
+      className={
+        lang === "en"
+          ? "lz-site lz-home lz-sub lv5 l-en"
+          : "lz-site lz-home lz-sub lv5"
+      }
       lang={lang === "en" ? "en" : "zh-CN"}
     >
       <SiteHeader current="collab" />
 
       <main>
-        {/* On the forest: what the invitation is, the room it comes from, and four plain facts. */}
+        {/* On the forest: what the invitation is, the room it comes from, and four plain facts.
+            On a phone the facts come before the picture. */}
         <section className="forest-head grain">
-          <div className="wrap">
+          <div className="wrap creators-top">
             <nav className="crumb" aria-label={lang === "en" ? "Breadcrumb" : "位置"}>
               <Link href={withLanguage("/collab", lang)}>
                 {lang === "en" ? "Collaborate" : "合作"}
@@ -1036,7 +1050,6 @@ export default function CreatorCollab() {
             </nav>
             <div className="cols2 top">
               <div>
-                <div className="eyebrow">{t.eyebrow}</div>
                 <h1 className={lang === "zh" ? undefined : "long"}>
                   {lang === "zh"
                     ? t.h1.split("\n").map(line => (
@@ -1105,8 +1118,9 @@ export default function CreatorCollab() {
           </div>
         </section>
 
-        {/* Two collaborations in full: the episode, what it reached, what a listener said, and the
-            platform screenshots behind the figures. */}
+        {/* Three collaborations side by side, one under each phrase of the title: the episode, what
+            it proves, what it reached. The account, a listener's words and the platform screenshots
+            behind the figures open under each. */}
         <section id="conversations" className="sec">
           <div className="wrap">
             <div className="head">
@@ -1119,7 +1133,7 @@ export default function CreatorCollab() {
               <p>{t.conversationsIntro}</p>
             </div>
             <div className="cases">
-              {leadConversations.map(conversation => (
+              {leadConversations.map((conversation, index) => (
                 <article key={conversation.name} className="case">
                   <a
                     className="shot"
@@ -1134,21 +1148,33 @@ export default function CreatorCollab() {
                       height={720}
                     />
                   </a>
-                  <div className="body">
-                    <div className="t">{conversation.label}</div>
-                    <h3>
-                      <Phrases text={conversation.name} />
-                    </h3>
-                    <p className="role">{conversation.role}</p>
-                    <ul className="metrics">
-                      {conversation.metrics.map(metric => (
-                        <li key={`${conversation.name}-${metric.label}`}>
-                          <b>{metric.value}</b>
-                          <span>{metric.label}</span>
-                          {metric.signal && <small>{metric.signal}</small>}
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="t">{conversation.label}</div>
+                  <h3>
+                    <Phrases text={conversation.name} />
+                  </h3>
+                  <p className="role">{conversation.role}</p>
+                  <ul className="metrics">
+                    {conversation.metrics.map(metric => (
+                      <li key={`${conversation.name}-${metric.label}`}>
+                        <b>{metric.value}</b>
+                        <span>{metric.label}</span>
+                        {metric.signal && <small>{metric.signal}</small>}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="ways">
+                    <a className="lz-link" {...ext(conversation.href)}>
+                      {conversation.linkLabel} <i aria-hidden="true">→</i>
+                    </a>
+                    <Expand
+                      open={openCases.has(index)}
+                      controls={`case-${index + 1}`}
+                      more={t.caseMore}
+                      less={t.less}
+                      onToggle={() => toggleCase(index)}
+                    />
+                  </div>
+                  <Fold id={`case-${index + 1}`} open={openCases.has(index)}>
                     <p className="note">{conversation.note}</p>
                     {conversation.proofNote && (
                       <p className="fine">{conversation.proofNote}</p>
@@ -1158,42 +1184,39 @@ export default function CreatorCollab() {
                         <Quoted text={conversation.quote} />
                       </blockquote>
                     )}
-                    <a className="lz-link" {...ext(conversation.href)}>
-                      {conversation.linkLabel} <i aria-hidden="true">→</i>
-                    </a>
-                  </div>
-                  {conversation.evidenceImages.length > 0 && (
-                    <details className="shots">
-                      <summary>{conversation.evidenceLabel}</summary>
-                      <div
-                        className={
-                          conversation.evidenceImages.length === 1
-                            ? "grid one"
-                            : "grid"
-                        }
-                      >
-                        {conversation.evidenceImages.map(evidence => (
-                          <figure key={evidence.src}>
-                            <a {...ext(evidence.src)}>
-                              <img
-                                src={evidence.src}
-                                alt={evidence.alt}
-                                loading="lazy"
-                              />
-                            </a>
-                            <figcaption>
-                              <span>{evidence.caption}</span>
+                    {conversation.evidenceImages.length > 0 && (
+                      <details className="shots">
+                        <summary>{conversation.evidenceLabel}</summary>
+                        <div
+                          className={
+                            conversation.evidenceImages.length === 1
+                              ? "grid one"
+                              : "grid"
+                          }
+                        >
+                          {conversation.evidenceImages.map(evidence => (
+                            <figure key={evidence.src}>
                               <a {...ext(evidence.src)}>
-                                {lang === "zh"
-                                  ? "打开完整截图"
-                                  : "Open full screenshot"}
+                                <img
+                                  src={evidence.src}
+                                  alt={evidence.alt}
+                                  loading="lazy"
+                                />
                               </a>
-                            </figcaption>
-                          </figure>
-                        ))}
-                      </div>
-                    </details>
-                  )}
+                              <figcaption>
+                                <span>{evidence.caption}</span>
+                                <a {...ext(evidence.src)}>
+                                  {lang === "zh"
+                                    ? "打开完整截图"
+                                    : "Open full screenshot"}
+                                </a>
+                              </figcaption>
+                            </figure>
+                          ))}
+                        </div>
+                      </details>
+                    )}
+                  </Fold>
                 </article>
               ))}
             </div>
@@ -1201,6 +1224,8 @@ export default function CreatorCollab() {
           </div>
         </section>
 
+        {/* Four questions by their titles; each opens to what it would follow and where the
+            material comes from. */}
         <section id="questions" className="sec ruled">
           <div className="wrap">
             <div className="split">
@@ -1212,14 +1237,29 @@ export default function CreatorCollab() {
                 <p className="say">{t.questionsIntro}</p>
               </div>
               <div>
-                <ul className="points">
-                  {t.questions.map(question => (
+                <ul className="points rows">
+                  {t.questions.map((question, index) => (
                     <li key={question.title}>
-                      <h3>
-                        <Phrases text={question.title} />
-                      </h3>
-                      <p>{question.detail}</p>
-                      <p className="tag">{question.proof}</p>
+                      <div className="row-head">
+                        <h3>
+                          <button
+                            type="button"
+                            className="row-toggle"
+                            aria-expanded={openQuestions.has(index)}
+                            aria-controls={`question-${index + 1}`}
+                            onClick={() => toggleQuestion(index)}
+                          >
+                            <Phrases text={question.title} />
+                          </button>
+                        </h3>
+                      </div>
+                      <Fold
+                        id={`question-${index + 1}`}
+                        open={openQuestions.has(index)}
+                      >
+                        <p>{question.detail}</p>
+                        <p className="tag">{question.proof}</p>
+                      </Fold>
                     </li>
                   ))}
                 </ul>
@@ -1229,6 +1269,8 @@ export default function CreatorCollab() {
           </div>
         </section>
 
+        {/* Where the view comes from. On a wide screen the three stand open side by side; on a
+            phone their titles stand and one link opens all three. */}
         <section className="sec ruled">
           <div className="wrap">
             <div className="head solo">
@@ -1239,20 +1281,34 @@ export default function CreatorCollab() {
                 </h2>
               </div>
             </div>
-            <div className="cols">
+            <div
+              id="formats"
+              className={formatsOpen ? "cols narrow-fold open" : "cols narrow-fold"}
+            >
               {t.formats.map(format => (
                 <article key={format.number}>
                   <h3>{format.title}</h3>
-                  <p>{format.detail}</p>
-                  <p className="fit">{format.proof}</p>
+                  <Fold open={formatsOpen}>
+                    <p>{format.detail}</p>
+                    <p className="fit">{format.proof}</p>
+                  </Fold>
                 </article>
               ))}
+            </div>
+            <div className="narrow-only">
+              <Expand
+                open={formatsOpen}
+                controls="formats"
+                more={t.formatsMore}
+                less={t.less}
+                onToggle={() => setFormatsOpen(open => !open)}
+              />
             </div>
           </div>
         </section>
 
-        {/* Where he has been a guest: the best-known shows by their covers, then every episode by
-            year, closed until asked for. */}
+        {/* Where he has been a guest: the best-known shows by their covers and their audience, then
+            every episode by year, closed until asked for. */}
         <section id="appearances" className="sec ruled">
           <div className="wrap">
             <div className="head">
@@ -1267,7 +1323,10 @@ export default function CreatorCollab() {
             <ul className="shows">
               {featuredAppearances.map(appearance => (
                 <li key={appearance.href}>
-                  <a {...ext(appearance.href)}>
+                  <a
+                    {...ext(appearance.href)}
+                    title={appearanceTitle(appearance, lang)}
+                  >
                     <ShowCover appearance={appearance} />
                     <b>{appearance.show}</b>
                     <small>
@@ -1275,11 +1334,6 @@ export default function CreatorCollab() {
                         audience(SHOWS[appearance.href].subscribers, lang)
                       )}
                     </small>
-                    <span>{appearanceTitle(appearance, lang)}</span>
-                    <time dateTime={appearance.date.replaceAll(".", "-")}>
-                      {appearance.date}
-                      {appearance.format === "panel" && ` · ${t.panelLabel}`}
-                    </time>
                   </a>
                 </li>
               ))}
@@ -1312,8 +1366,8 @@ export default function CreatorCollab() {
           </div>
         </section>
 
-        {/* Beyond him: members of the Academy a show could have on, each with a post to read first,
-            and the offer to make the introduction. */}
+        {/* Beyond him: members of the Academy a show could have on. A row each, who they are; the
+            row opens to what they did, the post to read first, and what they could talk about. */}
         <section id="academy" className="sec ruled">
           <div className="wrap">
             <div className="head">
@@ -1326,26 +1380,40 @@ export default function CreatorCollab() {
               <p>{t.academyIntro}</p>
             </div>
             <ul className="people">
-              {t.academyPeople.map(person => (
+              {t.academyPeople.map((person, index) => (
                 <li key={person.name}>
-                  <div className="whois">
-                    <h3>{person.name}</h3>
-                    <p>{person.who}</p>
+                  <div className="row-head">
+                    <h3>
+                      <button
+                        type="button"
+                        className="row-toggle"
+                        aria-expanded={openPeople.has(index)}
+                        aria-controls={`person-${index + 1}`}
+                        onClick={() => togglePerson(index)}
+                      >
+                        {person.name}
+                      </button>
+                    </h3>
+                    <p className="who">{person.who}</p>
                   </div>
-                  <div className="did">
-                    <p>{person.story}</p>
-                    <a className="lz-link" {...ext(person.href)}>
-                      {person.linkLabel} <i aria-hidden="true">→</i>
-                    </a>
-                  </div>
-                  <div className="topics">
-                    <div className="t">{t.academyTopicsLabel}</div>
-                    <ul>
-                      {person.topics.map(topic => (
-                        <li key={topic}>{topic}</li>
-                      ))}
-                    </ul>
-                  </div>
+                  <Fold id={`person-${index + 1}`} open={openPeople.has(index)}>
+                    <div className="about">
+                      <div className="did">
+                        <p>{person.story}</p>
+                        <a className="lz-link" {...ext(person.href)}>
+                          {person.linkLabel} <i aria-hidden="true">→</i>
+                        </a>
+                      </div>
+                      <div className="topics">
+                        <div className="t">{t.academyTopicsLabel}</div>
+                        <ul>
+                          {person.topics.map(topic => (
+                            <li key={topic}>{topic}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </Fold>
                 </li>
               ))}
             </ul>
@@ -1387,6 +1455,8 @@ export default function CreatorCollab() {
           </div>
         </section>
 
+        {/* How a recording goes: what is agreed beforehand, and under it the plain facts (language,
+            format, length, where he is). */}
         <section className="sec">
           <div className="wrap">
             <div className="split">
@@ -1430,26 +1500,20 @@ export default function CreatorCollab() {
                 <p className="after-list">{t.coproduction}</p>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section className="sec ruled">
-          <div className="wrap">
-            <div className="chap">
-              <div>
-                <div className="eyebrow">{t.logisticsEyebrow}</div>
-                <h2>{t.logisticsTitle}</h2>
-              </div>
-              <dl className="facts-grid">
-                {t.logistics.map(item => (
-                  <div key={item.label}>
-                    <dt>{item.label}</dt>
-                    <dd>{item.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
+            <dl className="facts-grid" aria-label={t.logisticsLabel}>
+              {t.logistics.map(item => (
+                <div key={item.label}>
+                  <dt>{item.label}</dt>
+                  <dd>
+                    {item.value.includes(" · ") ? (
+                      <Dotted text={item.value} />
+                    ) : (
+                      <Phrases text={item.value} />
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 

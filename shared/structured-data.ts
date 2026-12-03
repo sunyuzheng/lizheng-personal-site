@@ -217,6 +217,85 @@ export function buildHomeStructuredData(lang: SiteLang, canonical: string) {
   };
 }
 
+/**
+ * ask.lizheng.ai's own page: the question box. The page itself is drawn by its script, so the
+ * build writes this into the head (scripts/prerender-discovery.ts). `corpus` is the sentence that
+ * says how much it answers from (shared/ask-corpus.ts).
+ */
+export function buildAskHomeStructuredData(options: {
+  name: string;
+  description: string;
+  corpus: string;
+}) {
+  const canonical = "https://ask.lizheng.ai/";
+  const appId = `${canonical}#app`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${canonical}#webpage`,
+        url: canonical,
+        name: options.name,
+        description: options.description,
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": PERSON_ID },
+        mainEntity: { "@id": appId },
+        inLanguage: "zh-CN",
+      },
+      {
+        "@type": "WebApplication",
+        "@id": appId,
+        name: options.name,
+        alternateName: "Ask Lizheng",
+        url: canonical,
+        applicationCategory: "ReferenceApplication",
+        browserRequirements: "Requires JavaScript",
+        description: `AI从立正${options.corpus}里找材料、写回答，每段标明出处。回答由AI写成，不是立正本人写的。`,
+        creator: { "@id": PERSON_ID },
+        inLanguage: "zh-CN",
+      },
+      websiteNode(),
+      personNode("zh"),
+    ],
+  };
+}
+
+/**
+ * city.lizheng.ai: Superlinear Academy's members drawn as a skyline. Title, description and
+ * address are the page's own, read from its built head (scripts/prerender-discovery.ts).
+ */
+export function buildCityStructuredData(options: {
+  lang: SiteLang;
+  canonical: string;
+  name: string;
+  description: string;
+  image?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${options.canonical}#webpage`,
+        url: options.canonical,
+        name: options.name,
+        description: options.description,
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": SUPERLINEAR_ID },
+        author: { "@id": PERSON_ID },
+        inLanguage: options.lang === "en" ? "en-US" : "zh-CN",
+        ...(options.image
+          ? { primaryImageOfPage: { "@type": "ImageObject", url: options.image } }
+          : {}),
+      },
+      organizationNodes(options.lang)[0],
+      websiteNode(),
+      personNode(options.lang),
+    ],
+  };
+}
+
 export function buildPodcastStructuredData() {
   const podcastId = `${PODCAST_URL}/#podcast`;
   const cover = "https://podcast.lizheng.ai/podcast/avatar.png";

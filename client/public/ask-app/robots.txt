@@ -3,5 +3,8 @@
 User-agent: *
 Allow: /
 
+# The site's own sitemap lists this host's front page (https://ask.lizheng.ai/); naming it here
+# is what lets a sitemap on www.lizheng.ai do that.
+Sitemap: https://www.lizheng.ai/sitemap.xml
 Sitemap: https://www.lizheng.ai/ask/sitemap.xml
 Sitemap: https://ask.lizheng.ai/s/sitemap.xml

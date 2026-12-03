@@ -9,6 +9,21 @@ import { SocialIcon, socialLinks } from "./social";
 import { ext } from "@/lib/outbound";
 
 /**
+ * A Chinese line breaks after its punctuation, never inside a phrase: each phrase is a unit.
+ * (`word-break: keep-all` did this in Chrome only. Safari will not break after 「，」 under it,
+ * so on an iPhone the second line ran off the right edge and its last words were cut.)
+ */
+function phrases(line: string) {
+  const parts = line.match(/[^，。、；：？！]+[，。、；：？！]*/gu) ?? [line];
+  if (parts.length < 2) return line;
+  return parts.map((part, index) => (
+    <span key={index} className="phrase">
+      {part}
+    </span>
+  ));
+}
+
+/**
  * Two balanced rows: who Yuzheng is on the left and where to follow him on
  * the right; then the site's pages on the left and the copyright on the right.
  */
@@ -25,9 +40,9 @@ export default function SiteFooter() {
             <div>
               <b>{copy.footerName}</b>
               <p>
-                {copy.footerBio[0]}
+                {lang === "zh" ? phrases(copy.footerBio[0]) : copy.footerBio[0]}
                 <br />
-                {copy.footerBio[1]}
+                {lang === "zh" ? phrases(copy.footerBio[1]) : copy.footerBio[1]}
               </p>
             </div>
           </div>

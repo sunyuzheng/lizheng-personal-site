@@ -485,12 +485,14 @@
   color: var(--lz-on-forest);
 }
 
-/* Chinese lines break after punctuation, not inside a phrase. */
+/* Chinese lines break after punctuation, not inside a phrase: SiteFooter wraps each phrase. */
 .lz-footer .who p {
   margin: 6px 0 0;
   line-height: 1.8;
-  word-break: keep-all;
-  overflow-wrap: break-word;
+}
+
+.lz-footer .who p .phrase {
+  display: inline-block;
 }
 
 .lz-footer h2 {

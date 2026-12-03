@@ -3973,7 +3973,7 @@
 .lz-sub .pod-head .lede {
   margin-top: 16px;
   font-family: var(--serif);
-  font-size: clamp(19px, 1.9vw, 26px);
+  font-size: var(--beat);
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: 0.02em;
@@ -3982,7 +3982,7 @@
 
 .lz-sub .pod-head .aside {
   max-width: 36em;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.85;
 }
 
@@ -4000,7 +4000,7 @@
   display: inline-flex;
   align-items: baseline;
   min-height: 44px;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 44px;
   color: var(--lz-on-forest);
@@ -4013,23 +4013,31 @@
 
 .lz-sub.pod .ext {
   margin-left: 6px;
-  font-size: 0.85em;
+  font-size: 13px;
   opacity: 0.6;
+}
+
+/* This page's type on the five levels (see "Five levels"): the show's line and an episode's title
+   are things by name (--beat; 18 in the list), what explains them is 15 (a chapter's introduction
+   17), and which episode, when, how long is a note (13). */
+.lz-sub.pod .facts-line {
+  font-size: 15px;
+}
+
+.lz-sub.pod .head .after {
+  font-size: 15px;
+}
+
+.lz-sub.pod .split .say {
+  font-size: 17px;
 }
 
 .lz-sub .facts-line b.in {
   margin-inline: 4px;
 }
 
-/* A chapter head with a small fact on its right (when the feed last changed). */
 .lz-sub.pod .head {
   margin-bottom: 26px;
-}
-
-.lz-sub .head .updated {
-  justify-self: end;
-  font-size: 14px;
-  color: var(--lz-muted);
 }
 
 /* An episode's picture is a button that plays it. Covers are wide frames inside a black square:
@@ -4062,7 +4070,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 14px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.7;
   font-variant-numeric: tabular-nums;
   color: var(--lz-muted);
@@ -4093,8 +4101,9 @@
 
 .lz-sub .latest h3 {
   margin-top: 8px;
-  font-size: clamp(24px, 2.4vw, 34px);
-  line-height: 1.35;
+  font-size: var(--beat);
+  font-weight: 700;
+  line-height: 1.45;
   letter-spacing: 0.01em;
 }
 
@@ -4102,8 +4111,8 @@
   -webkit-line-clamp: 4;
   line-clamp: 4;
   max-width: 40em;
-  margin-top: 14px;
-  font-size: 16px;
+  margin-top: 12px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--lz-ink-2);
 }
@@ -4129,8 +4138,7 @@
 }
 
 .lz-sub.pod .count {
-  min-height: 1.7em;
-  font-size: 14.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--lz-muted);
 }
@@ -4160,7 +4168,8 @@
 
 .lz-sub .episodes h3 {
   margin-top: 2px;
-  font-size: 20px;
+  font-size: 18px;
+  font-weight: 700;
   line-height: 1.5;
   letter-spacing: 0.01em;
 }
@@ -4217,14 +4226,15 @@
 
 .lz-sub .no-episodes h3,
 .lz-sub .feed-error h3 {
-  font-size: 22px;
+  font-size: var(--beat);
+  font-weight: 700;
   line-height: 1.45;
 }
 
 .lz-sub .no-episodes p,
 .lz-sub .feed-error p {
   margin-top: 6px;
-  font-size: 15.5px;
+  font-size: 15px;
   color: var(--lz-ink-2);
 }
 
@@ -4288,7 +4298,7 @@
 
 .lz-sub .platforms b {
   font-family: var(--num);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.5;
 }
@@ -4338,7 +4348,7 @@
 
 .lz-sub .player .now p {
   overflow: hidden;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
@@ -4362,7 +4372,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--lz-ink-2);
   cursor: pointer;
 }
@@ -4376,12 +4386,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The cover says whose show this is; on a phone it is a mark above the name, and the latest
+     episode starts within the first screen. */
   .lz-sub .pod-head .cover {
-    max-width: 260px;
-  }
-
-  .lz-sub .head .updated {
-    justify-self: start;
+    max-width: 148px;
   }
 
   .lz-sub .latest {
@@ -4403,10 +4411,6 @@
 
   .lz-sub .episodes > li.on {
     padding-left: 12px;
-  }
-
-  .lz-sub .episodes h3 {
-    font-size: 18px;
   }
 
   .lz-sub .acts {

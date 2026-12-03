@@ -53,7 +53,6 @@ interface PodcastFeed {
   description: string;
   cover: string;
   episodes: PodcastEpisode[];
-  lastBuildAt: string | null;
 }
 
 type FeedState =
@@ -144,7 +143,6 @@ function parseFeed(source: string): PodcastFeed {
       textByTag(channel, "itunes:summary") || textByTag(channel, "description"),
     cover,
     episodes,
-    lastBuildAt: textByTag(channel, "lastBuildDate") || null,
   };
 }
 
@@ -380,7 +378,6 @@ export default function Podcast() {
                 eager
               />
               <div>
-                <div className="eyebrow">Official Podcast</div>
                 <h1>课代表立正</h1>
                 <p className="lede">AI到底怎么用，钱到底怎么赚？</p>
                 {/* The second sentence stays whole: on a phone its last three characters sat alone on a line. */}
@@ -424,11 +421,6 @@ export default function Podcast() {
           <div className="wrap">
             <div className="head">
               <h2>最新一期</h2>
-              {feed?.lastBuildAt && (
-                <p className="updated">
-                  更新于{formatDate(feed.lastBuildAt)}
-                </p>
-              )}
             </div>
 
             {feedState.status === "loading" && (
@@ -560,11 +552,9 @@ export default function Podcast() {
               </div>
             </div>
 
+            {/* How many episodes there are is said once, in the head; this line answers a search. */}
             <p className="count" aria-live="polite">
-              {feed &&
-                (query
-                  ? `找到${filteredEpisodes.length}期相关节目`
-                  : `${feed.episodes.length}期节目`)}
+              {feed && query ? `找到${filteredEpisodes.length}期相关节目` : ""}
             </p>
 
             {feedState.status === "loading" && (

@@ -2,8 +2,10 @@ import CourseReviews from "@/components/CourseReviews";
 import DefiningWork from "@/components/DefiningWork";
 import PeerEndorsements from "@/components/PeerEndorsements";
 import CareerPath, { type CareerStep } from "@/components/home/CareerPath";
-import { LINKS } from "@/components/home/content";
-import { Phrases } from "@/components/home/parts";
+import { HOME_COPY, LINKS } from "@/components/home/content";
+import { Arrow, Phrases } from "@/components/home/parts";
+import Roster from "@/components/home/Roster";
+import Scenes from "@/components/home/Scenes";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader";
 import { FLP_AMAZON_URL, GROWTH_BOOK_AMAZON_URL } from "@shared/book-links";
@@ -246,6 +248,11 @@ export default function About() {
           long-form conversations on my channel and join other shows as a guest.
         </>
       ),
+      // The homepage's second and third sentences, as he said them (2026-12-01): who he learns
+      // from and shares with, and the friends made along the way. The homepage shows them cut to
+      // a line each; this page is where they stand in full, with the pictures open.
+      invitedTitle: "Talks and trainings",
+      peersTitle: "What friends say",
       sourcesTitle: "Sources and contact",
       reviewed:
         "Facts last reviewed September 2, 2026. Changing figures retain their check date.",
@@ -351,6 +358,8 @@ export default function About() {
           。也在自己的频道里做长访谈，去别人的节目做嘉宾。
         </>
       ),
+      invitedTitle: "受邀分享|与培训",
+      peersTitle: "朋友的评价",
       sourcesTitle: "资料与联系",
       reviewed: "事实最后核对：2026年9月2日。会变化的数字保留各自的核对日期。",
       books: "三本书",
@@ -360,6 +369,7 @@ export default function About() {
     },
   });
 
+  const home = HOME_COPY[lang];
   const names =
     lang === "en" ? ["孙煜征", "课代表立正"] : ["孙煜征", "Yuzheng Sun", "课代表立正"];
   const facts: Array<[string, string]> = [
@@ -415,7 +425,14 @@ export default function About() {
           </div>
         </section>
 
-        <CareerPath lang={lang} steps={career[lang]} />
+        {/* The path under the sentence he tells it with (the homepage's first, in full here), and
+            after its last step the companies he invests in. */}
+        <CareerPath
+          lang={lang}
+          steps={career[lang]}
+          story={home.career.storyFull}
+          invest
+        />
 
         {/* From here one sheet of paper: each chapter's name in the left column, its matter on the
             right, a hairline in ink between chapters. The first chapter is why he founded the
@@ -494,11 +511,40 @@ export default function About() {
           </div>
         </section>
 
+        {/* Who has had him in to speak or to train: his sentence, the names, where the talks can
+            be looked at; and under them, across the page, four of the rooms. */}
+        <section id="invited" className="sec ruled">
+          <div className="wrap">
+            <div className="chap">
+              <h2>
+                <Phrases text={copy.invitedTitle} />
+              </h2>
+              <div>
+                <p className="say first">{home.proof.invitedFull}</p>
+                <Roster lang={lang} />
+                <p className="links">
+                  <Link className="lz-link" href={withLanguage("/decks", lang)}>
+                    {home.proof.orgsLink} <Arrow />
+                  </Link>
+                </p>
+              </div>
+              <div className="seen">
+                <Scenes lang={lang} wanted={false} />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* What four of the friends made along the way have said of his work. (Until 2026-12-02
+            来自同行的评价: they are a professor, two executives and an investor, not peers.) */}
         <section id="endorsements" className="sec ruled">
           <div className="wrap">
             <div className="chap">
-              <h2>{lang === "en" ? "What peers say" : "来自同行的评价"}</h2>
-              <PeerEndorsements />
+              <h2>{copy.peersTitle}</h2>
+              <div>
+                <p className="say first">{home.proof.peersFull}</p>
+                <PeerEndorsements />
+              </div>
             </div>
           </div>
         </section>

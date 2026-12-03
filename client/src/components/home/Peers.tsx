@@ -102,7 +102,14 @@ export default function Peers({
                   decoding="async"
                 />
                 <span>
-                  <small>{text.shortRole}</small>
+                  {/* A position in Latin letters is set as the Latin names beside it are. */}
+                  <small
+                    className={
+                      /^[\x20-\x7e]+$/.test(text.shortRole) ? "lat" : undefined
+                    }
+                  >
+                    {text.shortRole}
+                  </small>
                   <Link
                     className="who"
                     href={withLanguage(`/guests/${GUEST_PAGE[item.id]}`, lang)}

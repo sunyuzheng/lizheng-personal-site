@@ -7,6 +7,7 @@ import { Link } from "wouter";
 import { HOME_COPY } from "./content";
 import { Arrow, Expand, EXTERNAL, Fold, StoryLines } from "./parts";
 import Peers from "./Peers";
+import Roster from "./Roster";
 import Scenes from "./Scenes";
 
 /**
@@ -23,9 +24,10 @@ import Scenes from "./Scenes";
  * position). What supports the names opens in place for whoever wants it: the pictures of the
  * rooms and the ways to look further, and what the four said, in full.
  *
- * On a wide window the three parts stand side by side as three columns on one grid (home.css,
- * "three columns"): there this section lays out nothing itself, and what opens (the pictures,
- * what the four said) opens under the columns. Each sentence is one short line (2026-12-02).
+ * On a wide window the three parts stand side by side as three columns of one width on one grid
+ * (home.css, "three columns"): there this section lays out nothing itself, and what opens (the
+ * pictures, what the four said) opens under the columns. Each sentence is one short line, the
+ * three of one length (2026-12-02); About has them as he said them, with the pictures open.
  *
  * How it got here: labels by kind made a reader work out what each piece was for; question
  * headings answered a function and set no narrative; a story of three plain statements with the
@@ -110,32 +112,7 @@ export default function Proof({ lang }: { lang: Lang }) {
           />
           {/* The names of this part, as one block: a column of its own on a wide window. */}
           <div className="rooms">
-            <div className="roster">
-              {t.orgRows.map((row, index) => (
-                <p key={row[0][0]}>
-                  {row.map(([name, script], at) => {
-                    const mark = (
-                      <span
-                        key={name}
-                        className={script === "zh" ? "o zh" : "o"}
-                      >
-                        {name}
-                      </span>
-                    );
-                    // 等 keeps to the last name: it never starts a line of its own.
-                    return index === t.orgRows.length - 1 &&
-                      at === row.length - 1 ? (
-                      <span key={name} className="last">
-                        {mark}
-                        <span className="etc">{t.orgsMore}</span>
-                      </span>
-                    ) : (
-                      mark
-                    );
-                  })}
-                </p>
-              ))}
-            </div>
+            <Roster lang={lang} />
             {/* Another kind of room: a conference he co-organizes. One line under the places; its
                 name opens the event's own site. What it is and when are under the pictures. */}
             <p className="cohost">

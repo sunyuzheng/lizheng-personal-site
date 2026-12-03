@@ -23,9 +23,10 @@
      supports it; a head to its content and one block to the next; a division inside a chapter
      (and from a chapter's rule to its head); a chapter's own air. And one ladder of sizes, a role
      to each. Text face: 13 notes, 14 captions and roles, 15 links, buttons and the line under a
-     picture, 16 what is read in an item, 17 a chapter's introduction. Title face: 17 dates and
-     positions, 19 or 20 names, 23 an item's title and the story's sentences (--beat), 28 the lead
-     item, 50 a chapter, 68 the close, 94 the first words. */
+     picture, 16 what is read in an item, 17 a chapter's introduction. Title face: 17 dates,
+     positions and the names in the first screen's three columns (their Latin letters 18, which
+     look as large), 19 or 20 names elsewhere, 23 an item's title and the story's sentences
+     (--beat), 28 the lead item, 50 a chapter, 68 the close, 94 the first words. */
   --sp-1: 12px;
   --sp-2: 22px;
   --sp-3: 40px;
@@ -762,6 +763,19 @@
   display: block;
 }
 
+/* The one thing kept of a longer role where a place has a single line (the three columns). */
+.lz-cpath .brief {
+  display: none;
+}
+
+/* Under the path, the way to the page that tells it in full. */
+.lz-career.told .to-about {
+  /* 22px under the companies, and 44px to touch. */
+  margin: 10px 0 -12px;
+  padding-block: 12px;
+  color: var(--lz-mint);
+}
+
 /* After the last step, one more line of the path: the companies he invests in, each a link to
    its own site (the page's green on the forest: something to follow). Under the path where it
    is a timeline; its last line where it is a column. */
@@ -1319,19 +1333,23 @@
 /* Where the page is wide enough, everything that introduces him is one screen (Yuzheng,
    2026-12-02: 「把这些内容都压进一页」): the title and the portrait, and under them the three parts
    side by side on one ground, the page's paper: under the green of the first screen's upper part
-   and over the dark of the city, the band is a sheet of its own (on the path's dark ground it ran
-   into the city's on a tall screen). Each part is a column: its sentence in one short line, and
-   under it its names, as a list.
+   and over the dark of the city, the band is a sheet of its own.
 
-   The three columns are one grid, so that nothing in them has a place of its own (the same day,
-   of three rows with a sentence at the left and names at the right: 「排版是不对齐的，显得非常的
-   乱」; a dozen left edges, and three rows each built its own way). Read across: the three
-   sentences are one line; under them a line of names is one of six, the same six in the first
-   two columns; then a line's air; then the last line, which is what can be followed (the
-   companies he invests in, the ways to the pictures and the words). The four faces, each with a
-   position and a name, share the six lines and the air between them: the first starts on the
-   first line, and their column ends on the last line with the others. Read down: a column's
-   lines start on one edge, the first column's positions on a second. No rules and no boxes: the
+   The three are one thing said three times, and are set as one (the same day, of columns of
+   three widths, a long sentence beside a short one and six sizes: 「不是完全的 balance，长短啊和这个
+   字号啊」「还是有点乱」). Three columns of one width. Three sizes, each a step of about 1.28 from
+   the last: the sentence (23, the title face), a name (17, the title face; Latin letters 18, which
+   look as large), and what is said of a name (14, the text face, grey). One line, 26px, and
+   every line of every column on it: under the sentences, eight lines. In the first two columns,
+   six lines of names (a place and what he did there; the places that had him in, America's down
+   one edge and China's and the university down the second), then a small word for what follows
+   and the names it is about (the companies he invests in; the conference he co-organizes). In
+   the third, the four, two lines each: a position on the line of a name, who it is on the next.
+   Then a line of air, and one last line, the same in each column: the way to more (the page
+   about him, the pictures, their words).
+
+   Read down, each column has two edges and the first two share them (a name; 112px in, what
+   stands beside it); the third's are the faces and the positions. No rules and no boxes: the
    edges are the text's own.
 
    The sections, the lists and their items lay out nothing here (display: contents): every
@@ -1342,11 +1360,11 @@
 @media (min-width: 1200px) {
   .lz-home:not(.l-en) {
     /* The columns' band, measured (_workspace tools/probe_cols.py). */
-    --band-h: 359px;
+    --band-h: 374px;
   }
 
   /* The portrait gives height to the band, down to 335px; the title follows it, so the words and
-     the two buttons still end where his hands do. Under that (a window shorter than 780px) the
+     the two buttons still end where his hands do. Under that (a window shorter than 795px) the
      window ends in the band: first its last line goes under the edge. */
   .lz-home:not(.l-en) .hero {
     --art-h: clamp(
@@ -1390,26 +1408,26 @@
     --lz-on-forest-2: var(--lz-muted);
     --lz-on-forest-3: var(--lz-muted);
     --lz-mint: var(--lz-green-text);
-    /* A line of the lists. */
-    --row: 30px;
+    /* A line. */
+    --row: 26px;
+    /* A column, of three with 48px between; and where its second edge stands. */
+    --col: calc((100% - 96px) / 3);
+    --edge: 112px;
     background: var(--lz-paper);
     color: var(--lz-ink);
   }
 
-  /* Columns: the places he worked and, on a second edge, what he did there; the places that had
-     him in, as pairs; the four, by position. Rows: the sentences; seven lines in quarters (a
-     line of names takes four, a face seven: six lines of names and one of air, or four faces);
-     the line of what can be followed; then what opens. */
+  /* Rows: the sentences; eight lines; a line of air; the ways to more; then what opens. */
   .lz-home .cols .told-grid {
     display: grid;
-    /* The second and third are as wide as their longest line (哥伦比亚大学 等; the longest
-       position); the first takes the rest, and its last line (the four companies) fits it. */
-    grid-template-columns: max-content 16px minmax(0, 1fr) 32px 256px 32px 316px;
-    grid-template-rows: auto repeat(28, calc(var(--row) / 4)) var(--row);
+    grid-template-columns:
+      var(--edge) calc(var(--col) - var(--edge))
+      48px var(--col) 48px var(--col);
+    grid-template-rows: auto repeat(10, var(--row));
     grid-auto-rows: auto;
     max-width: var(--lz-wrap);
     margin-inline: auto;
-    padding: 30px var(--lz-gut) 34px;
+    padding: 30px var(--lz-gut) 32px;
   }
 
   .lz-home
@@ -1434,162 +1452,202 @@
     display: none;
   }
 
+  /* The three sizes. A name: */
+  .lz-home .cols .lz-cpath > li > b,
+  .lz-home .cols .roster .o,
+  .lz-home .cols .cohost .o,
+  .lz-home .cols .peer-list figcaption small {
+    font-size: 17px;
+    line-height: var(--row);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  /* Latin letters stand smaller in their size than Chinese: 1px more, to look as large. */
+  .lz-home .cols .lz-cpath > li > b.lat,
+  .lz-home .cols .roster .o:not(.zh),
+  .lz-home .cols .cohost .o,
+  .lz-home .cols .peer-list figcaption small.lat {
+    font-family: var(--lz-num);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  /* What is said of a name, and the small word over the names of line eight: */
+  .lz-home .cols .lz-cpath > li > span,
+  .lz-home .cols .lz-cpath > li.invest > b,
+  .lz-home .cols .roster .etc,
+  .lz-home .cols .cohost .role,
+  .lz-home .cols .peer-list figcaption .who,
+  .lz-home .cols .told-grid :is(.lz-link, .lz-expand) {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: var(--row);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  /* One line is one baseline across the three columns. Three faces at three sizes each stand
+     at their own height in a line of 26px (measured, tools/probe_cols.py): Latin names are the
+     measure; Chinese names stand 1px lower, and the text face on a line of its own 1px higher. */
+  .lz-home .cols .lz-cpath > li:not(.invest) > b:not(.lat),
+  .lz-home .cols .lz-cpath > li:not(.invest) > b:not(.lat) + span,
+  .lz-home .cols .roster p > :is(.o.zh, .last) {
+    position: relative;
+    top: -1px;
+  }
+
+  .lz-home .cols .lz-cpath > li.invest > *,
+  .lz-home .cols .cohost .role,
+  .lz-home .cols .peer-list figcaption .who,
+  .lz-home .cols .told-grid :is(.to-about, .beat > .lz-expand) {
+    position: relative;
+    top: 1px;
+  }
+
   /* The three sentences, on one line across the page. */
   .lz-home .cols .beat-line {
     grid-row: 1;
-    margin: 0 0 20px;
+    margin: 0 0 18px;
     font-size: var(--beat);
-    line-height: 1.5;
+    line-height: 34px;
     white-space: nowrap;
     color: var(--lz-ink);
   }
 
   .lz-home .cols .lz-career .beat-line {
-    grid-column: 1 / 4;
+    grid-column: 1 / 3;
   }
 
   .lz-home .cols .invited > .beat-line {
-    grid-column: 5;
+    grid-column: 4;
   }
 
   .lz-home .cols .peers > .beat-line {
-    grid-column: 7;
+    grid-column: 6;
   }
 
   /* The path: a place, and on the second edge what he did there, on one line. */
   .lz-home .cols .lz-cpath > li > b {
     grid-column: 1;
     align-self: baseline;
-    font-size: clamp(18px, 1.42vw, 20px);
-    line-height: var(--row);
-    white-space: nowrap;
-  }
-
-  /* Chinese names at the size of the Chinese names in the next column. */
-  .lz-home .cols .lz-cpath > li > b:not(.lat) {
-    font-size: clamp(17px, 1.35vw, 19px);
-    letter-spacing: 0.03em;
-  }
-
-  /* A Latin name stands 1px higher in its line than a Chinese one (two faces, two sizes): set
-     down by as much, here and among the places beside, so the six lines are evenly apart. */
-  .lz-home .cols .lz-cpath > li > b.lat {
-    margin-top: 1px;
-  }
-
-  .lz-home .cols .roster .o:not(.zh),
-  .lz-home .cols .cohost .o {
-    position: relative;
-    top: 1px;
   }
 
   .lz-home .cols .lz-cpath > li > span {
-    grid-column: 3;
+    grid-column: 2;
     align-self: baseline;
     margin-top: 0;
-    line-height: var(--row);
-    white-space: nowrap;
   }
 
-  .lz-home .cols .lz-cpath > li > span > .rl {
+  .lz-home .cols .lz-cpath .has-brief > .rl {
+    display: none;
+  }
+
+  .lz-home .cols .lz-cpath .brief {
     display: inline;
   }
 
-  /* The mark the positions already use between two facts (创始人 · 全职投入). */
-  .lz-home .cols .lz-cpath > li > span > .rl + .rl::before {
-    content: " · ";
-  }
-
   .lz-home .cols .lz-cpath > li:nth-child(1) > * {
-    grid-row: 2 / span 4;
+    grid-row: 2;
   }
 
   .lz-home .cols .lz-cpath > li:nth-child(2) > * {
-    grid-row: 6 / span 4;
+    grid-row: 3;
   }
 
   .lz-home .cols .lz-cpath > li:nth-child(3) > * {
-    grid-row: 10 / span 4;
+    grid-row: 4;
   }
 
   .lz-home .cols .lz-cpath > li:nth-child(4) > * {
-    grid-row: 14 / span 4;
+    grid-row: 5;
   }
 
   .lz-home .cols .lz-cpath > li:nth-child(5) > * {
-    grid-row: 18 / span 4;
+    grid-row: 6;
   }
 
   .lz-home .cols .lz-cpath > li:nth-child(6) > * {
-    grid-row: 22 / span 4;
+    grid-row: 7;
   }
 
+  /* Lines seven and eight: the word, then the companies, across the column. */
   .lz-home .cols .lz-cpath > li.invest > * {
-    grid-row: 30;
+    grid-column: 1 / 3;
   }
 
-  /* The places that had him in: pairs, read across (three lines of America, two of China and the
-     university), then the conference he co-organizes, its name first as the places' are. */
+  .lz-home .cols .lz-cpath > li.invest > b {
+    grid-row: 8;
+    color: var(--lz-muted);
+  }
+
+  .lz-home .cols .lz-cpath > li.invest > span {
+    grid-row: 9;
+  }
+
+  /* The places that had him in: two lists side by side on the path's two edges, six lines; then
+     the conference he co-organizes, the word on line seven and its name on line eight. */
   .lz-home .cols .beat > .rooms {
-    grid-column: 5;
-    grid-row: 2 / span 24;
+    grid-column: 4;
+    grid-row: 2 / span 8;
   }
 
   .lz-home .cols .roster {
     display: grid;
-    grid-template-columns: max-content max-content;
-    gap: 0 28px;
+    grid-template-columns: var(--edge) minmax(0, 1fr);
+    gap: 0;
+    height: calc(var(--row) * 6);
     margin-top: 0;
   }
 
   .lz-home .cols .roster p {
-    display: contents;
+    display: block;
   }
 
-  .lz-home .cols :is(.roster, .cohost) :is(.o, .role, .etc) {
-    line-height: var(--row);
+  .lz-home .cols .roster p > * {
+    display: block;
+    height: var(--row);
   }
 
-  /* Its name sets Latin and Chinese in one line, which stands lower in its line than a name in
-     one script: lifted by as much, onto the line of the sixth place beside it. */
+  .lz-home .cols .roster .etc {
+    margin-left: 8px;
+  }
+
   .lz-home .cols .cohost {
-    flex-wrap: nowrap;
-    gap: 0 12px;
-    margin-top: -3px;
+    display: block;
+    margin-top: 0;
   }
 
-  .lz-home .cols .cohost .role {
-    position: relative;
-    top: 1px;
+  .lz-home .cols .cohost > * {
+    display: block;
+    width: fit-content;
+    height: var(--row);
   }
 
-  .lz-home .cols .cohost .o {
-    order: -1;
-  }
-
-  /* The four: seven quarters of a line each. */
+  /* The four: two lines each, a face beside them. */
   .lz-home .cols .peer-list figcaption {
-    grid-column: 7;
-    align-self: start;
+    grid-column: 6;
+    align-items: center;
     gap: 12px;
-    /* The first position on the first line of the places. */
-    padding-top: 6px;
+    padding: 0;
   }
 
   .lz-home .cols .peer-list > li:nth-child(1) figcaption {
-    grid-row: 2 / span 7;
+    grid-row: 2 / span 2;
   }
 
   .lz-home .cols .peer-list > li:nth-child(2) figcaption {
-    grid-row: 9 / span 7;
+    grid-row: 4 / span 2;
   }
 
   .lz-home .cols .peer-list > li:nth-child(3) figcaption {
-    grid-row: 16 / span 7;
+    grid-row: 6 / span 2;
   }
 
   .lz-home .cols .peer-list > li:nth-child(4) figcaption {
-    grid-row: 23 / span 7;
+    grid-row: 8 / span 2;
   }
 
   .lz-home .cols .peer-list figcaption img {
@@ -1597,53 +1655,64 @@
     height: 40px;
   }
 
-  .lz-home .cols .peer-list figcaption small {
-    line-height: 22px;
-    white-space: nowrap;
-  }
-
+  .lz-home .cols .peer-list figcaption small,
   .lz-home .cols .peer-list figcaption .who {
+    display: block;
+    height: var(--row);
     margin-top: 0;
-    line-height: 20px;
   }
 
-  /* The last line: the ways to the pictures and the words, on the line of the companies. */
-  .lz-home .cols .beat > .lz-expand {
-    grid-row: 30;
+  /* Who it is, as what is said of the places is: the text face, grey. */
+  .lz-home .cols .peer-list figcaption b {
+    font-weight: 400;
+    color: var(--lz-muted);
+  }
+
+  /* The last line: the ways to more, one under each column. */
+  .lz-home .cols .told-grid :is(.to-about, .beat > .lz-expand) {
+    grid-row: 11;
     align-self: baseline;
     justify-self: start;
-    line-height: var(--row);
+    margin: 0;
+    padding: 0;
+    font-weight: 500;
+  }
+
+  .lz-home .cols .lz-career .to-about {
+    grid-column: 1 / 3;
   }
 
   .lz-home .cols .invited > .lz-expand {
-    grid-column: 5;
+    grid-column: 4;
   }
 
   .lz-home .cols .peers > .lz-expand {
-    grid-column: 7;
+    grid-column: 6;
   }
 
   /* What opens, under the columns: the pictures across the page; what the four said two to a
-     row, on the columns' edges, each under the name of who said it. */
+     row, each half the page less the columns' gap, under the name of who said it. */
   .lz-home .cols .beat > .fold {
     grid-column: 1 / -1;
-    grid-row: 31;
+    grid-row: 12;
   }
 
-  .lz-home .cols .peer-list > li:nth-child(odd) .fold {
-    grid-column: 1 / 4;
+  .lz-home .cols .peer-list .fold {
+    grid-column: 1 / -1;
+    /* Half the page, less half the gap; and the fold's own room at its sides (10px each). */
+    width: calc(50% - 4px);
   }
 
   .lz-home .cols .peer-list > li:nth-child(even) .fold {
-    grid-column: 5 / -1;
+    justify-self: end;
   }
 
   .lz-home .cols .peer-list > li:nth-child(-n + 2) .fold {
-    grid-row: 32;
+    grid-row: 13;
   }
 
   .lz-home .cols .peer-list > li:nth-child(n + 3) .fold {
-    grid-row: 33;
+    grid-row: 14;
   }
 
   .lz-home .cols .peer-list .by {

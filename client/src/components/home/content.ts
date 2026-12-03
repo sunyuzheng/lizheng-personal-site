@@ -381,7 +381,16 @@ const zh = {
     // One short line each since 2026-12-02 (Yuzheng: 「字儿太多了，想办法大幅精简和变得 punchy」):
     // his own words with the parts the names already show taken out. Until then, two lines:
     // 中国和美国，研究、大厂和创业公司，我都做过。／所以讲AI的时候，能多给你几个视角。
-    story: ["中美大厂、创业都做过，多给你几个视角。"],
+    // (On 2026-12-02 first 中美大厂、创业都做过，多给你几个视角。 Then, the same day, the three
+    // sentences were brought to one length, each a third of the page wide (Yuzheng: 「不是完全的
+    // balance，长短啊和这个字号啊」): this one keeps what it gives the reader, and the places under
+    // it show where he has been. About carries the two lines in full.)
+    story: ["讲AI，能多给你几个视角。"],
+    // The same sentence as he said it, two lines: About's, where there is room for it.
+    storyFull: [
+      "中国和美国，研究、大厂和创业公司，我都做过。",
+      "所以讲AI的时候，能多给你几个视角。",
+    ],
     // What he does beside the school, as one more line of the path (Yuzheng, 2026-12-02): the
     // companies he has put his own money into, each opening its own site, spelled as it spells
     // itself. Names only: no amounts, no rounds.
@@ -396,6 +405,10 @@ const zh = {
       ],
     },
     line: "从研究、大厂到创业，一路离真实的用户和结果越来越近",
+    // The way from the path to the page that tells it in full (About).
+    more: "看完整经历",
+    // `brief`: where the three parts stand as three equal columns (a wide window), a place has
+    // one line and says one thing; the rest is on About, and on a phone.
     steps: [
       { org: "康奈尔大学", latin: false, role: ["经济学博士"] },
       { org: "Amazon", latin: true, role: ["经济学家"] },
@@ -405,13 +418,20 @@ const zh = {
         latin: false,
         // "|" marks where a narrow column may break (Phrases), so no character is left alone on a line.
         role: ["数据与AI|副总监", "带领30人团队"],
+        brief: "数据与AI副总监",
       },
       {
         org: "Statsig",
         latin: true,
         role: ["Principal|数据科学家", "OpenAI收购团队|早期成员"],
+        brief: "OpenAI收购团队早期成员",
       },
-      { org: "超线性学院", latin: false, role: ["创始人 · 全职投入"] },
+      {
+        org: "超线性学院",
+        latin: false,
+        role: ["创始人 · 全职投入"],
+        brief: "创始人",
+      },
     ],
   },
   proof: {
@@ -426,8 +446,14 @@ const zh = {
     // (Until 2026-12-02 each was two lines: 我努力跟中美大厂、一线创业公司、高校和超级个体，／不断
     // 学习和分享。 and 过程中，也结识了各个背景的朋友，／收获了他们的认可。 The kinds are what the
     // names under each sentence show, so the sentence no longer lists them.)
-    invited: ["不断学习和分享。"],
+    // (Later that day the second took back its first words, 我努力, so that the three sentences
+    // are one length.)
+    invited: ["我努力不断学习和分享。"],
     peers: ["也结识了各个背景的朋友。"],
+    // The two as he said them, for About.
+    invitedFull:
+      "我努力跟中美大厂、一线创业公司、高校和超级个体，不断学习和分享。",
+    peersFull: "过程中，也结识了各个背景的朋友，收获了他们的认可。",
     // Two rows, set large: the names are what this part shows.
     orgRows: [
       [
@@ -952,6 +978,10 @@ const en: HomeCopy = {
       "I’ve worked at big companies and startups, in China and in the US.",
       "So on AI, I can give you more than one point of view.",
     ],
+    storyFull: [
+      "I’ve worked at big companies and startups, in China and in the US.",
+      "So on AI, I can give you more than one point of view.",
+    ],
     invest: {
       label: "Investing in",
       sep: ", ",
@@ -963,6 +993,7 @@ const en: HomeCopy = {
       ],
     },
     line: "From research to big tech to building my own, each move closer to real users and results",
+    more: "More about me",
     steps: [
       { org: "Cornell University", latin: true, role: ["PhD, Economics"] },
       { org: "Amazon", latin: true, role: ["Economist"] },
@@ -987,6 +1018,10 @@ const en: HomeCopy = {
     // One short line each, as in Chinese (2026-12-02): the kinds are what the names show.
     invited: ["I keep learning and sharing."],
     peers: ["Along the way I’ve made friends from many backgrounds."],
+    invitedFull:
+      "I try to keep learning and sharing with big tech in the US and China, leading startups, universities and independent creators.",
+    peersFull:
+      "Along the way I’ve made friends from many backgrounds, and earned their recognition.",
     // The same names as in Chinese, in the same two rows. (Meituan and Xiaohongshu were left out
     // while the names had to fit one row; until 2026-12-01.)
     orgRows: [

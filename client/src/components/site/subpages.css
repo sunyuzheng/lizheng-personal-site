@@ -1019,6 +1019,41 @@
   margin-top: 0;
 }
 
+/* Who has had him in: under the sentence the names, then the way to the talks; and under the
+   chapter's two columns, across the page, the rooms (the homepage's pictures, which stand open
+   here). */
+.lz-sub .chap .roster {
+  margin-top: 18px;
+}
+
+.lz-sub .chap .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 20px;
+}
+
+.lz-sub .chap .seen {
+  grid-column: 1 / -1;
+}
+
+/* The friends' words, under the sentence that introduces them. */
+.lz-sub .chap .say + .peer-list {
+  margin-top: 30px;
+}
+
+/* Who said it, then what it was said about: a space between the two. Where the two do not fit one
+   line, the second goes under the first whole (a book's title is not broken in two). */
+.lz-sub .chap .peer-list .who {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.6em;
+}
+
+.lz-sub .chap .peer-list .who > * {
+  min-width: 0;
+}
+
 /* What he is building now: a row each, its name and kind, what it is, the way there. */
 .lz-sub .work-rows {
   margin: 22px 0 0;

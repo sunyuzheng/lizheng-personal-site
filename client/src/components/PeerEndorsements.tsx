@@ -1,5 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Quotation } from "@/components/home/Peers";
+import { Fragment } from "react";
 
 // Full wording and existing translations follow yuzheng-profile/EVIDENCE.md
 // and the previously published site. Ellipses explicitly mark shortened clauses.
@@ -125,7 +126,7 @@ export default function PeerEndorsements() {
   return (
     <ul
       className="peer-list"
-      aria-label={lang === "en" ? "Peer endorsements" : "来自同行的评价"}
+      aria-label={lang === "en" ? "What friends say" : "朋友的评价"}
     >
       {endorsements.map(item => {
         const copy = item[lang];
@@ -151,7 +152,18 @@ export default function PeerEndorsements() {
                     <b>{copy.name}</b>
                     <i>{copy.subject}</i>
                   </span>
-                  <small>{copy.role}</small>
+                  {/* A role of two parts breaks between them, never inside one (a book's
+                      title, a position): each part is a phrase, the dot kept with the first. */}
+                  <small>
+                    {(copy.role.match(/[^·]*·|[^·]+$/g) ?? [copy.role]).map(
+                      (part, index) => (
+                        <Fragment key={part}>
+                          {index > 0 && /^\s/.test(part) && " "}
+                          <span className="phrase">{part.trim()}</span>
+                        </Fragment>
+                      )
+                    )}
+                  </small>
                 </span>
               </figcaption>
             </figure>

@@ -19,7 +19,7 @@
     "community:wall": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/build-project-wall.ts",
     "test:ask-lizheng": "vitest run --config vitest.ask-lizheng.config.ts",
     "test:decks": "vitest run --root . tests/deck-pages.test.ts tests/search-text.test.ts",
-    "test:discovery": "vitest run --root . tests/llms-txt.test.ts",
+    "test:discovery": "vitest run --root . tests/llms-txt.test.ts tests/product-guide.test.ts",
     "sync:ask-app": "node scripts/sync-ask-app.mjs",
     "sync:guests": "tsx scripts/sync-guests.ts",
     "sync:guest-appearances": "tsx scripts/sync-guest-appearances.ts",

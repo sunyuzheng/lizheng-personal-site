@@ -6,15 +6,21 @@ import { applyPageSeo } from "@/lib/seo";
 import { ArrowDown, ArrowUpRight, ArrowRight } from "lucide-react";
 import { useEffect } from "react";
 import { Link } from "wouter";
+import { askCorpusFigures } from "@shared/ask-corpus";
+import { PROJECTS_FIGURE, PROJECTS_ZH } from "@shared/community-facts";
 import { languageAlternates } from "@shared/page-meta";
 import {
   GUIDE_PRODUCTS,
   GUIDE_REVIEWED_AT,
   PRODUCT_GUIDE_META,
   buildProductGuideStructuredData,
+  guidePrice,
   type GuideLink,
 } from "@shared/product-guide";
 import { ext } from "@/lib/outbound";
+
+// How much Ask Lizheng answers from, in the figures the homepage and ask.lizheng.ai show.
+const corpus = askCorpusFigures();
 
 const copy = {
   zh: {
@@ -30,7 +36,6 @@ const copy = {
       "超线性学院（Superlinear Academy）是母品牌，承载免费社区、AI Builders、Stay Superlinear与企业项目。你可以按眼下的需要分别选择。",
     about: "人物与项目关系",
     productsTitle: "你想从哪里开始？",
-    productsIntro: "四个入口，各自回答一种需要。",
     labels: {
       audience: "适合谁",
       format: "怎样参与",
@@ -61,10 +66,10 @@ const copy = {
       },
       {
         title: "问问立正",
-        detail:
-          "AI根据公开文章与视频生成回答，并附出处。可以从真实问题找到相关材料，再沿引用读原文。",
+        detail: `AI从立正${corpus.zh.since}到现在的${corpus.zh.spoken}视频和对谈、${corpus.zh.articles}文章里找材料、写回答，每条都附出处。可以从真实问题找到相关材料，再沿引用读原文。`,
         label: "看公开问答",
         href: "/ask",
+        extra: { label: "去提问", href: "https://ask.lizheng.ai/" },
       },
       {
         title: "Open Context",
@@ -81,16 +86,31 @@ const copy = {
         href: "/guests",
         extra: { label: "看演讲课件", href: "/decks" },
       },
+      {
+        title: "书",
+        detail:
+          "《Feels Like Progress》《真本事》和合著的《Growth Data Analytics Playbook》。后一本的中文版可以免费在线读，也可以下载。",
+        label: "看三本书",
+        href: "/books",
+        extra: {
+          label: "读增长书中文版",
+          href: "/book/growth-data-analytics-playbook",
+        },
+      },
+      {
+        title: "成员项目",
+        detail: `学院成员用AI做的${PROJECTS_ZH}个项目，一个项目一页：谁做的、什么时候、做了什么，附原帖。可以按主题和年份找。`,
+        label: "看项目墙",
+        href: "/wall",
+      },
     ],
-    sourceTitle: "核对与引用",
     sourceNote:
-      "本页是产品关系与选择指南。课程、会员和企业项目的当前价格、权益与购买条件，以相应官网、付款页或正式报价为准。",
+      "课程、会员和企业项目的当前价格、权益与购买条件，以相应官网、付款页或正式报价为准。",
     attribution:
       "引用文章或对话时，请保留作者／发言者、原始来源和日期；Open Context的再使用条件随材料分别注明。AI生成的问答与提炼，可以回到所附原文核对。",
-    reviewed: "产品信息核对",
+    reviewed: "产品信息核对于",
     contact: "还有具体问题？",
     contactLabel: "联系超线性学院",
-    navLabel: "本页入口",
   },
   en: {
     title: ["Superlinear Academy", "Products & resources"],
@@ -105,7 +125,6 @@ const copy = {
       "Superlinear Academy (超线性学院) is the parent institution and brand for the free community, AI Builders, Stay Superlinear, and enterprise programs. Each is a way to participate based on what you need.",
     about: "Profile and project relationships",
     productsTitle: "Where would you like to start?",
-    productsIntro: "Four starting points for different needs.",
     labels: {
       audience: "Who it is for",
       format: "Format & language",
@@ -137,10 +156,10 @@ const copy = {
       },
       {
         title: "Ask Lizheng",
-        detail:
-          "AI-generated answers grounded in public articles and videos, with citations. Start from a real question and follow its references back to the source.",
+        detail: `AI-written answers drawn from ${corpus.en.spoken} videos and conversations and ${corpus.en.articles} essays since ${corpus.en.since}, each with its sources. Start from a real question and follow its references back to the original.`,
         label: "Browse public answers",
         href: "/ask",
+        extra: { label: "Ask a question", href: "https://ask.lizheng.ai/" },
       },
       {
         title: "Open Context",
@@ -157,23 +176,40 @@ const copy = {
         href: "/guests",
         extra: { label: "Explore the decks", href: "/decks" },
       },
+      {
+        title: "Books",
+        detail:
+          "Feels Like Progress, 真本事 (Real Stuff), and the co-authored Growth Data Analytics Playbook, whose Chinese edition is free to read online or download.",
+        label: "See the books",
+        href: "/books",
+        extra: {
+          label: "Read the Chinese edition",
+          href: "/book/growth-data-analytics-playbook",
+        },
+      },
+      {
+        title: "Member projects",
+        detail: `${PROJECTS_FIGURE} projects that members of the academy built with AI, one page each: who made it, when, what it does, and the original post. Browse by topic or year. The pages are in Chinese.`,
+        label: "See the project wall",
+        href: "/wall",
+      },
     ],
-    sourceTitle: "Verification & attribution",
     sourceNote:
-      "This page explains product relationships and fit. Consult the respective official product site, checkout, or formal quote for current prices, access, and purchase terms.",
+      "Consult the respective official product site, checkout, or formal quote for current prices, access, and purchase terms.",
     attribution:
       "When citing an article or conversation, retain the author or speaker, original source, and date. Open Context lists reuse terms for each item. AI-generated answers and summaries link back to original material for verification.",
-    reviewed: "Product information checked",
+    reviewed: "Product information checked on",
     contact: "Have a specific question?",
     contactLabel: "Contact Superlinear Academy",
-    navLabel: "On this page",
   },
 };
 
 function GuideAnchor({ href, label }: GuideLink) {
   const { lang } = useLanguage();
-  // /ask is rendered by a server route outside the React router.
-  const internal = href.startsWith("/") && href !== "/ask";
+  // /ask is rendered by a server route, and the project wall and the online book are pages of
+  // their own: none is in the React router, so each loads as a page.
+  const internal =
+    href.startsWith("/") && !/^\/(ask|wall|book\/)/.test(href);
   const content = (
     <>
       {label}
@@ -207,14 +243,13 @@ export default function ProductGuide() {
   );
 
   return (
-    <div className={`product-guide${lang === "en" ? " l-en" : ""}`}>
+    <div className={`product-guide guide-page${lang === "en" ? " l-en" : ""}`}>
       <a className="guide-skip" href="#guide-main">
         {lang === "zh" ? "跳到正文" : "Skip to content"}
       </a>
       <SiteHeader current="guide" />
       <main id="guide-main">
         <header className="guide-hero guide-wrap">
-          <p className="guide-eyebrow">SUPERLINEAR ACADEMY · A FIELD GUIDE</p>
           <h1>
             <span>{text.title[0]}</span>
             <span>{text.title[1]}</span>
@@ -260,66 +295,69 @@ export default function ProductGuide() {
           aria-labelledby="choices-title"
         >
           <div className="guide-section-heading">
-            <p className="guide-eyebrow">01—04</p>
             <h2 id="choices-title">{text.productsTitle}</h2>
-            <p>{text.productsIntro}</p>
+            {/* What governs the prices below is said above them, with the day they were checked. */}
+            <p className="guide-note">
+              {text.sourceNote}
+              {lang === "zh" ? "" : " "}
+              {text.reviewed}
+              {lang === "zh" ? "" : " "}
+              <time dateTime={GUIDE_REVIEWED_AT}>{GUIDE_REVIEWED_AT}</time>
+              {lang === "zh" ? "。" : "."}
+            </p>
           </div>
-          <nav className="guide-quick-links" aria-label={text.navLabel}>
-            {products.map(product => (
-              <a key={product.id} href={`#${product.id}`}>
-                {product.name}
-                <ArrowDown size={14} aria-hidden="true" />
-              </a>
-            ))}
-          </nav>
-          {products.map((product, index) => (
-            <article
-              className="guide-product"
-              id={product.id}
-              key={product.id}
-              aria-labelledby={`${product.id}-title`}
-            >
-              <div className="guide-product-heading">
-                <span className="guide-number">0{index + 1}</span>
-                <p className="guide-eyebrow">{product.category}</p>
-                <h3 id={`${product.id}-title`}>{product.name}</h3>
-                <p className="guide-need">{product.need}</p>
-                <p className="guide-description">{product.description}</p>
-              </div>
-              <div className="guide-product-detail">
-                <dl>
-                  <div>
-                    <dt>{text.labels.audience}</dt>
-                    <dd>{product.audience}</dd>
-                  </div>
-                  <div>
-                    <dt>{text.labels.format}</dt>
-                    <dd>{product.format}</dd>
-                  </div>
-                  <div>
-                    <dt>{text.labels.access}</dt>
-                    <dd>{product.access}</dd>
-                  </div>
-                  <div className="guide-price">
-                    <dt>{text.labels.price}</dt>
-                    <dd>
-                      <strong>{product.price}</strong>
-                      {product.priceNote && <p>{product.priceNote}</p>}
-                    </dd>
-                  </div>
-                </dl>
-                <p className="guide-distinction">
-                  <b>{text.distinction}</b>
-                  {product.distinction}
-                </p>
-                <div className="guide-actions">
-                  {product.links.map(link => (
-                    <GuideAnchor key={link.href} {...link} />
-                  ))}
+          {products.map(product => {
+            const price = guidePrice(product);
+            return (
+              <article
+                className="guide-product"
+                id={product.id}
+                key={product.id}
+                aria-labelledby={`${product.id}-title`}
+              >
+                <div className="guide-product-heading">
+                  <h3 id={`${product.id}-title`}>{product.name}</h3>
+                  <p className="guide-kind">{product.category}</p>
+                  <p className="guide-need">{product.need}</p>
+                  <p className="guide-description">{product.description}</p>
                 </div>
-              </div>
-            </article>
-          ))}
+                <div className="guide-product-detail">
+                  <dl>
+                    <div>
+                      <dt>{text.labels.audience}</dt>
+                      <dd>{product.audience}</dd>
+                    </div>
+                    <div>
+                      <dt>{text.labels.format}</dt>
+                      <dd>{product.format}</dd>
+                    </div>
+                    <div>
+                      <dt>{text.labels.access}</dt>
+                      <dd>{product.access}</dd>
+                    </div>
+                    {price && (
+                      <div className="guide-price">
+                        <dt>{text.labels.price}</dt>
+                        <dd>
+                          <span className="guide-figure">{price.price}</span>
+                          {price.note && <p>{price.note}</p>}
+                        </dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>{text.distinction}</dt>
+                      <dd>{product.distinction}</dd>
+                    </div>
+                  </dl>
+                  <div className="guide-actions">
+                    {product.links.map(link => (
+                      <GuideAnchor key={link.href} {...link} />
+                    ))}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </section>
 
         <section className="guide-overlap" aria-labelledby="overlap-title">
@@ -341,9 +379,10 @@ export default function ProductGuide() {
           aria-labelledby="resources-title"
         >
           <div className="guide-section-heading">
-            <p className="guide-eyebrow">PUBLIC WORK & SOURCES</p>
             <h2 id="resources-title">{text.resourcesTitle}</h2>
-            <p>{text.resourcesIntro}</p>
+            <p className="guide-lede">{text.resourcesIntro}</p>
+            {/* How to cite what is listed below, said above the list. */}
+            <p className="guide-note">{text.attribution}</p>
           </div>
           <div className="guide-resource-grid">
             {text.resources.map(resource => (
@@ -356,21 +395,6 @@ export default function ProductGuide() {
                 </div>
               </article>
             ))}
-          </div>
-        </section>
-
-        <section
-          className="guide-wrap guide-sources"
-          aria-labelledby="sources-title"
-        >
-          <h2 id="sources-title">{text.sourceTitle}</h2>
-          <div>
-            <p>{text.sourceNote}</p>
-            <p>{text.attribution}</p>
-            <p className="guide-reviewed">
-              {text.reviewed} ·{" "}
-              <time dateTime={GUIDE_REVIEWED_AT}>{GUIDE_REVIEWED_AT}</time>
-            </p>
           </div>
         </section>
         <div className="guide-wrap guide-contact">

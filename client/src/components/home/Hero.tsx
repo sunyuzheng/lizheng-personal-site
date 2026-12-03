@@ -50,6 +50,18 @@ export default function Hero({ lang }: { lang: Lang }) {
             <Lines lines={t.title} />
           </h1>
           <p className="lede rise d3">
+            {/* On a phone the portrait is this and no more: his face beside the words that say
+                who he is, as tall as the three lines it stands by (home.css, "a phone's first
+                screen"). The same picture as the large one, so nothing more is fetched. */}
+            <span className="lede-face" aria-hidden="true">
+              <img
+                src="/home/portrait-hero.webp"
+                alt=""
+                width={1222}
+                height={1350}
+                decoding="async"
+              />
+            </span>
             <RichText value={t.lede} phrases />
           </p>
           {/* The page's one join button on its first screen: the header holds its own back until

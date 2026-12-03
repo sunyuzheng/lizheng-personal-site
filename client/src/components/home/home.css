@@ -575,34 +575,90 @@
   }
 }
 
+/* The face beside the introduction: a phone's portrait (below). Not shown where the large one is. */
+.lz-home .hero .lede-face {
+  display: none;
+}
+
+/* ---------- A phone's first screen ---------- */
+
+/* A visitor comes to learn who this is and to see the work; what the page hopes for is that they
+   soon find him solid. Until 2026-12-02 a phone opened on the portrait: 406px of the 664 a phone
+   shows, with the title under it and who he is and what he has done under the screen's edge
+   (Yuzheng: 「一个很大的篇幅都放到了我的头像上……有点抢戏」「在最开始就没有为这个目的去做很好的服务」).
+   Now the screen opens on the words: the title, as wide as the column; who he is; the two
+   buttons; and the first of the places he has worked. His face is still here, at the size of an
+   introduction: a round picture beside the lines that say 「我是立正」, as tall as the three lines
+   it stands by, in the room those lines leave on their right (no line breaks differently for
+   it). The seal is the header's on this screen. */
 @media (max-width: 860px) {
   .lz-home .hero .wrap {
     grid-template-columns: 1fr;
     gap: 0;
-    padding-top: calc(84px + env(safe-area-inset-top, 0px));
+    padding-top: calc(var(--lz-header-h) + 34px + env(safe-area-inset-top, 0px));
   }
 
   .lz-home .hero-art {
-    order: -1;
-    height: min(104vw, 460px);
-  }
-
-  .lz-home .hero-art .mark {
-    top: 10%;
-    width: 100%;
-  }
-
-  .lz-home .hero-art .portrait {
-    height: 94%;
+    display: none;
   }
 
   .lz-home .hero-copy {
-    margin-top: 28px;
-    padding-bottom: 56px;
+    padding-bottom: 44px;
   }
 
+  /* The title is the screen's picture now: two lines the width of the column (six characters a
+     line; the mark that ends each line has its own white on the right). */
   .lz-home .hero h1 {
     margin-top: 18px;
+  }
+
+  .lz-home .hero-copy > :first-child {
+    margin-top: 0;
+  }
+
+  .lz-home:not(.l-en) .hero h1 {
+    font-size: clamp(44px, 14vw, 64px);
+    line-height: 1.12;
+    white-space: nowrap;
+  }
+
+  /* The introduction keeps a phone's four lines on a wider window too (a tablet held upright):
+     its phrases are not balanced over the lines where a picture floats beside them. */
+  .lz-home:not(.l-en) .hero .lede {
+    max-width: 390px;
+  }
+
+  /* Three lines of the introduction are 94px (17px at 1.85); their words are 80px from the top of
+     the first to the foot of the third, and so is the face. The lines beside it run to 245px: the
+     face gives way on a narrower phone before a line would have to break. */
+  .lz-home .hero .lede-face {
+    position: relative;
+    display: block;
+    float: right;
+    width: clamp(52px, calc(100% - 268px), 80px);
+    aspect-ratio: 1;
+    margin: 7px 0 0 14px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--lz-green-2);
+    box-shadow: 0 0 0 1.5px rgb(248 241 228 / 0.22);
+  }
+
+  /* The cut-out, drawn in to his head and shoulders. */
+  .lz-home .hero .lede-face img {
+    position: absolute;
+    top: 6%;
+    left: -34%;
+    width: auto;
+    max-width: none;
+    height: 165%;
+  }
+}
+
+/* The narrowest phones: no room beside the lines, and the lines matter more. */
+@media (max-width: 359px) {
+  .lz-home .hero .lede-face {
+    display: none;
   }
 }
 

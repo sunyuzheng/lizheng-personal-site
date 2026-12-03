@@ -951,7 +951,7 @@
 
 .lz-sub .prose p {
   max-width: 40em;
-  font-size: 17.5px;
+  font-size: 17px;
   line-height: 1.9;
   color: var(--lz-ink-2);
 }
@@ -966,7 +966,7 @@
 }
 
 .lz-sub .prose.small p {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.85;
 }
 
@@ -988,6 +988,10 @@
   margin-top: 20px;
 }
 
+.lz-sub .prose > .links:first-child {
+  margin-top: 4px;
+}
+
 .lz-sub .prose .tally {
   margin-top: 28px;
   max-width: none;
@@ -995,11 +999,9 @@
   line-height: 1.6;
 }
 
-.lz-sub .prose p.checked {
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--lz-muted);
+/* A figure is a named thing: at the size of one. */
+.lz-sub .prose .tally b {
+  font-size: var(--beat);
 }
 
 .lz-sub .prose .cta-row {
@@ -1010,7 +1012,7 @@
 
 .lz-sub .chap .say {
   max-width: 40em;
-  font-size: 17.5px;
+  font-size: 17px;
   line-height: 1.9;
   color: var(--lz-ink-2);
 }
@@ -1074,7 +1076,7 @@
 .lz-sub .work-rows b {
   display: block;
   font-family: var(--num);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -1082,12 +1084,12 @@
 .lz-sub .work-rows small {
   display: block;
   margin-top: 2px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
 .lz-sub .work-rows p {
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
@@ -1110,7 +1112,7 @@
   margin-top: 26px;
   padding-top: 14px;
   border-top: 1px solid var(--lz-line);
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lz-muted);
 }
 
@@ -1120,7 +1122,7 @@
 }
 
 .lz-sub .split.big h2 {
-  font-size: clamp(28px, 2.9vw, 42px);
+  font-size: clamp(27px, 2.7vw, 38px);
   line-height: 1.3;
 }
 
@@ -1134,7 +1136,7 @@
 }
 
 .lz-sub .split.admire h3 {
-  font-size: clamp(24px, 2.3vw, 31px);
+  font-size: clamp(23px, 2.1vw, 27px);
   line-height: 1.4;
   letter-spacing: 0.02em;
 }

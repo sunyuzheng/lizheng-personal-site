@@ -657,6 +657,18 @@
   margin-top: 10px;
 }
 
+/*
+ * While the rest is folded, the opening paragraph keeps to a few lines: some descriptions open
+ * with a paragraph a phone screen long. Opening the fold shows it whole.
+ */
+.lz-episode-notes:has(> details:not([open])) > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+
 .lz-episode-notes summary {
   display: inline-flex;
   align-items: center;
@@ -768,6 +780,11 @@
 
   .lz-episodes .lz-episode-notes {
     margin: 0 0 14px;
+  }
+
+  .lz-episode-notes:has(> details:not([open])) > p {
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
   }
 
   .lz-guest-neighbour strong {

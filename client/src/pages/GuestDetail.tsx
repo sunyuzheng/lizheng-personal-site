@@ -133,11 +133,14 @@ function episodeMeta(episode: GuestEpisode, lang: "en" | "zh"): string {
 function EpisodeNotesBlock({ episode, notes, lang }: { episode: GuestEpisode; notes: EpisodeNotes; lang: "en" | "zh" }) {
   const copy = COPY[lang];
   const [first, ...rest] = notes.summary;
+  // The opening paragraph is cut to a few lines while folded (guests.css), so a long one has more
+  // to read behind the line even when it is the only paragraph.
+  const more = rest.length + (first && (first.length > 100 || first.includes("\n")) ? 1 : 0);
   return (
     <div className="lz-episode-notes">
       {first && <Paragraph text={first} />}
       <details>
-        <summary><span className="closed">{copy.more(notes.chapters.length, rest.length)}</span><span className="opened">{copy.less}</span></summary>
+        <summary><span className="closed">{copy.more(notes.chapters.length, more)}</span><span className="opened">{copy.less}</span></summary>
         {rest.map(paragraph => <Paragraph key={paragraph} text={paragraph} />)}
         <ol className="lz-episode-chapters" aria-label={copy.chapters}>
           {notes.chapters.map(chapter => (

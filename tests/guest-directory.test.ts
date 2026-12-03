@@ -44,6 +44,81 @@ describe("what a programme's description says it covers", () => {
     expect(episodeNotes("日程\n10:00 签到\n09:00 早餐\n11:00 开场")).toBeNull();
   });
 
+  it("reads an older description: links first, chapters in the middle, addresses without a scheme", () => {
+    const older = [
+      "完整版56分钟：https://youtu.be/abcdefghijk",
+      "",
+      "课程主页：ai-builders.com",
+      "会员频道3美元一个月：www.superlinear.academy",
+      "",
+      "YouTube 章节",
+      "00:00 简介",
+      "03:26 嘉宾自我介绍",
+      "21:44 为什么大语言模型能工作",
+      "",
+      "内容介绍:",
+      "本期访谈邀请了哥伦比亚大学教授、Arklex.ai创始人俞舟（https://example.org/zhou ）。",
+      "",
+      "核心亮点提炼：",
+      "",
+      "嘉宾背景： 俞舟教授有很深的NLP研究背景。",
+      "**NLP未死论**： 大模型推动了这个领域。",
+      "* 研究的多样性： 不只是提出新算法。",
+      "",
+      "你还会听到：",
+      "",
+      "嘉宾：",
+      "俞舟：哥伦比亚大学教授",
+      "",
+      "这段在嘉宾之后，不算这期聊了什么。",
+      "",
+      "在App Store搜索Superlinear Academy",
+    ].join("\n");
+    expect(episodeNotes(older)?.summary).toEqual([
+      "本期访谈邀请了哥伦比亚大学教授、Arklex.ai创始人俞舟。",
+      "核心亮点提炼：",
+      "嘉宾背景： 俞舟教授有很深的NLP研究背景。\nNLP未死论： 大模型推动了这个领域。\n- 研究的多样性： 不只是提出新算法。",
+    ]);
+  });
+
+  it("tells a sentence about the guest from the guests' block, and stops at a paragraph that gives a link", () => {
+    const chapters = ["00:00 开场", "05:00 中段", "10:00 结尾"];
+    const sentence = [
+      "嘉宾Riley在不到两年内，完成了三次转岗。",
+      "",
+      "11月5–6日，他会在上海做演讲。官网：https://example.org/shanghai 购票：https://example.org/tickets",
+      "",
+      "嘉宾 / Guest：Riley Shu",
+      "",
+      ...chapters,
+    ].join("\n");
+    expect(episodeNotes(sentence)?.summary).toEqual(["嘉宾Riley在不到两年内，完成了三次转岗。"]);
+
+    const withBio = ["这期聊了什么。", "", "嘉宾：郑昌熙（Changxi Zheng）", "哥伦比亚大学计算机科学教授；录制时在World Labs全职工作。", "", "章节：", ...chapters].join("\n");
+    expect(episodeNotes(withBio)?.summary).toEqual(["这期聊了什么。"]);
+
+    const english = ["What the conversation covers.", "", "Guest: Jared Diamond, author", "", "Chapters:", "00:00 Opening", "05:00 Middle", "10:00 End"].join("\n");
+    expect(episodeNotes(english)?.summary).toEqual(["What the conversation covers."]);
+  });
+
+  it("reads paragraphs set one to a line, and stops at a label that has no empty line before it", () => {
+    const first = "如果钱已经够了，我们仍然放不下成功，真正驱动我们的可能也不是钱，这是第一段要说的事情。";
+    const second = "这两个看似很远的问题，在这场对话里被串到了一起，第二段把它讲开，一直讲到人的不甘从哪里来。";
+    const text = [
+      "完整版+文字解读：https://example.org/full",
+      "",
+      first,
+      second,
+      "嘉宾：",
+      "王路：学者、作者。",
+      "章节：",
+      "00:00 开场",
+      "05:00 中段",
+      "10:00 结尾",
+    ].join("\n");
+    expect(episodeNotes(text)?.summary).toEqual([first, second]);
+  });
+
   it("opens a YouTube video at the chapter's moment and leaves other addresses as they are", () => {
     expect(chapterUrl("https://www.youtube.com/watch?v=abcdefghijk", 524)).toBe("https://www.youtube.com/watch?v=abcdefghijk&t=524s");
     expect(chapterUrl("https://www.youtube.com/watch?v=abcdefghijk", 0)).toBe("https://www.youtube.com/watch?v=abcdefghijk");
@@ -55,8 +130,9 @@ describe("what a programme's description says it covers", () => {
     expect(read.length).toBeGreaterThanOrEqual(9);
     for (const source of read) {
       const notes = episodeNotes(source.description)!;
-      // A paragraph that reached the page is about the conversation: no link, no rule, no sign-off.
-      for (const paragraph of notes.summary) expect(paragraph).not.toMatch(/https?:\/\/|─|不怕AI天天变/u);
+      // A paragraph that reached the page is about the conversation: no link, no rule, no sign-off,
+      // none of the membership notices older descriptions open with, no bold asterisks.
+      for (const paragraph of notes.summary) expect(paragraph).not.toMatch(/https?:\/\/|www\.|─|\*\*|不怕AI天天变|美元一个月|App Store/u);
       expect(notes.summary.length).toBeGreaterThan(0);
     }
     const withNotes = guestDirectory().flatMap(guest => guest.episodes.filter(episode => episode.notes));

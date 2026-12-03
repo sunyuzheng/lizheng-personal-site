@@ -225,7 +225,7 @@ Creator页面可以讨论`Strong opinions, weakly held`等主持人真正关心�
 
 - **子页面的字号**照主页五级，页标题可以比主页小：章标题38上下；条目标题和主页用同一个值（`--beat`：电脑23、手机19），名字和数字18；导语17，说明15；备注13；能点的15。共用的规则在 `client/src/components/site/subpages.css` 开头；带 `lv5` 记号的页另有「Five levels」一段。森林底上点不了的小标签用备注的灰绿（`--lz-on-forest-3`），浅绿只给能点的。往子页面加字先问它是第几级，不新造大小。书页的画廊、城这类自成一体的展品不套这一套，它们下面的正文套。
 - **内容多的页分两层**：一眼那层留最要紧的，细节原地展开；细节不删，关着的时候也在网页里。
-- **嘉宾目录**按嘉宾最近一期节目的年份分段；筛选项在 `shared/guest-filters.ts`，数现算。嘉宾页「这期聊了什么」只从视频简介读（`shared/guest-episode-notes.ts`），网站不写。
+- **嘉宾目录**按嘉宾最近一期节目的年份分段；筛选项在 `shared/guest-filters.ts`，数现算。嘉宾页「这期聊了什么」只从视频简介读（`shared/guest-episode-notes.ts`），网站不写；链接、会员介绍、嘉宾那一块和章节标题不算正文，新老两种写法都读。折叠时第一段电脑上最多4行、手机上最多6行。简介存在 Open Context 的 `sources[].description`，问问立正的检索也读它：往里加简介之前先在本机量检索。
 - **嘉宾页在搜索结果里**：标题是「姓名：简介｜课代表立正对谈」，放不下就退到公司、再退到只有名字；描述先说这是谁，再说几个视频、哪几年、代表的一期，放不下的整句不放（`shared/guest-data.ts` 的 `guestSearchTitle`、`getGuestPageMeta`）。结构化数据里的人只带简介那一句和 LinkedIn，不写现任头衔和雇主。
 - **成熟页面改版式不改字**：改前改后用 `tools/compare_text.py` 逐句比对线上和新构建，差别如实列出。
 - **中文在标点后换行、短语内不拆**：把每个短语包成一个 `inline-block` 的单位（主页的 `Phrases`，页脚的 `phrases()`）。不要用 `word-break: keep-all`，Safari 在它下面不在中文标点后换行，整句会溢出屏幕。这类问题 Chrome 截图看不出来，上线前在 iPhone 模拟器的 Safari 里看一遍。

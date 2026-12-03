@@ -13,6 +13,7 @@ import { SEAL } from "../shared/ask-seal.ts";
 import { growthBookAuthorIdentities, growthBookAuthorProfiles } from "../shared/book-authors.ts";
 import { FOUNDING_BOOKS_URL } from "../shared/book-links.ts";
 import { pageKey, tagAnchors } from "../shared/outbound.ts";
+import { fitTitle } from "./search-text.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = path.join(ROOT, "content", "books", "growth-data-analytics-playbook-zh");
@@ -321,7 +322,9 @@ function renderChapter(book: Book, index: number): string {
   };
   const kicker = chapter.label === chapter.title ? "" : `<span>${escapeHtml(chapter.label)}</span>`;
   return frame(book, {
-    title: `${heading(chapter)} · ${fullTitle(book)}`,
+    // 「第9章　……」 plus the book's name is wider than a result line for the longest chapter titles;
+    // then the chapter number goes (the page's own heading keeps it).
+    title: fitTitle([`${heading(chapter)} · ${fullTitle(book)}`, `${chapter.title} · ${fullTitle(book)}`]),
     description: chapter.description,
     canonical: url,
     type: "article",

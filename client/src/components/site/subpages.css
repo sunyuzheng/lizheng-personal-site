@@ -2086,6 +2086,19 @@
   color: var(--lz-muted);
 }
 
+/* The row with a picture is one thing with a name; a numbered point is a sentence to read. */
+.lz-sub.lv5 .pic-row h2 {
+  font-size: var(--beat);
+}
+
+.lz-sub.lv5:not(.l-en) .pic-row h2 {
+  font-weight: 700;
+}
+
+.lz-sub.lv5 ol.points > li {
+  font-size: 17px;
+}
+
 /* A picture's caption in a page head is a note; a tally's figure is a named thing. */
 .lz-sub.lv5 .page-head figcaption {
   font-size: 13px;

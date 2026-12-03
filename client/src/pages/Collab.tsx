@@ -204,7 +204,11 @@ export default function Collab() {
 
   return (
     <div
-      className={lang === "en" ? "lz-site lz-home lz-sub l-en" : "lz-site lz-home lz-sub"}
+      className={
+        lang === "en"
+          ? "lz-site lz-home lz-sub lv5 l-en"
+          : "lz-site lz-home lz-sub lv5"
+      }
       lang={lang === "en" ? "en" : "zh-CN"}
     >
       <SiteHeader current="collab" />

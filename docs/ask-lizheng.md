@@ -292,3 +292,14 @@ ask.lizheng.ai 首屏改为「卡住的时候，问问立正。」，下面一�
 Ops改为每分钟处理已完成的回答，仍在生成的记录独立等待最多5分钟，避免提前扫描漏掉慢回答。文件同步和CDN缓存继续沿用。
 
 主站中文问答区与ask首页共用刷新调度：前台每分钟检查，回到前台时再读；ask从对话返回首页时也重读，离开首页就停止。阅读中的列表有变化时显示「有更新，点击查看」，点击后才替换，避免位置跳动；「刷新列表」和重新选择排序可主动更新。撤下或修订的可见问答立即更新，不等待点击。后台刷新失败保留原列表。`pnpm sync:ask-app`同时同步`src/discovery-refresh.js`到`shared/ask-discovery-refresh.js`，版本文件校验这份调度代码。每日体检将`stopped: generating`视为正常短暂等待。
+
+
+## 主页问答区重新排布（2026-12-03）
+
+立正：公开的那句应该放在最新问答上面，告诉大家这里是公开的；说明应该放在对话框下面，并讲依据多少材料。
+
+- 章头只有名字。对话框下面：说明（含材料数量）和「打开完整页面」。「这里像在讲座上举手提问：问答会公开，但不记名。只写愿意当众说的话。」连同「说明」在「别人在问什么」的列表上面；没有列表时（英文页、列表读不到）留在对话框下面。原来列表上的「真实的提问和回答，原样展示。」不再显示（支持页那句不变）。
+- 材料数量来自问答服务 `/api/meta` 的 `counts`（`yuzheng_solo_transcripts`＋`guest_sources`、`yuzheng_articles`、`corpus_zi`、`corpus_first_year`），构建时写进 `shared/ask-corpus.generated.ts`，写法在 `shared/ask-corpus.ts`。问答服务改了这些键名，构建会沿用旧数并在日志里说原因，要跟着改 `scripts/sync-ask-corpus.ts` 的 `KEYS`。
+- 主页不再有「公开判断」一章，使用统计的 `c_calls` 从这天起不再增加（键留在 `USAGE_MARKS` 里，旧数据照常显示）。
+- 检查：工作区 `tools/check_ask_essays.py`；本机看带真实列表的构建版用 `tools/serve_dist_relay.mjs`（launch 配置 `wall-dist-relay`，3212，只转发读取）。
+

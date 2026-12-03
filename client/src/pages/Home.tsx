@@ -1,5 +1,4 @@
 import Ask from "@/components/home/Ask";
-import Calls from "@/components/home/Calls";
 import CareerPath from "@/components/home/CareerPath";
 import City from "@/components/home/City";
 import Hero from "@/components/home/Hero";
@@ -26,7 +25,7 @@ import { useEffect, useRef, type RefObject } from "react";
 // order; the Ask section counts itself (h_seen). c_works keeps its name for the books chapter.
 const CHAPTERS: [string, UsageMark][] = [
   [SECTION.academy, "c_city"], [SECTION.talks, "c_talks"], [SECTION.works, "c_works"],
-  [SECTION.calls, "c_calls"], [SECTION.writing, "c_writing"], [SECTION.join, "c_join"],
+  [SECTION.writing, "c_writing"], [SECTION.join, "c_join"],
 ];
 
 /**
@@ -103,7 +102,6 @@ export default function Home() {
         <Ask lang={lang} />
         <Talks lang={lang} />
         <Works lang={lang} />
-        <Calls lang={lang} />
         <Writing lang={lang} />
         <Join lang={lang} />
         <Invite lang={lang} />

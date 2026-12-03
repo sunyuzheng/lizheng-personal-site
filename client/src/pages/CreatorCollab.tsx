@@ -541,8 +541,8 @@ const copy = {
     factsTitle: "Public facts & source links",
     facts: [
       {
-        label: "Dated public AI calls",
-        href: "/#judgment",
+        label: "Selected essays, dated",
+        href: "/#thinking",
       },
       {
         label: `Published conversations with ${guestsFigure()} guests`,
@@ -927,7 +927,7 @@ const copy = {
     headshotCta: "下载头像",
     factsTitle: "相关链接",
     facts: [
-      { label: "过去公开做过的AI判断", href: "/#judgment" },
+      { label: "代表文章（都标了写作时间）", href: "/#thinking" },
       { label: `与${guestsZh()}嘉宾的公开对谈`, href: "/guests" },
       {
         label: "AI Builders · 3,000+付费学员",

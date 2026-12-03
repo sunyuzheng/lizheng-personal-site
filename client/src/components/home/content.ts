@@ -4,6 +4,7 @@ import {
   GROWTH_BOOK_AMAZON_URL,
   GROWTH_BOOK_ZH_PATH,
 } from "@shared/book-links";
+import { askCorpusLine } from "@shared/ask-corpus";
 import {
   PROJECTS_FIGURE,
   PROJECTS_ZH,
@@ -66,6 +67,7 @@ export const SECTION = {
   works: "works",
   books: "books",
   talks: "conversations",
+  // 「先把判断写下来」 joined the essays on 2026-12-03; its anchor still lands on that chapter.
   calls: "judgment",
   writing: "thinking",
   ask: "ask",
@@ -247,37 +249,10 @@ function scenes(
 const also = (name: string, target: string): AlsoGuest =>
   target.startsWith("http") ? { name, href: target } : { name, slug: target };
 
-export interface PublicCall {
-  date: string;
-  title: string;
-  claim: string;
-  sources: Array<[label: string, href: string]>;
-  /** Wait behind 「再看另外N条判断」 so the chapter opens with the key calls. */
-  fold?: boolean;
-  /**
-   * What time has said since (yuzheng-profile DATED_VIEWS.md asks every dated view for "what
-   * happened next"). Events a reader can check, and the misses he has named himself; never a
-   * verdict on his own foresight. A call too recent to check may instead say what would prove
-   * it wrong, under its own label. Left out when there is nothing to say yet.
-   */
-  later?: { label?: string; text: string };
-  /** Featured calls stay open, with their key line and sometimes an image. */
-  feature?: {
-    badge: string;
-    quote: string;
-    image?: {
-      src: string;
-      alt: string;
-      width: number;
-      height: number;
-      href: string;
-      video: boolean;
-    };
-  };
-}
-
 export interface Essay {
   date: string;
+  /** Under the date, when the time of writing is the point (写于GPT-4发布前). */
+  note?: string;
   title: string;
   line: string;
   href: string;
@@ -591,150 +566,24 @@ const zh = {
     all: `浏览全部${GUEST_COUNT}位嘉宾`,
     subscribe: "在YouTube订阅",
   },
-  calls: {
-    eyebrow: "公开判断",
-    title: ["先把判断写下来，", "再让时间检验。"],
-    intro: "说对的，说错的，都留在原处。每条附当时的原始记录；隔得够久的，写上后来怎样。",
-    listLabel: "公开判断时间线",
-    sources: "原始记录",
-    later: "后来",
-    // The calls marked fold wait until asked (on every screen since 2026-10-12); the key ones stay open.
-    more: (count: number) => `再看另外${count}条判断`,
-    less: "收起",
-    items: [
-      {
-        date: "2021.04",
-        fold: true,
-        title: "上一代AI的|天花板在哪里",
-        claim:
-          "主流的机器学习从标注数据里学“对应关系”，能把窄场景自动化得很好，但不会因此获得对世界的通用理解。选AI应用，要看机制和任务结构，而不是benchmark上的表演。",
-        sources: [
-          [
-            "视频：为什么图灵测试不能检测人工智能？",
-            "https://youtu.be/M2Yv3D8NDHY",
-          ],
-          ["视频：什么样的机器学习真正有效？", "https://youtu.be/sNJ09NOqBXk"],
-        ],
-        later: {
-          text: "2022年底ChatGPT出现。2023年2月我写文章判断：这道上限被打破了，见下一条。",
-        },
-      },
-      {
-        date: "2023.02",
-        title: "关于ChatGPT|最重要的五个问题",
-        claim:
-          "从机制推演了推理成本会大幅下降、长期记忆与个性化、连接工具的工作流、直接交付结果，以及围绕ChatGPT重建的系统。在中文互联网广泛传阅。",
-        sources: [
-          [
-            "GPT-4发布前的公开存档",
-            "https://www.huxiu.com/article/812076.html",
-          ],
-          ["读全文", LINKS.chatgptEssay],
-        ],
-        feature: {
-          badge: "写于GPT-4发布前",
-          quote:
-            "ChatGPT是“自然语言计算机”，是人类调用数据与算力的近乎完美的形态。",
-        },
-        // The two misses are his own words, in the essay's postscript (站在2025年看，有两个错误).
-        later: {
-          text: "推理成本大幅下降，ChatGPT有了长期记忆，也能调用工具。也有两处看错，写在原文的后记里：高估了OpenAI，高估了模型训练的天花板。",
-        },
-      },
-      {
-        date: "2025.01",
-        title: "2025年，AI最大的机会是Agents",
-        claim:
-          "Agentic AI是近期最重要的变化。从2025年初开始，先行者大约有10到18个月的窗口期。",
-        sources: [
-          ["视频：如何抓住18个月的窗口期", "https://youtu.be/FzbkAy0DcQk"],
-          [
-            "文章：AI Agents的第一性原理定义",
-            "https://www.superlinear.academy/c/posts/ai-agents",
-          ],
-        ],
-        // Claude Code (2025-02), Manus (2025-03) and OpenAI's Codex agent (2025-05).
-        later: {
-          text: "这一年，Claude Code、Manus、Codex相继推出，Agent成了行业的主线。",
-        },
-      },
-      {
-        date: "2025.03",
-        fold: true,
-        title: "MCP有结构性缺陷",
-        claim:
-          "MCP的热度超过了它能可靠交付的东西，协议本身有重大的结构性问题。",
-        sources: [["视频", "https://youtu.be/kwwjR6HHJPM"]],
-        // OpenAI adopted MCP on 2025-03-26, Google announced Gemini support on 2025-04-09;
-        // Anthropic's "Code execution with MCP" (2025-11-04) names the problem.
-        later: {
-          text: "MCP成了行业标准，OpenAI和Google当年就接入了。同年11月，Anthropic自己写文章讲它的问题：工具一多，光是工具说明就占满上下文。",
-        },
-      },
-      {
-        date: "2026.03",
-        fold: true,
-        title: "为什么OpenClaw一定会凉，但仍然值得一试",
-        claim: "这个产品品类不会持久；但亲手试一试，能帮你理解这一轮能力变化。",
-        sources: [["视频", "https://youtu.be/h_yCYBRzbVw"]],
-        later: { text: "还没到下结论的时候。" },
-      },
-      {
-        date: "2026.09",
-        // Folded since 2026-11-10: the newest call (2026.11) took its place among the open ones.
-        fold: true,
-        title: "通过Jev，|辨清AI新技术的叙事陷阱",
-        claim:
-          "新技术常先让你接受什么才算“厉害”，再证明自己厉害。五层判断帮你跳出叙事陷阱：理解技术、明确边界、拿回评价标准、找到真正合理的比较对象，再判断这个问题值不值得投入。",
-        sources: [
-          [
-            "读文章",
-            "https://www.superlinear.academy/c/ai-resources/ai-builders-learning-path",
-          ],
-          ["看视频", "https://www.youtube.com/watch?v=kYuolIPDeRQ"],
-        ],
-        feature: {
-          badge: "如何判断炒作",
-          quote:
-            "判断一项新技术是不是炒作，最要紧的是找到真正的对标：它最好的替代方案是什么。",
-          image: {
-            src: "/home/works/jev-video.webp",
-            alt: "视频封面：如何炒作一个AI概念？以Jev为例",
-            width: 960,
-            height: 540,
-            href: "https://www.youtube.com/watch?v=kYuolIPDeRQ",
-            video: true,
-          },
-        },
-      },
-      {
-        // Every sentence here is from the essay: its TL;DR, and section 7 (我对下一步的预测),
-        // which ends on what would prove him wrong.
-        date: "2026.11",
-        title: "Agent的下一个突破，|在文件系统",
-        claim:
-          "本地的Agent离不开电脑，云电脑把文件绑在了自己的机器上。文件系统需要一次大的革新：文件归人，不归设备，也不归哪一家的云；在哪儿打开都是同一份；哪个Agent能读写什么，由你来定。它未必明年就来。",
-        sources: [
-          ["读文章", LINKS.fileSystemEssay],
-          ["English", LINKS.fileSystemEssayEn],
-        ],
-        feature: {
-          badge: "对下一步的预测",
-          quote: "AI的下一步，通用Agent要得到的突破在文件系统上。",
-        },
-        later: {
-          label: "怎么算我错",
-          text: "通用Agent已经到了大多数人手里，文件却还绑在某一台机器上。",
-        },
-      },
-    ] as PublicCall[],
-  },
   writing: {
-    eyebrow: "文章",
-    title: ["最近在想的事"],
+    // 立正, 2026-12-03: 「先把判断写下来」和「文章」合并成一个区域，叫「代表文章」。 The public calls
+    // that were essays joined this list (file system, Jev, Agents, ChatGPT). The three that were only
+    // videos (2021.04 the last generation's ceiling, 2025.03 MCP, 2026.03 OpenClaw) and the 后来 notes
+    // left the page with that chapter; they are in this file's history. Each line is the essay's own
+    // sentence, or one this page already carried.
+    eyebrow: "写作",
+    title: ["代表文章"],
     intro:
       "在教学、访谈和做产品的过程中，反复遇到的问题。每篇都尽量讲到能被检验的程度。",
     essays: [
+      {
+        date: "2026.11",
+        title: "Agent的下一个突破，|在文件系统",
+        // From the essay's TL;DR.
+        line: "文件归人，不归设备，也不归哪一家的云；在哪儿打开都是同一份；哪个Agent能读写什么，由你来定。",
+        href: LINKS.fileSystemEssay,
+      },
       {
         date: "2026.11",
         title:
@@ -749,6 +598,12 @@ const zh = {
         href: LINKS.florence,
       },
       {
+        date: "2026.09",
+        title: "通过Jev，|辨清AI新技术的叙事陷阱",
+        line: "新技术常先让你接受什么才算“厉害”，再证明自己厉害。",
+        href: "https://www.superlinear.academy/c/ai-resources/ai-builders-learning-path",
+      },
+      {
         date: "2026.08",
         title: "如何识别与消灭|fake work",
         line: "Fake work，就是用可见的动作，代替难以衡量的价值。",
@@ -760,15 +615,30 @@ const zh = {
         line: "名词是零件。动词是组装能力。",
         href: "https://www.superlinear.academy/c/ai-resources/verb",
       },
+      {
+        date: "2025.01",
+        // The post's own title (「AI Agents的第一性原理定义｜Define AI Agents」) and a sentence from it.
+        title: "AI Agents的|第一性原理定义",
+        line: "ChatGPT的输出是模型本身的输出，Agentic AI的输出是模型调度工具的输出。",
+        href: "https://www.superlinear.academy/c/posts/ai-agents",
+      },
+      {
+        date: "2023.02",
+        note: "写于GPT-4发布前",
+        title: "关于ChatGPT|最重要的五个问题",
+        line: "ChatGPT是“自然语言计算机”，是人类调用数据与算力的近乎完美的形态。",
+        href: LINKS.chatgptEssay,
+      },
     ] as Essay[],
   },
   ask: {
     eyebrow: "AI问答",
     title: "问问立正",
-    // Same two points as ask.lizheng.ai's first screen (2026-10-04): what sets it apart, not a list of material.
-    // The homepage keeps the two things to know before asking; that answers are public is said under
-    // the box, and 别人在问什么 shows it.
-    body: "卡住的时候，先来这里问。AI主要依据我写过、讲过的内容回答，每一段都能点回原文。",
+    // Under the question box since 2026-12-03 (立正: 「应该放在对话框下面，对这个功能进行说明。这段说明
+    // 也应该讲，说是依据多少的材料，让大家对“厉害”有一个直观感受」). Until then it sat in the chapter's
+    // head and, since 2026-10-04, deliberately listed no material. The amounts are the answer
+    // service's own (shared/ask-corpus.ts). That answers are public is said over 别人在问什么.
+    body: `卡住的时候，先来这里问。AI主要依据我写过、讲过的内容回答：${askCorpusLine("zh")}。每一段都能点回原文。`,
     cta: "去问问立正",
     examplesLabel: "比如，你可以问",
     examples: [
@@ -1134,166 +1004,32 @@ const en: HomeCopy = {
     all: `Browse all ${GUEST_COUNT} guests`,
     subscribe: "Subscribe on YouTube",
   },
-  calls: {
-    eyebrow: "Public calls",
-    title: ["Write the call down.", "Let time check it."],
-    intro:
-      "Right or wrong, every call stays where I made it, with the original record attached. Where enough time has passed, I add what happened.",
-    listLabel: "Timeline of public calls",
-    sources: "Original record",
-    later: "Since then",
-    more: (count: number) => `Show the other ${count} calls`,
-    less: "Show fewer",
-    items: [
-      {
-        date: "2021.04",
-        fold: true,
-        title: "Where the last generation of AI hit its ceiling",
-        claim:
-          "Systems that learn mappings from labeled data can automate narrow settings well without gaining a general understanding of the world. Useful AI applications should be chosen from the mechanism and the task, not from benchmark spectacle.",
-        sources: [
-          [
-            "Video: Why the Turing Test misses intelligence (Chinese)",
-            "https://youtu.be/M2Yv3D8NDHY",
-          ],
-          [
-            "Video: Which machine-learning systems actually work (Chinese)",
-            "https://youtu.be/sNJ09NOqBXk",
-          ],
-        ],
-        later: {
-          text: "ChatGPT arrived in late 2022. In February 2023 I wrote that this ceiling had been broken; see the next entry.",
-        },
-      },
-      {
-        date: "2023.02",
-        title: "The five most important questions about ChatGPT",
-        claim:
-          "Reasoned forward from the mechanism to much cheaper inference, memory and personalization, tool-connected workflows, direct delivery of results, and systems rebuilt around ChatGPT. Written in Chinese and widely shared there, then rewritten in English on Substack and given as a tech talk at Statsig.",
-        sources: [
-          [
-            "Pre-GPT-4 public snapshot (Chinese)",
-            "https://www.huxiu.com/article/812076.html",
-          ],
-          ["Current version (Chinese)", LINKS.chatgptEssay],
-          ["Tech talk at Statsig (English)", LINKS.chatgptTalk],
-        ],
-        feature: {
-          badge: "Written before GPT-4",
-          quote:
-            "ChatGPT is a natural-language computer, close to the ideal way for people to call on data and compute.",
-        },
-        later: {
-          text: "Inference got much cheaper, and ChatGPT gained long-term memory and tool use. I also got two things wrong, and they are in the essay’s postscript: I overestimated OpenAI, and I overestimated the ceiling of model training.",
-        },
-      },
-      {
-        date: "2025.01",
-        title: "In 2025, the biggest opportunity in AI is agents",
-        claim:
-          "Agentic AI is the most important near-term shift, with a window of roughly 10 to 18 months for early movers starting in early 2025.",
-        sources: [
-          ["Video (Chinese)", "https://youtu.be/FzbkAy0DcQk"],
-          [
-            "English transcript",
-            "https://github.com/sunyuzheng/lizheng-open-context/blob/main/corpus/english-translations/20250126-FzbkAy0DcQk-en.md",
-          ],
-        ],
-        later: {
-          text: "Claude Code, Manus, and Codex all launched that year, and agents became the industry’s main line of work.",
-        },
-      },
-      {
-        date: "2025.03",
-        fold: true,
-        title: "MCP has structural flaws",
-        claim:
-          "The hype around MCP exceeds what the protocol can reliably deliver; it has major structural problems.",
-        sources: [["Video (Chinese)", "https://youtu.be/kwwjR6HHJPM"]],
-        later: {
-          text: "MCP became the industry standard; OpenAI and Google adopted it the same year. That November, Anthropic wrote up the problem itself: with many tools connected, their definitions alone fill the context window.",
-        },
-      },
-      {
-        date: "2026.03",
-        fold: true,
-        title:
-          "Why OpenClaw is bound to fail, and why I still recommend trying it",
-        claim:
-          "The product category will not last, but trying it yourself is a good way to understand this round of capability change.",
-        sources: [
-          ["Video (Chinese)", "https://youtu.be/h_yCYBRzbVw"],
-          [
-            "English transcript",
-            "https://github.com/sunyuzheng/lizheng-open-context/blob/main/corpus/english-translations/20260311-h_yCYBRzbVw-en.md",
-          ],
-        ],
-        later: { text: "Too early to call." },
-      },
-      {
-        date: "2026.09",
-        fold: true,
-        title: "Jev and the AI Narrative Trap",
-        claim:
-          "A new technology can win every comparison you are shown and still be the wrong thing to learn. Five levels of judgment get you out: understand the mechanism, test its limits, choose your own criteria, find the best real alternative, and decide whether the problem deserves your attention.",
-        sources: [
-          [
-            "Read the essay",
-            "https://yuzheng.substack.com/p/jev-and-the-ai-narrative-trap",
-          ],
-          [
-            "Watch the video (Chinese)",
-            "https://www.youtube.com/watch?v=kYuolIPDeRQ",
-          ],
-        ],
-        feature: {
-          badge: "How to judge hype",
-          quote:
-            "To tell whether a new technology is hype, find the real benchmark: its best actual alternative.",
-          image: {
-            src: "/home/works/jev-cover.webp",
-            alt: "Cover: Who chose the question? Jev and the AI narrative trap",
-            width: 960,
-            height: 640,
-            href: "https://yuzheng.substack.com/p/jev-and-the-ai-narrative-trap",
-            video: false,
-          },
-        },
-      },
-      {
-        // His own English, from the Substack essay: its summary and its prediction section.
-        date: "2026.11",
-        title: "The next breakthrough for AI agents is the file system",
-        claim:
-          "Local agents are tied to one computer, and cloud computers tie your files to their machines. What agents need is one set of files that belongs to you, the same copy everywhere, read and written by you and by your agents. It may not arrive next year.",
-        sources: [
-          ["Read the essay", LINKS.fileSystemEssayEn],
-          ["Chinese original", LINKS.fileSystemEssay],
-        ],
-        feature: {
-          badge: "A prediction for what comes next",
-          quote:
-            "The breakthrough general agents need next is in the file system.",
-        },
-        later: {
-          label: "I’m wrong if",
-          text: "General agents have reached most people and their files are still tied to a single machine.",
-        },
-      },
-    ],
-  },
   writing: {
+    // The Chinese chapter in English (2026-12-03): the public calls that were essays and the essays,
+    // as one list. The ChatGPT essay has no English version here, so its note says so.
     eyebrow: "Writing",
-    title: ["What I’m thinking about now"],
+    title: ["Selected essays"],
     intro:
       "Questions that keep coming up in teaching, interviews, and building. Most are English versions of essays first written in Chinese.",
     essays: [
+      {
+        date: "2026.11",
+        title: "The next breakthrough for AI agents is the file system",
+        line: "What agents need is one set of files that belongs to you, the same copy everywhere, read and written by you and by your agents.",
+        href: LINKS.fileSystemEssayEn,
+      },
       {
         date: "2026.11",
         title:
           "Behind AIE Shanghai: How a Small Team Quietly Absorbed Dozens of Rounds of Changes with AI",
         line: "Being AI-native doesn’t mean using AI at every step. It means finding the one constraint that binds hardest, and using AI to widen it.",
         href: "https://yuzheng.substack.com/p/behind-aie-shanghai-how-a-small-team",
+      },
+      {
+        date: "2026.09",
+        title: "Jev and the AI Narrative Trap",
+        line: "A new technology can win every comparison you are shown and still be the wrong thing to learn.",
+        href: "https://yuzheng.substack.com/p/jev-and-the-ai-narrative-trap",
       },
       {
         date: "2026.04",
@@ -1314,12 +1050,19 @@ const en: HomeCopy = {
         line: "AI can only handle “goodness that has already been defined,” while you can feel “goodness that hasn’t yet been defined.”",
         href: "https://www.superlinear.academy/c/ai-resources-en/quality-and-ai-why-the-most-irreplaceable-human-capacity-is-knowing-it-s-good-at-a-glance",
       },
-    ],
+      {
+        date: "2023.02",
+        note: "Written before GPT-4, in Chinese",
+        title: "The five most important questions about ChatGPT",
+        line: "ChatGPT is a natural-language computer, close to the ideal way for people to call on data and compute.",
+        href: LINKS.chatgptEssay,
+      },
+    ] as Essay[],
   },
   ask: {
     eyebrow: "AI Q&A",
     title: "Ask Lizheng",
-    body: "Stuck on something? Ask here first. An AI answers mainly from what I have written and said (mostly in Chinese), and every paragraph links back to its source.",
+    body: `Stuck on something? Ask here first. An AI answers mainly from what I have written and said, mostly in Chinese: ${askCorpusLine("en")}. Every paragraph links back to its source.`,
     cta: "Open Ask Lizheng",
     examplesLabel: "Questions you could bring",
     examples: [

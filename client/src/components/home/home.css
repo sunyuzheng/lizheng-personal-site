@@ -101,7 +101,7 @@
 /* The weight says which level a title is on. The page's words and each chapter's title are the
    heaviest; the things a chapter holds (a book, a call, an essay, a way in) take the weight below,
    the same as the three sentences under the first screen. */
-.lz-home:not(.l-en) main :is(.book, .call, .essay, .path) h3 {
+.lz-home:not(.l-en) main :is(.book, .essay, .path) h3 {
   font-weight: 700;
 }
 
@@ -1855,24 +1855,24 @@
   }
 }
 
-/* The reading chapters (Ask, the show, the books, the public calls, the essays) share one sheet of
+/* The reading chapters (Ask, the show, the books, the essays) share one sheet of
    paper. Between them there is no change of tint: each opens under a hairline in ink, as a chapter
    does in a book. (Ask needs none: the night above it is its edge.) */
-.lz-home :is(.ask, .talks, .works, .calls, .writing) {
+.lz-home :is(.ask, .talks, .works, .writing) {
   background: var(--lz-paper);
 }
 
-.lz-home :is(.talks, .works, .calls, .writing) {
+.lz-home :is(.talks, .works, .writing) {
   padding-top: 0;
 }
 
 /* Arriving from the menu, the chapter's rule sits just under the header, not as a second line
    below it. */
-.lz-home :is(.talks, .works, .calls, .writing)[id] {
+.lz-home :is(.talks, .works, .writing)[id] {
   scroll-margin-top: calc(var(--lz-header-h) - 2px);
 }
 
-.lz-home :is(.talks, .works, .calls, .writing) > .wrap::before {
+.lz-home :is(.talks, .works, .writing) > .wrap::before {
   content: "";
   display: block;
   height: 1px;
@@ -2229,227 +2229,6 @@
   margin-top: 28px;
 }
 
-/* ---------- Public calls (dated record) ---------- */
-
-/* A ledger, oldest first: the date in its own column, what was said, and where the record is.
-   Rows between hairlines; no cards and no rail, since the date column already carries the order. */
-.lz-home .calls-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--lz-line-2);
-}
-
-.lz-home .call {
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 250px);
-  gap: 10px 44px;
-  padding: 28px 0;
-  border-bottom: 1px solid var(--lz-line);
-}
-
-/* The date in the numeral face, like a ledger's first column; the title carries the row. */
-.lz-home .call .when b {
-  display: block;
-  font-family: var(--num);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.6;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums lining-nums;
-  color: var(--lz-ink);
-}
-
-/* What makes the date matter (written before GPT-4), in plain small type under it. */
-.lz-home .call .badge {
-  display: block;
-  margin-top: 4px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--lz-muted);
-}
-
-.lz-home .call h3 {
-  font-size: 23px;
-  line-height: 1.4;
-}
-
-.lz-home.l-en .call h3 {
-  font-family: var(--num);
-}
-
-.lz-home .call.featured h3 {
-  font-size: 23px;
-  line-height: 1.4;
-}
-
-.lz-home .call .claim {
-  margin-top: 8px;
-  max-width: 44em;
-  font-size: 15px;
-  text-wrap: pretty;
-  line-height: 1.8;
-  color: var(--lz-ink-2);
-}
-
-/* The key line: the title's typeface at reading size, not a second headline. */
-.lz-home .call blockquote {
-  margin: 12px 0 0;
-  padding-left: 14px;
-  border-left: 2px solid var(--lz-ink);
-  font-family: var(--serif);
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.75;
-  color: var(--lz-ink);
-}
-
-.lz-home.l-en .call blockquote {
-  font-family: var(--num);
-  font-weight: 500;
-}
-
-.lz-home .call.featured .claim {
-  margin-top: 10px;
-}
-
-/* What time has said since: the row's last word, so it is set darker than the claim it answers.
-   Its label (后来) sits in the line, like a ledger's column name. */
-.lz-home .call .later {
-  margin-top: 12px;
-  max-width: 44em;
-  font-size: 15px;
-  text-wrap: pretty;
-  line-height: 1.8;
-  color: var(--lz-ink-2);
-}
-
-.lz-home .call .later b {
-  margin-right: 0.9em;
-  font-weight: 600;
-  color: var(--lz-ink);
-}
-
-.lz-home .call .side {
-  font-size: 15px;
-  color: var(--lz-ink-2);
-}
-
-.lz-home .call .side .k {
-  margin-bottom: 6px;
-  font-size: 13px;
-  color: var(--lz-muted);
-}
-
-.lz-home .call .side ul {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lz-home .call .side a {
-  border-bottom: 1px solid rgb(35 131 67 / 0.3);
-  font-weight: 500;
-  line-height: 1.6;
-  color: var(--lz-green-text);
-}
-
-.lz-home .call .side a:hover {
-  border-bottom-color: currentColor;
-}
-
-.lz-home .call .media {
-  position: relative;
-  display: block;
-  margin-bottom: 16px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 4px;
-  background: var(--lz-sand);
-}
-
-.lz-home .call .media img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.lz-home .call .media.video::after {
-  content: "";
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgb(18 22 19 / 0.72)
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 7l9 5-9 5z' fill='%23f8f1e4'/></svg>")
-    center / 20px no-repeat;
-}
-
-@media (max-width: 1040px) {
-  .lz-home .call {
-    grid-template-columns: 9rem minmax(0, 1fr);
-  }
-
-  .lz-home .call .side {
-    grid-column: 2;
-  }
-
-  /* Under the words, the video's cover stays small: a way to watch, not the row's picture. */
-  .lz-home .call .media {
-    max-width: 280px;
-  }
-}
-
-@media (max-width: 640px) {
-  .lz-home .call {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 24px 0;
-  }
-
-  .lz-home .call .side {
-    grid-column: auto;
-    padding-top: 6px;
-  }
-
-  .lz-home .call .when {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 12px;
-  }
-
-  .lz-home .call .badge {
-    margin-top: 0;
-  }
-
-  .lz-home .call h3,
-  .lz-home .call.featured h3 {
-    font-size: 20px;
-  }
-
-  /* A long claim in a phone's narrow column reads better as running text than one phrase a
-     line; wider columns keep phrases whole. */
-  .lz-home .call .claim .phrase,
-  .lz-home .call .later .phrase {
-    display: inline;
-  }
-}
-
-/* The chapter opens with the key calls, so it fits one screen; the ones marked fold wait behind the
-   button and open in their place in time. */
-.lz-home .calls-list:not(.open) > .call.fold {
-  display: none;
-}
-
-.lz-home .calls-more {
-  margin: 10px 0 0;
-}
-
 /* ---------- Writing ---------- */
 
 /* A list, not cards: date, then the title and its one line, between hairlines; the whole row
@@ -2480,6 +2259,28 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--lz-ink);
+}
+
+/* Under the date, when the time of writing is the point. */
+.lz-home .essay .meta small {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--lz-muted);
+}
+
+/* The chapter that joined this one keeps its address: /#judgment lands on the same rule. */
+.lz-home .writing {
+  position: relative;
+}
+
+.lz-home .writing > .anchor-alias {
+  position: absolute;
+  top: 0;
+  scroll-margin-top: calc(var(--lz-header-h) - 2px);
 }
 
 .lz-home .essay h3 {
@@ -2538,6 +2339,11 @@
     font-size: 15px;
   }
 
+  .lz-home .essay .meta small {
+    display: inline;
+    margin: 0 0 0 10px;
+  }
+
   .lz-home .essay h3 {
     grid-column: 1;
     margin-top: 6px;
@@ -2560,13 +2366,9 @@
    left-aligned. Below it, as on ask.lizheng.ai: a cream question box whose 提问 is the one solid
    green thing, then type, space and hairlines instead of cards and icons. */
 
-/* The head reads like every other chapter's: the title on the left; on the right, two sentences and
-   the way to the full page. */
+/* The head is the chapter's name alone; what the box is and the way to the full page sit under the
+   box (2026-12-03). */
 .lz-home .lz-ask-native-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  align-items: end;
-  gap: 16px 64px;
   margin: 0 0 var(--sp-3);
 }
 
@@ -2585,22 +2387,21 @@
   letter-spacing: 0.01em;
 }
 
-.lz-home .lz-ask-native-head p {
-  max-width: 30em;
+/* Under the box: what it is, how much it answers from, and the way to the full page. */
+.lz-home .lz-ask-explain {
+  max-width: 760px;
+  margin-top: var(--sp-2);
+}
+
+.lz-home .lz-ask-explain p {
   margin: 0;
   font-size: 17px;
   line-height: 1.8;
   color: var(--lz-ink-2);
 }
 
-.lz-home .lz-ask-native-head .lz-link {
+.lz-home .lz-ask-explain .lz-link {
   margin-top: 8px;
-}
-
-@media (max-width: 860px) {
-  .lz-home .lz-ask-native-head {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* The box (with its note) on the left, 别人在问什么 on the right, and the Open Context line in the
@@ -2787,23 +2588,31 @@
   }
 }
 
-/* What happens to a question: a quiet line under the box, and 说明 opening under it. */
+/* That answers are public, with 说明 opening under it. Over the questions others asked, where they
+   are shown; otherwise (the English page) a quiet line under the box. */
 .lz-home .lz-ask-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 24px;
   max-width: 760px;
   margin-top: 12px;
-  padding: 0 4px;
+}
+
+.lz-home .lz-ask-about {
   font-size: 13px;
   line-height: 1.8;
   color: var(--lz-muted);
 }
 
-.lz-home .lz-ask-about[open] {
-  flex-basis: 100%;
+.lz-home .lz-ask-discovery-head .lz-ask-about {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--lz-ink-2);
+}
+
+.lz-home .lz-ask-discovery-head .lz-ask-about .notice-parts {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--lz-muted);
 }
 
 .lz-home .lz-ask-about summary {
@@ -2815,7 +2624,11 @@
   display: none;
 }
 
-.lz-home .lz-ask-about summary span {
+.lz-home .lz-ask-about summary .keep {
+  white-space: nowrap;
+}
+
+.lz-home .lz-ask-about summary .open {
   margin-left: 8px;
   font-weight: 600;
   color: var(--lz-green-text);
@@ -2901,19 +2714,12 @@
   letter-spacing: 0.02em;
 }
 
-.lz-home .lz-ask-discovery-head p {
-  grid-column: 1;
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--lz-muted);
-}
-
-/* How many questions and answers are public: a total, so it carries no live dot. */
+/* How many questions and answers are public: a total, so it carries no live dot. It shares a line
+   with 刷新列表. */
 .lz-home .lz-ask-discovery-head .lz-ask-discovery-live {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: end;
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2958,18 +2764,6 @@
   gap: 4px 20px;
 }
 
-@media (max-width: 600px) {
-  .lz-home .lz-ask-discovery-head p {
-    grid-column: 1 / -1;
-  }
-
-  .lz-home .lz-ask-discovery-head .lz-ask-discovery-live {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    justify-self: start;
-  }
-}
-
 .lz-home .lz-ask-discovery-views button {
   display: inline-flex;
   align-items: baseline;
@@ -2996,8 +2790,9 @@
 }
 
 .lz-home .lz-ask-discovery-refresh {
-  grid-column: 1 / -1;
-  justify-self: start;
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: end;
   min-height: 44px;
   color: var(--lz-muted);
   font-size: 13px;

@@ -45,7 +45,6 @@ const COPY = {
     full: "打开完整页面",
     examples: "选一个问题，再改成自己的",
     discoveryTitle: "别人在问什么",
-    discoveryNote: "真实的提问和回答，原样展示。",
     discoveryTotal: (n: number) => `已有${n}个公开问答`,
     discoveryCount: (n: number) => `${n}次类似提问`,
     discoveryOften: "常被问到",
@@ -74,7 +73,6 @@ const COPY = {
     full: "Open full page",
     examples: "Choose a question, then make it yours",
     discoveryTitle: "What others are asking",
-    discoveryNote: "Real questions and answers, shown as asked.",
     discoveryTotal: (n: number) => `${n} public Q&As`,
     discoveryCount: (n: number) => `${n} similar questions`,
     discoveryOften: "Often asked",
@@ -284,21 +282,35 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
     );
   };
 
+  // Where the questions others asked are shown, the line that says answers are public sits over
+  // them; where they are not (the English page, or the list cannot be read), it stays under the box.
+  const listShown = lang === "zh" && discoveryState !== "none";
+  // The same words as by the box on ask.lizheng.ai, where the question is sent.
+  // 说明 stays on the line of the notice's last sentence when that sentence is short, so it never
+  // wraps to a line of its own.
+  const lastSentence = qa.notice.match(/^(.*[。.!?！？]\s*)([^。.!?！？]+[。.!?！？]?)$/s);
+  const keepTail = lastSentence && lastSentence[2].length <= 16;
+  const about = (
+    <details className="lz-ask-about" onToggle={event => { if ((event.currentTarget as HTMLDetailsElement).open) warm(); }}>
+      <summary>
+        {keepTail ? lastSentence[1] : qa.notice}
+        <span className={keepTail ? "keep" : undefined}>
+          {keepTail && lastSentence[2]}
+          <span className="open">{c.privacy}</span>
+        </span>
+      </summary>
+      <div className="notice-parts">
+        <p><b>{qa.title}</b></p>
+        {qa.about.map(text => <p key={text}>{text}</p>)}
+      </div>
+    </details>
+  );
+
   return (
     <div className="lz-ask-native" id="ask-lizheng">
       <div className="lz-ask-native-head grain">
-        <div>
-          <div className="eyebrow">{t.eyebrow}</div>
-          <h2>{t.title}</h2>
-        </div>
-        <div>
-          <p>
-            <Phrases text={t.body} />
-          </p>
-          <a className="lz-link" {...extNew(LINKS.askLizheng)}>
-            {c.full} <Arrow />
-          </a>
-        </div>
+        <div className="eyebrow">{t.eyebrow}</div>
+        <h2>{t.title}</h2>
       </div>
       {/* The box and 别人在问什么 sit side by side on wide screens. */}
       <div className="lz-ask-native-body">
@@ -338,32 +350,31 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
               </button>
             </div>
           </form>
-          <div className="lz-ask-meta">
-            {/* The same words as by the box on ask.lizheng.ai, where the question is sent. */}
-            <details className="lz-ask-about" onToggle={event => { if ((event.currentTarget as HTMLDetailsElement).open) warm(); }}>
-              <summary>
-                {qa.notice}
-                <span>{c.privacy}</span>
-              </summary>
-              <div className="notice-parts">
-                <p><b>{qa.title}</b></p>
-                {qa.about.map(text => <p key={text}>{text}</p>)}
-              </div>
-            </details>
+          {/* What this is and how much it answers from, then the way to the full page (立正, 2026-12-03:
+              under the box, as the explanation of the box). */}
+          <div className="lz-ask-explain">
+            <p>
+              <Phrases text={t.body} />
+            </p>
+            <a className="lz-link" {...extNew(LINKS.askLizheng)}>
+              {c.full} <Arrow />
+            </a>
           </div>
+          {!listShown && <div className="lz-ask-meta">{about}</div>}
         </div>
-        {lang === "zh" && discoveryState !== "none" ? (
+        {listShown ? (
           <div className="lz-ask-discovery" ref={discoveryList}>
             <div className="lz-ask-discovery-head">
               <h3>{c.discoveryTitle}</h3>
-              <p>{c.discoveryNote}</p>
-              {publicTotal && <p className="lz-ask-discovery-live">{c.discoveryTotal(publicTotal)}</p>}
               {/* The same two lists for everyone; 看更多问题 opens the one shown on ask.lizheng.ai. */}
               <div className="lz-ask-discovery-views" role="group" aria-label={c.viewsLabel}>
                 {(["recent", "frequent"] as const).map((view, i) => (
                   <button key={view} type="button" aria-pressed={discoveryTab === view} onClick={() => showTab(view)}>{c.discoveryViews[i]}</button>
                 ))}
               </div>
+              {/* Over the questions, so a reader learns here that what is asked is public (立正, 2026-12-03). */}
+              {about}
+              {publicTotal && <p className="lz-ask-discovery-live">{c.discoveryTotal(publicTotal)}</p>}
               <button type="button" className="lz-ask-discovery-refresh" data-pending={listsPending || undefined} onClick={refreshLists}>
                 <span aria-live="polite">{listsPending ? "有更新，点击查看" : "刷新列表"}</span>
               </button>

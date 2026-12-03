@@ -15,7 +15,7 @@ export const HOME_SECTIONS = [
   { id: "superlinear", zh: "超线性学院", en: "Academy" },
   { id: "ask", zh: "问问立正", en: "Ask Lizheng" },
   { id: "conversations", zh: "对话", en: "Conversations" },
-  { id: "judgment", zh: "判断", en: "Calls" },
+  // 判断 / Calls joined this chapter on 2026-12-03 (代表文章 / Selected essays).
   { id: "thinking", zh: "文章", en: "Writing" },
   // The paid courses and the membership sit near the end of the page; this is the way to them from the top.
   { id: "join", zh: "课程与会员", en: "Courses" },

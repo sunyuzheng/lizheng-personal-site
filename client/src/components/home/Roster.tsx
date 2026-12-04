@@ -3,8 +3,8 @@ import { HOME_COPY } from "./content";
 
 /**
  * The places that have had him in to speak or to train, as names: America's companies in one
- * row, China's and the university in the next, then 等 for the rest. The homepage sets them
- * under its second sentence (Proof), About in its chapter on the same.
+ * row, China's in the next, the universities in the third, then 等 for the rest. The homepage
+ * sets them under its second sentence (Proof), About in its chapter on the same.
  */
 export default function Roster({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang].proof;

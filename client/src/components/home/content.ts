@@ -219,30 +219,34 @@ export interface AlsoGuest {
   href?: string;
 }
 
-// Only rooms where Yuzheng is the one on stage: teaching, moderating, speaking.
+// Rooms where Yuzheng is the one on stage (teaching, moderating, speaking), and the hall of the
+// conference he co-organizes. (Until 2026-12-04 the third was his talk with Mike Develin at
+// Significance Summit × Acquired; Yuzheng: 放一下AI Engineer上海的照片，替换掉对话Mike Develin的.)
 const SCENE_IMAGES = [
   "doordash-ai-training",
   "causal-debate",
-  "mike-develin",
+  "aie-shanghai-main-hall",
   "pinterest-data-science",
 ].map(name => `/english-network/${name}.webp`);
 
+// Where each room can be seen. The conference's site is in two languages, so each page names
+// its own (the fourth item of a scene's copy).
 const SCENE_LINKS = [
   "/collab/enterprise",
   "https://www.youtube.com/watch?v=tneRWgZGWxM",
-  "https://youtu.be/3Nxxg2oX1mo",
+  "https://www.ai.engineer/shanghai/2026",
   "https://www.superlinear.academy/c/public/sections/900177/lessons/3409683",
 ];
 
 function scenes(
-  copy: Array<[alt: string, where: string, caption: string]>
+  copy: Array<[alt: string, where: string, caption: string, href?: string]>
 ): Scene[] {
-  return copy.map(([alt, where, caption], index) => ({
+  return copy.map(([alt, where, caption, href], index) => ({
     image: SCENE_IMAGES[index],
     alt,
     where,
     caption,
-    href: SCENE_LINKS[index],
+    href: href ?? SCENE_LINKS[index],
   }));
 }
 
@@ -421,18 +425,22 @@ const zh = {
     // 学习和分享。 and 过程中，也结识了各个背景的朋友，／收获了他们的认可。 The kinds are what the
     // names under each sentence show, so the sentence no longer lists them.)
     // (Later that day the second took back its first words, 我努力, so that the three sentences
-    // are one length.)
-    invited: ["我努力不断学习和分享。"],
+    // are one length. On 2026-12-04 Yuzheng took them out again: 改成我不断学习和分享.)
+    invited: ["我不断学习和分享。"],
     peers: ["也结识了各个背景的朋友。"],
     // The two as he said them, for About.
     invitedFull:
       "我努力跟中美大厂、一线创业公司、高校和超级个体，不断学习和分享。",
     peersFull: "过程中，也结识了各个背景的朋友，收获了他们的认可。",
-    // Two rows, set large: the names are what this part shows.
+    // Three lists, set large: the names are what this part shows. America's companies, China's,
+    // and the universities. (Until 2026-12-04 two lists, with Netflix and one university.
+    // Yuzheng that day: Netflix out, 毕竟讲的东西比较少; Yale, Cornell, CUHK and Microsoft in.
+    // Microsoft is the talk he gave to its Windows team while he was at Statsig.) The last
+    // university is a short name, so that 等 after it stays inside the column on a wide screen.
     orgRows: [
       [
         ["Amazon"],
-        ["Netflix"],
+        ["Microsoft"],
         ["LinkedIn"],
         ["Walmart"],
         ["Pinterest"],
@@ -442,7 +450,12 @@ const zh = {
         ["腾讯", "zh"],
         ["美团", "zh"],
         ["小红书", "zh"],
+      ],
+      [
+        ["耶鲁大学", "zh"],
         ["哥伦比亚大学", "zh"],
+        ["香港中文大学", "zh"],
+        ["康奈尔大学", "zh"],
       ],
     ] as Array<Array<[string, "zh"?]>>,
     orgsMore: "等",
@@ -479,9 +492,10 @@ const zh = {
       "主持「实验vs因果推断」辩论：Amazon、Meta、Causara",
     ],
     [
-      "在Significance Summit的舞台上与Mike Develin对谈",
-      "Significance Summit × Acquired",
-      "现场",
+      "AI Engineer上海站主会场，座无虚席",
+      "AI Engineer 上海站",
+      "联合主办 · 主会场",
+      LINKS.aieShanghaiZh,
     ],
     [
       "Pinterest数据科学团队分享",
@@ -890,18 +904,24 @@ const en: HomeCopy = {
       "I try to keep learning and sharing with big tech in the US and China, leading startups, universities and independent creators.",
     peersFull:
       "Along the way I’ve made friends from many backgrounds, and earned their recognition.",
-    // The same names as in Chinese, in the same two rows. (Meituan and Xiaohongshu were left out
-    // while the names had to fit one row; until 2026-12-01.)
+    // The same names as in Chinese, in the same three lists. (Meituan and Xiaohongshu were left
+    // out while the names had to fit one row; until 2026-12-01.)
     orgRows: [
       [
         ["Amazon"],
-        ["Netflix"],
+        ["Microsoft"],
         ["LinkedIn"],
         ["Walmart"],
         ["Pinterest"],
         ["DoorDash"],
       ],
-      [["Tencent"], ["Meituan"], ["Xiaohongshu"], ["Columbia University"]],
+      [["Tencent"], ["Meituan"], ["Xiaohongshu"]],
+      [
+        ["Yale University"],
+        ["Columbia University"],
+        ["Chinese University of Hong Kong"],
+        ["Cornell University"],
+      ],
     ],
     orgsMore: "and more",
     scenesMore: "See the rooms",
@@ -929,9 +949,10 @@ const en: HomeCopy = {
       "Moderating the Experimentation vs. Causal Inference debate: Amazon, Meta, Causara",
     ],
     [
-      "On stage with Mike Develin at Significance Summit",
-      "Significance Summit × Acquired",
-      "On stage",
+      "The main hall of AI Engineer Shanghai, every seat taken",
+      "AI Engineer Shanghai",
+      "Co-organizer · the main hall",
+      LINKS.aieShanghai,
     ],
     [
       "Talk for Pinterest Data Science",

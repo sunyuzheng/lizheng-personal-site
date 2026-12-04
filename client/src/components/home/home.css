@@ -1010,8 +1010,8 @@
   }
 }
 
-/* The places, in two rows (America; China and the university) that share one line where there is
-   room: names in the title face, no larger than the sentence that points to them. */
+/* The places, in three rows (America's companies; China's; the universities) that share a line
+   where there is room: names in the title face, no larger than the sentence that points to them. */
 .lz-home .roster {
   display: flex;
   flex-wrap: wrap;
@@ -1261,8 +1261,23 @@
     margin-top: 16px;
   }
 
+  /* A list that needs more than one line breaks into lines of about one length, so that no line
+     is a single name (the four universities: two and two, not three and one). */
   .lz-home .roster p {
-    gap: 0 20px;
+    display: block;
+    text-wrap: balance;
+  }
+
+  .lz-home .roster p > * {
+    margin-right: 20px;
+  }
+
+  .lz-home .roster p > .o {
+    display: inline-block;
+  }
+
+  .lz-home .roster p > :last-child {
+    margin-right: 0;
   }
 
   /* What the conference is, on a line of its own under the two links. */
@@ -1662,8 +1677,10 @@
     grid-row: 9;
   }
 
-  /* The places that had him in: two lists side by side on the path's two edges, six lines; then
-     the conference he co-organizes, the word on line seven and its name on line eight. */
+  /* The places that had him in: three lists side by side, six lines at most. The first two
+     stand on the path's two edges; the third is one more edge to the right (the column is three
+     edges wide). Then the conference he co-organizes, the word on line seven and its name on
+     line eight. */
   .lz-home .cols .beat > .rooms {
     grid-column: 4;
     grid-row: 2 / span 8;
@@ -1671,7 +1688,7 @@
 
   .lz-home .cols .roster {
     display: grid;
-    grid-template-columns: var(--edge) minmax(0, 1fr);
+    grid-template-columns: var(--edge) var(--edge) minmax(0, 1fr);
     gap: 0;
     height: calc(var(--row) * 6);
     margin-top: 0;

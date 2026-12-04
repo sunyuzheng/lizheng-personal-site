@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "repository": "sunyuzheng/lizheng-open-context",
-  "commit": "043ddbe12ddbf0d5950647ff3c23192bd2d72fc1",
-  "manifest_sha256": "b02e38b529bc512e6a48137ae3c0f9b931f29874d6fbc220c6ac8ea825a93368",
-  "snapshot_sha256": "a5a287390013993122efa70d2e7383c413de7b98e8b64c36f18bad6acd9b33a7",
+  "commit": "45094fca2aa5b692f043202d699a6b3d647af026",
+  "manifest_sha256": "ff202b0511d6f23c25c40970b70a6378912e1efdfea8f8d926b0e024f51bcf27",
+  "snapshot_sha256": "a53f78fc78b2094c2359ce29bf6d24f59c5bf5738cc6600aee3ad3a1b500731c",
   "counts": {
     "guests": 158,
-    "videos": 420
+    "videos": 422
   }
 }

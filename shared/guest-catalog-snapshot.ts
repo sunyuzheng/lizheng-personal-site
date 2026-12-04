@@ -1,8 +1,8 @@
 // Generated from the pinned Open Context release. Do not edit by hand.
-// Manifest SHA256: b8d3829f560353f82c3ede8de6d9c624c1f8609a58b944460d2eb7b1c6f69fd5
+// Manifest SHA256: 151078cdd9a43f30983397ec5bc9eff282434cabc74bc9934e970758fc271e05
 // guests.json SHA256: 59e8c72e3223434aa9c8b708cc603e4fe818938c9a783bd0c14eeaff04c2e934
 // guest-articles.json SHA256: dd45794f82e396cb7d2eed5c0fab6ad8d4d64742e3b691f08d5ceb0191cd21ac
-// guest-names.json SHA256: 9e9bf449d184900a8350dfafa95d5e897de6ce935b3427dfa17ebe15bc803195
+// guest-names.json SHA256: 0e93a2d85ef315ea72d22141a6121e98737a8744338cc924f331b8c2adeec1d1
 // guest-appearances.jsonl SHA256: a2d595a19e907bbf3e1cf8c187f68697631f057b0449c052a65e1d4c114af62d
 import type { GuestCatalog, GuestArticleCatalog, GuestNameTable } from "./guest-catalog";
 
@@ -13360,6 +13360,10 @@ export const guestNameTable: GuestNameTable = {
         {
           "name": "课代表立正",
           "key": "课代表立正"
+        },
+        {
+          "name": "课代表",
+          "key": "课代表"
         },
         {
           "name": "Yuzheng Sun",

@@ -244,9 +244,13 @@ export function sourceKind(source: PublicSource): string {
 
 /* ---------- Page ---------- */
 
+// body breaks a string with no place to break inside the word (2026-12-04): an answer that carries an
+// address, 41 characters with no space, made the question page 430 px wide on a 375 px phone. For the
+// same string in a question or a source, a title's phrase is no wider than its line and a source's
+// text column may shrink (an inline-block and a 1fr column are otherwise as wide as their longest word).
 export const STYLE = `
 :root{--paper:#fbf9f5;--ink:#141714;--ink-2:#3b3f3a;--muted:#6b6e67;--faint:#9a9b93;--rule:#e6e0d4;--rule-2:#d5cebf;--green:#238343;--green-deep:#1c6f38;--green-text:#1c6b37;--forest:#0f3d23;--forest-2:#0b2f1b;--forest-glow:#1a5132;--on-forest:#f8f1e4;--on-forest-2:rgb(248 241 228/.78);--on-forest-3:rgb(248 241 228/.56);--forest-rule:rgb(248 241 228/.18);--member:#79603f;--serif:"Noto Serif SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--measure:700px;--gut:clamp(20px,5vw,56px);color-scheme:light}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word}
 a{color:inherit;text-decoration:none}h1,h2,h3,p,ol,ul{margin:0}
 :focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:3px}
 .skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:12px;z-index:2;padding:8px 12px;background:var(--on-forest);color:var(--forest)}
@@ -260,7 +264,7 @@ a{color:inherit;text-decoration:none}h1,h2,h3,p,ol,ul{margin:0}
 .kicker{font-size:13.5px;color:var(--on-forest-3);font-variant-numeric:tabular-nums}
 .kicker span+span::before{content:"·";margin:0 8px}
 .head h1{margin-top:14px;font:900 clamp(30px,4.6vw,48px)/1.28 var(--serif);letter-spacing:.005em;font-feature-settings:"palt"}
-.phrase{display:inline-block;text-wrap:pretty}
+.phrase{display:inline-block;max-width:100%;text-wrap:pretty}
 .lede{margin-top:20px;max-width:34em;font-size:clamp(16px,1.5vw,18px);color:var(--on-forest-2)}
 .lede+.button{margin-top:28px}
 .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:10px;background:var(--green);color:#fff;font-size:15.5px;font-weight:600;transition:background .2s}
@@ -286,7 +290,7 @@ a{color:inherit;text-decoration:none}h1,h2,h3,p,ol,ul{margin:0}
 .block{margin-top:56px}
 .block>h2{padding-bottom:10px;border-bottom:1px solid var(--ink);font:700 19px/1.4 var(--serif);letter-spacing:.02em}
 .sources{list-style:none;padding:0}
-.source{display:grid;grid-template-columns:2.2em 1fr;gap:0 4px;padding:16px 0;border-bottom:1px solid var(--rule);scroll-margin-top:24px}
+.source{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:0 4px;padding:16px 0;border-bottom:1px solid var(--rule);scroll-margin-top:24px}
 .source:target{box-shadow:inset 2px 0 0 var(--green);padding-left:12px}
 .num{font:700 15px/1.55 var(--serif);color:var(--green-text);font-variant-numeric:tabular-nums}
 .source-title{font-size:15.5px;font-weight:600;line-height:1.55;color:var(--ink)}

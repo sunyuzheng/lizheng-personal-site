@@ -5,7 +5,7 @@ import handler from "../api/ask-lizheng-public.js";
 import { OPS_BACKEND_ORIGIN } from "../shared/ask-ops-gateway.js";
 import {
   indexable, listable, publicCard, publicDayFile, publicDaysFile, publicDetail, publicTopicFile, relatedOf, renderDayPage,
-  renderDaySitemap, renderIndexPage, renderMissingPage, renderQuestionPage, renderSitemapIndex, wwwPagePath,
+  renderDaySitemap, renderIndexPage, renderMissingPage, renderQuestionPage, renderSitemapIndex, STYLE, wwwPagePath,
   type PublicCard, type PublicDaysFile, type PublicDetail,
 } from "../shared/ask-public-page.js";
 
@@ -32,6 +32,13 @@ const detail = (n: number, question: string, extra: Partial<PublicDetail["answer
 });
 
 describe("public answer pages", () => {
+  // An answer may carry an address: 41 characters with nowhere to break made the page 430 px wide on
+  // a 375 px phone (2026-12-04). Measured in a browser; this only keeps the three rules from being dropped.
+  it("lets a string with no place to break wrap, in the text, a title and a source", () => {
+    expect(STYLE).toMatch(/body\{[^}]*overflow-wrap:break-word/);
+    expect(STYLE).toMatch(/\.phrase\{[^}]*max-width:100%/);
+    expect(STYLE).toMatch(/\.source\{[^}]*grid-template-columns:2\.2em minmax\(0,1fr\)/);
+  });
   it("reads cards and answers defensively", () => {
     expect(publicCard({ ...card(1, "一个合成的问题？"), public_id: "nope" })).toBeNull();
     expect(publicCard(card(1, "一个合成的问题？"))?.question).toBe("一个合成的问题？");

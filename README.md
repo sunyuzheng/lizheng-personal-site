@@ -39,7 +39,7 @@ Current local review materials:
 - **Routing:** Wouter (client-side SPA + build-time prerendering for books, guests, collaboration pages, and deck web versions)
 - **API:** Vercel Edge Function for the optional 《真本事》 AI advisor; same-origin Ask Lizheng proxy to Builder Space ([contract](docs/ask-lizheng.md))
 - **Deployment:** static Vite output on Vercel; the Express bundle is retained for non-Vercel Node hosting
-- **Verification:** GitHub Actions runs the type check and production build on pull requests and `main`
+- **Verification:** Vercel builds `main` on push. GitHub Actions runs the full site checks on pull requests or when someone starts **Verify site** manually.
 
 ## Local Development
 
@@ -47,6 +47,10 @@ Current local review materials:
 pnpm install
 pnpm dev        # → http://localhost:3000
 ```
+
+Before pushing an approved change to `main`, check the affected behavior locally. For copy or layout, preview the edited pages. For code changes, run `pnpm check` and the relevant tests (`pnpm test:ask-lizheng`, `pnpm test:guests`, `pnpm test:decks` or `pnpm test:discovery`). Use `pnpm build` to check generated pages and changes to the build itself. Confirm the Vercel deployment and check the changed URLs after release.
+
+The guest catalog sync still checks, tests and builds its generated snapshot before pushing. The daily community map and project wall refresh writes directly to Vercel Blob.
 
 ## Project Structure
 

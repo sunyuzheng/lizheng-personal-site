@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Only read-only checks can be superseded. Keep explicit runs independent.
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest

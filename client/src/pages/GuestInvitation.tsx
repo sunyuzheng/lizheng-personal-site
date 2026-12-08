@@ -255,7 +255,7 @@ export default function GuestInvitation() {
                   </a>
                 </div>
                 <p className="mail">
-                  <Dotted text="也可联系商务负责人喵老师 · 微信 FM13870617" />
+                  <Dotted text="也可直接发邮件 · yz@superlinear.academy" />
                 </p>
               </div>
             </div>

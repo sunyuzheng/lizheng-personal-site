@@ -404,8 +404,8 @@ export default function IntakeForm() {
               每一项几句话，像聊天一样写就好。
             </p>
             <div className="note-sign">
-              <span className="signature">姜喵</span>
-              <span>Superlinear社区商务负责人</span>
+              <span className="signature">立正</span>
+              <span>Superlinear Academy创始人</span>
             </div>
           </div>
           <details className="after-details" id="about-intake">
@@ -415,7 +415,7 @@ export default function IntakeForm() {
             <ol>
               <li>
                 <b>先了解你</b>
-                <span>姜喵会梳理你的经历，寻找适合展开的部分。</span>
+                <span>我们会梳理你的经历，寻找适合展开的部分。</span>
               </li>
               <li>
                 <b>等待合适的对话</b>
@@ -448,7 +448,7 @@ export default function IntakeForm() {
                 谢谢你让我们认识你。
               </h2>
               <p>
-                你的资料已进入长期嘉宾池。姜喵会先了解你的经历，遇到合适的播客或话题时，通过你留下的方式联系你。
+                你的资料已进入长期嘉宾池。我们会先了解你的经历，遇到合适的播客或话题时，通过你留下的方式联系你。
               </p>
               <div className="receipt">
                 <span>报名回执</span>
@@ -900,7 +900,7 @@ export default function IntakeForm() {
                           onChange={e => update("consent", e.target.checked)}
                         />
                         <span>
-                          我同意将以上资料交由姜喵及Superlinear团队，用于嘉宾梳理、节目匹配和后续联系。资料不会直接公开；录制与对外介绍将另行沟通确认。
+                          我同意将以上资料交由Superlinear团队，用于嘉宾梳理、节目匹配和后续联系。资料不会直接公开；录制与对外介绍将另行沟通确认。
                         </span>
                       </label>
                       {errors.consent && (
@@ -949,7 +949,7 @@ export default function IntakeForm() {
                     {busy
                       ? "正在提交…"
                       : step === 3
-                        ? "把我的故事交给姜喵"
+                        ? "把我的故事交给我们"
                         : "继续填写"}
                     {!busy && <ArrowRight size={17} />}
                   </button>

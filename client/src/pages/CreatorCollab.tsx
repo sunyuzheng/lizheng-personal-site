@@ -495,7 +495,7 @@ const copy = {
       },
     ],
     academyAfter:
-      "Since October, Miao, who leads partnerships at the Academy, has kept a standing call in the community for members who want to go on shows, and talks with each one about their experience and the topics they can carry. Before that, the podcast 义乌听见 came to us looking for a guest working on AI for cross-border business. Send the show and the direction you have in mind: we will look for the right person in the community and help them prepare their story and cases before recording. Most members record in Mandarin; ask about English.",
+      "Since October, we have kept a standing call in the community for members who want to go on shows, and we talk with each one about their experience and the topics they can carry. Before that, the podcast 义乌听见 came to us looking for a guest working on AI for cross-border business. Send the show and the direction you have in mind: we will look for the right person in the community and help them prepare their story and cases before recording. Most members record in Mandarin; ask about English.",
     academyCta: "Ask me for an introduction",
     academyPostLabel: "See the call for guests in the community (Chinese)",
     panelLabel: "Panel",
@@ -583,7 +583,6 @@ const copy = {
       "If there is a question worth taking all the way, send it over.",
     contactDetail:
       "Send the show or channel, the question you most want to pursue, and a rough format and timing. If I have something genuinely new to add, we can set a time and prepare around the show. If you would like to meet a member of the Academy, say so in the same email.",
-    businessContact: "Business contact: Miao (喵老师) | WeChat: FM13870617",
     contactButton: "Discuss an episode",
     back: "Back to all collaboration options",
   },
@@ -884,7 +883,7 @@ const copy = {
       },
     ],
     academyAfter:
-      "10月起，商务负责人喵老师在社区里长期征集愿意上节目的成员，一位一位了解经历，整理能聊的话题。在这之前，播客《义乌听见》来找过我们，想请一位正在做AI出海的嘉宾。发来你的节目和想聊的方向，我们从社区里找合适的人，录之前也会帮嘉宾把经历和案例准备好。",
+      "10月起，我们在社区里长期征集愿意上节目的成员，一位一位了解经历，整理能聊的话题。在这之前，播客《义乌听见》来找过我们，想请一位正在做AI出海的嘉宾。发来你的节目和想聊的方向，我们从社区里找合适的人，录之前也会帮嘉宾把经历和案例准备好。",
     academyCta: "请我介绍嘉宾",
     academyPostLabel: "看社区里的征集帖",
     panelLabel: "圆桌",
@@ -964,7 +963,6 @@ const copy = {
     contactTitle: "有想聊的话题？我们一起录一期。",
     contactDetail:
       "发来你的节目或频道、想聊的话题，以及大概的形式和时间。我们一起商量怎么聊、怎么录，后续素材怎么用。想请学院里的成员，也写在邮件里。",
-    businessContact: "商务负责人：喵老师｜微信：FM13870617",
     contactButton: "聊聊这期节目",
     back: "回到全部合作入口",
   },
@@ -1470,7 +1468,6 @@ export default function CreatorCollab() {
                   </a>
                 </div>
                 <p className="mail">yz@superlinear.academy</p>
-                <p className="mail">{t.businessContact}</p>
               </div>
             </div>
           </div>

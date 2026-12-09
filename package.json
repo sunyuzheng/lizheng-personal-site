@@ -15,6 +15,7 @@
     "community:graph": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/build-community-graph.ts",
     "community:og": "tsx scripts/community-og.ts",
     "wall:og": "tsx scripts/wall-og.ts",
+    "affiliate:pdf": "tsx scripts/affiliate-one-pager.ts",
     "wall:pages": "tsx scripts/wall-pages-preview.ts",
     "community:wall": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/build-project-wall.ts",
     "test:ask-lizheng": "vitest run --config vitest.ask-lizheng.config.ts",

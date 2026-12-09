@@ -8,6 +8,7 @@
  */
 import { execFileSync } from "node:child_process";
 import {
+  AFFILIATE_PAGE_META,
   COLLAB_PAGE_META,
   CREATOR_COLLAB_PAGE_META,
   ENTERPRISE_TRAINING_PAGE_META,
@@ -34,6 +35,7 @@ const PAGES: { name: string; stated: (string | undefined)[]; files: string[] }[]
   { name: "/collab", stated: [COLLAB_PAGE_META.zh.lastModified, COLLAB_PAGE_META.en.lastModified], files: [`${pages}/Collab.tsx`] },
   { name: "/collab/creators", stated: [CREATOR_COLLAB_PAGE_META.zh.lastModified, CREATOR_COLLAB_PAGE_META.en.lastModified], files: [`${pages}/CreatorCollab.tsx`] },
   { name: "/collab/enterprise", stated: [ENTERPRISE_TRAINING_PAGE_META.zh.lastModified, ENTERPRISE_TRAINING_PAGE_META.en.lastModified], files: [`${pages}/EnterpriseTraining.tsx`] },
+  { name: "/collab/affiliate", stated: [AFFILIATE_PAGE_META.lastModified], files: [`${pages}/Affiliate.tsx`, "shared/affiliate.ts"] },
   { name: "/zbs", stated: [ZHENBENSHI_PAGE_META.lastModified], files: [`${pages}/ZhenbenShi.tsx`] },
   { name: "/decks", stated: [DECKS_PAGE_META.zh.lastModified, DECKS_PAGE_META.en.lastModified], files: [`${pages}/Decks.tsx`, "shared/deck-index.ts"] },
   { name: "podcast.lizheng.ai", stated: [PODCAST_PAGE_META.lastModified], files: [`${pages}/Podcast.tsx`] },

@@ -4435,3 +4435,412 @@
     gap: 12px;
   }
 }
+
+/* ---------- Affiliate: recommending the Academy with a discount code ---------- */
+
+/* Every rule of this page carries the aff- prefix, so none of them can reach another page.
+
+   The head: the arrangement in words on the left; on the right the code itself, the one thing a
+   partner holds, between hairlines with what it does for each side (as the enterprise offer). */
+.lz-sub .aff-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 40px 72px;
+  align-items: center;
+}
+
+/* The opening paragraph breaks between its phrases. On the narrowest phones its last phrase is
+   longer than the line and wraps inside itself: balanced, so one character is not left alone. */
+.lz-sub .aff-lede .phrase {
+  text-wrap: balance;
+}
+
+.lz-sub .aff-code {
+  margin: 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--lz-forest-line);
+}
+
+.lz-sub .aff-code .t {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--lz-on-forest-3);
+}
+
+.lz-sub .aff-code .code {
+  margin-top: 8px;
+  font-family: var(--num);
+  font-size: clamp(40px, 4.6vw, 62px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  font-variant-numeric: lining-nums;
+  overflow-wrap: anywhere;
+}
+
+/* A long code is set a size down, so it stays on one line. */
+.lz-sub .aff-code .code.long {
+  font-size: clamp(26px, 3vw, 40px);
+}
+
+/* Where the browser can measure the column, the size follows the code's length: a letter of this
+   face with its spacing takes about 0.84em, and --n is how many there are. That is the size the
+   page is first painted at; Affiliate.tsx then measures the line and corrects a code of wide
+   letters (W, M), which this estimate sets too large. */
+@supports (width: 1cqw) {
+  .lz-sub .aff-code {
+    container-type: inline-size;
+  }
+
+  .lz-sub .aff-code .code,
+  .lz-sub .aff-code .code.long {
+    font-size: max(
+      18px,
+      min(clamp(40px, 4.6vw, 62px), calc(100cqw / (var(--n, 6) * 0.84)))
+    );
+  }
+}
+
+.lz-sub .aff-code dl {
+  margin: 20px 0 0;
+  border-top: 1px solid var(--lz-forest-line);
+}
+
+.lz-sub .aff-code dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--lz-forest-line);
+}
+
+.lz-sub .aff-code dt {
+  font-size: 15px;
+  color: var(--lz-on-forest-2);
+}
+
+.lz-sub .aff-code dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--beat);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lz-sub .aff-code figcaption {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--lz-on-forest-3);
+}
+
+/* On the page of ways to work together, this page's row has the code for its picture: a tile of
+   the same shape as the photograph in the row above it. */
+.lz-sub .aff-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  aspect-ratio: 16 / 9;
+  padding-inline: 28px;
+  border-radius: 4px;
+  background: var(--lz-forest);
+  color: var(--lz-on-forest);
+}
+
+.lz-sub .aff-tile .t {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--lz-on-forest-3);
+}
+
+.lz-sub .aff-tile .code {
+  font-family: var(--num);
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+}
+
+/* What each side gets: two lists under their labels. One grid filled column by column, so the
+   first thing the audience gets stands level with the first thing the partner gets, and so on
+   down; on a phone it is one list after the other. */
+.lz-sub .aff-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  border-top: 1px solid var(--lz-line-2);
+}
+
+.lz-sub .aff-sides > * {
+  padding-right: 36px;
+}
+
+.lz-sub .aff-sides > :nth-child(n + 5) {
+  padding-right: 0;
+  padding-left: 36px;
+  border-left: 1px solid var(--lz-line);
+}
+
+.lz-sub .aff-sides .t {
+  padding-block: 22px 8px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--lz-muted);
+}
+
+.lz-sub .aff-sides .it {
+  padding-block: 16px 18px;
+  border-top: 1px solid var(--lz-line);
+}
+
+.lz-sub .aff-sides h3 {
+  font-size: var(--beat);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+}
+
+.lz-sub .aff-sides p {
+  max-width: 30em;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--lz-ink-2);
+  text-wrap: pretty;
+}
+
+/* The partner's code and link, typed once: every passage under them carries what was typed. A
+   field is a line to write on, not a box. */
+.lz-sub .aff-fill {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
+  gap: 14px 40px;
+  align-items: end;
+  padding-block: 22px 26px;
+  border-top: 1px solid var(--lz-line-2);
+}
+
+.lz-sub .aff-fill label > span {
+  display: block;
+  font-size: 13px;
+  color: var(--lz-muted);
+}
+
+.lz-sub .aff-fill input[type="text"] {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--lz-ink);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--num);
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--lz-ink);
+  appearance: none;
+}
+
+.lz-sub .aff-fill input[type="text"]::placeholder {
+  color: var(--lz-muted);
+}
+
+.lz-sub .aff-fill input[type="text"]:focus-visible {
+  outline: 0;
+  border-bottom-color: var(--lz-green);
+  box-shadow: 0 1px 0 var(--lz-green);
+}
+
+.lz-sub .aff-fill .aff-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.lz-sub .aff-fill .aff-check > span {
+  font-size: 15px;
+  color: var(--lz-ink-2);
+}
+
+.lz-sub .aff-fill .aff-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--lz-green);
+}
+
+.lz-sub .aff-fill-note {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--lz-muted);
+}
+
+/* A passage's row: its name, and at the right how long it runs. */
+.lz-sub .aff-passages .row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 24px;
+}
+
+.lz-sub .aff-len {
+  font-size: 13px;
+  color: var(--lz-muted);
+  white-space: nowrap;
+}
+
+/* A passage as it will be pasted: set off by a rule in ink at its left, in ink, at reading size.
+   Its lines are the copy's own lines, so nothing here rebalances them. */
+.lz-sub .aff-words {
+  padding: 2px 0 2px 20px;
+  border-left: 1px solid var(--lz-ink);
+}
+
+.lz-sub.lv5 main .aff-words p {
+  max-width: 38em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--lz-ink);
+  text-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.lz-sub.lv5 main .aff-words p.gap {
+  height: 0.85em;
+}
+
+/* Words that are a link once pasted. */
+.lz-sub .aff-words .ln {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* A place for the partner's own words. */
+.lz-sub .aff-words .slot {
+  color: var(--lz-muted);
+}
+
+.lz-sub .aff-row-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin: 18px 0 26px;
+}
+
+.lz-sub .aff-note {
+  max-width: 34em;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--lz-muted);
+}
+
+/* Facts a partner can state: a label, the fact, and where to check it. */
+.lz-sub .aff-facts {
+  margin: 0;
+  border-top: 1px solid var(--lz-line-2);
+}
+
+.lz-sub .aff-facts > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  column-gap: 32px;
+  align-items: baseline;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--lz-line);
+}
+
+.lz-sub .aff-facts dt {
+  font-size: 13px;
+  color: var(--lz-muted);
+}
+
+.lz-sub .aff-facts dd {
+  margin: 0;
+}
+
+.lz-sub .aff-facts dd p,
+.lz-sub .aff-nots {
+  max-width: 46em;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--lz-ink-2);
+}
+
+.lz-sub .aff-facts .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 8px;
+}
+
+.lz-sub .aff-nots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* What an alumnus sends a friend, under the three lines about their code. */
+.lz-sub .aff-friend {
+  margin-top: 28px;
+}
+
+.lz-sub .aff-friend .t {
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--lz-muted);
+}
+
+.lz-sub .aff-friend .aff-row-acts {
+  margin-bottom: 0;
+}
+
+@media (max-width: 860px) {
+  .lz-sub .aff-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  /* Full width on a phone, the tile is lower than a photograph: it holds one word. */
+  .lz-sub .aff-tile {
+    aspect-ratio: 5 / 2;
+  }
+
+  .lz-sub .aff-sides {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+
+  .lz-sub .aff-sides > *,
+  .lz-sub .aff-sides > :nth-child(n + 5) {
+    padding-inline: 0;
+    border-left: 0;
+  }
+
+  /* The second list opens under a hairline of its own. */
+  .lz-sub .aff-sides > .t:nth-child(n + 5) {
+    margin-top: 10px;
+    border-top: 1px solid var(--lz-line-2);
+  }
+
+  .lz-sub .aff-fill {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .lz-sub .aff-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+  }
+}

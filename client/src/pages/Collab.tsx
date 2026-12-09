@@ -1,3 +1,4 @@
+import { Phrases } from "@/components/home/parts";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -303,6 +304,28 @@ export default function Collab() {
                 {t.creatorCta} <i aria-hidden="true">→</i>
               </span>
             </Link>
+
+            {/* A third kind of request, for people with an audience of their own: recommending the
+                Academy with a discount code. Its picture is the code. The page it leads to is
+                written in Chinese only, so the row is shown only here. */}
+            {lang === "zh" ? (
+              <Link href="/collab/affiliate" className="pic-row">
+                <div className="aff-tile" aria-hidden="true">
+                  <div className="t">折扣码</div>
+                  <div className="code">MYSHOW</div>
+                </div>
+                <div>
+                  <div className="eyebrow">推荐超线性学院</div>
+                  <h2>想把超线性学院推荐给你的听众？</h2>
+                  <p>
+                    <Phrases text="我们给你一个专属折扣码：听众九折，你拿20%。规则、现成的文案和一页说明都在这里。" />
+                  </p>
+                </div>
+                <span className="lz-link">
+                  看推荐合作怎么做 <i aria-hidden="true">→</i>
+                </span>
+              </Link>
+            ) : null}
           </div>
         </section>
 

@@ -209,6 +209,7 @@ Chinese is the site's default language; English versions live under /en.
 - Enterprise AI training: [lizheng.ai/collab/enterprise](${SITE}/collab/enterprise) / [English](${SITE}/en/collab/enterprise)
 - Enterprise AI training and deck library: [lizheng.ai/decks](${SITE}/decks) / [English](${SITE}/en/decks)
 - Podcast and creator invitations: [lizheng.ai/collab/creators](${SITE}/collab/creators) / [English](${SITE}/en/collab/creators)
+- Recommending Superlinear Academy with a discount code, for podcast hosts, creators and course alumni (in Chinese): [lizheng.ai/collab/affiliate](${SITE}/collab/affiliate)
 - Statsig posts in Chinese: [lizheng.ai/writing/statsig](${SITE}/writing/statsig)
 - Sitemaps: ${SITE}/sitemap.xml (pages, guests, decks, book chapters, essays), ${SITE}/wall/sitemap.xml (member projects), ${SITE}/ask/sitemap.xml (public questions and answers)
 - GitHub: [github.com/sunyuzheng](https://github.com/sunyuzheng)

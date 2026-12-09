@@ -221,6 +221,12 @@
       "dest": "/podcast"
     },
     {
+      "src": "^/affiliates?/?$",
+      "has": [{ "type": "host", "value": "(?:www\\.)?lizheng\\.ai" }],
+      "status": 308,
+      "headers": { "Location": "/collab/affiliate" }
+    },
+    {
       "src": "/collab/podcast-one-pager\\.pdf",
       "status": 308,
       "headers": { "Location": "/collab/podcast-kit-zh.pdf" }

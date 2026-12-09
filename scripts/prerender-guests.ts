@@ -10,6 +10,7 @@ import {
   buildProductGuideStructuredData,
 } from "../shared/product-guide.ts";
 import {
+  AFFILIATE_PAGE_META,
   COLLAB_PAGE_META,
   CREATOR_COLLAB_PAGE_META,
   ENTERPRISE_TRAINING_PAGE_META,
@@ -233,6 +234,10 @@ function buildSitemapXml(guests: GuestProfile[]) {
       }))
     ),
     { loc: `${SITE_URL}/zbs`, lastmod: ZHENBENSHI_PAGE_META.lastModified },
+    {
+      loc: AFFILIATE_PAGE_META.canonical,
+      lastmod: AFFILIATE_PAGE_META.lastModified,
+    },
     { loc: `${SITE_URL}/guests`, lastmod: latestGuestDate },
     // The project wall (client/wall-app): its pictures change daily without a deploy, so no date is given.
     { loc: `${SITE_URL}/wall` },
@@ -549,6 +554,22 @@ const staticPages: StaticPage[] = [
     jsonLd: buildZhenbenshiStructuredData(),
     ogType: "book",
     imageAlt: "《真本事：从会工作到会赚钱》封面",
+  },
+  {
+    // Chinese only, like /zbs: recommending the Academy with a discount code.
+    route: "/collab/affiliate",
+    meta: AFFILIATE_PAGE_META,
+    lang: "zh",
+    jsonLd: buildPersonWebPageStructuredData({
+      canonical: AFFILIATE_PAGE_META.canonical,
+      name: AFFILIATE_PAGE_META.title,
+      description: AFFILIATE_PAGE_META.description,
+      lang: "zh",
+      lastModified: AFFILIATE_PAGE_META.lastModified,
+    }),
+    imageAlt: "一个折扣码：听众九折，你拿20%",
+    imageWidth: 1200,
+    imageHeight: 630,
   },
   {
     route: "/podcast",

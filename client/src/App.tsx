@@ -13,6 +13,7 @@ import Home from "./pages/Home";
 import ZhenbenShi from "./pages/ZhenbenShi";
 import Books from "./pages/Books";
 import Collab from "./pages/Collab";
+import Affiliate from "./pages/Affiliate";
 import CreatorCollab from "./pages/CreatorCollab";
 import EnterpriseTraining from "./pages/EnterpriseTraining";
 import About from "./pages/About";
@@ -117,6 +118,7 @@ function Router() {
         <Route path={"/en/collab/creators"} component={CreatorCollab} />
         <Route path={"/en/collab/enterprise"} component={EnterpriseTraining} />
         <Route path={"/en/collab"} component={Collab} />
+        <Route path={"/collab/affiliate"} component={Affiliate} />
         <Route path={"/collab/creators"} component={CreatorCollab} />
         <Route path={"/collab/enterprise"} component={EnterpriseTraining} />
         <Route path={"/collab"} component={Collab} />

@@ -40,6 +40,16 @@ export const CREATOR_COLLAB_PAGE_META: Record<CollabLang, PageMeta> = {
   },
 };
 
+/** Written in Chinese only: the partners it is for publish in Chinese. */
+export const AFFILIATE_PAGE_META: PageMeta = {
+  title: "推荐超线性学院：一个折扣码，听众九折，你拿20%｜课代表立正",
+  description:
+    "有自己的听众、读者或社群，想推荐超线性学院：我们给你一个专属折扣码。听众买课程和年度会员打九折，你拿听众实付金额的20%，每月结算。规则、现成的口播和简介文案、可以说的事实都在这一页。",
+  canonical: "https://www.lizheng.ai/collab/affiliate",
+  ogImage: "https://www.lizheng.ai/og/affiliate.jpg",
+  lastModified: "2026-12-09",
+};
+
 export const ENTERPRISE_TRAINING_PAGE_META: Record<CollabLang, PageMeta> = {
   en: {
     title: "Enterprise AI training & custom programs · Yuzheng Sun",

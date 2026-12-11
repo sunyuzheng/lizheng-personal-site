@@ -318,18 +318,18 @@ export default function AskLizheng({ lang, children, example }: { lang: Lang; ch
     return (
       <article key={card.public_id} className={card === featured ? "lz-ask-qcard is-featured" : "lz-ask-qcard"}>
         <div className="lz-ask-qcard-row">
+          {often ? (
+            <small className="often">{c.discoveryCount(similar)}</small>
+          ) : card.asked_at ? (
+            <time className={Date.now() - Date.parse(card.asked_at) < 3600000 ? "fresh" : undefined} dateTime={card.asked_at}
+              title={new Date(card.asked_at).toLocaleString("zh-CN", { dateStyle: "long", timeStyle: "short" })}>
+              {askedAgo(card.asked_at)}
+            </time>
+          ) : (
+            <small>{c.discoveryOften}</small>
+          )}
           <a className="lz-ask-qcard-head" {...extNew(discoveryLink(card.public_id, card.share_url))}
             onClick={() => { markUsage("d_open"); track("Ask Discovery Open", { surface: "home", view: discoveryTab }); }}>
-            {often ? (
-              <small className="often">{c.discoveryCount(similar)}</small>
-            ) : card.asked_at ? (
-              <time className={Date.now() - Date.parse(card.asked_at) < 3600000 ? "fresh" : undefined} dateTime={card.asked_at}
-                title={new Date(card.asked_at).toLocaleString("zh-CN", { dateStyle: "long", timeStyle: "short" })}>
-                {askedAgo(card.asked_at)}
-              </time>
-            ) : (
-              <small>{c.discoveryOften}</small>
-            )}
             <b>{card.question}</b>
             {card === featured && <span className="ask-answer">{plainText(card.summary)} <Arrow /></span>}
             {!often && similar >= 2 && <span className="meta">{c.discoveryCount(similar)}</span>}

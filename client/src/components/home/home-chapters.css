@@ -2,10 +2,10 @@
 .lz-home .ask :is(.ask-answer, .ask-example p) {
   display: block;
   margin-top: 12px;
-  font-size: 16px;
+  font-size: var(--body-copy);
   line-height: 1.85;
   color: var(--lz-ink-2);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .lz-home .ask .is-featured .lz-ask-qcard-head b,
@@ -15,7 +15,7 @@
   font: 700 var(--beat) / 1.52 var(--serif);
   overflow: visible;
   -webkit-line-clamp: unset;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .lz-home .ask :is(.lz-ask-qcard-head, .ask-reference) {
@@ -32,14 +32,14 @@
   display: block;
   padding-bottom: 20px;
   color: var(--lz-green-text);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.7;
 }
 
 .lz-home .ask .ask-reference span {
   margin-right: 8px;
   color: var(--lz-muted);
-  font-size: 13px;
+  font-size: var(--note);
 }
 
 .lz-home .ask .ask-reference:hover {
@@ -66,7 +66,7 @@
   align-items: center;
   width: fit-content;
   min-height: 48px;
-  font-size: 15px;
+  font-size: var(--action);
   font-weight: 500;
   color: var(--lz-green-text);
   list-style: none;
@@ -107,10 +107,6 @@
   display: none;
 }
 
-.lz-home .talks .talks-head .more {
-  padding-bottom: 0;
-}
-
 .lz-home .talks-episode {
   display: block;
   align-self: center;
@@ -127,7 +123,7 @@
   align-items: center;
   gap: 8px;
   padding: 30px 16px 10px;
-  font-size: 13px;
+  font-size: var(--note);
   font-weight: 600;
   color: white;
   background: linear-gradient(transparent, rgb(5 22 15 / 0.76));
@@ -162,19 +158,13 @@
   display: block;
   margin-top: 6px;
   color: var(--lz-muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
-}
-
-@media (max-width: 860px) {
-  .lz-home .talks .talks-head {
-    gap: 30px;
-  }
 }
 
 @media (max-width: 720px) {
   .lz-home .ask {
-    padding-top: 42px;
+    padding-top: var(--sp-5);
   }
   .lz-home .ask .lz-ask-native-head {
     margin-bottom: 20px;
@@ -186,12 +176,9 @@
     margin-top: 16px;
   }
   .lz-home .ask .lz-ask-explain p {
-    font-size: 15px;
-    line-height: 1.65;
+    font-size: var(--body-copy);
+    line-height: 1.7;
     text-wrap: pretty;
-  }
-  .lz-home .ask .lz-ask-explain .phrase {
-    display: inline;
   }
   .lz-home .ask :is(.lz-ask-discovery, .lz-ask-starters) {
     margin-top: 28px;
@@ -202,18 +189,19 @@
   .lz-home .ask .lz-ask-discovery-head h3 {
     font-size: 18px;
   }
-  .lz-home .ask .is-featured .lz-ask-qcard-row {
-    position: relative;
-    display: block;
+  .lz-home .ask .is-featured .lz-ask-qcard-row > :is(time, small) {
+    align-self: center;
+    margin-top: 4px;
   }
   .lz-home .ask .is-featured .lz-ask-upvote {
-    position: absolute;
-    top: 0;
-    right: 0;
+    grid-row: 1;
     margin-top: 4px;
     min-height: 44px;
   }
+  .lz-home .ask .is-featured .lz-ask-qcard-head {
+    grid-column: 1 / -1;
+  }
   .lz-home .ask .is-featured .lz-ask-qcard-head b {
-    margin-top: 14px;
+    margin-top: 4px;
   }
 }

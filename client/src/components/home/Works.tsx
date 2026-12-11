@@ -3,7 +3,7 @@ import { withLanguage } from "@/lib/language-url";
 import { Link } from "wouter";
 import FoundingBooksLink from "@/components/FoundingBooksLink";
 import { HOME_COPY, LINKS, SECTION } from "./content";
-import { Arrow, Lines, Phrases } from "./parts";
+import { Arrow, Phrases } from "./parts";
 import { ext } from "@/lib/outbound";
 
 /**
@@ -120,9 +120,7 @@ export default function Works({ lang }: { lang: Lang }) {
         <div className="head">
           <div>
             <div className="eyebrow">{t.eyebrow}</div>
-            <h2>
-              <Lines lines={t.title} />
-            </h2>
+            <h2>{t.title.join(lang === "en" ? " " : "")}</h2>
           </div>
           <p>
             <Phrases text={t.intro} />

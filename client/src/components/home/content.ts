@@ -599,7 +599,7 @@ const zh = {
       {
         date: "2026.11",
         title:
-          "AIE上海幕后：50多位嘉宾、千人大会，小团队如何无感用AI接住几十轮改动？",
+          "AIE上海幕后：50多位嘉宾、千人大会，小团队如何|无感用AI接住几十轮改动？",
         line: "AI native不是每个环节都用上AI，而是找到最卡的那个限制，用AI把它撑大。",
         href: "https://www.superlinear.academy/c/ai-resources/aie-shanghai-ai-workflow-retrospective",
       },

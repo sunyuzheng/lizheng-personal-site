@@ -57,19 +57,19 @@ jobs:
           key: community-members-${{ github.run_id }}
           restore-keys: community-members-
 
-      # Admin API: usually 1 request, about 255 once a month (stops before
-      # starting if more than 300 are needed). Data API: about 850 requests,
+      # Admin API: usually 1 request, about 311 once a month (stops before
+      # starting if more than 400 are needed). Data API: about 850 requests,
       # a separate allowance of 600 a minute.
       - name: Build and publish
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.part != 'wall' }}
-        run: pnpm community:graph --upload --max-admin-requests=300
+        run: pnpm community:graph --upload --max-admin-requests=400
         env:
           CIRCLE_ADMIN_API: ${{ secrets.CIRCLE_ADMIN_API }}
           CIRCLE_DATA_API: ${{ secrets.CIRCLE_DATA_API }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
 
-      # The project wall. It runs even when the map above failed: the two share
-      # the run, not their data. Its list of posts carries over between days in
+      # The project wall. It runs even when the map above failed: both jobs share
+      # the run. The map supplies optional verified project authors. Its list of posts carries over between days in
       # a cache of its own (titles, authors' display names and picture
       # addresses; no e-mail addresses, no post text).
       - uses: actions/cache@v4

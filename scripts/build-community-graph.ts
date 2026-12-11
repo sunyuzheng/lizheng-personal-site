@@ -42,6 +42,7 @@ import {
   InteractionCache,
   type MemberRecord,
 } from "./community/circle";
+import { projectAuthors } from "./wall/authors";
 import { toCityFile, type CityFile } from "./community/city";
 import { buildGraph, ringLayout, type Built } from "./community/graph";
 import { toGraphFile, type GraphFile } from "./community/output";
@@ -238,6 +239,12 @@ async function main() {
   const now = new Date();
   const built = buildGraph(members, interactions, now);
   report(built);
+  // Only the following wall job reads this temporary lookup, never published.
+  const authors = projectAuthors(interactions, built.order);
+  fs.writeFileSync(
+    path.join(cacheDir, "project-authors.json"),
+    JSON.stringify(authors)
+  );
   const rings = ringLayout(built, {
     iterations: Number(args.get("iterations") ?? 40),
     band: Number(args.get("band") ?? 120),

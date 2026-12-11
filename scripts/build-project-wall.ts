@@ -177,6 +177,10 @@ async function main() {
   fs.mkdirSync(path.join(outDir, "s"), { recursive: true });
   fs.mkdirSync(path.join(outDir, "l"), { recursive: true });
   const hidden = new Set(overrides.hide);
+  const ownerFile = path.resolve(cacheDir, "../project-authors.json");
+  const authors: Record<string, [string, string]> = fs.existsSync(ownerFile)
+    ? JSON.parse(fs.readFileSync(ownerFile, "utf8"))
+    : {};
   const items: WallItem[] = [];
   const skipped: Record<string, string> = {};
   let looked = 0,
@@ -187,7 +191,19 @@ async function main() {
     const pick = overrides.pick[String(post.id)];
     const sig = fingerprint(post.pictures, pick);
     const prior = before.get(post.id);
+    const owner = authors[post.id];
+    // A wall-only refresh can retain a previously verified link to the same post.
+    const u = owner
+      ? owner[1] === post.author
+        ? owner[0]
+        : undefined
+      : !fs.existsSync(ownerFile) &&
+          prior?.a === post.author &&
+          prior.s === post.slug
+        ? prior.u
+        : undefined;
     const base = {
+      u,
       id: post.id,
       n: post.title,
       a: post.author,

@@ -20,6 +20,8 @@ export interface WallItem {
   n: string;
   /** The member's display name; empty when it looked like contact details. */
   a: string;
+  /** Verified, public City profile slug. Absent when a post has no confirmed owner. */
+  u?: string;
   /** Day posted, YYYY-MM-DD. */
   d: string;
   /** Comments under the post. */

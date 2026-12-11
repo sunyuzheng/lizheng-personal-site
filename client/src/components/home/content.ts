@@ -51,6 +51,8 @@ export const LINKS = {
   // The project wall (client/wall-app), entered from the homepage's chapter: #in opens the page
   // already past its opening words, which the chapter has just shown.
   wall: "/wall#in",
+  askStory:
+    "https://www.superlinear.academy/c/share-your-projects/ask-lizheng-not-just-a-wrapper",
   // Feedback and reports on 问问立正: comments under the community post that introduced it.
   askFeedback: "https://www.superlinear.academy/c/tools/ask-lizheng",
   // AI Engineer Shanghai 2026. The event's first screen lists its organizers, Mengying Li and
@@ -800,7 +802,7 @@ const zh = {
         kind: "付费课程",
         title: "AI Builders",
         // Name the instructors and courses for visitors arriving from branded searches.
-        body: "我和鸭哥主讲的三门自学课：一个晚上上手，约40小时搞懂底层原理，再做一个自己的项目。",
+        body: "三门自学课。跟鸭哥练技术直觉，知道AI容易在哪儿出错。跟我练产品直觉，判断谁需要、什么值得做。",
         stats: [
           ["3,000+", "付费学员"],
           ["5.0", "Maven评分"],
@@ -1226,7 +1228,7 @@ const en: HomeCopy = {
       {
         kind: "Courses",
         title: "AI Builders",
-        body: "Three self-paced courses I co-teach with Yage: get started in one evening, spend about 40 hours on how AI really works, then build a project of your own.",
+        body: "Three self-paced courses. Yage helps you spot where AI is likely to go wrong. I help you figure out what’s worth building and who would use it.",
         stats: [
           ["3,000+", "paying learners"],
           ["5.0", "on Maven"],

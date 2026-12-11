@@ -3,10 +3,21 @@ import { withLanguage } from "@/lib/language-url";
 import { ext } from "@/lib/outbound";
 import { Link } from "wouter";
 import { LINKS } from "./content";
-import { Arrow, Phrases } from "./parts";
+import { Arrow } from "./parts";
 
 export default function Introduction({ lang }: { lang: Lang }) {
   const en = lang === "en";
+  const highlights = en
+    ? [
+        ["Cornell", "Economics PhD"],
+        ["Tencent", "Led a team of 30"],
+        ["Early at Statsig", "Company later acquired by OpenAI"],
+      ]
+    : [
+        ["康奈尔", "经济学博士"],
+        ["前腾讯副总监", "带过30人团队"],
+        ["Statsig早期成员", "公司后被OpenAI收购"],
+      ];
   const links = [
     ["/about", en ? "My story" : "完整经历"],
     ["/decks", en ? "Slides" : "演讲资料"],
@@ -19,28 +30,57 @@ export default function Introduction({ lang }: { lang: Lang }) {
         {en ? "Yuzheng Sun" : "孙煜征"}
         <span lang={en ? "zh-CN" : "en"}>{en ? "孙煜征" : "Yuzheng Sun"}</span>
       </h2>
+      <dl className="bio-highlights">
+        {highlights.map(([title, detail]) => (
+          <div key={title}>
+            <dt>{title}</dt>
+            <dd>{detail}</dd>
+          </div>
+        ))}
+      </dl>
       <div className="bio-story">
         {en ? (
           <>
-            <p>
-              I earned a PhD in economics at Cornell, worked as an economist at
-              Amazon and a data scientist at Meta, then led a 30‑person data and
-              AI team at Tencent. I joined Statsig in its early days.
+            <p className="bio-teaching">
+              In <a {...ext(LINKS.aiBuilders)}>AI Builders</a>, I teach product
+              sense.
             </p>
             <p>
-              In AI Builders, Yage and I teach you how large language models
-              work and help you build your first AI project.
+              I built{" "}
+              <a
+                {...ext(LINKS.askStory)}
+                aria-label="How I built Ask Lizheng (in Chinese)"
+              >
+                Ask Lizheng
+              </a>{" "}
+              so people could ask me questions anytime. I replaced the sample
+              questions with real Q&amp;As. More people read them than asked
+              questions of their own.
             </p>
           </>
         ) : (
           <>
-            <p>
-              我是康奈尔经济学博士，做过
-              <Phrases text="亚马逊经济学家、Meta数据科学家。我在腾讯带过|30人的|数据与AI团队，也是Statsig的早期成员。" />
+            <p className="bio-teaching">
+              在<a {...ext(LINKS.aiBuilders)}>AI Builders</a>，
+              <span>我带你练产品直觉。</span>
             </p>
             <p>
-              我和鸭哥一起教
-              <Phrases text="AI Builders，从大模型的原理|讲到怎么动手做|自己的第一个AI项目。" />
+              <span className="bio-sentence">
+                我做「
+                <a
+                  {...ext(LINKS.askStory)}
+                  aria-label="读「问问立正」的产品复盘"
+                >
+                  问问立正
+                </a>
+                」是想让大家随时问我。
+              </span>
+              <span className="bio-sentence">
+                后来我把示例换成了「别人在问什么」。
+              </span>
+              <span className="bio-sentence">
+                结果，点开看的人比自己提问的还多。
+              </span>
             </p>
           </>
         )}

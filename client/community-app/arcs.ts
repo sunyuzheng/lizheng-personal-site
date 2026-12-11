@@ -118,10 +118,10 @@ void main() {
   float roof = texture(uRoofs, vec2((vPlace.x + 0.5) / uSpan, 0.5)).r;
   if (uMirror < 0.5 && vPlace.y > roof - 0.5) discard;
   vec3 tint = vTie > 2.5 ? mint : vTie > 1.5 ? pale : warm;
-  float strength = vTie > 2.5 ? 0.17 : vTie > 1.5 ? 0.018 : 0.0068;
-  // A light runs along one arc in five.
+  float strength = vTie > 2.5 ? 0.14 : vTie > 1.5 ? 0.009 : 0.0048;
+  // A glint occasionally follows an established conversation.
   float glint = 0.0;
-  if (uTime > 0.0 && vSeed < 0.2) {
+  if (uTime > 0.0 && vTie > 1.5 && vSeed < 0.015) {
     float at = fract(uTime * (0.045 + 0.05 * fract(vSeed * 37.0)) + vSeed * 91.0);
     float gone = (vAlong - at);
     glint = smoothstep(-0.16, 0.0, gone) * (1.0 - smoothstep(0.0, 0.012, gone));
@@ -277,8 +277,8 @@ export class Arcs {
   setLayout(layout: SkylineLayout) {
     const { gl, c, canvas } = this;
     this.layout = layout;
-    canvas.width = layout.width;
-    canvas.height = layout.height;
+    canvas.width = Math.round(layout.width / layout.dpr);
+    canvas.height = Math.round(layout.height / layout.dpr);
     const data = new Float32Array(c.pairCount * 8);
     const close: number[] = [];
     for (let k = 0; k < c.pairCount; k++) {
@@ -356,7 +356,9 @@ export class Arcs {
     view: SkylineView,
     now: number,
     still: boolean,
-    roofline: (into: Float32Array) => void
+    roofline: (into: Float32Array) => void,
+    full = true,
+    replay = false
   ) {
     const { gl, layout, c } = this;
     if (!layout || this.lost) return;
@@ -382,7 +384,7 @@ export class Arcs {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
-    gl.viewport(0, 0, layout.width, layout.height);
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
@@ -402,9 +404,7 @@ export class Arcs {
     // and not at all if they have no lines of their own to show.
     gl.uniform1f(
       u.uDim,
-      view.focus >= 0 && this.ownCount
-        ? view.level * (view.held ? 1 : 0.45)
-        : 0
+      view.focus >= 0 && this.ownCount ? view.level * (view.held ? 1 : 0.45) : 0
     );
     gl.uniform1f(u.uLevel, view.level);
     gl.activeTexture(gl.TEXTURE0);
@@ -430,7 +430,7 @@ export class Arcs {
     // (Standing still, with no lights running along them, they are a little brighter instead.)
     const packed =
       (layout.total > layout.width * 1.5 ? 0.5 : 1) * (still ? 1.3 : 1);
-    if (begun > 0) {
+    if (begun > 0 && full) {
       gl.uniform1f(u.uMirror, 0);
       gl.uniform1f(u.uGain, packed);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, vertices, begun);
@@ -438,7 +438,8 @@ export class Arcs {
     // People who talk back and forth, over all the rest: there are few of them, and they are
     // what the eye should find.
     const close = this.closeBy[Math.min(c.months + 1, Math.floor(month) + 1)];
-    if (close > 0) {
+    if (close > 0 && (full || replay)) {
+      gl.uniform1f(u.uGain, replay ? 2 : packed);
       gl.bindVertexArray(this.close.vao);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, vertices, close);
     }

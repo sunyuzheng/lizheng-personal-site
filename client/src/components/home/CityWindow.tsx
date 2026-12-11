@@ -103,6 +103,7 @@ export default function CityWindow({
   view,
   join,
   embed = false,
+  onCount,
   onReady,
 }: {
   lang: Lang;
@@ -115,6 +116,8 @@ export default function CityWindow({
   embed?: boolean;
   /** The city is drawn (or the dot map shown in its place). */
   onReady?: () => void;
+  /** Share the loaded graph count with the homepage skyline. */
+  onCount?: (count: number) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -206,6 +209,7 @@ export default function CityWindow({
       }
       setLinks({ page: source.pageUrl, profile: source.profileUrl });
       setData(community);
+      onCount?.(community.count);
     };
     let started = false;
     const start = () => {
@@ -239,7 +243,7 @@ export default function CityWindow({
       if (idle) window.cancelIdleCallback?.(idle);
       if (timer) window.clearTimeout(timer);
     };
-  }, [embed]);
+  }, [embed, onCount]);
 
   // Draw the city once the data is here.
   useEffect(() => {

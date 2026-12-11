@@ -309,6 +309,7 @@ async function main() {
       return {
         id: post.id,
         s: post.slug,
+        u: item?.u,
         n: post.title,
         a: post.author,
         d: post.at.slice(0, 10),

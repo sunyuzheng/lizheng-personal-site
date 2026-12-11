@@ -1,7 +1,35 @@
 import type { Lang } from "@/contexts/LanguageContext";
-import { HOME_COPY, SECTION } from "./content";
+import { HOME_COPY, SECTION, type Essay } from "./content";
 import { Lines, Phrases } from "./parts";
 import { ext } from "@/lib/outbound";
+
+const INITIAL_ESSAYS = 3;
+
+function EssayList({ items }: { items: Essay[] }) {
+  return (
+    <ul className="essays">
+      {items.map(essay => (
+        <li key={essay.href}>
+          <a className="essay" {...ext(essay.href)}>
+            <div className="meta">
+              {essay.date}
+              {essay.note && <small>{essay.note}</small>}
+            </div>
+            <h3>
+              <Phrases text={essay.title} />
+            </h3>
+            <p>
+              <Phrases text={essay.line} />
+            </p>
+            <span className="go" aria-hidden="true">
+              →
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function Writing({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang].writing;
@@ -21,25 +49,20 @@ export default function Writing({ lang }: { lang: Lang }) {
             <Phrases text={t.intro} />
           </p>
         </div>
-        <ul className="essays">
-          {t.essays.map(essay => (
-            <li key={essay.href}>
-              <a className="essay" {...ext(essay.href)}>
-                <div className="meta">
-                  {essay.date}
-                  {essay.note && <small>{essay.note}</small>}
-                </div>
-                <h3>
-                  <Phrases text={essay.title} />
-                </h3>
-                <p>
-                  <Phrases text={essay.line} />
-                </p>
-                <span className="go" aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <EssayList items={t.essays.slice(0, INITIAL_ESSAYS)} />
+        {t.essays.length > INITIAL_ESSAYS && (
+          <details className="writing-more">
+            <summary>
+              <span>
+                {lang === "zh"
+                  ? `看全部${t.essays.length}篇`
+                  : `Show all ${t.essays.length} essays`}
+              </span>
+              <span>{HOME_COPY[lang].proof.less}</span>
+            </summary>
+            <EssayList items={t.essays.slice(INITIAL_ESSAYS)} />
+          </details>
+        )}
       </div>
     </section>
   );

@@ -1,101 +1,78 @@
 import LizhengMark from "@/components/site/LizhengMark";
 import type { Lang } from "@/contexts/LanguageContext";
-import { prefersReducedMotion } from "@/lib/scroll";
-import { useEffect, useRef } from "react";
+import { ext } from "@/lib/outbound";
 import { HOME_COPY, LINKS, SECTION } from "./content";
 import { Lines, RichText, SectionLink } from "./parts";
-import { ext } from "@/lib/outbound";
 
 // React 18 does not know the camelCase prop; the attribute is lowercase in HTML.
 const HIGH_PRIORITY = { fetchpriority: "high" } as Record<string, string>;
 
-export default function Hero({ lang }: { lang: Lang }) {
+export default function Hero({
+  lang,
+  members,
+}: {
+  lang: Lang;
+  members: number;
+}) {
   const t = HOME_COPY[lang].hero;
-  const heroRef = useRef<HTMLElement>(null);
-  const markRef = useRef<HTMLDivElement>(null);
-  const portraitRef = useRef<HTMLImageElement>(null);
-
-  // Gentle parallax: the seal drifts faster than the portrait.
-  useEffect(() => {
-    const hero = heroRef.current;
-    const mark = markRef.current;
-    const portrait = portraitRef.current;
-    if (!hero || !mark || !portrait || prefersReducedMotion()) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const y = window.scrollY;
-      if (y > hero.offsetHeight) return;
-      mark.style.translate = `0 ${y * 0.16}px`;
-      portrait.style.translate = `0 ${y * 0.05}px`;
-    };
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.cancelAnimationFrame(frame);
-      mark.style.translate = "";
-      portrait.style.translate = "";
-    };
-  }, []);
-
+  const en = lang === "en";
   return (
-    <section ref={heroRef} className="hero grain" id={SECTION.hero}>
-      <div className="wrap">
-        <div className="hero-copy">
-          {t.kicker && <p className="kicker rise d1">{t.kicker}</p>}
-          <h1 className="rise d2">
-            <Lines lines={t.title} />
-          </h1>
-          <p className="lede rise d3">
-            {/* On a phone the portrait is this and no more: his face beside the words that say
-                who he is, as tall as the three lines it stands by (home.css, "a phone's first
-                screen"). The same picture as the large one, so nothing more is fetched. */}
-            <span className="lede-face" aria-hidden="true">
-              <img
-                src="/home/portrait-hero.webp"
-                alt=""
-                width={1222}
-                height={1350}
-                decoding="async"
-              />
-            </span>
-            <RichText value={t.lede} phrases />
-          </p>
-          {/* The page's one join button on its first screen: the header holds its own back until
-              this one has scrolled away (SiteHeader). The ways to follow are in the footer. */}
-          <div className="cta-row rise d4">
-            <a
-              className="btn btn-ivory"
-              {...ext(LINKS.community)}
-              data-hero-join=""
-            >
-              {t.primary}
-            </a>
-            <SectionLink className="btn btn-line" to={SECTION.talks}>
-              {t.secondary}
-            </SectionLink>
-          </div>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <div ref={markRef} className="mark mark-in">
-            <LizhengMark />
-          </div>
-          <img
-            ref={portraitRef}
-            className="portrait rise"
-            src="/home/portrait-hero.webp"
-            alt=""
-            width={1222}
-            height={1350}
-            decoding="async"
-            {...HIGH_PRIORITY}
-          />
+    <section className="hero" id={SECTION.hero}>
+      <div className="hero-copy">
+        {t.kicker && <p className="kicker">{t.kicker}</p>}
+        <h1>
+          <Lines lines={t.title} />
+        </h1>
+        <p className="lede">
+          <RichText value={t.lede} />
+          {en && " "}
+          <span>{t.conversations}</span>
+        </p>
+        <div className="hero-actions">
+          <a {...ext(LINKS.community)} data-hero-join="">
+            {t.primary}
+          </a>
+          <SectionLink to={SECTION.talks}>
+            {t.secondary} <span aria-hidden="true">→</span>
+          </SectionLink>
         </div>
       </div>
+      <div className="hero-art" aria-hidden="true">
+        <LizhengMark />
+        <img
+          src="/home/portrait-hero.webp"
+          alt=""
+          width={1500}
+          height={1500}
+          decoding="async"
+          {...HIGH_PRIORITY}
+        />
+      </div>
+      {/* The two strips were drawn from the 2026-12-10 public graph, using
+          joined-month totals and the heat distribution within each month.
+          The full map below supplies the current count without a second fetch. */}
+      <a
+        className="hero-city"
+        {...ext(en ? LINKS.connectionsEn : LINKS.connections)}
+      >
+        <picture>
+          <source
+            media="(max-width: 690px)"
+            srcSet="/home/skyline-mobile.webp"
+          />
+          <img src="/home/skyline.webp" alt="" width={2160} height={419} />
+        </picture>
+        <span className="waterline">
+          <span>
+            <b>{members.toLocaleString("en-US")}</b>
+            {en ? " members, a window each" : "位成员，一人一扇窗"}
+          </span>
+          <span>
+            {en ? HOME_COPY.en.city.window.enter : "走进这座城"}
+            <span aria-hidden="true"> →</span>
+          </span>
+        </span>
+      </a>
     </section>
   );
 }

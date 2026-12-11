@@ -1,25 +1,43 @@
 import { SocialIcon } from "@/components/site/social";
 import type { Lang } from "@/contexts/LanguageContext";
+import { extNew } from "@/lib/outbound";
+import { PUBLIC_TALK_DECKS } from "@shared/deck-index";
 import AskLizheng from "./AskLizheng";
 import { HOME_COPY, SECTION } from "./content";
 import { Arrow } from "./parts";
-import { extNew } from "@/lib/outbound";
 
-/**
- * Ask Lizheng as its own chapter, right after the academy: the one thing on
- * the page a visitor can use at once, before the conversations and writing it
- * answers from. The component's head (eyebrow, title, two sentences) doubles as
- * the section head (see .ask in home.css). The open corpus it answers from is
- * one line for anyone who wants to build their own: on wide screens it fills
- * the space under the question box, beside the taller list; otherwise it
- * closes the chapter.
- */
+// The original bilingual example and a passage from the published deck.
+// This is labelled as an example, separate from answers published by Ops.
+function Example({ lang }: { lang: Lang }) {
+  const t = HOME_COPY[lang].ask;
+  const deck = PUBLIC_TALK_DECKS.find(
+    item => item.id === "end-of-fake-work-2026"
+  );
+  const question = t.examples.find(item => item.includes("fake work"));
+  if (!deck?.page || !question) return null;
+
+  const excerpt = deck.takeaway[lang]
+    .match(/[^。.!?]+[。.!?]/g)
+    ?.slice(0, 2)
+    .join("");
+  return (
+    <div className="ask-example">
+      <span className="eyebrow">{t.examplesLabel}</span>
+      <h3>{question}</h3>
+      <p>{excerpt}</p>
+      <a className="ask-reference" {...extNew(deck.page)}>
+        {lang === "en" ? deck.occasion?.en : deck.title} <Arrow />
+      </a>
+    </div>
+  );
+}
+
 export default function Ask({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang].ask;
   return (
     <section className="sec ask" id={SECTION.ask}>
       <div className="wrap">
-        <AskLizheng lang={lang}>
+        <AskLizheng lang={lang} example={<Example lang={lang} />}>
           <a className="open-context" {...extNew(t.openContext.href)}>
             <SocialIcon id="github" className="gh" />
             <div>

@@ -1,10 +1,9 @@
 import Ask from "@/components/home/Ask";
-import CareerPath from "@/components/home/CareerPath";
 import City from "@/components/home/City";
 import Hero from "@/components/home/Hero";
+import Introduction from "@/components/home/Introduction";
 import Invite from "@/components/home/Invite";
 import Join from "@/components/home/Join";
-import Proof from "@/components/home/Proof";
 import Talks from "@/components/home/Talks";
 import Wall from "@/components/home/Wall";
 import Works from "@/components/home/Works";
@@ -17,9 +16,10 @@ import { watchUsage, type UsageMark } from "@/lib/ask-usage";
 import { linkTarget } from "@/lib/link-target";
 import { track } from "@vercel/analytics";
 import { applyPageSeo } from "@/lib/seo";
+import { MAP_MEMBERS } from "@shared/community-facts";
 import { HOME_PAGE_META, languageAlternates } from "@shared/page-meta";
 import { buildHomeStructuredData } from "@shared/structured-data";
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 // The chapters whose arrival on screen the owner's usage stats count (lib/ask-usage), in page
 // order; the Ask section counts itself (h_seen). c_works keeps its name for the books chapter.
@@ -58,6 +58,7 @@ function useHomeCounts(rootRef: RefObject<HTMLElement | null>, lang: Lang) {
 
 export default function Home() {
   const { lang } = useLanguage();
+  const [members, setMembers] = useState(MAP_MEMBERS);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -84,20 +85,9 @@ export default function Home() {
     >
       <SiteHeader variant="overlay" />
       <main>
-        {/* The first screen: the hero takes whatever height the three parts under it leave of the
-            window (on a wide one; on a narrower one, what the career band leaves). On a wide
-            window the three parts stand side by side as three columns on one grid (.cols; English
-            keeps them one under another: its names and positions run too long for a column). */}
-        <div className="first-screen">
-          <Hero lang={lang} />
-          <div className={lang === "en" ? "told-band" : "told-band cols"}>
-            <div className="told-grid">
-              <CareerPath lang={lang} told />
-              <Proof lang={lang} />
-            </div>
-          </div>
-        </div>
-        <City lang={lang} />
+        <Hero lang={lang} members={members} />
+        <Introduction lang={lang} />
+        <City lang={lang} onCount={setMembers} />
         <Wall lang={lang} />
         <Ask lang={lang} />
         <Talks lang={lang} />

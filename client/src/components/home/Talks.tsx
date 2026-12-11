@@ -8,7 +8,7 @@ import {
   type AlsoGuest,
   type Guest,
 } from "./content";
-import { Lines, Phrases } from "./parts";
+import { Arrow, Lines, Phrases } from "./parts";
 import { ext } from "@/lib/outbound";
 
 function GuestCard({ guest, lang }: { guest: Guest; lang: Lang }) {
@@ -49,20 +49,25 @@ function AlsoName({ guest, lang }: { guest: AlsoGuest; lang: Lang }) {
   return guest.slug ? (
     <Link href={withLanguage(`/guests/${guest.slug}`, lang)}>{guest.name}</Link>
   ) : (
-    <a {...ext(guest.href)}>
-      {guest.name}
-    </a>
+    <a {...ext(guest.href)}>{guest.name}</a>
   );
 }
+
+// The archived Engineering Careers and AI conversation is the link the
+// guest list already used for Gergely (docs/reviews/conversations-2026-09-10.md).
+const interview = {
+  href: "https://www.youtube.com/watch?v=-WvvJBd3hDI",
+  image: "/english-network/gergely-orosz.webp",
+  title: "Yuzheng Sun with Gergely Orosz: Engineering Careers and AI",
+  zh: "AI会怎样改变工程师的职业路径？",
+  en: "How is AI changing careers in engineering?",
+};
 
 export default function Talks({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang].talks;
   return (
     <section className="sec talks" id={SECTION.talks}>
       <div className="wrap">
-        {/* The head's picture is the show's setting, not an episode: Acquired's hosts on stage with
-            him, for those who know them. No link, no play button; the event's name below. The two
-            ways on sit under the title, beside the picture, rather than in a row of their own. */}
         <div className="head talks-head">
           <div>
             <div className="eyebrow">{t.eyebrow}</div>
@@ -73,7 +78,10 @@ export default function Talks({ lang }: { lang: Lang }) {
               <Phrases text={t.intro} />
             </p>
             <div className="more">
-              <Link className="btn btn-green" href={withLanguage("/guests", lang)}>
+              <Link
+                className="btn btn-green"
+                href={withLanguage("/guests", lang)}
+              >
                 {t.all}
               </Link>
               <a className="btn btn-line" {...ext(LINKS.youtube)}>
@@ -81,17 +89,33 @@ export default function Talks({ lang }: { lang: Lang }) {
               </a>
             </div>
           </div>
-          <figure className="talks-stage">
-            <img
-              src={t.stage.image}
-              alt={t.stage.alt}
-              width={1280}
-              height={720}
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption>{t.stage.caption}</figcaption>
-          </figure>
+          <a
+            className="talks-episode"
+            title={interview.title}
+            {...ext(interview.href)}
+          >
+            <div className="episode-photo">
+              <img
+                src={interview.image}
+                alt=""
+                width={1280}
+                height={720}
+                loading="lazy"
+                decoding="async"
+              />
+              <span>{lang === "zh" ? "英文对谈" : "In English"}</span>
+            </div>
+            <h3>
+              {interview[lang]}&nbsp;
+              <Arrow />
+            </h3>
+            <span>
+              Gergely Orosz ·{" "}
+              {lang === "zh"
+                ? "The Pragmatic Engineer创始人"
+                : "Founder, The Pragmatic Engineer"}
+            </span>
+          </a>
         </div>
 
         <ul className="guests">
@@ -105,9 +129,11 @@ export default function Talks({ lang }: { lang: Lang }) {
         {/* Everyone else, as names: a still list (it drifted past in a strip until 2026-11-09). */}
         <div className="names" role="group" aria-label={t.alsoAria}>
           <span className="lab">{t.alsoLabel}</span>
-          {t.also.map(guest => (
-            <AlsoName key={guest.name} guest={guest} lang={lang} />
-          ))}
+          {t.also
+            .filter(guest => guest.href !== interview.href)
+            .map(guest => (
+              <AlsoName key={guest.name} guest={guest} lang={lang} />
+            ))}
         </div>
       </div>
     </section>

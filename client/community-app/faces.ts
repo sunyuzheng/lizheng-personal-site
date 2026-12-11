@@ -17,11 +17,12 @@ interface Chip {
 }
 
 /** How many of someone's people are tried, the closest first. */
-const TRIED = 16;
+const TRIED = 1;
 
 export class FaceChips {
   private chips: Chip[] = [];
   private shown = -1;
+  private next = -1;
   private placedFor = "";
 
   constructor(
@@ -54,7 +55,9 @@ export class FaceChips {
 
   /** The member looked at (-1 for nobody) and the people they know, the closest first. */
   show(member: number, neighbours: Neighbour[]) {
-    if (member === this.shown) return;
+    const next = neighbours[0]?.member ?? -1;
+    if (member === this.shown && this.next === next) return;
+    this.next = next;
     this.shown = member;
     this.placedFor = "";
     this.layer.textContent = "";
@@ -123,12 +126,18 @@ export class FaceChips {
           if (!free(x0 - 3, top - 3, x1 + 3, top + chip.height + 3)) continue;
           chip.element.style.transform = `translate3d(${Math.round(x0)}px, ${Math.round(top)}px, 0)`;
           chip.element.classList.toggle("left", side < 0);
-          taken.push({ x0: x0 - 3, y0: top - 3, x1: x1 + 3, y1: top + chip.height + 3 });
+          taken.push({
+            x0: x0 - 3,
+            y0: top - 3,
+            x1: x1 + 3,
+            y1: top + chip.height + 3,
+          });
           placed = true;
           break;
         }
       }
       chip.element.classList.toggle("on", placed);
+      chip.element.tabIndex = placed && !chip.own ? 0 : -1;
     }
   }
 }

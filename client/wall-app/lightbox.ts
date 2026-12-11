@@ -17,10 +17,14 @@ export function mountLightbox(file: WallFile, box: HTMLElement) {
     const item = file.items[list[at]];
     if (!item) return;
     picture.innerHTML = `<img src="${pictureUrl(item, "l")}" alt="${escapeHtml(item.n)}" style="background:${item.col}">`;
+    const author =
+      item.u && /^[a-z0-9]{4,24}$/i.test(item.u)
+        ? `<a href="https://city.lizheng.ai/#${item.u}" target="_blank" rel="noopener">${escapeHtml(item.a)} ↗</a>`
+        : escapeHtml(item.a);
     side.innerHTML =
       `<p class="when">${formatDay(item.d)}</p>` +
       `<h3>${escapeHtml(item.n)}</h3>` +
-      `<p class="who">${item.a ? `<b>${escapeHtml(item.a)}</b> 做的` : ""}${item.a && item.c ? " · " : ""}${item.c ? `${item.c}条评论` : ""}</p>` +
+      `<p class="who">${item.a ? `<b>${author}</b> 做的` : ""}${item.a && item.c ? " · " : ""}${item.c ? `${item.c}条评论` : ""}</p>` +
       (item.t.length
         ? `<p class="tags">${item.t.map(topic => `<span>${escapeHtml(topic)}</span>`).join("")}</p>`
         : "") +

@@ -60,8 +60,6 @@ export interface CityWindowOptions {
   page?: {
     /** CSS pixels at the foot of the picture that the page's bar lies over: the water is that deep. */
     foot(): number;
-    /** CSS pixels at the top that the page's words take: no roof reaches into them. */
-    head(): number;
   };
 }
 
@@ -105,6 +103,7 @@ export interface CityWindow {
   /** Where a member's light is on the canvas (CSS pixels), if visible. */
   locate(member: number): [number, number] | null;
   /** The skyline only: one step larger or smaller, and the whole skyline in view. */
+  centreWindow?(member: number, y: number, scale: number): void;
   zoomStep?(direction: 1 | -1): void;
   /** The skyline only: the pointer is on the introduced member's name (it stays), or has left it. */
   holdGuest?(hold: boolean): void;

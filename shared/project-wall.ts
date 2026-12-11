@@ -84,6 +84,8 @@ export function isWallFile(value: unknown): value is WallFile {
 export const WALL_PAGES_PATH = `${WALL_BLOB_DIR}/pages.json`;
 
 export interface WallPage {
+  /** Verified public City slug when available. */
+  u?: string;
   id: number;
   /** Slug of the post: the page is /wall/p/<s>, the post PROJECTS_SPACE_URL + s. */
   s: string;

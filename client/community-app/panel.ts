@@ -8,6 +8,7 @@
 import { formatNumber, type Copy } from "./copy";
 import { calendar, type Community, type Neighbour } from "./data";
 import { pageKey, tagged } from "@shared/outbound";
+import { showProjects } from "./projects";
 import { profileUrl } from "./source";
 
 export const escapeHtml = (value: string) =>
@@ -115,6 +116,40 @@ export class PersonPanel {
     return `<span class="face photo" aria-hidden="true" style="${style}"></span>`;
   }
 
+  private cohort() {
+    const { c, member, t } = this;
+    const month = c.joined[member];
+    const number =
+      c.membersByMonth[month] - (month ? c.membersByMonth[month - 1] : 0) - 1;
+    const zh = t.htmlLang !== "en";
+    const other =
+      c.ranked.find(
+        i =>
+          c.joined[i] === month &&
+          i !== member &&
+          !!c.names[i] &&
+          !!c.linked[i] &&
+          !c.staff.has(i)
+      ) ??
+      c.names.findIndex(
+        (name, i) =>
+          i !== member &&
+          !!name &&
+          !!c.linked[i] &&
+          !c.staff.has(i) &&
+          c.joined[i] === month
+      );
+    const at = calendar(c, month);
+    const joined = t.month(at.year, at.month);
+    const note =
+      number > 0
+        ? zh
+          ? `同一个月，另有${formatNumber(number)}人也搬进了这栋楼。`
+          : `${formatNumber(number)} other ${number === 1 ? "person" : "people"} joined in ${joined}.`
+        : "";
+    return `<p class="alone">${t.alone}<br>${note}</p>${other >= 0 ? `<button class="cohort" data-member="${other}">${zh ? "认识一位同月加入的人" : "Meet someone from the same month"} ↗</button>` : ""}`;
+  }
+
   private render() {
     const { c, t, member } = this;
     const neighbours = this.neighbours(member);
@@ -163,15 +198,24 @@ export class PersonPanel {
             <p>${escapeHtml(this.joined(member))}</p>
           </div>
         </div>
-        ${this.figuresHtml(member) || `<p class="alone">${t.alone}</p>`}
+        ${this.figuresHtml(member)}
+        ${!total ? this.cohort() : ""}
         <div class="panel-actions">${profile}<button type="button" class="text-button" data-share>${t.share}</button></div>
         ${mix}
       </div>
       <div class="panel-body">
+        <section class="projects"></section>
         ${total ? `<h3>${t.closest}</h3><ul class="people">${rows}</ul>` : ""}
         ${!this.showAll && total > shown.length ? `<button type="button" class="text-button more" data-more>${t.more(total - shown.length)}</button>` : ""}
       </div>`;
     this.element.hidden = false;
+    if (c.posts[member] > 0)
+      void showProjects(
+        this.element.querySelector(".projects")!,
+        c.linked[member],
+        t.htmlLang !== "en",
+        this.on.changed
+      );
   }
 
   private click(event: MouseEvent) {

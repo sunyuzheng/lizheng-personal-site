@@ -282,401 +282,513 @@
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Portrait and skyline ---------- */
+
+.lz-home:not(.lz-sub) {
+  --hero-gutter: max(7.5vw, (100vw - 1480px) / 2);
+  --ivory: #f9f4e6;
+}
+.lz-home .lz-header.is-overlay .bar {
+  max-width: none;
+  padding-inline: var(--hero-gutter);
+}
+.lz-home .lz-header.hero-join-shown .bar .lz-join {
+  display: none;
+}
+.lz-home .lz-header.hero-join-shown .lz-nav {
+  gap: clamp(18px, 2.35vw, 46px);
+  font-size: 15px;
+  font-weight: 450;
+}
+.lz-home
+  .lz-header.is-overlay:not(.solid)
+  :is(.lz-nav > a, .lz-more > button, .lz-lang) {
+  opacity: 1;
+}
+.lz-home
+  .lz-header.is-overlay:not(.solid)
+  :is(.lz-nav > a, .lz-more > button, .lz-lang):hover {
+  color: #f8d08a;
+}
+.lz-home .lz-header.is-overlay .lz-lang {
+  box-shadow: none;
+  font-size: 15px;
+}
+@media (min-width: 1024px) {
+  .lz-home .lz-header.is-overlay .lz-lang {
+    padding-inline: clamp(18px, 2vw, 36px) 0;
+    border-left: 1px solid currentColor;
+    border-radius: 0;
+    height: 24px;
+  }
+  .lz-home .lz-header.hero-join-shown:not(.tinted) .bar {
+    height: clamp(72px, 10svh, 112px);
+  }
+  .lz-home .lz-header.hero-join-shown .lz-brand svg {
+    width: 61px;
+  }
+  .lz-home .lz-header.hero-join-shown .lz-brand b {
+    font-size: 18px;
+  }
+  .lz-home .lz-header.hero-join-shown .lz-brand small {
+    letter-spacing: 0.16em;
+    font-size: 12px;
+  }
+}
 
 .lz-home .hero {
+  height: clamp(720px, 100svh, 1120px);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--lz-forest);
-  color: var(--lz-on-forest);
+  color: var(--ivory);
+  -webkit-font-smoothing: auto;
+  line-height: 1.6;
+  background: radial-gradient(
+    ellipse at 67% 78%,
+    #5b8156,
+    #1d593a 37%,
+    #103c2a 65%,
+    #08291f 100%
+  );
 }
-
-.lz-home .hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(60% 70% at 72% 42%, rgb(44 154 81 / 0.2), transparent 70%),
-    radial-gradient(40% 50% at 10% 100%, rgb(0 0 0 / 0.25), transparent 70%);
-}
-
-.lz-home .hero .wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
-  gap: 24px;
-  align-items: end;
-  padding-top: calc(112px + env(safe-area-inset-top, 0px));
-}
-
 .lz-home .hero-copy {
-  position: relative;
-  z-index: 4;
-  padding-bottom: 88px;
+  position: absolute;
+  z-index: 2;
+  left: var(--hero-gutter);
+  top: 17.6%;
+  width: 43%;
 }
-
-.lz-home .kicker {
+.lz-home .hero h1 {
+  font-family: var(--num);
+  font-size: min(6.15vw, 10.2svh, 114px);
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.lz-home .hero .lede {
+  margin: min(3svh, 34px) 0;
+  color: #e6eede;
+  font-size: clamp(15px, 1.17vw, 20px);
+  line-height: 1.92;
+  text-wrap: pretty;
+}
+.lz-home .hero .lede b {
+  font-weight: inherit;
+}
+@media (min-width: 861px) and (max-width: 1119px) {
+  .lz-home:not(.l-en) .hero .lede {
+    text-wrap: balance;
+  }
+}
+@media (min-width: 1120px) {
+  .lz-home:not(.l-en) .hero .lede span {
+    display: block;
+  }
+}
+.lz-home .hero-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 14px;
-  letter-spacing: 0.14em;
-  color: var(--lz-on-forest-2);
+  gap: 27px;
 }
-
-.lz-home.l-en .kicker {
-  letter-spacing: 0.05em;
-}
-
-.lz-home .kicker::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
-}
-
-.lz-home .hero h1 {
-  margin-top: 26px;
-  font-size: clamp(44px, 6.5vw, 98px);
-  line-height: 1.1;
-  letter-spacing: 0.02em;
-}
-
-/* Three lines in English, so a size smaller than the two Chinese ones: the words and the two
-   buttons still clear the career band on a laptop. */
-.lz-home.l-en .hero h1 {
-  font-family: var(--num);
-  font-size: clamp(44px, 5.7vw, 86px);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-}
-
-.lz-home .hero .lede {
-  max-width: 28em;
-  margin-top: 26px;
-  font-size: clamp(17px, 1.4vw, 18px);
-  line-height: 1.85;
-  color: var(--lz-on-forest-2);
-}
-
-/* The Chinese phrases are laid out in lines of even length. Filling each line as far as it goes
-   left one short phrase (我和顶尖研究者、) alone on a line at some phone widths, and which widths
-   depended on how wide the member count happened to be. English wraps by words and stays as it was. */
-.lz-home:not(.l-en) .hero .lede {
+.lz-home .hero-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
   text-wrap: balance;
 }
-
-.lz-home .hero .lede b {
-  color: var(--lz-on-forest);
-  font-weight: 500;
+.lz-home .hero-actions [data-hero-join] {
+  background: var(--ivory);
+  color: #143326;
+  padding: 12px 24px;
+  border-radius: 7px;
+  font-weight: 600;
 }
-
+.lz-home .hero-actions [data-hero-join]:hover {
+  background: #ffe9bd;
+}
+.lz-home .hero-actions a + a:hover {
+  color: #f8d08a;
+}
+.lz-home .hero a:focus-visible {
+  outline-color: #ffc875;
+}
 .lz-home .hero-art {
-  position: relative;
-  height: clamp(460px, 54vw, 700px);
-  align-self: end;
-}
-
-/* The seal behind him is green on the forest (cream until 2026-11-09): the title is then the one
-   cream thing on the screen, and his white shirt stands clear of the seal instead of merging with
-   it. It is the same green mark that signs the page at its end. */
-.lz-home .hero-art .mark {
   position: absolute;
-  top: 14%;
-  left: 50%;
-  z-index: 1;
-  width: 110%;
-  transform: translateX(-50%);
-  color: var(--lz-green-2);
+  inset: 0;
+  pointer-events: none;
 }
-
-.lz-home .hero-art .mark svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.lz-home .hero-art svg {
+  color: #51ad62;
+  opacity: 0.62;
+  mask-image: linear-gradient(black 67%, #0009 100%);
+  position: absolute;
+  width: min(45vw, 80svh, 900px);
+  right: 4.1%;
+  top: 18%;
+  transform: rotate(-4deg);
 }
-
-.lz-home .hero-art .portrait {
+/* The transparent source includes 15% headroom. Let the moving hands
+   dissolve into the light behind the skyline before the edge of the photo. */
+.lz-home .hero-art img {
+  position: absolute;
+  right: 1.2%;
+  bottom: 19%;
+  height: min(80%, 58vw);
+  width: auto;
+  max-width: none;
+  mask-image:
+    linear-gradient(black 56%, #000b 66%, #0001 76%, transparent 84%),
+    linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-composite: intersect;
+}
+.lz-home .hero-city {
   position: absolute;
   bottom: 0;
-  left: 50%;
-  z-index: 2;
-  width: auto;
-  height: 92%;
-  max-width: none;
-  transform: translateX(-50%);
-  /* A close shadow that sets him in front of the seal; a wide one used to lay a grey haze over it
-     around his hair. */
-  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.22));
+  width: 100%;
+  height: 31%;
+  left: 0;
+  z-index: 1;
+}
+.lz-home .hero-city:focus-visible {
+  outline-offset: -5px;
+}
+.lz-home .hero-city img {
+  width: 100%;
+  height: 100%;
+}
+.lz-home .waterline {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  inset: auto var(--hero-gutter) 0;
+  justify-content: space-between;
+  height: 23%;
+  gap: 8px;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: #f5ead4;
+}
+.lz-home .waterline b {
+  font: 600 22px var(--num);
+  margin-right: 3px;
+}
+.lz-home .waterline > :last-child {
+  font-weight: 550;
+  color: #fce5b0;
+  white-space: nowrap;
+}
+.lz-home .waterline [aria-hidden] {
+  margin-left: 0.65em;
+}
+.lz-home .hero-city:hover .waterline > :last-child {
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
-.lz-home .hero .mark-in {
-  animation: lz-mark-in 1.25s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both;
+.lz-home.l-en .hero h1 {
+  font-size: min(6.25vw, 9.5svh, 106px);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+}
+.lz-home.l-en .hero .kicker {
+  margin-bottom: 12px;
+  color: #e6eede;
+  letter-spacing: 0.06em;
+}
+.lz-home.l-en .hero .lede {
+  max-width: 33em;
+  line-height: 1.6;
+}
+.lz-home.l-en .hero-copy {
+  top: 15%;
+}
+.lz-home.l-en .hero-actions {
+  font-size: clamp(14px, 1.12vw, 17px);
 }
 
-.lz-home .hero .rise {
-  animation: lz-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.lz-home .home-intro {
+  display: flex;
+  align-items: center;
+  padding: clamp(65px, 7.5vw, 138px) var(--hero-gutter);
+  gap: min(7vw, 124px);
+  background: var(--ivory);
+  color: #102f24;
+  -webkit-font-smoothing: auto;
+}
+.lz-home .home-intro figure {
+  width: 55%;
+  margin: 0;
+}
+.lz-home .home-intro figure > a {
+  display: block;
+}
+.lz-home .home-intro img {
+  width: 100%;
+  aspect-ratio: 1.7;
+  object-fit: cover;
+}
+.lz-home .home-intro figcaption {
+  margin-top: 13px;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #596457;
+}
+.lz-home .home-intro figcaption a {
+  white-space: nowrap;
+}
+.lz-home .home-intro a {
+  color: #1d6742;
+}
+.lz-home .home-intro a:hover {
+  text-decoration: underline;
+  color: #145b3a;
+}
+.lz-home .home-intro > div {
+  flex: 1;
+}
+.lz-home .home-intro h2 {
+  font-family: var(--num);
+  font-size: clamp(29px, 3vw, 48px);
+  line-height: 1.32;
+  margin: 0 0 29px;
+}
+.lz-home .home-intro p {
+  line-height: 1.96;
+  margin-bottom: 16px;
+  text-wrap: pretty;
+}
+.lz-home .bio-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  font-size: 15px;
+}
+.lz-home .bio-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 4px;
+}
+.lz-home .bio-links i {
+  font-style: normal;
 }
 
-.lz-home .hero .rise.d1 {
-  animation-delay: 0.25s;
-}
-
-.lz-home .hero .rise.d2 {
-  animation-delay: 0.4s;
-}
-
-.lz-home .hero .rise.d3 {
-  animation-delay: 0.55s;
-}
-
-.lz-home .hero .rise.d4 {
-  animation-delay: 0.7s;
-}
-
-.lz-home .hero .portrait.rise {
-  animation-name: lz-rise-portrait;
-  animation-delay: 0.35s;
-}
-
-@keyframes lz-mark-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes lz-rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes lz-rise-portrait {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 24px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-/* Wide screens: the words and the portrait are centred on each other. The portrait sets the first
-   screen's height, its head at the top of its box and its hands at the bottom edge; the words sit in
-   its middle, so the head rises as far above them as the hands reach below (2026-10-12, Yuzheng: the
-   words had started above his head and ended with a gap under them while his hands ran to the edge). */
-@media (min-width: 861px) {
-  /* A poster: the hero and the career band under it fill the window together, whatever its height
-     (up to 1000px; on a taller screen the page simply goes on). The portrait's height is worked out
-     from the window: what the header and the band leave. Sizes are explicit lengths, not
-     percentages of a stretched box, so every browser lays the screen out the same way. */
-  .lz-home {
-    /* How tall the career band is at this width, its sentence included (its roles wrap on
-       narrower windows). Measured, and to be measured again whenever the band changes
-       (_workspace tools/measure_first_screen.py): from 2026-12-01, when the sentence was set
-       over the path, until it was, the band's roles fell under the window's bottom edge.
-       Measured again 2026-12-02 (the sentence shorter, the line of companies added). */
-    --band-h: 296px;
-  }
-
-  .lz-home.l-en {
-    --band-h: 356px;
-  }
-
-  .lz-home .first-screen {
-    display: flex;
-    flex-direction: column;
-    min-height: min(100vh, 1000px);
-    min-height: min(100svh, 1000px);
-  }
-
+@media (min-width: 861px) and (max-aspect-ratio: 13/10) {
   .lz-home .hero {
-    --hero-side: max(
-      var(--lz-gut),
-      calc((100vw - var(--lz-wrap)) / 2 + var(--lz-gut))
-    );
-    --hero-top: calc(var(--lz-header-h) + 18px);
-    /* The portrait is a 900px cut-out: beyond 690px it would show its grain. */
-    --art-h: clamp(
-      430px,
-      calc(min(100vh, 1000px) - var(--hero-top) - var(--band-h)),
-      690px
-    );
-    display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
-    justify-content: flex-end;
+    max-height: 90vw;
   }
-
-  /* The words are centred on the portrait (2026-10-12): they share one row, as tall as he is, so
-     his head rises as far above them as his hands reach below. */
-  .lz-home .hero .wrap {
-    width: 100%;
-    grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
-    align-items: center;
-    padding-top: calc(var(--hero-top) + env(safe-area-inset-top, 0px));
+  .lz-home .hero-art svg {
+    right: 3%;
+    top: 25%;
   }
-
   .lz-home .hero-copy {
-    padding-block: 20px;
+    top: 19%;
   }
-
-  .lz-home .hero-copy > :first-child {
-    margin-top: 0;
+  .lz-home .hero-actions {
+    font-size: 15px;
   }
-
-  /* Each line of the title is a line: it never breaks inside one. */
+  .lz-home .home-intro p {
+    font-size: 14px;
+  }
+  .lz-home .home-intro {
+    gap: 4vw;
+  }
+}
+@media (min-width: 861px) and (max-height: 810px) {
+  .lz-home .hero-copy {
+    top: 15%;
+  }
+  .lz-home .hero .lede {
+    margin: 2.6svh 0;
+  }
   .lz-home .hero h1 {
-    white-space: nowrap;
+    font-size: min(6.15vw, max(9.7svh, 58px));
   }
-
-  /* The portrait and the seal run out to the window's right edge, past the text column, so on a
-     wide screen they grow with it instead of sitting in a box. */
-  .lz-home .hero-art {
-    align-self: end;
-    width: calc(100% + var(--hero-side));
-    height: var(--art-h);
-  }
-
-  .lz-home .hero-art .portrait {
-    height: 100%;
-  }
-
-  /* The seal is sized from the portrait's height (its width follows from its proportions), so on a
-     very wide window it stays the portrait's companion and never climbs into the navigation. */
-  .lz-home .hero-art .mark {
-    top: auto;
-    bottom: 30%;
-    width: auto;
-    height: 67.6%;
-    aspect-ratio: 1219.04 / 649.23;
+  .lz-home .hero-actions {
+    font-size: 15px;
   }
 }
-
-/* Narrower windows: the band's roles take another line, and the text column is narrow, so the seal
-   draws in a little and its left tip stays clear of the introduction. */
-@media (min-width: 861px) and (max-width: 1179px) {
-  .lz-home {
-    --band-h: 318px;
+@media (min-width: 861px) and (max-width: 1080px) {
+  .lz-home.l-en .hero-actions {
+    gap: 14px;
+    line-height: 1.25;
+    text-align: center;
   }
-
-  .lz-home.l-en {
-    --band-h: 365px;
+  .lz-home.l-en .hero-actions [data-hero-join] {
+    padding-inline: 12px;
   }
 }
-
-/* Narrower still: one more line of roles. */
-@media (min-width: 861px) and (max-width: 939px) {
-  .lz-home {
-    --band-h: 341px;
+@media (min-width: 1800px) {
+  .lz-home .hero-art img {
+    right: calc(var(--hero-gutter) - 100px);
   }
-
-  .lz-home.l-en {
-    --band-h: 388px;
+  .lz-home .hero-art svg {
+    right: calc(var(--hero-gutter) - 52px);
   }
 }
-
-@media (min-width: 861px) and (max-width: 1100px) {
-  .lz-home .hero-art .mark {
-    height: 58.6%;
-  }
-}
-
-/* The face beside the introduction: a phone's portrait (below). Not shown where the large one is. */
-.lz-home .hero .lede-face {
-  display: none;
-}
-
-/* ---------- A phone's first screen ---------- */
-
-/* A visitor comes to learn who this is and to see the work; what the page hopes for is that they
-   soon find him solid. Until 2026-12-02 a phone opened on the portrait: 406px of the 664 a phone
-   shows, with the title under it and who he is and what he has done under the screen's edge
-   (Yuzheng: 「一个很大的篇幅都放到了我的头像上……有点抢戏」「在最开始就没有为这个目的去做很好的服务」).
-   Now the screen opens on the words: the title, as wide as the column; who he is; the two
-   buttons; and the first of the places he has worked. His face is still here, at the size of an
-   introduction: a round picture beside the lines that say 「我是立正」, as tall as the three lines
-   it stands by, in the room those lines leave on their right (no line breaks differently for
-   it). The seal is the header's on this screen. */
 @media (max-width: 860px) {
-  .lz-home .hero .wrap {
-    grid-template-columns: 1fr;
-    gap: 0;
-    padding-top: calc(var(--lz-header-h) + 34px + env(safe-area-inset-top, 0px));
+  .lz-home:not(.lz-sub) {
+    --hero-gutter: 6vw;
   }
-
-  .lz-home .hero-art {
-    display: none;
+  .lz-home .lz-header.is-overlay .bar {
+    gap: 8px;
   }
-
+  .lz-home .lz-header.is-overlay .lz-lang {
+    padding: 0;
+    font-size: 14px;
+  }
+  /* The portrait can only use the space left after the copy wraps. */
+  .lz-home .hero {
+    height: clamp(730px, 100svh, 1040px);
+    display: grid;
+    grid-template-rows: max(68px, var(--copy-top, 11.8%)) auto 1fr 10%;
+  }
   .lz-home .hero-copy {
-    padding-bottom: 44px;
-  }
-
-  /* The title is the screen's picture now: two lines the width of the column (six characters a
-     line; the mark that ends each line has its own white on the right). */
-  .lz-home .hero h1 {
-    margin-top: 18px;
-  }
-
-  .lz-home .hero-copy > :first-child {
-    margin-top: 0;
-  }
-
-  .lz-home:not(.l-en) .hero h1 {
-    font-size: clamp(44px, 14vw, 64px);
-    line-height: 1.12;
-    white-space: nowrap;
-  }
-
-  /* The introduction keeps a phone's four lines on a wider window too (a tablet held upright):
-     its phrases are not balanced over the lines where a picture floats beside them. */
-  .lz-home:not(.l-en) .hero .lede {
-    max-width: 390px;
-  }
-
-  /* Three lines of the introduction are 94px (17px at 1.85); their words are 80px from the top of
-     the first to the foot of the third, and so is the face. The lines beside it run to 245px: the
-     face gives way on a narrower phone before a line would have to break. */
-  .lz-home .hero .lede-face {
-    position: relative;
-    display: block;
-    float: right;
-    width: clamp(52px, calc(100% - 268px), 80px);
-    aspect-ratio: 1;
-    margin: 7px 0 0 14px;
-    overflow: hidden;
-    border-radius: 50%;
-    background: var(--lz-green-2);
-    box-shadow: 0 0 0 1.5px rgb(248 241 228 / 0.22);
-  }
-
-  /* The cut-out, drawn in to his head and shoulders. */
-  .lz-home .hero .lede-face img {
-    position: absolute;
-    top: 6%;
-    left: -34%;
+    position: static;
+    grid-row: 2;
     width: auto;
-    max-width: none;
-    height: 165%;
+    margin-inline: var(--hero-gutter);
+  }
+  .lz-home .hero-art {
+    position: relative;
+    grid-row: 3;
+    min-height: 0;
+    margin-top: 14px;
+  }
+  .lz-home .hero h1 {
+    font-size: min(13.3vw, 6.65svh, 70px);
+    line-height: 1.2;
+  }
+  .lz-home .hero .lede {
+    margin: min(2.4svh, 25px) 0;
+    max-width: 31em;
+    font-size: clamp(14px, 3.88vw, 18px);
+    line-height: 1.8;
+  }
+  .lz-home .hero-actions {
+    gap: 20px;
+    font-size: 15px;
+  }
+  .lz-home .hero-actions [data-hero-join] {
+    padding: 11px 17px;
+  }
+  .lz-home .hero-art svg {
+    left: 4%;
+    width: 91%;
+    top: auto;
+    bottom: clamp(64px, 10svh, 104px);
+    max-height: clamp(220px, 33svh, 343px);
+  }
+  .lz-home .hero-art img {
+    height: min(115%, 97vw, clamp(337px, 47svh, 489px));
+    right: -3%;
+    bottom: 0;
+  }
+  .lz-home .hero-city {
+    height: 25%;
+  }
+  .lz-home .waterline {
+    height: 25%;
+    font-size: 13px;
+  }
+  .lz-home .waterline b {
+    font-size: 17px;
+  }
+  .lz-home .home-intro {
+    flex-direction: column;
+    align-items: start;
+    gap: 31px;
+    padding-block: 52px;
+  }
+  .lz-home .home-intro h2 {
+    margin-bottom: 17px;
+  }
+  .lz-home .home-intro figure {
+    width: 100%;
+  }
+  .lz-home .home-intro figcaption {
+    font-size: 12px;
+  }
+  .lz-home .home-intro p {
+    font-size: 15px;
+  }
+  .lz-home.l-en .hero {
+    --copy-top: 10%;
+  }
+  .lz-home.l-en .hero .kicker {
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+  .lz-home.l-en .hero h1 {
+    font-size: min(13vw, 6.3svh, 68px);
+  }
+  .lz-home.l-en .hero .lede {
+    font-size: clamp(14px, 3.8vw, 17px);
+    margin: 1.6svh 0;
+    line-height: 1.5;
+  }
+  .lz-home.l-en .hero-actions {
+    font-size: 14px;
+    gap: 15px;
+  }
+  .lz-home.l-en .hero-actions a {
+    max-width: 49%;
+    line-height: 1.2;
+  }
+  .lz-home.l-en .hero-actions [data-hero-join] {
+    padding: 9px 13px;
+    text-align: center;
+  }
+  .lz-home.l-en .waterline {
+    font-size: 12px;
   }
 }
-
-/* The narrowest phones: no room beside the lines, and the lines matter more. */
-@media (max-width: 359px) {
-  .lz-home .hero .lede-face {
+@media (max-width: 860px) and (max-height: 710px) {
+  .lz-home .hero {
+    --copy-top: 10%;
+    height: max(640px, 100svh);
+  }
+  .lz-home .hero .lede {
+    margin: 13px 0;
+  }
+  .lz-home .hero-art svg {
+    bottom: 8svh;
+  }
+  .lz-home.l-en .hero {
+    min-height: 667px;
+  }
+}
+@media (max-width: 370px) {
+  .lz-home .hero-actions {
+    font-size: 14px;
+    gap: 14px;
+  }
+  .lz-home .hero-actions [data-hero-join] {
+    padding: 11px 14px;
+  }
+  .lz-home .waterline {
+    font-size: 12px;
+  }
+  .lz-home .hero .lede {
+    margin: 14px 0;
+  }
+  .lz-home .waterline b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 385px) {
+  .lz-home.l-en .waterline > :first-child {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 860px) and (max-height: 820px) {
+  .lz-home.l-en .hero .kicker {
     display: none;
   }
 }
@@ -1448,49 +1560,6 @@
    English keeps the parts one under another, as narrower windows do: its positions and names run
    too long for a column. */
 @media (min-width: 1200px) {
-  .lz-home:not(.l-en) {
-    /* The columns' band, measured (_workspace tools/probe_cols.py). */
-    --band-h: 374px;
-  }
-
-  /* The portrait gives height to the band, down to 335px; the title follows it, so the words and
-     the two buttons still end where his hands do. Under that (a window shorter than 795px) the
-     window ends in the band: first its last line goes under the edge. */
-  .lz-home:not(.l-en) .hero {
-    --art-h: clamp(
-      335px,
-      calc(min(100vh, 1000px) - var(--hero-top) - var(--band-h)),
-      690px
-    );
-  }
-
-  /* The words end a little above the band: the two buttons keep air under them. */
-  .lz-home:not(.l-en) .hero-copy {
-    padding-block: 6px 22px;
-  }
-
-  /* Two lines of title, then what is under them (the introduction's two lines, the buttons and
-     the distances between), together as tall as the portrait. */
-  .lz-home:not(.l-en) .hero h1 {
-    font-size: clamp(
-      60px,
-      min(6.5vw, calc((var(--art-h) - 190px) / 2.2)),
-      98px
-    );
-  }
-
-  /* The introduction: two sentences, a line each. */
-  .lz-home:not(.l-en) .hero .lede {
-    max-width: 32em;
-    margin-top: 22px;
-    font-size: 17px;
-    line-height: 1.75;
-  }
-
-  .lz-home:not(.l-en) .cta-row {
-    margin-top: 28px;
-  }
-
   /* The band: paper. The path's colours (made for the forest) stand for their counterparts on
      paper, so the path reads as the two parts beside it do. */
   .lz-home .told-band.cols {
@@ -4449,19 +4518,6 @@
   }
 }
 
-/* ---------- Motion ---------- */
-
-/* The page stands still as it is read: nothing slides in on scroll and nothing drifts (the photos
-   and the guests' names did until 2026-11-09). What moves is the first screen arriving, once, and
-   the city, which is alive. */
-@media (prefers-reduced-motion: reduce) {
-  .lz-home .hero .mark-in,
-  .lz-home .hero .rise {
-    animation: none;
-  }
-}
-
-
 /* ---------- The project wall's door (2026-11-30) ---------- */
 
 /* Under the city, in the same night: what its people have made. The second half of the hero's
@@ -4569,4 +4625,25 @@
   .lz-home .wall-foot {
     margin-top: 8px;
   }
+}
+
+/* A single image from the project wall with the maker and original discussion. */
+.lz-home .wall-feature{
+  display:grid;grid-template-columns: .9fr 1.1fr;align-items:center;gap:clamp(32px,6vw,110px);margin-top:52px;padding-top:48px;border-top:1px solid #fff3d938;color:var(--lz-on-forest)
+}
+.lz-home .sample-image{display:block;overflow:hidden;aspect-ratio:1.92;border-radius:6px;background:#0c302a}
+.lz-home .sample-image img{width:100%;height:100%;object-fit:cover;object-position:top}
+.lz-home .sample-author{display:inline-block;font-size:14px;color:#f6d89e;line-height:1.6}
+.lz-home .wall-feature h3{margin:16px 0 22px;font-family:var(--serif);font-size:clamp(24px,2.05vw,36px);line-height:1.42;letter-spacing:0;text-wrap:pretty;overflow-wrap:anywhere}
+.lz-home .wall-feature figcaption>div{display:flex;align-items:center;gap:10px 32px;flex-wrap:wrap;font-size:15px}
+.lz-home .wall-feature button{cursor:pointer;font:inherit;color:var(--lz-on-forest-2);min-height:44px}
+.lz-home .wall-feature :is(a,button):hover{text-decoration:underline;text-underline-offset:5px}
+@media(prefers-reduced-motion:no-preference){
+ .lz-home .sample-image{animation:unfold-project .55s cubic-bezier(.2,.7,.35,1) both}
+ @keyframes unfold-project{from{opacity:0;clip-path:inset(8% 0 64%)}to{opacity:1;clip-path:inset(0)}}
+}
+@media(max-width:760px){
+ .lz-home .wall-feature{grid-template-columns:1fr;gap:22px;margin-top:30px;padding-top:26px}
+ .lz-home .wall-feature h3{font-size:22px;margin:10px 0}
+ .lz-home .wall-feature figcaption>div{font-size:14px;gap:0 14px;justify-content:space-between}
 }

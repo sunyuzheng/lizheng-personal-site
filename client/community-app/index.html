@@ -32,7 +32,7 @@
       name="twitter:image"
       content="https://city.lizheng.ai/community-app/og.jpg"
     />
-    <meta name="theme-color" content="#061209" />
+    <meta name="theme-color" content="#031715" />
     <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.jpg" />
   </head>
@@ -45,18 +45,70 @@
         aria-label="超线性学院社区地图"
       ></canvas>
       <canvas class="arcs" id="arcs" aria-hidden="true"></canvas>
-      <div class="names" id="names" aria-hidden="true"></div>
+      <div class="names" id="names"></div>
 
+      <div id="connection" hidden>
+        <svg width="100%" height="100%" aria-hidden="true">
+          <path class="beam" />
+          <circle r="5" />
+          <circle r="5" />
+        </svg>
+        <button type="button"><small></small><b></b><span></span></button>
+      </div>
+      <div id="spotlight" hidden>
+        <svg width="100%" height="100%" aria-hidden="true">
+          <defs><path id="route" /></defs>
+          <use href="#route" class="beam" />
+          <use href="#route" class="target" />
+          <circle class="spark" r="3.1" />
+        </svg>
+        <button class="caption" aria-haspopup="dialog">
+          <small></small><b></b>
+        </button>
+        <button class="endpoint"><span></span></button>
+        <button class="endpoint"><span></span></button>
+      </div>
+      <dialog id="conversation" aria-labelledby="pair-title">
+        <form method="dialog"><button data-copy="close">关闭</button></form>
+        <p></p>
+        <h2 id="pair-title"></h2>
+        <div><button data-go></button><button data-go></button></div>
+        <small></small>
+      </dialog>
+      <dialog id="numbers" aria-labelledby="number-date">
+        <form method="dialog"><button data-copy="close">关闭</button></form>
+        <h2 id="number-date"></h2>
+        <p></p>
+        <small></small>
+      </dialog>
+      <nav class="masthead">
+        <a href="https://www.lizheng.ai/#superlinear" id="home"
+          ><strong data-copy="brand">超线性学院</strong
+          ><span>Superlinear Academy</span></a
+        >
+        <div id="explore">
+          <button id="search-toggle" aria-controls="find" aria-expanded="false">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="8" />
+              <path d="m16 16 6 6" /></svg
+            ><span data-copy="look">找人</span>
+          </button>
+          <button id="swap">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 3v7h-7M21 10a9 9 0 1 0-1 7" /></svg
+            ><span data-copy="swap">换一组</span>
+          </button>
+          <button id="overview" data-copy="overview">全城</button>
+        </div>
+        <button id="return" data-copy="back">返回全城　×</button>
+      </nav>
       <header class="intro">
-        <p class="eyebrow" data-copy="eyebrow">
-          超线性学院 · Superlinear Academy
-        </p>
         <h1 data-copy="heading">我们在建一座城</h1>
         <p class="lede" data-copy="lede">
-          每一扇窗是一位成员。谁给谁留过言、点过赞，两扇窗之间就亮起一道光。
+          一个月一栋楼，一位成员一扇窗。
+          有人留言、点赞，两扇窗之间就亮起一道光。
         </p>
       </header>
-
       <div class="zoom" id="zoom" role="group" aria-label="缩放">
         <button type="button" data-zoom="in" aria-label="放大">+</button>
         <button type="button" data-zoom="out" aria-label="缩小">−</button>
@@ -70,7 +122,7 @@
       <p class="status" id="status" data-copy="loading">城里的灯正在亮起</p>
 
       <footer class="bar">
-        <div class="find" id="find" role="search">
+        <div class="find" id="find" role="search" hidden>
           <div class="find-box">
             <svg
               class="find-icon"
@@ -123,7 +175,7 @@
         <div class="time" id="time">
           <div class="when">
             <span class="date" id="date"></span>
-            <span class="growth" id="growth"></span>
+            <button class="growth" id="growth" aria-haspopup="dialog"></button>
           </div>
           <div class="track">
             <input
@@ -141,7 +193,7 @@
               id="play"
               data-copy="replay"
             >
-              重播
+              重播建城
             </button>
           </div>
         </div>
@@ -183,14 +235,11 @@
             target="_blank"
             rel="noopener"
           >
-            <span data-copy="join">免费加入，一起建这座城</span>
+            <span data-copy="join">免费加入超线性学院</span>
             <span aria-hidden="true">→</span>
           </a>
           <p class="note">
             <span id="note-source"></span>
-            <a href="https://www.lizheng.ai/" id="home" data-copy="home"
-              >立正的主页</a
-            >
           </p>
         </div>
       </footer>

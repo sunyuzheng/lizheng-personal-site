@@ -344,8 +344,9 @@ const zh = {
       // Two sentences, a line each on a laptop (Yuzheng, 2026-12-02: 「字儿太多了」). Until then a
       // last clause followed (再把学到的带回教学和真实的工作里); the second of the three sentences
       // under the hero says as much (不断学习和分享).
-      `，${membersWan()}人在这里学着用AI做东西。从2020年起，我和顶尖研究者、创业者等${guestsZh()}嘉宾做了深度对话。`,
+      `，${membersWan()}人在这里学着用AI做东西。`,
     ] as Inline[],
+    conversations: `从2020年起，我和顶尖研究者、创业者等${guestsZh()}嘉宾做了深度对话。`,
     primary: "免费加入超线性学院",
     secondary: "看我的对话",
   },
@@ -844,12 +845,13 @@ const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const en: HomeCopy = {
   hero: {
     kicker: "Yuzheng Sun · 立正",
-    title: ["MAKE", "WHAT", "LASTS."],
+    title: ["MAKE WHAT", "LASTS."],
     lede: [
       "I’m Yuzheng Sun. I founded ",
       { strong: "Superlinear Academy" },
-      `, where ${membersFigure()} people learn to build with AI. Since 2020 I’ve hosted long conversations with ${guestsFigure()} guests, leading researchers and founders among them.`,
+      `, where ${membersFigure()} people learn to build with AI.`,
     ],
+    conversations: `Since 2020 I’ve hosted long conversations with ${guestsFigure()} guests, leading researchers and founders among them.`,
     primary: "Join the free community",
     secondary: "Watch the conversations",
   },

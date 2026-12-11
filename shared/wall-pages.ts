@@ -293,8 +293,12 @@ export function renderProjectPage(file: WallPagesFile, page: WallPage) {
   const description = opening
     ? clip(opening, 110)
     : `${page.a || "超线性学院的一位成员"}用AI做的项目，${day(page.d)}发在超线性学院。`;
+  const maker =
+    page.u && /^[a-z0-9]{4,24}$/i.test(page.u)
+      ? `<a href="https://city.lizheng.ai/#${page.u}">${escapeHtml(page.a)} ↗</a>`
+      : escapeHtml(page.a);
   const by = [
-    page.a ? `<b>${escapeHtml(page.a)}</b> 做的` : "",
+    page.a ? `<b>${maker}</b> 做的` : "",
     `${day(page.d)}发在超线性学院`,
     page.c ? `${page.c}条评论` : "",
   ]

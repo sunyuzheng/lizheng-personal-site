@@ -19,6 +19,7 @@ import { markUsage, startUsage, watchUsage } from "@/lib/ask-usage";
 import { changedDiscoveryIds, watchDiscoveryLists } from "@shared/ask-discovery-refresh.js";
 // What we tell people about public Q&A, shared with ask.lizheng.ai and the privacy policy (synced from ask-lizheng).
 import { answerService, publicQaCopy } from "@shared/ask-public-qa.js";
+import { plainText, publicDetail, sourceKind, type PublicSource } from "@shared/ask-public-page";
 import { HOME_COPY, LINKS } from "./content";
 import { Arrow, Phrases } from "./parts";
 import { extNew } from "@/lib/outbound";
@@ -92,8 +93,7 @@ const COPY = {
 // ask.lizheng.ai.
 const MODES = ["ask", "find"] as const;
 type Mode = (typeof MODES)[number];
-// 别人在问什么 on the homepage: three questions until opened, then up to eight before the link.
-const DISCOVERY_FOLDED = 3;
+// Show one complete Q&A, then open the remaining questions up to the old limit.
 const DISCOVERY_OPEN = 8;
 
 /** ask.lizheng.ai with the question in the fragment, which no server sees (ask-lizheng src/home-question.js). */
@@ -101,7 +101,65 @@ export function askPageUrl(question: string, mode: Mode) {
   return `${LINKS.askLizheng}#q=${encodeURIComponent(question.trim())}${mode === "find" ? "&mode=find" : ""}`;
 }
 
-export default function AskLizheng({ lang, children }: { lang: Lang; children?: ReactNode }) {
+// Only the currently featured answer needs a source. Read its public detail
+// as it approaches the viewport. A delayed response must never cite a different
+// question or a previous revision. The summary itself links to the full answer.
+function AnswerSource({ id, revision }: { id: string; revision: number }) {
+  const slot = useRef<HTMLDivElement>(null);
+  const [source, setSource] = useState<PublicSource | null>(null);
+  useEffect(() => {
+    const el = slot.current;
+    if (!el) return;
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const result = await fetch(`/api/ask-lizheng/discovery/detail?public_id=${id}`, {
+          credentials: "omit",
+          signal: controller.signal,
+        });
+        if (!result.ok) return;
+        const data = publicDetail(await result.json());
+        if (
+          controller.signal.aborted ||
+          data?.public_id !== id ||
+          data.revision !== revision ||
+          data.answer.status !== "answered"
+        ) return;
+        const cited = data.answer.sections.flatMap(section => section.source_ids);
+        const links = data.answer.sources;
+        const first = cited
+          .map(key => links.find(item => item.id === key))
+          .find(item => item && item.source_visibility !== "members-only");
+        if (first) setSource(first);
+      } catch {
+        // The discovery link still opens the answer and all of its references.
+      }
+    };
+    if (!("IntersectionObserver" in window)) {
+      void load();
+      return () => controller.abort();
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      void load();
+    }, { rootMargin: "500px" });
+    observer.observe(el);
+    return () => { observer.disconnect(); controller.abort(); };
+  }, [id, revision]);
+
+  return (
+    <div ref={slot} className="ask-source">
+      {source && (
+        <a className="ask-reference" title={sourceKind(source)} {...extNew(source.url)}>
+          <span>回答中引用的资料</span> {source.title}&nbsp;<Arrow />
+        </a>
+      )}
+    </div>
+  );
+}
+
+export default function AskLizheng({ lang, children, example }: { lang: Lang; children?: ReactNode; example: ReactNode }) {
   const t = HOME_COPY[lang].ask;
   const c = COPY[lang];
   const [question, setQuestion] = useState("");
@@ -130,7 +188,7 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
   // shown on the Chinese page in place of the examples. 最近问 comes first, here as on ask.lizheng.ai
   // (2026-11-10, the user: open on the newest, not the most asked; from 2026-10-12 until then 最常问
   // came first), unless nobody has asked yet and only the common questions written fresh exist. The
-  // list stays folded to three (2026-10-12); 再看N个 opens up to eight here, and only then 看更多问题
+  // list starts with one full example. 再看N个 opens up to eight here, and only then 看更多问题
   // leads to the whole list on ask.lizheng.ai.
   const [questionLists, setQuestionLists] = useState<DiscoveryLists | null>(null);
   const listsNow = useRef<DiscoveryLists | null>(null), pendingLists = useRef<DiscoveryLists | null>(null);
@@ -140,8 +198,13 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
   const firstLists = useRef(true);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const discoveryShown = useMemo(() => (questionLists ? discoveryView(questionLists, discoveryTab) : []), [questionLists, discoveryTab]);
-  const discoveryCards = discoveryShown.slice(0, discoveryOpen ? DISCOVERY_OPEN : DISCOVERY_FOLDED);
-  const discoveryHidden = discoveryOpen ? 0 : Math.min(discoveryShown.length, DISCOVERY_OPEN) - discoveryCards.length;
+  // Choose a complete question without cutting off long public submissions.
+  // Keep the other rows in their original order, including any we skipped.
+  const page = discoveryShown.slice(0, DISCOVERY_OPEN);
+  const featured = page.find(item => item.question.length <= 90 && item.summary.trim() && item.summary.length <= 180);
+  const otherCards = page.filter(item => item !== featured);
+  const discoveryCards = [...(featured ? [featured] : []), ...(discoveryOpen ? otherCards : [])];
+  const discoveryHidden = discoveryOpen ? 0 : otherCards.length;
   // Opened and still more in the list: link to the whole list on ask.lizheng.ai.
   const discoveryMore = discoveryHidden === 0 && discoveryShown.length > discoveryCards.length;
   // Chinese page: loading until the list arrives, then ready; none when it cannot be read or takes
@@ -149,7 +212,7 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
   const [discoveryState, setDiscoveryState] = useState<"loading" | "ready" | "none">(lang === "zh" ? "loading" : "none");
   const [publicTotal, setPublicTotal] = useState<number | null>(null);
   const discoveryList = useRef<HTMLDivElement>(null);
-  const hasDiscovery = discoveryCards.length > 0;
+  const hasDiscovery = lang === "zh" && discoveryCards.length > 0;
   // Likes: what this browser liked (kept on this device), and the votes on their way, shown at once.
   const [likes, setLikes] = useState<LikeMemory>(readLikes);
   const [voting, setVoting] = useState<Record<string, { voted: boolean; likes: number }>>({});
@@ -253,7 +316,7 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
     const similar = card.similar_count ?? card.topic_question_count;
     const often = card.role === "common" && similar >= 2;
     return (
-      <article key={card.public_id} className="lz-ask-qcard">
+      <article key={card.public_id} className={card === featured ? "lz-ask-qcard is-featured" : "lz-ask-qcard"}>
         <div className="lz-ask-qcard-row">
           <a className="lz-ask-qcard-head" {...extNew(discoveryLink(card.public_id, card.share_url))}
             onClick={() => { markUsage("d_open"); track("Ask Discovery Open", { surface: "home", view: discoveryTab }); }}>
@@ -268,6 +331,7 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
               <small>{c.discoveryOften}</small>
             )}
             <b>{card.question}</b>
+            {card === featured && <span className="ask-answer">{plainText(card.summary)} <Arrow /></span>}
             {!often && similar >= 2 && <span className="meta">{c.discoveryCount(similar)}</span>}
           </a>
           {/* A like, as Product Hunt and Reddit show one: an arrow over the count. */}
@@ -278,6 +342,9 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
             {like.likes > 0 && <span className="count">{like.likes}</span>}
           </button>
         </div>
+        {card === featured && (
+          <AnswerSource key={card.public_id + ":" + card.revision} id={card.public_id} revision={card.revision} />
+        )}
       </article>
     );
   };
@@ -379,9 +446,10 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
                 <span aria-live="polite">{listsPending ? "有更新，点击查看" : "刷新列表"}</span>
               </button>
             </div>
-            <div className="lz-ask-discovery-list" aria-busy={!discoveryCards.length}>
+            <div className="lz-ask-discovery-list" aria-busy={discoveryState === "loading"}>
               {/* While the questions load, the rows they will fill; never the examples first. */}
-              {!discoveryCards.length && [0, 1, 2].map(i => <div key={i} className="lz-ask-qcard-placeholder" aria-hidden="true"><i /><b /></div>)}
+              {discoveryState === "loading" && <div className="lz-ask-qcard-placeholder" aria-hidden="true"><i /><b /></div>}
+              {!featured && discoveryState === "ready" && example}
               {discoveryCards.map(renderCard)}
               {discoveryHidden > 0 && (
                 <button type="button" className="lz-ask-discovery-more lz-ask-discovery-expand"
@@ -389,7 +457,7 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
                     setDiscoveryOpen(true);
                     // The button goes away; focus moves to the first question it opened.
                     requestAnimationFrame(() => discoveryList.current
-                      ?.querySelectorAll<HTMLElement>(".lz-ask-discovery-list > .lz-ask-qcard > .lz-ask-qcard-row > .lz-ask-qcard-head")[DISCOVERY_FOLDED]
+                      ?.querySelectorAll<HTMLElement>(".lz-ask-discovery-list > .lz-ask-qcard > .lz-ask-qcard-row > .lz-ask-qcard-head")[featured ? 1 : 0]
                       ?.focus());
                     track("Ask Discovery Expand", { surface: "home", view: discoveryTab });
                   }}>
@@ -404,12 +472,15 @@ export default function AskLizheng({ lang, children }: { lang: Lang; children?: 
           </div>
         ) : (
           <div className="lz-ask-starters">
-            <p>{c.examples}</p>
-            {t.examples.map(value => (
-              <button key={value} type="button" onClick={() => prefill(value)}>
-                {value}
-              </button>
-            ))}
+            {example}
+            <details className="ask-starter-list">
+              <summary>{c.examples}</summary>
+              {t.examples.map(value => (
+                <button key={value} type="button" onClick={() => prefill(value)}>
+                  {value}
+                </button>
+              ))}
+            </details>
           </div>
         )}
         {children}

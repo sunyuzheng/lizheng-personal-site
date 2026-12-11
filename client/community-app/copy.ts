@@ -22,7 +22,12 @@ export interface Copy {
   htmlLang: string;
   title: string;
   description: string;
-  eyebrow: string;
+  brand: string;
+  look: string;
+  swap: string;
+  overview: string;
+  back: string;
+  pair: string;
   heading: string;
   lede: string;
   /**
@@ -89,10 +94,15 @@ const zh: Copy = {
   title: "我们在建一座城｜超线性学院社区地图",
   description:
     "超线性学院的每一位成员是一扇窗，每个月是一栋楼；谁给谁留过言、点过赞，两扇窗之间就亮起一道光。看看这座城是怎么一个月一个月盖起来的。",
-  eyebrow: "超线性学院 · Superlinear Academy",
+  brand: "超线性学院",
+  look: "找人",
+  swap: "换一组",
+  overview: "全城",
+  back: "返回全城　×",
+  pair: "看连线",
   heading: "我们在建一座城",
-  lede: "每一扇窗是一位成员。谁给谁留过言、点过赞，两扇窗之间就亮起一道光。",
-  stats: { members: "位成员", links: "条连接" },
+  lede: "一个月一栋楼，一位成员一扇窗。\n有人留言、点赞，两扇窗之间就亮起一道光。",
+  stats: { members: "人", links: "次互动" },
   ties: ["点赞之交", "聊过几句", "常来常往"],
   building: "一栋楼，是同一个月加入的人",
   hint: "点一扇窗，看TA和谁连着",
@@ -105,7 +115,7 @@ const zh: Copy = {
   month: (year, month) => `${year}年${month}月`,
   play: "播放",
   pause: "暂停",
-  replay: "重播",
+  replay: "重播建城",
   find: {
     label: "按名字找一位成员",
     placeholder: "找一个人",
@@ -113,7 +123,7 @@ const zh: Copy = {
   },
   random: "随机遇见一位",
   randomLabel: "随机遇见一位成员",
-  join: "免费加入，一起建这座城",
+  join: "免费加入超线性学院",
   noteSource: "连接来自帖子里的评论和点赞，不含私信。",
   home: "立正的主页",
   date: iso => {
@@ -123,7 +133,7 @@ const zh: Copy = {
   close: "关闭",
   joined: (year, month) => `${year}年${month}月加入`,
   connected: count => `和${fmt(count)}人有来往`,
-  alone: "还没有和人来往",
+  alone: "这扇窗还没有亮起连线。",
   closest: "来往最多的人",
   figures: {
     posts: () => "帖子",
@@ -140,7 +150,7 @@ const zh: Copy = {
   since: (year, month) => `${year}年${month}月起`,
   more: count => `还有${fmt(count)}人`,
   profile: "打开TA的主页",
-  share: "复制这张图的链接",
+  share: "复制链接",
   copied: "链接已复制",
   staff: "团队",
   noName: "一位成员",
@@ -155,12 +165,17 @@ const en: Copy = {
   title: "We're building a city · Superlinear Academy community map",
   description:
     "Every member of Superlinear Academy is a window, and every month a building. When one comments on or likes another's post, a line of light joins their windows. Watch the city go up, month by month.",
-  eyebrow: "Superlinear Academy",
+  brand: "Superlinear Academy",
+  look: "Find",
+  swap: "Next",
+  overview: "City",
+  back: "Back to city　×",
+  pair: "Pair",
   heading: "We're building a city",
-  lede: "Every window is a member. When one comments on or likes another's post, a line of light joins their windows.",
+  lede: "One building per month. One window per member.\nA comment or a like lights a path between two windows.",
   stats: {
     members: "members",
-    links: "connections",
+    links: "interactions",
   },
   ties: ["Likes", "Conversations", "Regulars"],
   building: "A building is everyone who joined in one month",
@@ -182,7 +197,7 @@ const en: Copy = {
   },
   random: "At random",
   randomLabel: "Meet someone at random",
-  join: "Join free and help build it",
+  join: "Join the Academy free",
   noteSource:
     "Lines come from comments and likes on posts, never private messages. ",
   home: "Yuzheng's homepage",
@@ -213,7 +228,7 @@ const en: Copy = {
   since: (year, month) => `since ${MONTHS_EN[month - 1]} ${year}`,
   more: count => `${fmt(count)} more`,
   profile: "Open their profile",
-  share: "Copy a link to this view",
+  share: "Copy link",
   copied: "Link copied",
   staff: "Team",
   noName: "A member",

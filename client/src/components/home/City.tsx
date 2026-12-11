@@ -13,7 +13,13 @@ import { ext } from "@/lib/outbound";
  * button beside it; then what the free community holds, each opening the space
  * itself.
  */
-export default function City({ lang }: { lang: Lang }) {
+export default function City({
+  lang,
+  onCount,
+}: {
+  lang: Lang;
+  onCount: (count: number) => void;
+}) {
   const t = HOME_COPY[lang].city;
 
   return (
@@ -47,6 +53,7 @@ export default function City({ lang }: { lang: Lang }) {
       </div>
       {/* The city itself, outside the text column: it runs the full width of the window. */}
       <CityWindow
+        onCount={onCount}
         lang={lang}
         copy={t.field}
         view={t.window}

@@ -40,7 +40,7 @@ export const HOME_PAGE_META: Record<SiteLang, PageMeta> = {
       `Yuzheng Sun (立正), Cornell Economics PhD, founder of Superlinear Academy. Conversations with ${guestsFigure()} guests, AI researchers and founders among them; three books; dated calls on AI.`,
     canonical: "https://www.lizheng.ai/en",
     ogImage: "https://www.lizheng.ai/og/home-en.jpg",
-    lastModified: "2026-12-03",
+    lastModified: "2026-12-11",
   },
   zh: {
     title: "立正（孙煜征，课代表立正）｜学点真本事，做点真东西",
@@ -48,7 +48,7 @@ export const HOME_PAGE_META: Record<SiteLang, PageMeta> = {
       `立正（孙煜征，课代表立正），康奈尔经济学博士，超线性学院创始人，《真本事》作者。和AI研究者、创业者等${guestsZh()}嘉宾做了深度对话，关于AI的判断先写下来，再让时间检验。`,
     canonical: "https://www.lizheng.ai/",
     ogImage: "https://www.lizheng.ai/og/home-zh.jpg",
-    lastModified: "2026-12-03",
+    lastModified: "2026-12-11",
   },
 };
 

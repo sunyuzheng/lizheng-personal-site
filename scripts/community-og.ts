@@ -38,7 +38,7 @@ const SCALE = 2;
 // Everything but the city, the title and the line under it. The veil behind
 // the title stays; the one behind the bar goes with it.
 const HIDE = `
-.bar, .find, .zoom, .hint, .status, .tip, .panel, .names {
+.bar, .find, .zoom, .hint, .status, .tip, .panel, .names, #explore, #spotlight button {
   visibility: hidden !important;
 }
 .city::after { content: none !important; }`;

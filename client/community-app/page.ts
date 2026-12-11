@@ -4,8 +4,8 @@
  * month a building, every member a window. Here the sky above it holds what the homepage only
  * hints at: a line of light between every two members who have liked or answered each other.
  *
- * On arrival the city is built month by month from August 2024, and the lines with it. After
- * that, point at a window to see who it is, click to look at one person: their lines, and a
+ * On arrival the whole city is visible, with one pair in the foreground. Replay builds
+ * the skyline month by month from August 2024. Point at a window to see who it is, click to look at one person: their lines, and a
  * panel of the people they are closest to, from whom you can walk on. The timeline at the foot
  * goes back to any month; the wheel or two fingers magnify the picture.
  *
@@ -27,12 +27,14 @@ import { attachSearch } from "./search";
 import { attachSheet } from "./sheet";
 import { mountSkyline } from "./skyline";
 import { DATA_URL, loadCommunity } from "./source";
+import { mountSpotlight } from "./spotlight";
 import "./style.css";
+import "./city.css";
 
 // Serif fonts load after first paint (see fonts.css).
 void import("./fonts.css");
 
-/** How long the city takes to go up on arrival. */
+/** How long the city takes to go up on replay. */
 const INTRO_SECONDS = 9;
 // The layouts for phones and for short screens (style.css uses the same sizes).
 const PHONE_WIDTH = 760;
@@ -90,8 +92,9 @@ function applyCopy() {
   zoomIn.setAttribute("aria-label", t.zoom.in);
   zoomOut.setAttribute("aria-label", t.zoom.out);
   zoomAll.textContent = t.zoom.all;
+  findInput.setAttribute("aria-label", t.find.label);
   if (lang === "en") {
-    $<HTMLAnchorElement>("home").href = "https://www.lizheng.ai/en";
+    $<HTMLAnchorElement>("home").href = "https://www.lizheng.ai/en#superlinear";
   }
 }
 
@@ -150,27 +153,14 @@ function start(c: Community) {
   // (Looking at someone on a phone hides both; the room they took is remembered, so the city
   // stays where it stands if the picture is laid out again meanwhile.)
   let footRoom = 0;
-  let headRoom = 0;
+
   const foot = () => {
+    if (isPhone() && current() >= 0 && !city.classList.contains("solitary"))
+      return Math.min(city.clientHeight * 0.42, sheet.peekHeight() + 10);
     const rect = bar.getBoundingClientRect();
     if (rect.height > 0) footRoom = city.clientHeight - rect.top;
     return footRoom;
   };
-  const head = () => {
-    if (!isPhone()) return 0;
-    const rect = $("find").getBoundingClientRect();
-    if (rect.height > 0) headRoom = rect.bottom;
-    return headRoom;
-  };
-  // On a phone the search sits under the introduction, wherever that ends.
-  const placeFind = () => {
-    if (isPhone() && !city.classList.contains("focused"))
-      city.style.setProperty(
-        "--find-top",
-        `${Math.round(intro.getBoundingClientRect().bottom + 12)}px`
-      );
-  };
-  placeFind();
   const skyline = mountSkyline({
     canvas: sky,
     data: c,
@@ -194,7 +184,6 @@ function start(c: Community) {
       tip.hidden = true;
     },
     onResize() {
-      placeFind();
       relayout();
       refreshKeepClear();
     },
@@ -208,7 +197,7 @@ function start(c: Community) {
       zoomOut.disabled = !state.canShrink;
       zoomAll.hidden = !state.canShrink;
     },
-    page: { foot, head },
+    page: { foot },
   });
 
   let arcs: Arcs | null = null;
@@ -226,20 +215,48 @@ function start(c: Community) {
     try {
       arcs = new Arcs(lines, c, { coarse });
       arcs.setLayout(skyline.layout!());
+      lastView = "";
     } catch {
       arcs = null;
     }
   });
+  let lastView = "";
+  const initial = skyline.layout!();
+  arcs?.setLayout(initial);
+  const spotlight = mountSpotlight(c, t, initial, (member, peer) =>
+    focusOn(member, { peer })
+  );
+  let featured = spotlight.available;
+  $("swap").hidden = !featured;
   const relayout = () => {
-    arcs?.setLayout(skyline.layout!());
+    const map = skyline.layout!();
+    arcs?.setLayout(map);
+    spotlight.resize(map);
+    lastView = "";
+    if (current() >= 0) framePerson(current());
   };
-  relayout();
 
   // ---------- Months ----------
   // Under the timeline: the month shown, and how many members and connections the city had by
   // then (counting up during the opening).
   const dateLabel = $("date");
   const growthLabel = $("growth");
+  const info = $<HTMLDialogElement>("numbers");
+  info.querySelector("p")!.textContent =
+    lang === "zh"
+      ? "每条评论、回复和每次点赞各算一次互动。两个人之间无论来往多少次，只画一条线。全城视图省略了团队成员的连线，点开个人可以看到。"
+      : "Each comment, reply or like counts once. One line connects each pair. Staff connections appear on individual profiles.";
+  info.querySelector("small")!.textContent =
+    lang === "zh"
+      ? "数据来自超线性学院社区，不含私信。"
+      : "Based on community activity. Private messages are excluded.";
+  info.onclick = e => {
+    if (e.target === info) info.close();
+  };
+  growthLabel.onclick = () => {
+    info.querySelector("h2")!.textContent = dateLabel.textContent;
+    info.showModal();
+  };
   let shownMonth = -1;
   const updateTimeLabels = () => {
     const index = Math.max(0, Math.min(c.months - 1, Math.floor(month)));
@@ -263,6 +280,7 @@ function start(c: Community) {
   monthInput.max = String(c.months);
   monthInput.value = String(c.months);
   const setPlayLabel = () => {
+    playButton.classList.toggle("running", playing || introRunning);
     playButton.textContent =
       playing || introRunning ? t.pause : month >= c.months ? t.replay : t.play;
   };
@@ -302,48 +320,166 @@ function start(c: Community) {
   });
   let keepClear: DOMRect[] = [];
   const refreshKeepClear = () => {
-    keepClear = [intro, bar, panelElement, $("find"), zoomControls]
+    keepClear = [
+      intro,
+      bar,
+      ...(city.classList.contains("solitary") && isPhone()
+        ? []
+        : [panelElement]),
+      $("find"),
+      zoomControls,
+    ]
       .filter(element => !element.hidden)
       .map(element => element.getBoundingClientRect())
       .filter(rect => rect.width > 0 && rect.height > 0);
   };
 
   // ---------- Looking at someone ----------
-  const focusOn = (member: number, options: { push?: boolean } = {}) => {
+  // Only one neighbour is emphasised. The ordered list and the picture
+  // share the very same pair id, even while keyboard focus moves down the list.
+  const line = $("connection");
+  const lineLabel = line.querySelector("button")!;
+  let preview: Neighbour | undefined;
+  let lastLine = "";
+  function previewPerson(neighbour?: Neighbour) {
+    preview = neighbour;
+    lastLine = "";
+    const member = current();
+    chips.show(member, neighbour ? [neighbour] : []);
+    panelElement.querySelector(".active-pair")?.classList.remove("active-pair");
+    if (!neighbour) {
+      line.hidden = true;
+      return;
+    }
+    const { member: other, pair } = neighbour;
+    panelElement
+      .querySelector(`.people [data-member="${other}"]`)
+      ?.classList.add("active-pair");
+    const first = calendar(c, c.pairFirst[pair]);
+    lineLabel.querySelector("small")!.textContent = t.since(
+      first.year,
+      first.month
+    );
+    lineLabel.querySelector("b")!.textContent =
+      panel.name(member) + "  ·  " + panel.name(other) + " ↗";
+    lineLabel.querySelector("span")!.textContent = t.pairDetail(
+      c.pairComments[pair],
+      c.likes[pair]
+    );
+    lineLabel.onclick = () => focusOn(other, { push: true });
+  }
+  function pointRow(e: Event) {
+    const row = (e.target as Element).closest<HTMLElement>(
+      ".people [data-member]"
+    );
+    if (!row || Number(row.dataset.member) === preview?.member) return;
+    previewPerson(
+      neighbours(current()).find(n => n.member === Number(row.dataset.member))
+    );
+  }
+  panelElement.addEventListener("pointerover", pointRow);
+  panelElement.addEventListener("focusin", pointRow);
+  const placeLine = (key: string) => {
+    if (!preview || key === lastLine) return;
+    lastLine = key;
+    const a = skyline.locate(current()),
+      b = skyline.locate(preview.member);
+    line.hidden = !a || !b;
+    if (!a || !b) return;
+    const w = isPhone()
+      ? city.clientWidth
+      : panelElement.getBoundingClientRect().left - 18;
+    const h = isPhone()
+      ? city.clientHeight - sheet.peekHeight()
+      : city.clientHeight - foot();
+    const distance = Math.abs(a[0] - b[0]);
+    const peak = Math.max(
+      108,
+      Math.min(
+        Math.max(h * 0.415, Math.min(a[1], b[1]) - 100 - distance * 0.66),
+        Math.min(a[1], b[1]) - 68
+      )
+    );
+    const bend = Math.abs(a[0] - b[0]) < 64 ? (a[0] < w / 2 ? 72 : -72) : 0;
+    const x = (a[0] + b[0]) / 2 + bend;
+    line
+      .querySelector("path")!
+      .setAttribute(
+        "d",
+        `M${a[0]} ${a[1]} Q${x} ${2 * peak - (a[1] + b[1]) * 0.5} ${b[0]} ${b[1]}`
+      );
+    line.querySelectorAll("circle").forEach((dot, i) => {
+      const xy = i ? b : a;
+      dot.setAttribute("cx", String(xy[0]));
+      dot.setAttribute("cy", String(xy[1]));
+    });
+    lineLabel.style.left = w * 0.5 + "px";
+    lineLabel.style.maxWidth = w * 0.84 + "px";
+    lineLabel.style.top = Math.max(76, Math.min(h * 0.415, peak) - 126) + "px";
+    lineLabel.hidden = skyline.view!().zoom > 1.05 || h < 365;
+  };
+  const framePerson = (member: number) => {
+    skyline.setInset!(
+      isPhone()
+        ? 0
+        : city.clientWidth - panelElement.getBoundingClientRect().left + 18
+    );
+    skyline.highlight(member, true);
+    if (city.classList.contains("solitary"))
+      skyline.centreWindow!(
+        member,
+        isPhone() ? 0.83 : 0.74,
+        isPhone() ? 1.58 : 1.34
+      );
+    else if (isPhone() || skyline.view!().zoom > 1.01) skyline.fitAll!();
+  };
+  const focusOn = (
+    member: number,
+    options: { push?: boolean; peer?: number } = {}
+  ) => {
     if (member < 0 || member >= c.count) return;
+    closeSearch();
     finishIntro();
     if (month < c.months) showMonth(c.months);
     if (options.push && current() !== member) selected.push(member);
     else selected = [member];
     tip.hidden = true;
     const wasHidden = panelElement.hidden;
+    if (options.peer !== undefined) {
+      const list = neighbours(member);
+      const at = list.findIndex(p => p.member === options.peer);
+      if (at > 0) list.unshift(...list.splice(at, 1));
+    }
     panel.show(member);
     // Each person gets their own address, so back and forward walk between them.
     const hash = c.linked[member] ? `#${c.linked[member]}` : "";
     if (location.hash !== hash)
       history.pushState(null, "", hash || location.pathname + location.search);
     city.classList.add("focused");
+    city.classList.toggle(
+      "solitary",
+      !c.degree[member] && !c.posts[member] && !c.comments[member]
+    );
     sheet.open(wasHidden);
     city.style.setProperty(
       "--sheet-peek",
       `${Math.round(sheet.peekHeight())}px`
     );
-    // Beside the panel, the city keeps to the room the panel leaves.
-    skyline.setInset!(
-      isPhone() ? 0 : city.clientWidth - panelElement.getBoundingClientRect().left + 18
-    );
-    skyline.highlight(member, true);
-    chips.show(member, neighbours(member));
+    if (isPhone()) skyline.relayout!();
+    else framePerson(member);
+    previewPerson(neighbours(member)[0]);
     refreshKeepClear();
   };
 
   const clearFocus = () => {
     selected = [];
-    chips.show(-1, []);
+    previewPerson();
     panel.hide();
-    city.classList.remove("focused");
+    city.classList.remove("focused", "solitary");
     skyline.setInset!(0);
+    skyline.fitAll!();
     skyline.highlight(-1);
+    if (isPhone()) skyline.relayout!();
     if (location.hash)
       history.pushState(null, "", location.pathname + location.search);
   };
@@ -366,10 +502,11 @@ function start(c: Community) {
     introRunning = true;
     introStart = performance.now();
     selected = [];
-    chips.show(-1, []);
+    previewPerson();
     panel.hide();
-    city.classList.remove("focused");
+    city.classList.remove("focused", "solitary");
     skyline.setInset!(0);
+    skyline.fitAll!();
     skyline.highlight(-1);
     showMonth(0);
     setPlayLabel();
@@ -386,6 +523,7 @@ function start(c: Community) {
 
   // ---------- Hint and zoom buttons ----------
   const showHint = () => {
+    if (featured) return;
     hint.classList.add("on");
     setTimeout(() => hint.classList.remove("on"), coarse ? 7000 : 6000);
   };
@@ -410,12 +548,14 @@ function start(c: Community) {
   document.addEventListener("gesturestart", event => event.preventDefault());
 
   window.addEventListener("keydown", event => {
+    if (document.querySelector("dialog[open]")) return;
     if (event.key === "Escape") {
-      if (document.activeElement === findInput) search.leave();
+      if (!$("find").hidden) closeSearch();
       else if (current() >= 0) clearFocus();
     } else if (event.key === "/" && document.activeElement !== findInput) {
       event.preventDefault();
-      findInput.focus();
+      if (current() >= 0) clearFocus();
+      openSearch();
     } else if (
       event.key === "Backspace" &&
       document.activeElement === document.body &&
@@ -438,6 +578,7 @@ function start(c: Community) {
   });
   playButton.addEventListener("click", () => {
     noteInteraction();
+    if (current() >= 0) clearFocus();
     if (introRunning || playing) {
       introRunning = false;
       playing = false;
@@ -476,15 +617,55 @@ function start(c: Community) {
   });
   $("random").addEventListener("click", meetRandom);
 
+  const find = $("find"),
+    toggle = $("search-toggle"),
+    overview = $("overview");
+  function closeSearch() {
+    if (find.hidden) return;
+    search.leave();
+    if (current() < 0) skyline.highlight(-1);
+    find.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    findInput.value = "";
+    findInput.closest(".find-box")?.classList.remove("typing");
+    city.classList.remove("searching");
+  }
+  function openSearch() {
+    find.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    city.classList.add("searching");
+    findInput.focus();
+    findInput.select();
+  }
+  toggle.onclick = () => (find.hidden ? openSearch() : closeSearch());
+  document.addEventListener("pointerdown", e => {
+    if (!(e.target as Element).closest("#find,#search-toggle")) closeSearch();
+  });
+  const overviewMode = (showPair: boolean) => {
+    if (current() >= 0) clearFocus();
+    closeSearch();
+    finishIntro();
+    showMonth(c.months);
+    setPlayLabel();
+    skyline.fitAll!();
+    noteInteraction();
+    featured = showPair && spotlight.available;
+  };
+  $("swap").onclick = () => {
+    spotlight.next();
+    overviewMode(true);
+  };
+  overview.onclick = () => overviewMode(overview.textContent === t.pair);
+  $("return").onclick = () => overviewMode(false);
+
   // ---------- Frames ----------
   // The serif title and numerals can change size once their font arrives, and with them the room
   // for the city.
   document.fonts?.ready.then(() => {
-    placeFind();
     skyline.relayout!();
   });
 
-  let odd = false;
+  let lastDraw = -Infinity;
   let wasNear = false;
   const frame = (now: number) => {
     requestAnimationFrame(frame);
@@ -514,8 +695,7 @@ function start(c: Community) {
         setPlayLabel();
       }
     }
-    // Phones draw the sky every other frame: its lights move slowly.
-    odd = !odd;
+
     const view = skyline.view!();
     // Magnified, the picture has the page: its title and timeline stand back.
     const near = view.zoom > 1.25;
@@ -523,42 +703,86 @@ function start(c: Community) {
       wasNear = near;
       city.classList.toggle("near", near);
     }
-    if (arcs && !(coarse && odd && !introRunning && !playing))
-      arcs.draw(view, now, reducedMotion, skyline.roofline!);
-    if (current() >= 0)
+    const atHome =
+      month >= c.months && current() < 0 && Math.abs(view.zoom - 1) < 0.001;
+    const pair = featured && atHome;
+    spotlight.show(pair && find.hidden);
+    const action =
+      atHome && !featured && spotlight.available ? t.pair : t.overview;
+    if (overview.textContent !== action) overview.textContent = action;
+    if (arcs) {
+      // The full network is expensive on devices running software WebGL.
+      // Draw it once at rest, or at a bounded cadence during the replay.
+      const active = view.focus >= 0;
+      const full = !pair && !active && atHome;
+      const replay = month < c.months;
+      const key = active
+        ? [
+            view.focus,
+            view.level.toFixed(2),
+            view.zoom.toFixed(4),
+            Math.round(view.pan),
+            Math.round(view.panY),
+            view.held,
+          ].join("/")
+        : full
+          ? "all"
+          : replay
+            ? "replay" + month
+            : "close";
+      const growing = active && !reducedMotion && now - view.since < 800;
+      const animating = introRunning || playing;
+      if (
+        (key !== lastView || growing) &&
+        (!animating || now - lastDraw > 100)
+      ) {
+        arcs.draw(
+          view,
+          now,
+          reducedMotion || !active,
+          skyline.roofline!,
+          full,
+          replay
+        );
+        lastView = key;
+        lastDraw = now;
+      }
+    }
+    if (current() >= 0) {
+      const key = [
+        view.zoom.toFixed(4),
+        Math.round(view.pan),
+        Math.round(view.panY),
+        city.clientWidth,
+        city.clientHeight,
+        sheet.peekHeight() | 0,
+      ].join("/");
+      placeLine(key);
       chips.place(
         skyline.locate,
-        `${view.zoom.toFixed(4)} ${Math.round(view.pan)} ${Math.round(view.panY)} ${city.clientWidth} ${city.clientHeight} ${sheet.peekHeight() | 0}`,
+        key,
         keepClear,
         city.clientWidth,
         city.clientHeight
       );
+    }
   };
 
   // ---------- Addresses ----------
   const linkedIndex = new Map(c.linked.map((uid, i) => [uid, i]));
   // Back and forward (or an edited address) move between people.
   window.addEventListener("hashchange", () => {
-    const uid = decodeURIComponent(location.hash.replace(/^#/, ""));
+    const uid = location.hash.slice(1);
     const member = linkedIndex.get(uid);
-    if (member !== undefined && member !== current()) focusOn(member);
+    if (uid && member !== undefined && member !== current()) focusOn(member);
     else if (!uid && current() >= 0) clearFocus();
   });
-  const fromHash = decodeURIComponent(location.hash.replace(/^#/, ""));
-  // A recording or a test can ask for the city already built (development only).
-  const skipIntro =
-    import.meta.env?.DEV &&
-    (window as unknown as { __cityTune?: { skipIntro?: boolean } }).__cityTune
-      ?.skipIntro;
+  const fromHash = location.hash.slice(1);
   updateTimeLabels();
+  setPlayLabel();
   if (fromHash && linkedIndex.has(fromHash)) {
-    setPlayLabel();
-    requestAnimationFrame(() => focusOn(linkedIndex.get(fromHash)!));
-  } else if (reducedMotion || skipIntro) {
-    setPlayLabel();
-  } else {
-    startIntro();
-  }
+    focusOn(linkedIndex.get(fromHash)!);
+  } else spotlight.show(featured);
   requestAnimationFrame(frame);
 }
 

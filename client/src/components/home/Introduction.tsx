@@ -1,77 +1,95 @@
 import type { Lang } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
-import { ext } from "@/lib/outbound";
 import { Link } from "wouter";
 import { HOME_COPY } from "./content";
-import { Arrow } from "./parts";
+import { Lines, Phrases } from "./parts";
 
+// The question and his answer are from the preface to 真本事 (pp. III–V).
+// The photograph shows the work he does today, not where the question was asked.
 export default function Introduction({ lang }: { lang: Lang }) {
-  const { career, proof, scenes } = HOME_COPY[lang];
-  const hall = scenes[2];
   const en = lang === "en";
+  const links = [
+    ["/about", en ? "My story" : "完整经历"],
+    ["/decks", en ? "Slides" : "演讲资料"],
+    ["/about#endorsements", en ? "Kind words" : "朋友的评价"],
+  ] as const;
 
   return (
-    <section className="home-intro">
-      <figure>
-        <Link
-          href={withLanguage("/about#invited", lang)}
-          aria-label={proof.scenesMore}
-        >
-          <img
-            src={hall.image}
-            alt={hall.alt}
-            loading="lazy"
-            decoding="async"
-          />
-        </Link>
-        <figcaption>
-          <span>
-            {en
-              ? "AI Engineer Shanghai · November 2026"
-              : "AI Engineer上海站 · 2026年11月"}
-          </span>
-          <a {...ext(hall.href)}>
-            {en ? proof.cohost.link : proof.cohost.label}{" "}
-            <span aria-hidden="true">↗</span>
-          </a>
-        </figcaption>
-      </figure>
-      <div>
+    <section className="home-intro" aria-labelledby="intro-title">
+      <h2 id="intro-title">
+        {en ? (
+          "If money didn’t matter, what would you do?"
+        ) : (
+          <Lines lines={["如果不考虑钱，", "你最想做什么？"]} />
+        )}
+      </h2>
+      <div className="bio-story">
         {en ? (
           <>
-            <h2>{career.story[1]}</h2>
-            <p>{career.story[0]}</p>
             <p>
-              My path from Cornell to Amazon, Meta, Tencent, and Statsig kept
-              moving me closer to the point where an idea has to work.
+              My résumé was easy to recite. Cornell PhD in economics, Amazon
+              economist, Meta data scientist, vice director at Tencent. But the
+              first time someone asked me that question, I drew a blank.
             </p>
+            <p>
+              After I left Statsig, building Superlinear Academy with Yage
+              became my full-time job. When a friend asked me the same question,
+              I knew my answer.
+            </p>
+            <p className="bio-answer">“Exactly what I’m doing now.”</p>
           </>
         ) : (
           <>
-            <h2>
-              讲AI，能多给你
-              <br />
-              几个视角。
-            </h2>
             <p>
-              我在康奈尔读经济学博士，在Amazon做经济学家，在Meta做
-              <span className="phrase">数据科学家</span>
-              ，后来去了腾讯IEG和Statsig。
+              <Phrases text="康奈尔经济学博士、亚马逊经济学家、Meta数据科学家、腾讯副总监。" />
+              我以前管自己叫「天选打工人」。可第一次有人这么问我，我竟然答不上来。
             </p>
-            <p>现在，我和鸭哥一起做超线性学院。</p>
+            <p>
+              后来我离开Statsig，和鸭哥一起全职做
+              <span className="phrase">超线性学院。</span>
+              <Phrases text="朋友又问起这个问题，这回我有了答案。" />
+            </p>
+            <p className="bio-answer">
+              「我想做的，
+              <span className="phrase">就是我现在正在做的事情。」</span>
+            </p>
           </>
         )}
-        <div className="bio-links">
-          <Link href={withLanguage("/about", lang)}>
-            {en ? career.more : "看完整经历"} <Arrow />
-          </Link>
-          <Link href={withLanguage("/decks", lang)}>
-            {proof.orgsLink} <Arrow />
-          </Link>
-          <Link href={withLanguage("/about#endorsements", lang)}>
-            {en ? proof.wordsMore : "读同行评价"} <Arrow />
-          </Link>
+      </div>
+      <figure>
+        <div className="bio-photo">
+          <img
+            src="/home/doordash-seattle.jpg"
+            alt={HOME_COPY[lang].scenes[0].alt}
+            width={1702}
+            height={1276}
+            loading="lazy"
+            decoding="async"
+          />
         </div>
+        <figcaption>
+          <span>
+            <b>DoorDash</b>
+            {en ? " AI training" : "数据分析团队AI培训"}
+          </span>
+          <span>{en ? "Seattle" : "西雅图"}</span>
+        </figcaption>
+      </figure>
+      <div className="bio-links">
+        {links.map(([href, label]) => (
+          <Link key={href} href={withLanguage(href, lang)}>
+            {label}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
+              <path d="M3 17 17 3M4 3h13v13" />
+            </svg>
+          </Link>
+        ))}
       </div>
     </section>
   );

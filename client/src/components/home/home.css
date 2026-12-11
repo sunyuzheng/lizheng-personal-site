@@ -510,72 +510,180 @@
 }
 
 .lz-home .home-intro {
-  display: flex;
-  align-items: center;
-  padding: clamp(65px, 7.5vw, 138px) var(--hero-gutter);
-  gap: min(7vw, 124px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  grid-template-areas:
+    "question photo"
+    "story    photo"
+    "links    photo";
+  column-gap: min(5.5vw, 96px);
+  padding: clamp(60px, 6vw, 108px) var(--hero-gutter);
   background: var(--ivory);
   color: #102f24;
   -webkit-font-smoothing: auto;
 }
-.lz-home .home-intro figure {
-  width: 55%;
-  margin: 0;
-}
-.lz-home .home-intro figure > a {
-  display: block;
-}
-.lz-home .home-intro img {
-  width: 100%;
-  aspect-ratio: 1.7;
-  object-fit: cover;
-}
-.lz-home .home-intro figcaption {
-  margin-top: 13px;
-  font-size: 14px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  color: #596457;
-}
-.lz-home .home-intro figcaption a {
-  white-space: nowrap;
-}
-.lz-home .home-intro a {
-  color: #1d6742;
-}
-.lz-home .home-intro a:hover {
-  text-decoration: underline;
-  color: #145b3a;
-}
-.lz-home .home-intro > div {
-  flex: 1;
-}
 .lz-home .home-intro h2 {
-  font-family: var(--num);
-  font-size: clamp(29px, 3vw, 48px);
-  line-height: 1.32;
-  margin: 0 0 29px;
+  grid-area: question;
+  font-size: clamp(40px, 4vw, 68px);
+  line-height: 1.22;
+  margin-bottom: clamp(22px, 2vw, 32px);
 }
-.lz-home .home-intro p {
-  line-height: 1.96;
-  margin-bottom: 16px;
+.lz-home.l-en .home-intro h2 {
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-size: clamp(37px, 3.5vw, 58px);
+}
+.lz-home .bio-story {
+  grid-area: story;
+  font-size: clamp(18px, 1.46vw, 23px);
+  line-height: 1.78;
+  color: #243c32;
   text-wrap: pretty;
 }
-.lz-home .bio-links {
+.lz-home .bio-story p + p {
+  margin-top: 0.8em;
+}
+.lz-home.l-en .bio-story {
+  line-height: 1.56;
+}
+.lz-home .bio-answer {
+  font-family: var(--serif);
+  font-weight: 700;
+  line-height: 1.55;
+  font-size: 1.12em;
+  color: #102f24;
+  text-indent: -0.5em;
+  text-wrap: balance;
+}
+.lz-home .bio-answer .phrase {
+  text-indent: 0;
+}
+.lz-home.l-en .bio-answer {
+  font-size: 1.25em;
+}
+.lz-home .home-intro figure {
+  grid-area: photo;
   display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.lz-home .bio-photo {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+/* Frame one screen, the lectern and the audience. The same anchor stays on
+   the speaker as the column changes shape with the text and the language. */
+.lz-home .bio-photo img {
+  position: absolute;
+  width: 230%;
+  max-width: none;
+  height: auto;
+  min-height: 120%;
+  object-fit: cover;
+  left: -44%;
+  top: 40%;
+  transform: translateY(-48%);
+}
+.lz-home .home-intro figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0 18px;
-  font-size: 15px;
+  gap: 0 0.6em;
+  margin-top: 13px;
+  font-size: clamp(16px, 1.25vw, 19px);
+  color: #45554a;
+  line-height: 1.5;
+}
+.lz-home .home-intro figcaption b {
+  margin-right: 0.25em;
+}
+.lz-home .bio-links {
+  grid-area: links;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: min(2.1vw, 36px);
+  margin-top: clamp(26px, 2.6vw, 46px);
+  font-size: clamp(17px, 1.4vw, 22px);
 }
 .lz-home .bio-links a {
-  display: inline-flex;
-  min-height: 44px;
+  display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  min-height: 46px;
+  padding-top: 0.5em;
+  color: #14583a;
+  border-top: 1px solid #809683;
+  font-family: var(--serif);
+  font-weight: 700;
 }
-.lz-home .bio-links i {
-  font-style: normal;
+.lz-home .bio-links svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+.lz-home .bio-links a:hover,
+.lz-home .bio-links a:focus-visible {
+  border-color: currentColor;
+  color: #092d20;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lz-home .bio-links svg {
+    transition: transform 180ms ease-out;
+  }
+  .lz-home .bio-links a:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+@media (max-width: 980px) {
+  .lz-home .home-intro {
+    grid-template-columns: minmax(0, 580px);
+    justify-content: center;
+    grid-template-areas: "question" "story" "photo" "links";
+    padding-block: clamp(40px, 8vw, 72px);
+  }
+  .lz-home .home-intro h2 {
+    font-size: clamp(34px, 9.8vw, 52px);
+    margin-bottom: 18px;
+  }
+  .lz-home .bio-story {
+    line-height: 1.7;
+  }
+  .lz-home .bio-answer {
+    font-size: clamp(18px, 4.75vw, 22px);
+  }
+  .lz-home .bio-photo img {
+    width: 243%;
+    left: -50%;
+    top: 42%;
+  }
+  .lz-home .bio-photo {
+    flex: none;
+    aspect-ratio: 1.76;
+    margin-top: 23px;
+  }
+  .lz-home .home-intro figcaption {
+    margin-top: 10px;
+  }
+  .lz-home .bio-links {
+    grid-template-columns: 1fr 1fr 1.15fr;
+    gap: 4vw;
+    margin-top: 21px;
+    font-size: clamp(16px, 4.2vw, 19px);
+  }
+}
+@media (max-width: 385px) {
+  .lz-home .bio-links {
+    gap: 3vw;
+  }
+  .lz-home.l-en .bio-links {
+    grid-template-columns: 1fr 0.83fr 1.2fr;
+  }
+  .lz-home .bio-links svg {
+    width: 0.8em;
+    height: 0.8em;
+  }
 }
 
 @media (min-width: 861px) and (max-aspect-ratio: 13/10) {
@@ -591,12 +699,6 @@
   }
   .lz-home .hero-actions {
     font-size: 15px;
-  }
-  .lz-home .home-intro p {
-    font-size: 14px;
-  }
-  .lz-home .home-intro {
-    gap: 4vw;
   }
 }
 @media (min-width: 861px) and (max-height: 810px) {
@@ -698,24 +800,6 @@
   }
   .lz-home .waterline b {
     font-size: 17px;
-  }
-  .lz-home .home-intro {
-    flex-direction: column;
-    align-items: start;
-    gap: 31px;
-    padding-block: 52px;
-  }
-  .lz-home .home-intro h2 {
-    margin-bottom: 17px;
-  }
-  .lz-home .home-intro figure {
-    width: 100%;
-  }
-  .lz-home .home-intro figcaption {
-    font-size: 12px;
-  }
-  .lz-home .home-intro p {
-    font-size: 15px;
   }
   .lz-home.l-en .hero {
     --copy-top: 10%;

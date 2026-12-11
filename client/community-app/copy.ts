@@ -25,6 +25,8 @@ export interface Copy {
   brand: string;
   look: string;
   swap: string;
+  pausePairs: string;
+  resumePairs: string;
   overview: string;
   back: string;
   pair: string;
@@ -97,6 +99,8 @@ const zh: Copy = {
   brand: "超线性学院",
   look: "找人",
   swap: "换一组",
+  pausePairs: "暂停自动换组",
+  resumePairs: "继续自动换组",
   overview: "全城",
   back: "返回全城　×",
   pair: "看连线",
@@ -168,6 +172,8 @@ const en: Copy = {
   brand: "Superlinear Academy",
   look: "Find",
   swap: "Next",
+  pausePairs: "Pause automatic pair rotation",
+  resumePairs: "Resume automatic pair rotation",
   overview: "City",
   back: "Back to city　×",
   pair: "Pair",

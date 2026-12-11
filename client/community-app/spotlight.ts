@@ -3,6 +3,9 @@ import { calendar, type Community } from "./data";
 import type { SkylineLayout } from "./embed";
 import { formatNumber, type Copy } from "./copy";
 
+const PAIR_MS = 8000;
+const PAUSE_KEY = "city.pairs.paused";
+
 // Use actual window positions. The two labels should clear both the buildings
 // and one another even at a viewport width of 320px.
 export function featuredPairs(c: Community, map: SkylineLayout) {
@@ -118,7 +121,7 @@ export function mountSpotlight(
       const tag = el.querySelector("span")!;
       tag.textContent = c.names[member];
       const half = Math.min(
-        w * 0.19,
+        w * 0.21,
         (w <= 760 ? 20 : 26) +
           [...c.names[member]].reduce(
             (n, c) => n + (/[ -~]/.test(c) ? 0.31 : 0.5) * (w <= 760 ? 14 : 17),
@@ -164,30 +167,137 @@ export function mountSpotlight(
   modal.addEventListener("click", e => {
     if (e.target === modal) modal.close();
   });
+  // Drive the rotation from the page frame. A new pair only touches the SVG
+  // and its labels. The skyline and the distant paths stay exactly as drawn.
+  const canRotate = choices.length > 1;
+  const control = document.querySelector<HTMLButtonElement>("#rotation")!;
+  const elapsed = control.querySelector<SVGCircleElement>(".elapsed")!;
+  let ring: Animation | undefined;
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const growth = document.getElementById("growth")!;
   let visible = false;
+  let due = 0;
+  let fading = false;
+  let hovered = false;
+  let reducedMotion = motion.matches;
+  let pausedByUser = false;
+  let paused = false;
+  const pointers = new Set<number>();
+  const defer = () => {
+    ring?.cancel();
+    ring = undefined;
+    due = 0;
+    if (fading) {
+      fading = false;
+      host.classList.remove("fading");
+    }
+  };
+  const setPaused = (value: boolean) => {
+    defer();
+    paused = value;
+    control.title = paused ? t.resumePairs : t.pausePairs;
+    control.setAttribute("aria-label", control.title);
+    control.classList.toggle("paused", paused);
+  };
+  try {
+    pausedByUser = localStorage.getItem(PAUSE_KEY) === "1";
+  } catch {
+    // Storage may be disabled. The toggle still works for this visit.
+  }
+  setPaused(pausedByUser || reducedMotion);
+  control.hidden = !canRotate;
+  control.onclick = () => {
+    pausedByUser = !paused;
+    setPaused(pausedByUser);
+    try {
+      if (pausedByUser) localStorage.setItem(PAUSE_KEY, "1");
+      else localStorage.removeItem(PAUSE_KEY);
+    } catch {
+      // Keep the in-memory choice.
+    }
+  };
+  motion.addEventListener("change", e => {
+    reducedMotion = e.matches;
+    setPaused(pausedByUser || reducedMotion);
+  });
+
+  // Let the reader finish the interaction, then give them a full interval.
+  // Mouse hover is separate from touch, which can leave :hover stuck on.
+  for (const el of [host, growth]) {
+    el.addEventListener("pointerenter", e => {
+      if (e.pointerType === "mouse") hovered = true;
+    });
+    el.addEventListener("pointerleave", e => {
+      if (e.pointerType === "mouse") hovered = false;
+    });
+  }
+  document.addEventListener("pointerdown", e => {
+    pointers.add(e.pointerId);
+    defer();
+  });
+  for (const event of ["pointerup", "pointercancel"] as const)
+    document.addEventListener(event, e => pointers.delete(e.pointerId));
+  document.addEventListener("visibilitychange", () => {
+    pointers.clear();
+    defer();
+  });
+  document.addEventListener("keydown", defer);
+
+  const next = () => {
+    if (!canRotate) return;
+    defer();
+    index = (index + 1) % choices.length;
+    draw();
+    // Restart the trace, but leave the label opacity transition alone.
+    for (const animation of route.ownerSVGElement!.getAnimations({
+      subtree: true,
+    }))
+      if (animation instanceof CSSAnimation) animation.currentTime = 0;
+  };
   draw();
   return {
     available: choices.length > 0,
+    canRotate,
     resize(next: SkylineLayout) {
+      defer();
       layout = next;
       distantPaths(background, c, next);
       draw();
     },
-    next() {
-      if (!choices.length) return;
-      index = (index + 1) % choices.length;
-      draw();
-      host.getAnimations({ subtree: true }).forEach(a => {
-        a.cancel();
-        a.play();
-      });
-    },
-    show(on: boolean) {
-      const next = on && !!choices.length;
-      if (next === visible) return;
-      visible = next;
-      host.hidden = !next;
-      city.classList.toggle("featured", next);
+    next,
+    show(on: boolean, now: number, busy = false) {
+      const show = on && !!choices.length;
+      if (show !== visible) {
+        visible = show;
+        host.hidden = !visible;
+        city.classList.toggle("featured", visible);
+      }
+      if (
+        !visible ||
+        !canRotate ||
+        paused ||
+        busy ||
+        hovered ||
+        pointers.size ||
+        document.hidden ||
+        modal.open ||
+        host.contains(document.activeElement) ||
+        growth === document.activeElement
+      ) {
+        defer();
+        return;
+      }
+      if (!due) {
+        due = now + PAIR_MS;
+        // The ring signals an upcoming change even before the first pair turns.
+        if (!reducedMotion)
+          ring = elapsed.animate({ strokeDashoffset: [1, 0] }, PAIR_MS);
+      }
+      if (now >= due) next();
+      else if (!fading && !reducedMotion && due - now <= 260) {
+        fading = true;
+        host.classList.add("fading");
+      }
     },
   };
 }

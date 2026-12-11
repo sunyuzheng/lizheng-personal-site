@@ -107,6 +107,34 @@ dialog button {
   stroke-width: 1.65;
   fill: none;
 }
+#rotation {
+  width: 38px;
+  margin-inline: -8px;
+}
+#rotation svg {
+  fill: currentColor;
+  stroke: none;
+  width: 28px;
+  height: 28px;
+}
+#rotation circle {
+  fill: none;
+  stroke: #fff4dc55;
+  stroke-width: 1.6;
+}
+#rotation .elapsed {
+  stroke: var(--gold);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+#rotation.paused .pause,
+#rotation:not(.paused) .resume,
+.city:not(.featured, .searching) #rotation {
+  display: none;
+}
+.searching #rotation {
+  visibility: hidden;
+}
 #overview {
   border: 1px solid #fff4dc66;
   border-radius: 32px;
@@ -262,6 +290,15 @@ dialog button {
   stroke-width: 1.8;
   filter: drop-shadow(0 0 2px #ffc45c) drop-shadow(0 0 8px #ffbf38);
 }
+#spotlight .tracer {
+  stroke: #fffce3;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.001 1;
+  fill: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 5px #ffdf9b);
+}
 #spotlight .target {
   stroke: transparent;
   fill: none;
@@ -327,7 +364,7 @@ dialog button {
   margin-left: 17px;
   transform: translateX(-50%);
   display: block;
-  max-width: 38vw;
+  max-width: 42vw;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -388,11 +425,27 @@ dialog button {
   border-radius: 32px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .featured .beam {
-    animation: trace 1.45s cubic-bezier(0.19, 0.7, 0.32, 1) both;
+  #spotlight > :is(button, svg) {
+    transition: opacity 0.38s ease-out;
+  }
+  #spotlight.fading > :is(button, svg) {
+    opacity: 0;
+    transition: opacity 0.24s ease-in;
+  }
+  .featured #spotlight {
+    --trace: 1.25s cubic-bezier(0.23, 0.5, 0.36, 1) both;
+  }
+  .featured #spotlight .beam {
+    stroke-dasharray: 1 1;
+    animation: trace var(--trace);
+  }
+  .featured #spotlight .tracer {
+    animation:
+      travel var(--trace),
+      light 0.24s 1.18s reverse both;
   }
   .featured .spark {
-    animation: light 0.45s 0.65s both;
+    animation: light 0.45s 0.72s both;
   }
   @keyframes light {
     from {
@@ -404,10 +457,18 @@ dialog button {
   }
   @keyframes trace {
     from {
-      stroke-dasharray: 0 6000;
+      stroke-dashoffset: 1;
     }
     to {
-      stroke-dasharray: 180vw 6000;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes travel {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -1;
     }
   }
 }
@@ -1017,11 +1078,22 @@ dialog button {
   opacity: 1;
   background: linear-gradient(#031713ec, transparent 65%);
 }
-@media (max-width: 359px) {
-  html[lang="en"] #explore {
-    gap: 9px;
+@media (max-width: 410px) {
+  html[lang="en"] #explore,
+  #explore {
+    gap: 10px;
   }
-  html[lang="en"] #explore svg {
+  #rotation {
+    margin-inline: -4px;
+    width: 34px;
+  }
+  html[lang="en"] #swap svg,
+  html[lang="en"] #search-toggle svg {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  #swap svg {
     display: none;
   }
 }

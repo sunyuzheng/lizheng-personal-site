@@ -227,7 +227,7 @@ function start(c: Community) {
     focusOn(member, { peer })
   );
   let featured = spotlight.available;
-  $("swap").hidden = !featured;
+  $("swap").hidden = !spotlight.canRotate;
   const relayout = () => {
     const map = skyline.layout!();
     arcs?.setLayout(map);
@@ -706,7 +706,11 @@ function start(c: Community) {
     const atHome =
       month >= c.months && current() < 0 && Math.abs(view.zoom - 1) < 0.001;
     const pair = featured && atHome;
-    spotlight.show(pair && find.hidden);
+    spotlight.show(
+      pair && find.hidden,
+      now,
+      introRunning || playing || view.focus >= 0 || info.open
+    );
     const action =
       atHome && !featured && spotlight.available ? t.pair : t.overview;
     if (overview.textContent !== action) overview.textContent = action;
@@ -782,7 +786,7 @@ function start(c: Community) {
   setPlayLabel();
   if (fromHash && linkedIndex.has(fromHash)) {
     focusOn(linkedIndex.get(fromHash)!);
-  } else spotlight.show(featured);
+  } else spotlight.show(featured, performance.now());
   requestAnimationFrame(frame);
 }
 

@@ -1,6 +1,27 @@
 // Generated from Open Context catalog/guest-appearances.jsonl. Do not edit by hand.
 export const guestAppearances = [
   {
+    "date": "2026.12.07",
+    "show": "提钱退休",
+    "title": "做客《提钱退休》：舒适和强度不是反义词",
+    "href": "https://www.superlinear.academy/c/recording/wusu-lizheng-intensity",
+    "format": "guest"
+  },
+  {
+    "date": "2026.11.24",
+    "show": "离钱近一点",
+    "title": "做客《离钱近一点》：我是一块正在融化的冰",
+    "href": "https://www.superlinear.academy/c/recording/lynn-lizheng-event-replay",
+    "format": "guest"
+  },
+  {
+    "date": "2026.11.23",
+    "show": "小火车商业进化论",
+    "title": "做客《小火车商业进化论》：放弃可能性，守住生命力",
+    "href": "https://www.superlinear.academy/c/recording/thomas-joe-lizheng-event-replay",
+    "format": "guest"
+  },
+  {
     "date": "2026.11.09",
     "show": "刘润读书会",
     "title": "假工作的终结：AI让它先爆炸，再贬值｜做客刘润读书会",

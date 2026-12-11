@@ -3,10 +3,10 @@
   "repository": "sunyuzheng/lizheng-open-context",
   "source_path": "catalog/guest-appearances.jsonl",
   "source_status": "committed-release",
-  "upstream_commit": "5807c87c298c8b3cbb3ad6c1332bd14122a8fdaf",
-  "manifest_sha256": "0e9bdbdd4c308f9dcf330e14c5a9a7cbba2ff47d6857ec1b13be44950989e16d",
-  "catalog_sha256": "b922436bb8829dd98458df39bf1834eccf6c6be031f36cc2e7ac949dc4bd03a4",
+  "upstream_commit": "f59147081973353d1a79b549842b8d4a5da3bee4",
+  "manifest_sha256": "93d73d4153d193f06191fef3ecdb794db340fa531b490a8d2d91a593447cc273",
+  "catalog_sha256": "14080fe2cb7afb6e7bef934adb94e59eccf50c95a654c84cbba305dd47ceeca8",
   "catalog_matches_manifest": true,
-  "snapshot_sha256": "1ae27443ca6f9320c7d7b0fb47e344ffb70aecbaac6793ebacc1d2bb9b060237",
-  "row_count": 33
+  "snapshot_sha256": "c989b33a8477b394925121c9fd4c9776831900f99a5fd7f7dd5478d606058f63",
+  "row_count": 36
 }

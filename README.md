@@ -41,6 +41,12 @@ Current local review materials:
 - **Deployment:** static Vite output on Vercel; the Express bundle is retained for non-Vercel Node hosting
 - **Verification:** Vercel builds `main` on push. GitHub Actions runs the full site checks on pull requests or when someone starts **Verify site** manually.
 
+## Ask Lizheng
+
+The [homepage question box](https://www.lizheng.ai/#ask-lizheng) hands questions to [ask.lizheng.ai](https://ask.lizheng.ai/). The standalone page lets readers start with their own question or adapt one from the public feed. The [public archive](https://www.lizheng.ai/ask) keeps a conversation and its follow-ups together.
+
+Edit the standalone UI in [ask-lizheng](https://github.com/sunyuzheng/ask-lizheng). To ship it here, run `pnpm sync:ask-app ../ask-lizheng` from this repository with a clean, current checkout of the source, then `pnpm test:ask-lizheng`. The sync builds the page and shared shell, records the source commit in `client/public/ask-app/version.json` and keeps the previous release’s assets for open tabs. It does not update question records. See the [integration guide](docs/ASK_LIZHENG_INTEGRATION.md).
+
 ## Local Development
 
 ```bash

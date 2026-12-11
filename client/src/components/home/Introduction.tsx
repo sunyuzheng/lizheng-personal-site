@@ -1,11 +1,10 @@
 import type { Lang } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
+import { ext } from "@/lib/outbound";
 import { Link } from "wouter";
-import { HOME_COPY } from "./content";
-import { Lines, Phrases } from "./parts";
+import { LINKS } from "./content";
+import { Arrow, Phrases } from "./parts";
 
-// The question and his answer are from the preface to 真本事 (pp. III–V).
-// The photograph shows the work he does today, not where the question was asked.
 export default function Introduction({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const links = [
@@ -17,41 +16,31 @@ export default function Introduction({ lang }: { lang: Lang }) {
   return (
     <section className="home-intro" aria-labelledby="intro-title">
       <h2 id="intro-title">
-        {en ? (
-          "If money didn’t matter, what would you do?"
-        ) : (
-          <Lines lines={["如果不考虑钱，", "你最想做什么？"]} />
-        )}
+        {en ? "Yuzheng Sun" : "孙煜征"}
+        <span lang={en ? "zh-CN" : "en"}>{en ? "孙煜征" : "Yuzheng Sun"}</span>
       </h2>
       <div className="bio-story">
         {en ? (
           <>
             <p>
-              My résumé was easy to recite. Cornell PhD in economics, Amazon
-              economist, Meta data scientist, vice director at Tencent. But the
-              first time someone asked me that question, I drew a blank.
+              I earned a PhD in economics at Cornell, worked as an economist at
+              Amazon and a data scientist at Meta, then led a 30‑person data and
+              AI team at Tencent. I joined Statsig in its early days.
             </p>
             <p>
-              After I left Statsig, building Superlinear Academy with Yage
-              became my full-time job. When a friend asked me the same question,
-              I knew my answer.
+              In AI Builders, Yage and I teach you how large language models
+              work and help you build your first AI project.
             </p>
-            <p className="bio-answer">“Exactly what I’m doing now.”</p>
           </>
         ) : (
           <>
             <p>
-              <Phrases text="康奈尔经济学博士、亚马逊经济学家、Meta数据科学家、腾讯副总监。" />
-              我以前管自己叫「天选打工人」。可第一次有人这么问我，我竟然答不上来。
+              我是康奈尔经济学博士，做过
+              <Phrases text="亚马逊经济学家、Meta数据科学家。我在腾讯带过|30人的|数据与AI团队，也是Statsig的早期成员。" />
             </p>
             <p>
-              后来我离开Statsig，和鸭哥一起全职做
-              <span className="phrase">超线性学院。</span>
-              <Phrases text="朋友又问起这个问题，这回我有了答案。" />
-            </p>
-            <p className="bio-answer">
-              「我想做的，
-              <span className="phrase">就是我现在正在做的事情。」</span>
+              我和鸭哥一起教
+              <Phrases text="AI Builders，从大模型的原理|讲到怎么动手做|自己的第一个AI项目。" />
             </p>
           </>
         )}
@@ -60,7 +49,11 @@ export default function Introduction({ lang }: { lang: Lang }) {
         <div className="bio-photo">
           <img
             src="/home/doordash-seattle.jpg"
-            alt={HOME_COPY[lang].scenes[0].alt}
+            alt={
+              en
+                ? "Yuzheng Sun teaching the DoorDash Analytics team in Seattle"
+                : "孙煜征在西雅图给DoorDash数据分析团队讲AI"
+            }
             width={1702}
             height={1276}
             loading="lazy"
@@ -70,9 +63,14 @@ export default function Introduction({ lang }: { lang: Lang }) {
         <figcaption>
           <span>
             <b>DoorDash</b>
-            {en ? " AI training" : "数据分析团队AI培训"}
+            <span className="bio-event">
+              {en ? " AI workshop" : "数据分析团队AI培训"}
+            </span>
+            <span className="bio-venue">{en ? " · Seattle" : " · 西雅图"}</span>
           </span>
-          <span>{en ? "Seattle" : "西雅图"}</span>
+          <a {...ext(LINKS.openTrainings)}>
+            {en ? "Free workshops" : "免费看内训录像"} <Arrow />
+          </a>
         </figcaption>
       </figure>
       <div className="bio-links">

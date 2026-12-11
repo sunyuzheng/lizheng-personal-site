@@ -511,27 +511,38 @@
 
 .lz-home .home-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   grid-template-areas:
-    "question photo"
-    "story    photo"
-    "links    photo";
-  column-gap: min(5.5vw, 96px);
+    "name  photo"
+    "story photo"
+    "links photo";
+  align-items: center;
+  column-gap: min(5vw, 86px);
   padding: clamp(60px, 6vw, 108px) var(--hero-gutter);
   background: var(--ivory);
   color: #102f24;
   -webkit-font-smoothing: auto;
 }
 .lz-home .home-intro h2 {
-  grid-area: question;
-  font-size: clamp(40px, 4vw, 68px);
+  grid-area: name;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.42em;
+  font-size: clamp(40px, 3.8vw, 64px);
   line-height: 1.22;
-  margin-bottom: clamp(22px, 2vw, 32px);
+  margin-bottom: clamp(20px, 1.65vw, 30px);
+}
+.lz-home .home-intro h2 span {
+  font: 500 0.49em/1.2 var(--lz-serif-en);
+  color: #516355;
 }
 .lz-home.l-en .home-intro h2 {
-  line-height: 1.1;
+  font-size: clamp(37px, 3.4vw, 58px);
   letter-spacing: -0.025em;
-  font-size: clamp(37px, 3.5vw, 58px);
+}
+.lz-home.l-en .home-intro h2 span {
+  font-family: var(--lz-serif-zh);
 }
 .lz-home .bio-story {
   grid-area: story;
@@ -546,64 +557,55 @@
 .lz-home.l-en .bio-story {
   line-height: 1.56;
 }
-.lz-home .bio-answer {
-  font-family: var(--serif);
-  font-weight: 700;
-  line-height: 1.55;
-  font-size: 1.12em;
-  color: #102f24;
-  text-indent: -0.5em;
-  text-wrap: balance;
-}
-.lz-home .bio-answer .phrase {
-  text-indent: 0;
-}
-.lz-home.l-en .bio-answer {
-  font-size: 1.25em;
-}
 .lz-home .home-intro figure {
   grid-area: photo;
-  display: flex;
-  flex-direction: column;
   margin: 0;
 }
 .lz-home .bio-photo {
-  position: relative;
-  flex: 1;
+  /* Keep the full rows of seats and crop the empty ceiling. */
+  aspect-ratio: 2.06;
   overflow: hidden;
 }
-/* Frame one screen, the lectern and the audience. The same anchor stays on
-   the speaker as the column changes shape with the text and the language. */
 .lz-home .bio-photo img {
-  position: absolute;
-  width: 230%;
-  max-width: none;
-  height: auto;
-  min-height: 120%;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  left: -44%;
-  top: 40%;
-  transform: translateY(-48%);
+  object-position: center 98%;
 }
 .lz-home .home-intro figcaption {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0 0.6em;
-  margin-top: 13px;
+  margin-top: 8px;
   font-size: clamp(16px, 1.25vw, 19px);
   color: #45554a;
   line-height: 1.5;
 }
-.lz-home .home-intro figcaption b {
-  margin-right: 0.25em;
+.lz-home:not(.l-en) .bio-event {
+  margin-left: 0.25em;
+}
+.lz-home .home-intro figcaption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 46px;
+  color: #14583a;
+  font-weight: 650;
+}
+.lz-home .home-intro figcaption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.lz-home .home-intro figcaption i {
+  font-style: normal;
 }
 .lz-home .bio-links {
   grid-area: links;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: min(2.1vw, 36px);
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: min(1.6vw, 28px);
   margin-top: clamp(26px, 2.6vw, 46px);
   font-size: clamp(17px, 1.4vw, 22px);
 }
@@ -617,6 +619,9 @@
   border-top: 1px solid #809683;
   font-family: var(--serif);
   font-weight: 700;
+}
+.lz-home.l-en .bio-links {
+  grid-template-columns: 1fr 0.83fr 1.2fr;
 }
 .lz-home .bio-links svg {
   width: 1em;
@@ -640,7 +645,7 @@
   .lz-home .home-intro {
     grid-template-columns: minmax(0, 580px);
     justify-content: center;
-    grid-template-areas: "question" "story" "photo" "links";
+    grid-template-areas: "name" "story" "photo" "links";
     padding-block: clamp(40px, 8vw, 72px);
   }
   .lz-home .home-intro h2 {
@@ -650,35 +655,40 @@
   .lz-home .bio-story {
     line-height: 1.7;
   }
-  .lz-home .bio-answer {
-    font-size: clamp(18px, 4.75vw, 22px);
-  }
-  .lz-home .bio-photo img {
-    width: 243%;
-    left: -50%;
-    top: 42%;
-  }
   .lz-home .bio-photo {
-    flex: none;
-    aspect-ratio: 1.76;
-    margin-top: 23px;
+    margin-top: 22px;
   }
   .lz-home .home-intro figcaption {
-    margin-top: 10px;
+    margin-top: 3px;
   }
   .lz-home .bio-links {
-    grid-template-columns: 1fr 1fr 1.15fr;
     gap: 4vw;
     margin-top: 21px;
     font-size: clamp(16px, 4.2vw, 19px);
   }
 }
+@media (max-width: 660px) {
+  .lz-home .home-intro figure {
+    margin-inline: calc(-1 * var(--hero-gutter));
+  }
+  .lz-home .home-intro figcaption {
+    padding-inline: var(--hero-gutter);
+  }
+  .lz-home .bio-event {
+    display: none;
+  }
+  .lz-home .bio-links {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 354px) {
+  .lz-home .bio-venue {
+    display: none;
+  }
+}
 @media (max-width: 385px) {
   .lz-home .bio-links {
     gap: 3vw;
-  }
-  .lz-home.l-en .bio-links {
-    grid-template-columns: 1fr 0.83fr 1.2fr;
   }
   .lz-home .bio-links svg {
     width: 0.8em;

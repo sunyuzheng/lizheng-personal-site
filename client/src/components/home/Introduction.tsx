@@ -9,14 +9,18 @@ export default function Introduction({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const highlights = en
     ? [
-        ["Cornell", "Economics PhD"],
-        ["Tencent", "Led a team of 30"],
-        ["Early at Statsig", "Company later acquired by OpenAI"],
+        ["AI Builders", "Co-instructor", "3,000+ paying students"],
+        ["Statsig", "Early team member", "Company later acquired by OpenAI"],
+        ["Tencent", "Vice Director, Data & AI", "Led a team of 30"],
+        ["Meta", "Data Scientist"],
+        ["Amazon", "Economist"],
       ]
     : [
-        ["康奈尔", "经济学博士"],
-        ["前腾讯副总监", "带过30人团队"],
-        ["Statsig早期成员", "公司后被OpenAI收购"],
+        ["AI Builders", "课程联合主讲", "3,000+付费学员"],
+        ["Statsig", "早期成员", "公司后被OpenAI收购"],
+        ["腾讯", "数据与AI副总监", "带领30人团队"],
+        ["Meta", "数据科学家"],
+        ["Amazon", "经济学家"],
       ];
   const links = [
     ["/about", en ? "My story" : "完整经历"],
@@ -30,61 +34,23 @@ export default function Introduction({ lang }: { lang: Lang }) {
         {en ? "Yuzheng Sun" : "孙煜征"}
         <span lang={en ? "zh-CN" : "en"}>{en ? "孙煜征" : "Yuzheng Sun"}</span>
       </h2>
+      <p className="bio-identity">
+        <span>
+          {en ? "Founder of Superlinear Academy" : "超线性学院创始人"}
+        </span>
+        <span>{en ? "PhD in Economics, Cornell" : "康奈尔经济学博士"}</span>
+      </p>
       <dl className="bio-highlights">
-        {highlights.map(([title, detail]) => (
+        {highlights.map(([title, role, detail]) => (
           <div key={title}>
             <dt>{title}</dt>
-            <dd>{detail}</dd>
+            <dd>
+              {role}
+              {detail && <span>{detail}</span>}
+            </dd>
           </div>
         ))}
       </dl>
-      <div className="bio-story">
-        {en ? (
-          <>
-            <p className="bio-teaching">
-              In <a {...ext(LINKS.aiBuilders)}>AI Builders</a>, I teach product
-              sense.
-            </p>
-            <p>
-              I built{" "}
-              <a
-                {...ext(LINKS.askStory)}
-                aria-label="How I built Ask Lizheng (in Chinese)"
-              >
-                Ask Lizheng
-              </a>{" "}
-              so people could ask me questions anytime. I replaced the sample
-              questions with real Q&amp;As. More people read them than asked
-              questions of their own.
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="bio-teaching">
-              在<a {...ext(LINKS.aiBuilders)}>AI Builders</a>，
-              <span>我带你练产品直觉。</span>
-            </p>
-            <p>
-              <span className="bio-sentence">
-                我做「
-                <a
-                  {...ext(LINKS.askStory)}
-                  aria-label="读「问问立正」的产品复盘"
-                >
-                  问问立正
-                </a>
-                」是想让大家随时问我。
-              </span>
-              <span className="bio-sentence">
-                后来我把示例换成了「别人在问什么」。
-              </span>
-              <span className="bio-sentence">
-                结果，点开看的人比自己提问的还多。
-              </span>
-            </p>
-          </>
-        )}
-      </div>
       <figure>
         <div className="bio-photo">
           <img

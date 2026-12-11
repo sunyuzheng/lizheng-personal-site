@@ -51,8 +51,6 @@ export const LINKS = {
   // The project wall (client/wall-app), entered from the homepage's chapter: #in opens the page
   // already past its opening words, which the chapter has just shown.
   wall: "/wall#in",
-  askStory:
-    "https://www.superlinear.academy/c/share-your-projects/ask-lizheng-not-just-a-wrapper",
   // Feedback and reports on 问问立正: comments under the community post that introduced it.
   askFeedback: "https://www.superlinear.academy/c/tools/ask-lizheng",
   // AI Engineer Shanghai 2026. The event's first screen lists its organizers, Mengying Li and
@@ -336,9 +334,6 @@ export interface WindowCopy {
 
 const zh = {
   hero: {
-    // The header, the seal and the lede already name him; English keeps the
-    // line because it is where readers learn what the seal says.
-    kicker: "",
     title: ["学点真本事，", "做点真东西。"],
     lede: [
       "我是立正，创办了",
@@ -846,7 +841,6 @@ const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 
 const en: HomeCopy = {
   hero: {
-    kicker: "Yuzheng Sun · 立正",
     title: ["MAKE WHAT", "LASTS."],
     lede: [
       "I’m Yuzheng Sun. I founded ",

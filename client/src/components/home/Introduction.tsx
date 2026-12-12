@@ -63,6 +63,7 @@ export default function Introduction({ lang }: { lang: Lang }) {
             width={1702}
             height={1276}
             loading="lazy"
+            {...({ fetchpriority: "low" } as Record<string, string>)}
             decoding="async"
           />
         </div>

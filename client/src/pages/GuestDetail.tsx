@@ -10,7 +10,7 @@ import { getGuestPageMeta, guestAskLink, guestIntro, guestNeighbours, guestYears
 import { chapterUrl, type EpisodeNotes } from "@shared/guest-episode-notes";
 import { resolveGuestProfile } from "@shared/guest-identity";
 import { getGuestEnglishInsights, type GuestInsight } from "@shared/guest-insights";
-import { buildGuestStructuredData } from "@shared/structured-data";
+import { buildGuestStructuredData } from "@shared/guest-structured-data";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { ext } from "@/lib/outbound";

@@ -59,9 +59,10 @@ export default function Hero({
   const en = lang === "en";
   const canvas = useRef<HTMLCanvasElement>(null);
   const motion = useRef<ReturnType<typeof mountHarbour>>(null);
+  const [crossing, setCrossing] = useState("");
   const [paused, setPaused] = useState(false);
   useEffect(() => {
-    motion.current = mountHarbour(canvas.current!, threads);
+    motion.current = mountHarbour(canvas.current!, threads, setCrossing);
     return () => {
       motion.current?.destroy();
       motion.current = null;
@@ -101,7 +102,7 @@ export default function Hero({
       </div>
       <a
         className="hero-city"
-        {...ext(en ? LINKS.connectionsEn : LINKS.connections)}
+        {...ext((en ? LINKS.connectionsEn : LINKS.connections) + crossing)}
       >
         <picture>
           <source

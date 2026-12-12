@@ -310,8 +310,12 @@ dialog button {
   stroke-width: 0.65;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .featured .network {
-    animation: reveal-network 0.34s ease-out 0.12s both;
+  .featured #spotlight:not(.paused) .network path {
+    stroke-dasharray: 1 1;
+    animation: trace 0.58s ease-out var(--delay) both;
+  }
+  .featured #spotlight:not(.paused) .network circle {
+    animation: reveal-network 0.18s ease-out var(--delay) both;
   }
 }
 @keyframes reveal-network {
@@ -340,7 +344,7 @@ dialog button {
 #spotlight .target {
   stroke: transparent;
   fill: none;
-  stroke-width: 18;
+  stroke-width: 26;
   pointer-events: stroke;
   cursor: pointer;
 }
@@ -460,58 +464,13 @@ dialog button {
   background: #16463b;
   border-color: var(--gold);
 }
-#conversation {
-  width: min(420px, 90vw);
-  background: #0c302a;
-  border: 1px solid #fbe1af55;
-  border-radius: 14px;
-  color: var(--ink);
-  padding: 28px;
-  text-align: center;
-}
-#conversation::backdrop {
-  background: #001714b8;
-  backdrop-filter: blur(5px);
-}
-#conversation form {
-  text-align: right;
-}
-#conversation form button {
-  min-width: 44px;
-  min-height: 36px;
-  margin-top: -10px;
-}
 #conversation button:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
-  border-radius: 20px;
 }
-#conversation p,
-#conversation small {
-  color: var(--ink-2);
-  font-size: 14px;
-}
-#conversation .relation {
-  display: block;
-  font-size: 16px;
-  margin-top: -4px;
-}
-#conversation h2 {
-  font: 900 26px var(--serif);
-  margin: 0;
-  color: var(--gold);
-}
-#conversation > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-  margin: 22px auto;
-}
-#conversation [data-go] {
-  padding: 10px 14px;
-  border: 1px solid #fff4dc66;
-  border-radius: 32px;
+#conversation .pair-close {
+  display: grid;
+  place-content: center;
 }
 @media (prefers-reduced-motion: no-preference) {
   #spotlight > :is(button, svg) {
@@ -521,20 +480,17 @@ dialog button {
     opacity: 0;
     transition: opacity 0.12s ease-in;
   }
-  .featured #spotlight {
-    --trace: 0.56s cubic-bezier(0.23, 0.5, 0.36, 1) both;
-  }
-  .featured #spotlight .beam {
+  /* The gold stroke goes first. Secondary paths follow in order. A single
+     glint travels back before the next relationship comes into view. */
+  .featured #spotlight:not(.paused) .beam {
     stroke-dasharray: 1 1;
-    animation: trace var(--trace);
+    animation: trace 0.82s cubic-bezier(.25,.38,.35,1) both;
   }
-  .featured #spotlight .tracer {
-    animation:
-      travel var(--trace),
-      light 0.14s 0.51s reverse both;
+  .featured #spotlight:not(.paused) .tracer {
+    animation: travel 3.05s linear both;
   }
-  .featured .spark {
-    animation: light 0.18s 0.34s both;
+  .featured #spotlight:not(.paused) .spark {
+    animation: light 0.18s 0.62s both;
   }
   @keyframes light {
     from {
@@ -553,12 +509,12 @@ dialog button {
     }
   }
   @keyframes travel {
-    from {
-      stroke-dashoffset: 0;
-    }
-    to {
-      stroke-dashoffset: -1;
-    }
+    0% { opacity: 1; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(.25,.38,.35,1); }
+    27% { opacity: 1; stroke-dashoffset: -1; }
+    31%, 62% { opacity: 0; stroke-dashoffset: -1; }
+    63% { opacity: 1; stroke-dashoffset: -1; animation-timing-function: ease-in-out; }
+    96% { opacity: 1; stroke-dashoffset: 0; }
+    100% { opacity: 0; stroke-dashoffset: 0; }
   }
 }
 @media (max-width: 1090px) {

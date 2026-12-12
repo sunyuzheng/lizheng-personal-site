@@ -4,6 +4,7 @@
 // canvas as WebP (.884) and save the two returned scenes as {wide,narrow}
 // in harbour-paths.json. No profile IDs are shipped with the illustration.
 // The interactive maps read the daily graph independently of this print.
+import { pairHash } from "../client/community-app/pair-link.ts";
 import { TINT } from "../client/community-app/relationships.ts";
 
 export function harbour(data, mobile = false) {
@@ -436,7 +437,9 @@ export function harbour(data, mobile = false) {
         );
         return [p.tie, ...curve(origin, other, y, (rand() - 0.5) * 0.24)];
       });
-    return { arc, branches };
+    const link = pairHash(data.linked[focus.left], data.linked[focus.right]);
+    if (!link) throw Error("Missing public link for a harbour scene");
+    return { arc, branches, link };
   });
   // Distant conversations stay on the print. Foreground threads and glints
   // are drawn at runtime. Both layers use the same measured window positions.

@@ -114,6 +114,16 @@ export default function RouteScroll() {
       const key = entryKey();
       if (key && !restoring) writePlace(key, window.scrollY);
     };
+    // A quick tap can navigate before the last scroll frame is recorded.
+    // Save the outgoing entry before the router replaces history.state.
+    const follow = (event: MouseEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest("a[href]"))
+        return;
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      leave();
+    };
+    document.addEventListener("click", follow, true);
     // Back and Forward. Inside the site the router answers popstate with the page that was there;
     // from another site the browser may show the page it kept whole (Safari and Chrome both do).
     // Safari reports the top for a moment when it does, so the place saved on leaving is the one
@@ -132,6 +142,7 @@ export default function RouteScroll() {
     window.addEventListener("pageshow", shownAgain);
     return () => {
       window.cancelAnimationFrame(frame);
+      document.removeEventListener("click", follow, true);
       window.removeEventListener("scroll", remember);
       window.removeEventListener("pagehide", leave);
       window.removeEventListener("popstate", returnToPlace);

@@ -1,4 +1,5 @@
 import { neighboursForPair, TINT } from "./relationships";
+import { resolvePair } from "./pair-link";
 import { distantPaths } from "./nightscape";
 import { calendar, type Community } from "./data";
 import type { SkylineLayout } from "./embed";
@@ -122,6 +123,19 @@ export function mountSpotlight(
   const modal = document.querySelector<HTMLDialogElement>("#conversation")!;
   const zh = t.htmlLang !== "en";
   const choices = featuredPairs(c, layout);
+  // Keep the first view continuous with a homepage click, even if this pair
+  // falls outside the composition constraints for the automatic rotation.
+  function selectLink(hash: string) {
+    const found = resolvePair(c, hash);
+    if (!found) return false;
+    let { a, b, pair } = found;
+    if (layout.winX[a] > layout.winX[b]) [a, b] = [b, a];
+    const at = choices.findIndex(choice => choice.pair === pair);
+    if (at >= 0) choices.splice(at, 1);
+    choices.unshift({ a, b, pair, score: 0 });
+    return true;
+  }
+  selectLink(location.hash);
   let index = 0;
   const label = (i: number) => {
     const { year, month } = calendar(c, i);
@@ -141,6 +155,10 @@ export function mountSpotlight(
   const buttons = modal.querySelectorAll<HTMLButtonElement>("[data-go]");
   const relation = modal.querySelector<HTMLElement>(".relation")!;
   const caption = host.querySelector<HTMLButtonElement>(".caption")!;
+  modal.querySelector("h2")!.textContent = zh
+    ? "两个人的来往"
+    : "Their interactions";
+  modal.querySelector(".pair-close")!.setAttribute("aria-label", t.close);
   const filters = document.getElementById("activity")!;
   const actions = document.getElementById("pair-actions")!;
   const intro = document.querySelector<HTMLElement>(".intro")!;
@@ -164,9 +182,7 @@ export function mountSpotlight(
     const last = label(c.pairLast[pair]);
     const comments = c.pairComments[pair],
       likes = c.likes[pair];
-    const stats = zh
-      ? `${formatNumber(comments)}次评论，${formatNumber(likes)}次点赞`
-      : t.pairDetail(comments, likes);
+    const stats = t.pairDetail(comments, likes);
     caption.querySelector("small")!.textContent = zh
       ? first + "首次互动"
       : "First interaction · " + first;
@@ -207,7 +223,7 @@ export function mountSpotlight(
       const links = neighboursForPair(c, pair, winX, width, w <= 760 ? 8 : 14);
       const group = document.createDocumentFragment();
       const ns = "http://www.w3.org/2000/svg";
-      for (const link of links) {
+      for (const [n, link] of links.entries()) {
         const x0 = winX[link.from] / dpr,
           y0 = winY[link.from] / dpr;
         const x2 = winX[link.to] / dpr,
@@ -226,6 +242,9 @@ export function mountSpotlight(
           "d",
           "M" + x0 + " " + y0 + " Q" + cx + " " + cy + " " + x2 + " " + y2
         );
+        const delay = 280 + n * 100;
+        path.style.setProperty("--delay", delay + "ms");
+        path.setAttribute("pathLength", "1");
         path.dataset.tie = String(link.tie);
         path.setAttribute("stroke", "rgb(" + TINT[link.tie] + ")");
         const light = document.createElementNS(ns, "circle");
@@ -233,6 +252,7 @@ export function mountSpotlight(
         light.setAttribute("cy", String(y2));
         light.setAttribute("r", String(1.45 + 0.35 * link.tie));
         light.setAttribute("fill", "rgb(" + TINT[link.tie] + ")");
+        light.style.setProperty("--delay", delay + 495 + "ms");
         group.append(path, light);
       }
       network.replaceChildren(group);
@@ -269,6 +289,9 @@ export function mountSpotlight(
         "aria-label",
         c.names[member] + (zh ? "，" : ", ") + detail
       );
+      const split = Math.max(0.31 * w, Math.min(0.69 * w, (x + r) / 2));
+      tag.style.maxWidth =
+        Math.min(w * 0.42, (i ? w - split : split) - 14) + "px";
       const half = tag.offsetWidth / 2;
       const tagHeight = tag.offsetHeight || 39;
       const minTop = phone
@@ -283,7 +306,8 @@ export function mountSpotlight(
         "--lift",
         (below ? Math.max(13, minTop - top) : Math.max(10, lift)) + "px"
       );
-      const mid = w * 0.5;
+      // A linked pair may both be on the same side of the city.
+      const mid = split;
       const margin = 8;
       const preferred = left + (phone ? (i ? 1 : -1) * 12 : 0);
       const bound = i
@@ -294,7 +318,11 @@ export function mountSpotlight(
         left +
         "px";
       el.onclick = () => open(member, i ? a : b);
-      buttons[i].textContent = c.names[member] + " ↗";
+      const joined = label(c.joined[member]);
+      buttons[i].children[0].textContent = c.names[member];
+      buttons[i].children[1].textContent = zh
+        ? joined + "加入"
+        : "Joined " + joined;
       buttons[i].onclick = () => {
         modal.close();
         open(member, i ? a : b);
@@ -302,9 +330,13 @@ export function mountSpotlight(
     });
     relation.textContent = t.ties[c.tie[pair] - 1];
     relation.style.color = "rgb(" + TINT[c.tie[pair]] + ")";
-    modal.querySelector("h2")!.textContent = stats;
-    modal.querySelector("p")!.textContent =
-      first === last ? first : first + " – " + last;
+    modal.querySelector(".pair-total")!.textContent = stats;
+    modal.querySelector(".dates")!.textContent =
+      first === last
+        ? first
+        : zh
+          ? "首次 " + first + " · 最近 " + last
+          : "First " + first + " · Last " + last;
   };
   caption.onclick = () => modal.showModal();
   host.querySelector<SVGUseElement>(".target")!.onclick = () =>
@@ -343,6 +375,7 @@ export function mountSpotlight(
   const setPaused = (value: boolean) => {
     defer();
     paused = value;
+    host.classList.toggle("paused", value);
     control.title = paused ? t.resumePairs : t.pausePairs;
     control.setAttribute("aria-label", control.title);
     control.classList.toggle("paused", paused);
@@ -417,6 +450,13 @@ export function mountSpotlight(
     observer.observe(item);
   return {
     available: choices.length > 0,
+    restore(hash: string) {
+      if (!selectLink(hash)) return false;
+      defer();
+      index = 0;
+      if (visible) draw();
+      return true;
+    },
     canRotate,
     resize(next: SkylineLayout) {
       layout = next;

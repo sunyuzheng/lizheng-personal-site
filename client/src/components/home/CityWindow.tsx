@@ -1,3 +1,4 @@
+import { pairHash } from "../../../community-app/pair-link";
 import { showMapKey } from "../../../community-app/map-key";
 import type { Lang } from "@/contexts/LanguageContext";
 import {
@@ -52,10 +53,8 @@ import { ext, extNew } from "@/lib/outbound";
  * the browser cannot draw it (no WebGL2) or the data does not load, the
  * section falls back to the dot map (CityField).
  *
- * Left alone, the homepage's skyline introduces its people one at a time
- * (skyline.ts): a window is rung and its member's name stands beside it, a
- * small plate that opens their card. It is how someone who gives the picture
- * five seconds sees that every window is a person and can be opened.
+ * The skyline introduces a connection. Each name opens a member, the
+ * arc opens their history, and the map link continues with this same pair.
  *
  * The drawing code and data load on idle or as the section comes into view.
  *
@@ -612,7 +611,11 @@ export default function CityWindow({
     highlighted && lens !== "everyone"
       ? activitySummary(lang, lens, highlighted.length, projects?.count)
       : "";
-  const selectedMap = map + memberHash(lens);
+  const crossing =
+    lens === "everyone" && guest && !guest.leaving && !card && data
+      ? pairHash(data.linked[guest.source.member], data.linked[guest.target.member])
+      : "";
+  const selectedMap = map + (crossing || memberHash(lens));
   const count = data ? data.count.toLocaleString("en-US") : "";
   const connections = data ? data.linkCount.toLocaleString("en-US") : "";
   // The homepage shows the skyline; under it, what it is and what to do with it, then the way

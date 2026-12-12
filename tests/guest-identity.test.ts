@@ -3,7 +3,7 @@ import { resolveGuestProfile } from "../shared/guest-identity";
 import { guestMatchesQuery } from "../shared/guest-search";
 import { getGuestPageMeta, type GuestProfile } from "../shared/guest-data";
 import { unionGuestInsights } from "../shared/guest-insights";
-import { buildGuestStructuredData, buildGuestsListStructuredData } from "../shared/structured-data";
+import { buildGuestStructuredData, buildGuestsListStructuredData } from "../shared/guest-structured-data";
 
 function profile(name: string, slug: string, videoId: string): GuestProfile {
   const episode = { videoId, sourceType: "youtube" as const, url: `https://www.youtube.com/watch?v=${videoId}`,

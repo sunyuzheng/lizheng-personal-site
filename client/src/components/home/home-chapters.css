@@ -172,9 +172,6 @@
   .lz-home .ask #home-ask-question {
     height: 72px;
   }
-  .lz-home .ask .lz-ask-explain {
-    margin-top: 16px;
-  }
   .lz-home .ask .lz-ask-explain p {
     font-size: var(--body-copy);
     line-height: 1.7;

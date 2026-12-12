@@ -30,11 +30,10 @@ import {
   type PageMeta,
   type SiteLang,
 } from "../shared/page-meta.ts";
+import { buildGuestStructuredData, buildGuestsListStructuredData } from "../shared/guest-structured-data.ts";
 import {
   buildAboutStructuredData,
   buildBooksStructuredData,
-  buildGuestStructuredData,
-  buildGuestsListStructuredData,
   buildHomeStructuredData,
   buildPersonWebPageStructuredData,
   buildPodcastStructuredData,
@@ -102,7 +101,7 @@ function stripExistingSeo(baseHtml: string) {
     );
 }
 
-// The template preloads the homepage portrait for the dev server. Static pages
+// The template preloads the responsive homepage skyline for the dev server. Static pages
 // declare their own first-screen images instead.
 function stripImagePreloads(baseHtml: string) {
   return baseHtml.replace(
@@ -111,14 +110,17 @@ function stripImagePreloads(baseHtml: string) {
   );
 }
 
-const HOME_IMAGE_PRELOADS = ["/home/portrait-thinking.webp"];
+const HOME_IMAGE_PRELOADS = ["/home/harbour.webp"];
 const ACQUIRED_IMAGE_PRELOADS = ["/hero/acquired-behind-scenes-desktop.webp"];
 
 function imagePreloadTags(images: string[] = []) {
   return images
     .map(
       href =>
-        `<link rel="preload" as="image" href="${escapeHtml(href)}" type="image/webp" fetchpriority="high" />`
+        href === "/home/harbour.webp"
+          ? `<link rel="preload" as="image" href="/home/harbour-mobile.webp" type="image/webp" media="(max-width: 860px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="/home/harbour.webp" type="image/webp" media="not all and (max-width: 860px)" fetchpriority="high" />`
+          : `<link rel="preload" as="image" href="${escapeHtml(href)}" type="image/webp" fetchpriority="high" />`
     )
     .join("\n  ");
 }

@@ -7,25 +7,28 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import RouteScroll from "./components/site/RouteScroll";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import GuestDetail from "./pages/GuestDetail";
-import Guests from "./pages/Guests";
 import Home from "./pages/Home";
-import ZhenbenShi from "./pages/ZhenbenShi";
-import Books from "./pages/Books";
-import Collab from "./pages/Collab";
-import Affiliate from "./pages/Affiliate";
-import CreatorCollab from "./pages/CreatorCollab";
-import EnterpriseTraining from "./pages/EnterpriseTraining";
-import About from "./pages/About";
-import Podcast from "./pages/Podcast";
-import GuestInvitation from "./pages/GuestInvitation";
-import Decks from "./pages/Decks";
-import ProductGuide from "./pages/ProductGuide";
-import Courses from "./pages/Courses";
 import { lazy, Suspense } from "react";
 import { useLocation } from "wouter";
 
 function PublicAnalytics() { const [location] = useLocation(); return location.startsWith("/ops/") ? null : <Analytics />; }
+
+// Secondary pages have their own prerendered HTML. Split their data and
+// components out of the homepage while keeping the same routes for hydration.
+const GuestDetail = lazy(() => import("./pages/GuestDetail"));
+const Guests = lazy(() => import("./pages/Guests"));
+const ZhenbenShi = lazy(() => import("./pages/ZhenbenShi"));
+const Books = lazy(() => import("./pages/Books"));
+const Collab = lazy(() => import("./pages/Collab"));
+const Affiliate = lazy(() => import("./pages/Affiliate"));
+const CreatorCollab = lazy(() => import("./pages/CreatorCollab"));
+const EnterpriseTraining = lazy(() => import("./pages/EnterpriseTraining"));
+const About = lazy(() => import("./pages/About"));
+const Podcast = lazy(() => import("./pages/Podcast"));
+const GuestInvitation = lazy(() => import("./pages/GuestInvitation"));
+const Decks = lazy(() => import("./pages/Decks"));
+const ProductGuide = lazy(() => import("./pages/ProductGuide"));
+const Courses = lazy(() => import("./pages/Courses"));
 
 const HomeExperiment = lazy(() => import("./pages/HomeExperiment"));
 const HomeExperimentEmil = lazy(() => import("./pages/HomeExperimentEmil"));
@@ -137,7 +140,9 @@ function App() {
         <ThemeProvider defaultTheme="dark">
           <TooltipProvider>
             <Toaster />
-            <Router />
+            <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+              <Router />
+            </Suspense>
             <PublicAnalytics />
           </TooltipProvider>
         </ThemeProvider>

@@ -902,7 +902,11 @@ function start(c: Community) {
         showMembers(kind, false);
     }
   }
-  window.addEventListener("hashchange", address);
+  window.addEventListener("hashchange", () => {
+    address();
+    if (location.hash.startsWith("#pair/") && spotlight.restore(location.hash))
+      overviewMode(true);
+  });
   updateTimeLabels();
   setPlayLabel();
   address();

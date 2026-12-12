@@ -11,6 +11,7 @@
       name="description"
       content="超线性学院的每一位成员是一扇窗，每个月是一栋楼；谁给谁留过言、点过赞，两扇窗之间就亮起一道光。看看这座城是怎么一个月一个月盖起来的。"
     />
+    <link rel="preconnect" href="https://kwicxc1px65aokwa.public.blob.vercel-storage.com" crossorigin />
     <link rel="canonical" href="https://city.lizheng.ai/" />
     <link rel="alternate" hreflang="zh-CN" href="https://city.lizheng.ai/" />
     <link rel="alternate" hreflang="en" href="https://city.lizheng.ai/en" />
@@ -70,13 +71,20 @@
         <button class="endpoint"><span></span></button>
         <button class="endpoint"><span></span></button>
       </div>
-      <dialog id="conversation" aria-labelledby="pair-title">
-        <form method="dialog"><button data-copy="close">关闭</button></form>
-        <strong class="relation"></strong>
-        <p></p>
-        <h2 id="pair-title"></h2>
-        <div><button data-go></button><button data-go></button></div>
-        <small></small>
+      <dialog id="conversation" class="network-key city-pair-detail" aria-labelledby="pair-title">
+        <div class="key-body">
+          <header>
+            <h2 id="pair-title">两个人的来往</h2>
+            <form method="dialog"><button class="pair-close" aria-label="关闭">×</button></form>
+          </header>
+          <div class="pair-total"></div>
+          <div class="pair-dates"><span class="relation"></span><span class="dates"></span></div>
+          <div class="pair-members">
+            <button class="pair-member" data-go><span class="who"></span><span></span><span aria-hidden="true">→</span></button>
+            <button class="pair-member" data-go><span class="who"></span><span></span><span aria-hidden="true">→</span></button>
+          </div>
+          <small></small>
+        </div>
       </dialog>
       <dialog id="numbers" class="network-key"></dialog>
       <nav class="masthead">

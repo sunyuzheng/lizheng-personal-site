@@ -250,7 +250,11 @@ function painter(ctx: Context, plan: Plan) {
   };
 }
 
-export function mountHarbour(canvas: HTMLCanvasElement, data: typeof plans) {
+export function mountHarbour(
+  canvas: HTMLCanvasElement,
+  data: typeof plans,
+  onScene: (link: string) => void
+) {
   const ctx = canvas.getContext("2d");
   const city = canvas.closest(".hero-city")!;
   const image = city.querySelector("img")!;
@@ -268,6 +272,17 @@ export function mountHarbour(canvas: HTMLCanvasElement, data: typeof plans) {
   let draw: ReturnType<typeof painter> | undefined;
   let plan: Plan | undefined;
 
+  // Link the scene actually painted, including a paused frame. The SVG
+  // fallback always shows the first pair for its viewport.
+  let currentLink = "";
+  function report(plan: Plan, seconds: number) {
+    const { scenes } = plan;
+    const link = scenes[Math.floor(seconds / period) % scenes.length].link;
+    if (link === currentLink) return;
+    currentLink = link;
+    onScene(link);
+  }
+
   function tickHarbour(now: number) {
     if (previous) elapsed += Math.min(100, now - previous);
     previous = now;
@@ -276,6 +291,7 @@ export function mountHarbour(canvas: HTMLCanvasElement, data: typeof plans) {
       phase < arrival || (phase >= returnStart && phase < returnEnd);
     if (!lastDraw || now - lastDraw >= 1000 / (sweeping ? 60 : 30) - 1) {
       draw!(elapsed / 1000);
+      report(plan!, elapsed / 1000);
       if (!lastDraw) city.classList.add("motion-ready");
       lastDraw = now;
     }
@@ -284,13 +300,14 @@ export function mountHarbour(canvas: HTMLCanvasElement, data: typeof plans) {
   function sync() {
     cancelAnimationFrame(frame);
     previous = lastDraw = 0;
+    const next = narrow.matches ? data.narrow : data.wide;
     if (reduced.matches) {
+      report(next, 0);
       city.classList.remove("motion-ready");
       return;
     }
     if (!inView || document.hidden || !image.complete || !image.naturalWidth)
       return;
-    const next = narrow.matches ? data.narrow : data.wide;
     if (plan !== next) {
       plan = next;
       draw = painter(ctx!, plan);
@@ -310,6 +327,7 @@ export function mountHarbour(canvas: HTMLCanvasElement, data: typeof plans) {
     }
     if (paused) {
       draw!(elapsed / 1000);
+      report(plan!, elapsed / 1000);
       city.classList.add("motion-ready");
     } else frame = requestAnimationFrame(tickHarbour);
   }

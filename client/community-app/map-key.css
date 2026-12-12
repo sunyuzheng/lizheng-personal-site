@@ -150,3 +150,62 @@ dialog.network-key::backdrop {
 body:has(dialog.network-key[open]) {
   overflow: hidden;
 }
+
+/* The same connection opens from the embedded skyline and full City. */
+dialog.city-pair-detail {
+  pointer-events: auto;
+}
+dialog.city-pair-detail .pair-total {
+  margin-block: 14px 8px;
+  font: 650 clamp(23px, 5vw, 30px)/1.35 var(--serif);
+  color: #ffdc8d;
+}
+dialog.city-pair-detail .pair-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 14px;
+  color: #d1dfd8;
+}
+dialog.city-pair-detail small,
+dialog.city-pair-detail .pair-dates span:last-child {
+  text-wrap: balance;
+}
+dialog.city-pair-detail .pair-members {
+  margin-block: 20px 16px;
+  border-block: 1px solid #c7e2c533;
+}
+dialog.city-pair-detail .pair-member {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  background: none;
+  border: 0;
+  padding: 9px 0;
+  gap: 10px;
+  color: #cfddd5;
+  font: 400 13px/1.45 var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+dialog.city-pair-detail .pair-member + .pair-member {
+  border-top: 1px solid #c7e2c52a;
+}
+dialog.city-pair-detail .pair-member .who {
+  min-width: 0;
+  font-weight: 600;
+  font-size: 16px;
+  margin-right: auto;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: #fff6dc;
+}
+dialog.city-pair-detail .pair-member:is(:hover,:focus-visible) .who,
+dialog.city-pair-detail .pair-member span:last-child {
+  color: #ffdc8d;
+}

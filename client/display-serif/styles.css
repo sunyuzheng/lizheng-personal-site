@@ -1,0 +1,48 @@
+/* Checked-in subsets from scripts/subset-display-serif.py (SIL OFL 1.1).
+   Keep the full Noto faces for names and any new copy outside these subsets. */
+@font-face {
+  font-family: "LZ Home Serif";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./home-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "LZ Home Serif";
+  font-weight: 900;
+  font-display: swap;
+  src: url("./home-900.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "LZ City Serif";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./city-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "LZ City Serif";
+  font-weight: 900;
+  font-display: swap;
+  src: url("./city-900.woff2") format("woff2");
+}
+
+/* Subpages also use .lz-home, paired with .lz-site. */
+.lz-home:not(.lz-site) {
+  --lz-serif-zh: "LZ Home Serif", "Noto Serif SC", "Songti SC", "STSong", serif;
+  --lz-serif-en:
+    "Source Serif 4 Variable", "Source Serif 4", Georgia, "LZ Home Serif",
+    "Noto Serif SC", serif;
+  --lz-num: var(--lz-serif-en);
+}
+
+#city:lang(zh) {
+  --serif: "LZ City Serif", "Noto Serif SC", "Songti SC", "STSong", serif;
+}
+
+#city {
+  --num:
+    "Source Serif 4 Variable", "Source Serif 4", Georgia, "LZ City Serif",
+    "Noto Serif SC", serif;
+}

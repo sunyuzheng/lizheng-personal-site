@@ -1,0 +1,111 @@
+// Only guest pages need the pinned catalogue. Keep this dependency out of
+// the homepage entry point and the smaller public pages.
+import { SITE_URL, PERSON_ID, WEBSITE_ID } from "./structured-data.ts";
+import { guestIntro, guestLatestDate, type GuestProfile } from "./guest-data.ts";
+import { guestSchemaType } from "./guest-identity.ts";
+import { getGuestEnglishInsights } from "./guest-insights.ts";
+
+// A page that is not the homepage names the site and its author by their @id and a name, without
+// repeating the homepage's full nodes.
+const WEBSITE_REF = { "@type": "WebSite", "@id": WEBSITE_ID, url: `${SITE_URL}/`, name: "立正 · Yuzheng Sun" };
+const AUTHOR_REF = { "@type": "Person", "@id": PERSON_ID, name: "Yuzheng Sun", alternateName: "课代表立正" };
+
+/**
+ * A guest as the page states them: the name, and the about line shown under it as a description.
+ * Never jobTitle or worksFor: the catalog's line says how the programmes introduced a guest, and the
+ * site does not claim it as a current job.
+ */
+function guestEntity(guest: GuestProfile) {
+  const about = guestIntro(guest);
+  return {
+    "@type": guestSchemaType(guest),
+    name: guest.guest_name,
+    ...(guest.guest_en_name ? { alternateName: guest.guest_en_name } : {}),
+    ...(about ? { description: about } : {}),
+    ...(guest.linkedin_url ? { sameAs: [guest.linkedin_url] } : {}),
+  };
+}
+
+export function buildGuestsListStructuredData(
+  guests: GuestProfile[],
+  description: string
+) {
+  const latest = guests.reduce((day, guest) => (guestLatestDate(guest) > day ? guestLatestDate(guest) : day), "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "嘉宾与对谈 · 课代表立正",
+    description,
+    url: `${SITE_URL}/guests`,
+    isPartOf: WEBSITE_REF,
+    about: AUTHOR_REF,
+    ...(latest ? { dateModified: latest } : {}),
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: guests.length,
+      itemListElement: guests.map((guest, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": guestSchemaType(guest),
+          name: guest.guest_name,
+          ...(guest.guest_en_name ? { alternateName: guest.guest_en_name } : {}),
+          url: guest.share_url,
+        },
+      })),
+    },
+  };
+}
+
+export function buildGuestStructuredData(
+  guest: GuestProfile,
+  description: string
+) {
+  const latest = guestLatestDate(guest);
+  return {
+    "@context": "https://schema.org",
+    "@type": guestSchemaType(guest) === "Person" ? "ProfilePage" : "CollectionPage",
+    name: `${guest.guest_name} · 课代表立正`,
+    description,
+    url: guest.share_url,
+    isPartOf: WEBSITE_REF,
+    // The page changes when a programme is added: the day of the newest one, as in the sitemap.
+    ...(latest ? { dateModified: latest } : {}),
+    mainEntity: guestEntity(guest),
+    hasPart: [
+      ...(guest.community_resources || []).map(resource => ({
+        "@type": "CreativeWork",
+        name: resource.title,
+        description: resource.summary,
+        url: resource.url,
+        inLanguage: "zh",
+      })),
+      // A programme stays a CreativeWork: the video plays on its own page, not on this one.
+      ...guest.episodes.map(episode => ({
+        "@type": "CreativeWork",
+        name: episode.title,
+        url: episode.url,
+        image: new URL(episode.thumbnailUrl, SITE_URL).href,
+        ...(episode.publishedAt ? { datePublished: episode.publishedAt } : {}),
+        ...(episode.notes?.summary[0] ? { description: episode.notes.summary[0] } : {}),
+        creator: AUTHOR_REF,
+      })),
+      ...getGuestEnglishInsights(guest.slug).map(article => ({
+        "@type": "Article",
+        headline: article.title,
+        description: article.summary,
+        url: article.url,
+        inLanguage: "en",
+        about: {
+          "@type": guestSchemaType(guest),
+          name: guest.guest_en_name || guest.guest_name,
+        },
+        isPartOf: {
+          "@type": "Periodical",
+          name: "Superlinear Academy",
+          url: "https://yuzheng.substack.com/",
+        },
+      })),
+    ],
+  };
+}

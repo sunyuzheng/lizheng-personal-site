@@ -111,6 +111,7 @@ export function mountWallDoor(options: WallDoorOptions) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let visible = true;
   let progress = 0;
+  let opening: Promise<void> | null = null;
   let animation = 0;
   let stopped = false;
 
@@ -199,16 +200,18 @@ export function mountWallDoor(options: WallDoorOptions) {
   return {
     /** The pointer is over the words: the door gives a little. */
     ajar(on: boolean) {
-      if (reduced || progress > 0.2) return;
-      void move(on ? 0.05 : 0, 420, smooth);
+      if (reduced || opening) return;
+      void move(on ? 0.05 : 0, 260, smooth);
     },
     /** Through the stroke, until the wall fills the band. Resolves when it has. */
     open() {
       if (reduced) return Promise.resolve();
-      return move(1, 760, t => t * t * (3 - 2 * t));
+      // Leaving the hit area must not cancel an already accepted click.
+      return (opening ??= move(1, 400, smooth));
     },
     /** Back to the words (the visitor came back with the browser's Back button). */
     reset() {
+      opening = null;
       cancelAnimationFrame(animation);
       progress = 0;
       apply();

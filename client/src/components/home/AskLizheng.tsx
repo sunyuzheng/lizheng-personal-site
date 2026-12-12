@@ -46,7 +46,7 @@ const COPY = {
     full: "打开完整页面",
     examples: "选一个问题，再改成自己的",
     discoveryTitle: "别人在问什么",
-    discoveryTotal: (n: number) => `已有${n}个公开问答`,
+    discoveryTotal: (n: number) => `已有${n.toLocaleString("en-US")}个公开问答`,
     discoveryCount: (n: number) => `${n}次类似提问`,
     discoveryOften: "常被问到",
     discoveryMore: "看更多问题",
@@ -359,7 +359,7 @@ export default function AskLizheng({ lang, children, example }: { lang: Lang; ch
   const keepTail = lastSentence && lastSentence[2].length <= 16;
   const about = (
     <details className="lz-ask-about" onToggle={event => { if ((event.currentTarget as HTMLDetailsElement).open) warm(); }}>
-      <summary>
+      <summary id="ask-public-notice">
         {keepTail ? lastSentence[1] : qa.notice}
         <span className={keepTail ? "keep" : undefined}>
           {keepTail && lastSentence[2]}
@@ -375,11 +375,15 @@ export default function AskLizheng({ lang, children, example }: { lang: Lang; ch
 
   return (
     <div className="lz-ask-native" id="ask-lizheng">
-      <div className="lz-ask-native-head grain">
-        <div className="eyebrow">{t.eyebrow}</div>
-        <h2>{t.title}</h2>
+      <div className="head lz-ask-native-head">
+        <div>
+          <div className="eyebrow">{t.eyebrow}</div>
+          <h2>{t.title}</h2>
+        </div>
+        <div className="lz-ask-explain">
+          <p><Phrases text={t.body} /></p>
+        </div>
       </div>
-      {/* The box and 别人在问什么 sit side by side on wide screens. */}
       <div className="lz-ask-native-body">
         <div className="lz-ask-compose">
           <form onSubmit={submit} className="lz-ask-form">
@@ -397,6 +401,7 @@ export default function AskLizheng({ lang, children, example }: { lang: Lang; ch
             <textarea
               ref={input}
               id="home-ask-question"
+              aria-describedby="ask-public-notice"
               value={question}
               onChange={event => { setQuestion(event.target.value); if (!event.target.value.trim()) questionFrom.current = "typed"; }}
               onFocus={warm}
@@ -417,17 +422,10 @@ export default function AskLizheng({ lang, children, example }: { lang: Lang; ch
               </button>
             </div>
           </form>
-          {/* What this is and how much it answers from, then the way to the full page (立正, 2026-12-03:
-              under the box, as the explanation of the box). */}
-          <div className="lz-ask-explain">
-            <p>
-              <Phrases text={t.body} />
-            </p>
-            <a className="lz-link" {...extNew(LINKS.askLizheng)}>
-              {c.full} <Arrow />
-            </a>
-          </div>
-          {!listShown && <div className="lz-ask-meta">{about}</div>}
+          <div className="lz-ask-meta">{about}</div>
+          <a className="lz-link" {...extNew(LINKS.askLizheng)}>
+            {c.full} <Arrow />
+          </a>
         </div>
         {listShown ? (
           <div className="lz-ask-discovery" ref={discoveryList}>
@@ -439,8 +437,6 @@ export default function AskLizheng({ lang, children, example }: { lang: Lang; ch
                   <button key={view} type="button" aria-pressed={discoveryTab === view} onClick={() => showTab(view)}>{c.discoveryViews[i]}</button>
                 ))}
               </div>
-              {/* Over the questions, so a reader learns here that what is asked is public (立正, 2026-12-03). */}
-              {about}
               {publicTotal && <p className="lz-ask-discovery-live">{c.discoveryTotal(publicTotal)}</p>}
               <button type="button" className="lz-ask-discovery-refresh" data-pending={listsPending || undefined} onClick={refreshLists}>
                 <span aria-live="polite">{listsPending ? "有更新，点击查看" : "刷新列表"}</span>

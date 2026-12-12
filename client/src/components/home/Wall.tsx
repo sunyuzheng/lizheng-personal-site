@@ -26,6 +26,7 @@ export default function Wall({
   onFind?: () => void;
 }) {
   const t = HOME_COPY[lang].wall;
+  const destination = (lang === "en" ? LINKS.connectionsEn : LINKS.connections) + "#projects";
   const boxRef = useRef<HTMLAnchorElement>(null);
   const wallRef = useRef<HTMLCanvasElement>(null);
   const maskRef = useRef<HTMLCanvasElement>(null);
@@ -110,7 +111,7 @@ export default function Wall({
       <div className="wall-band">
         <a
           className="wall-door"
-          href={LINKS.wall}
+          href={destination}
           ref={boxRef}
           aria-label={t.enter}
           onClick={enter}
@@ -127,7 +128,7 @@ export default function Wall({
             <Phrases text={t.caption[1]} />
           </p>
           <div className="wall-actions">
-            <a className="btn btn-ivory" href={LINKS.wall} onClick={enter}>
+            <a className="btn btn-ivory" href={destination}>
               {t.enter} <Arrow />
             </a>
             {onFind && (

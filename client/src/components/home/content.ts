@@ -48,9 +48,6 @@ export const LINKS = {
   projects: "https://www.superlinear.academy/c/share-your-projects/",
   openTrainings: "https://www.superlinear.academy/c/public/",
   collaborate: "https://www.superlinear.academy/c/collaborate/",
-  // The project wall (client/wall-app), entered from the homepage's chapter: #in opens the page
-  // already past its opening words, which the chapter has just shown.
-  wall: "/wall#in",
   // Feedback and reports on 问问立正: comments under the community post that introduced it.
   askFeedback: "https://www.superlinear.academy/c/tools/ask-lizheng",
   // AI Engineer Shanghai 2026. The event's first screen lists its organizers, Mengying Li and

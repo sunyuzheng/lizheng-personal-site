@@ -2048,7 +2048,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       !pinch &&
       !aim &&
       travel === null;
-    skip = idle && !skip;
+    // City animates the current connection in a separate SVG. Preserve the
+    // last canvas frame until the camera, timeline, lens or selection moves.
+    // Always paint the final frame before sleeping, including after a zoom.
+    skip = idle && !page && !skip;
     if (!skip) {
       draw(now);
       fadeEdges();
@@ -2057,7 +2060,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     // Once it stands, with nothing moving, there is nothing to draw again.
     const still =
       built >= 1 &&
-      (reducedMotion || (page && !!authors && idle)) &&
+      (reducedMotion || (page && idle)) &&
       !glide &&
       !aim &&
       travel === null &&

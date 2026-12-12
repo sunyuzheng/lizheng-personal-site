@@ -2689,85 +2689,89 @@
 
 /* ---------- Ask Lizheng ---------- */
 
-/* Its own chapter, right after the academy. The head reads like every other chapter's,
-   left-aligned. Below it, as on ask.lizheng.ai: a cream question box whose 提问 is the one solid
-   green thing, then type, space and hairlines instead of cards and icons. */
+/* The explanation shares the chapter grid. Questions can be any length,
+   so the source link closes both columns with a single continuous rule. */
+.lz-home .lz-ask-native {
+  --ask-cols: minmax(0, 1fr) minmax(0, 0.9fr);
+  --ask-gap: clamp(32px, 5vw, 76px);
+}
 
-/* The head is the chapter's name alone; what the box is and the way to the full page sit under the
-   box (2026-12-03). */
 .lz-home .lz-ask-native-head {
-  margin: 0 0 var(--sp-3);
+  align-items: center;
 }
-
-.lz-home .lz-ask-native-head.grain::after {
-  display: none;
+.lz-home .lz-ask-native-head p {
+  max-width: none;
+  font-size: var(--body-copy);
+  line-height: 1.75;
 }
-
-.lz-home .lz-ask-native-head h2 {
-  font-size: var(--chapter-title);
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-}
-
-.lz-home.l-en .lz-ask-native-head h2 {
-  font-family: var(--num);
-  letter-spacing: 0.01em;
-}
-
-/* Under the box: what it is, how much it answers from, and the way to the full page. */
-.lz-home .lz-ask-explain {
-  max-width: 760px;
-  margin-top: var(--sp-2);
-}
-
-.lz-home .lz-ask-explain p {
-  margin: 0;
-  font-size: var(--lead);
-  line-height: 1.8;
-  text-wrap: pretty;
-  color: var(--lz-ink-2);
-}
-
-.lz-home .lz-ask-explain .lz-link {
+.lz-home .lz-ask-compose > .lz-link {
   margin-top: 8px;
 }
 
-/* The box (with its note) on the left, 别人在问什么 on the right, and the Open Context line in the
-   space the taller list leaves under the box, so it needs no row of its own. In English there is no
-   list, only two short examples, so the line closes the chapter across both. */
-@media (min-width: 1040px) {
-  .lz-home .lz-ask-native-body {
+@media (min-width: 961px) {
+  .lz-home .lz-ask-native-body,
+  .lz-home .lz-ask-native-head {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 56px;
+    grid-template-columns: var(--ask-cols);
+    column-gap: var(--ask-gap);
+  }
+  .lz-home .lz-ask-native-body {
     align-items: start;
   }
-
-  .lz-home .lz-ask-native-body > .lz-ask-compose {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
   .lz-home .lz-ask-native-body > :is(.lz-ask-discovery, .lz-ask-starters) {
-    grid-column: 2;
-    grid-row: 1 / span 2;
     margin-top: 0;
   }
-
   .lz-home .lz-ask-native-body > .open-context {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: end;
-  }
-
-  .lz-home .lz-ask-native-body:has(> .lz-ask-starters) > .lz-ask-starters {
-    grid-row: 1;
-  }
-
-  .lz-home .lz-ask-native-body:has(> .lz-ask-starters) > .open-context {
     grid-column: 1 / -1;
-    align-self: start;
+  }
+}
+
+@media (min-width: 961px) {
+  .lz-home .ask .lz-ask-discovery-head {
+    padding-top: 14px;
+  }
+  .lz-home .ask .lz-ask-discovery-views button {
+    min-height: 34px;
+    padding: 2px 0 6px;
+  }
+  .lz-home .ask .lz-ask-discovery-head h3 {
+    padding-bottom: 4px;
+  }
+  /* Keep both actions on the same baseline until the visitor expands a list. */
+  .lz-home .lz-ask-native-body:has(.lz-ask-discovery-expand):not(:has(details[open]))
+    :is(.lz-ask-compose, .lz-ask-discovery, .lz-ask-discovery-list) {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .lz-home .ask .lz-ask-discovery-list {
+    flex: 1;
+  }
+  .lz-home .ask :is(.lz-ask-compose > .lz-link, .lz-ask-discovery-expand) {
+    align-self: flex-start;
+    min-height: 44px;
+    padding-block: 6px;
+    margin-top: auto;
+    font-size: var(--body-copy);
+  }
+  .lz-home .lz-ask-compose .lz-ask-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    max-height: 330px;
+  }
+  .lz-home .lz-ask-compose textarea {
+    flex: 1 0 auto;
+  }
+}
+
+@media (max-width: 960px) {
+  .lz-home .lz-ask-native {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .lz-home .lz-ask-native-head {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -2784,7 +2788,6 @@
 /* The question box. */
 /* A field, not a card: white on the paper inside one line, with no shadow under it. */
 .lz-home .lz-ask-form {
-  max-width: 760px;
   border-radius: 6px;
   background: #fff;
   box-shadow: 0 0 0 1px #b4ae9f;
@@ -2917,31 +2920,15 @@
   }
 }
 
-/* That answers are public, with 说明 opening under it. Over the questions others asked, where they
-   are shown; otherwise (the English page) a quiet line under the box. */
+/* The disclosure belongs with the input in both languages. */
 .lz-home .lz-ask-meta {
-  max-width: 760px;
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .lz-home .lz-ask-about {
-  font-size: var(--note);
-  line-height: 1.8;
-  color: var(--lz-muted);
-}
-
-.lz-home .lz-ask-discovery-head .lz-ask-about {
-  grid-column: 1 / -1;
-  margin-top: 4px;
-  font-size: var(--body-copy);
-  line-height: 1.7;
+  font-size: max(15px, var(--note));
+  line-height: 1.75;
   color: var(--lz-ink-2);
-}
-
-.lz-home .lz-ask-discovery-head .lz-ask-about .notice-parts {
-  font-size: var(--note);
-  line-height: 1.8;
-  color: var(--lz-muted);
 }
 
 .lz-home .lz-ask-about summary {
@@ -3028,7 +3015,7 @@
 .lz-home .lz-ask-discovery-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 20px;
 }
 
@@ -3047,7 +3034,7 @@
    with 刷新列表. */
 .lz-home .lz-ask-discovery-head .lz-ask-discovery-live {
   grid-column: 1;
-  grid-row: 3;
+  grid-row: 2;
   justify-self: start;
   display: inline-flex;
   align-items: center;
@@ -3066,7 +3053,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--lz-green);
-  animation: lz-live-dot 2.4s ease-out infinite;
+  animation: lz-live-dot 2.4s ease-out 2;
 }
 
 @keyframes lz-live-dot {
@@ -3095,9 +3082,9 @@
 
 .lz-home .lz-ask-discovery-views button {
   display: inline-flex;
-  align-items: baseline;
-  min-height: 36px;
-  padding: 6px 0 0;
+  align-items: center;
+  min-height: 42px;
+  padding: 0;
   border: 0;
   background: none;
   font: inherit;
@@ -3120,7 +3107,7 @@
 
 .lz-home .lz-ask-discovery-refresh {
   grid-column: 2;
-  grid-row: 3;
+  grid-row: 2;
   justify-self: end;
   min-height: 44px;
   color: var(--lz-muted);
@@ -3165,10 +3152,6 @@
 
 .lz-home .lz-ask-qcard {
   border-top: 1px solid var(--lz-line-2);
-}
-
-.lz-home .lz-ask-qcard:last-of-type {
-  border-bottom: 1px solid var(--lz-line-2);
 }
 
 /* The question and, beside it, its like. */
@@ -3360,7 +3343,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px 16px;
-  margin-top: clamp(36px, 4vw, 48px);
+  margin-top: clamp(20px, 2.25vw, 32px);
   padding-top: 20px;
   border-top: 1px solid var(--lz-line-2);
   color: var(--lz-ink-2);
@@ -4145,64 +4128,6 @@
     transition: none;
   }
 }
-.lz-home dialog.city-pair-detail {
-  pointer-events: auto;
-}
-.lz-home .city-pair-detail .pair-total {
-  margin-block: 14px 8px;
-  font: 650 clamp(23px, 5vw, 30px)/1.35 var(--serif);
-  color: #ffdc8d;
-}
-.lz-home .pair-dates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  font-size: 14px;
-  color: #d1dfd8;
-}
-.lz-home .city-pair-detail small,
-.lz-home .pair-dates span:last-child {
-  text-wrap: balance;
-}
-.lz-home .pair-members {
-  margin-block: 20px 16px;
-  border-block: 1px solid #c7e2c533;
-}
-.lz-home .city-pair-detail .pair-member {
-  width: 100%;
-  height: auto;
-  margin: 0;
-  min-height: 54px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  background: none;
-  border: 0;
-  padding: 9px 0;
-  gap: 10px;
-  color: #cfddd5;
-  font: 400 13px/1.45 var(--sans);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.lz-home .pair-member + .pair-member {
-  border-top: 1px solid #c7e2c52a;
-}
-.lz-home .pair-member .who {
-  min-width: 0;
-  font-weight: 600;
-  font-size: 16px;
-  margin-right: auto;
-  white-space: normal;
-  text-align: left;
-  overflow-wrap: anywhere;
-  color: #fff6dc;
-}
-.lz-home .pair-member:is(:hover,:focus-visible) .who,
-.lz-home .pair-member span:last-child {
-  color: #ffdc8d;
-}
-
 /* A person's card in the window. CityWindow places it (left and top), so it
    needs no transform; open, it takes clicks and offers the ways on. */
 .lz-home .city-card {

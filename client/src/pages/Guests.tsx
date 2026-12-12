@@ -6,7 +6,7 @@ import { applyPageSeo } from "@/lib/seo";
 import { getGuestsPageMeta, guestLine, guestYears, guestsByYear, guestsNewestFirst, type GuestProfile } from "@shared/guest-data";
 import { guestFilters, guestMatchesFilter } from "@shared/guest-filters";
 import { guestMatchesQuery } from "@shared/guest-search";
-import { buildGuestsListStructuredData } from "@shared/structured-data";
+import { buildGuestsListStructuredData } from "@shared/guest-structured-data";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 

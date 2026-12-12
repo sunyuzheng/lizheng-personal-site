@@ -15,6 +15,12 @@ import { Pulses } from "./pulses";
 import { Renderer } from "./renderer";
 import { buildScene, Grid, highlightAround } from "./scene";
 
+export interface SkylinePair {
+  pair: number;
+  source: { member: number; x: number; y: number };
+  target: { member: number; x: number; y: number };
+}
+
 export interface CityWindowOptions {
   canvas: HTMLCanvasElement;
   data: Community;
@@ -36,13 +42,10 @@ export interface CityWindowOptions {
   docked?(): boolean;
   /** The skyline only: what to say over the water while it is wider than the picture and has not been dragged. */
   hint?: string;
-  /**
-   * The skyline only. Left alone, the city introduces its people one at a time: it rings a
-   * window and draws that member's closest lines, and says here whose window it is and where
-   * (CSS pixels on the canvas), so the page can put their name beside it. -1 when the
-   * introduction is over; `quick` when the visitor has taken over and the name goes at once.
-   */
-  onGuest?(member: number, x: number, y: number, quick?: boolean): void;
+  /** Both members are projected in CSS pixels. Null ends the introduction. */
+  onGuest?(intro: SkylinePair | null, quick?: boolean): void;
+  /** Open the same detail as the count above the arc. */
+  onCrossing?(): void;
   /** The skyline only: how to say that so many of the chosen member's people are past an edge. */
   beyond?(count: number): string;
   /** The skyline only: how to name a month (1–12), for the buildings in view while magnified. */

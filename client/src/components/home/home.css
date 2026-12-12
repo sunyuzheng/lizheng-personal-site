@@ -4018,113 +4018,189 @@
   font-size: 12px;
 }
 
-/* The city introducing someone (skyline.ts rings their window): their name on a small plate
-   beside it. Not their card: it says a window is a person and can be opened, and opens them.
-   Set like the picture's own labels (the month under a building, "drag sideways"), with the
-   mint that marks what can be touched here. CityWindow places it and says where its stem goes. */
-.lz-home .city-guest {
+/* The same gold arc as the opening, now with two labelled windows and a
+   count. Keep the centre transparent to dragging and canvas hit tests. */
+.lz-home .city-crossing {
   position: absolute;
+  inset: 0;
+  pointer-events: none;
   z-index: 3;
-  display: inline-flex;
+}
+.lz-home .city-crossing > button {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  max-width: calc(100% - 16px);
-  padding: 6px 11px 6px 13px;
-  border: 1px solid rgb(143 212 164 / 0.46);
-  border-radius: 999px;
-  background: rgb(6 28 15 / 0.86);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 14px 32px -14px rgb(0 0 0 / 0.85);
-  color: var(--lz-on-forest);
-  font: inherit;
-  font-size: clamp(13px, 1.04vw, 16px);
-  line-height: 1.3;
-  white-space: nowrap;
+  justify-content: center;
+  gap: 7px;
+  font: 600 clamp(13px, 1.04vw, 16px)/1.32 var(--sans);
   cursor: pointer;
   touch-action: manipulation;
-  transition:
-    border-color 0.2s,
-    background-color 0.2s,
-    opacity 0.28s,
-    transform 0.28s;
-  animation: lz-city-guest 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s backwards;
+  transition: opacity .22s, background-color .16s, border-color .16s;
+  animation: lz-city-guest .23s ease-out backwards;
 }
-
-/* A finger needs more to land on than the plate shows. */
-.lz-home .city-guest::before {
+.lz-home .city-crossing .pair-name {
+  color: #fff6dc;
+  padding: 7px 11px 7px 13px;
+  background: #072822ef;
+  border: 1px solid #eed699a3;
+  box-shadow: 0 6px 16px #00171569;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.lz-home .pair-name::before {
   position: absolute;
-  inset: -9px -6px;
+  inset: -5px -3px;
   content: "";
 }
-
-/* The stem, from the plate to the ring around the window. */
-.lz-home .city-guest::after {
-  position: absolute;
-  top: 100%;
-  left: var(--stem, 50%);
-  width: 1px;
-  height: 8px;
-  background: rgb(143 212 164 / 0.6);
+.lz-home .pair-name::after {
   content: "";
-}
-
-.lz-home .city-guest[data-side="below"]::after {
-  top: auto;
+  position: absolute;
   bottom: 100%;
+  left: var(--stem);
+  width: 1px;
+  height: 9px;
+  background: #ffda91;
 }
-
-.lz-home .city-guest .who {
+.lz-home .pair-name .who {
   overflow: hidden;
-  max-width: 12em;
   text-overflow: ellipsis;
-  font-weight: 600;
+  max-width: 13em;
 }
-
-.lz-home .city-guest .since {
-  color: var(--lz-on-forest-2);
-  font-size: max(12px, 0.87em);
+.lz-home .pair-name span:last-child {
+  color: #ffdc93;
 }
-
-.lz-home .city-guest svg {
-  flex: none;
-  margin-left: 1px;
-  color: var(--lz-mint);
-  transition: transform 0.2s;
+.lz-home .city-crossing .city-peer {
+  animation-delay: .48s;
 }
-
-.lz-home .city-guest:hover {
-  border-color: var(--lz-mint);
-  background: rgb(10 44 24 / 0.94);
+.lz-home .city-crossing .city-pair-stats {
+  top: 1px;
+  left: clamp(135px, var(--mid), 100% - 135px);
+  translate: -50% 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #ffdc8d;
+  font: 650 clamp(17px, 1.46vw, 23px)/1.15 var(--serif);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 12px #05201e;
+  animation-delay: .24s;
 }
-
-.lz-home .city-guest:hover svg {
-  transform: translateX(2px);
+.lz-home .city-pair-stats span:last-child {
+  font: 500 1.35em/1 var(--sans);
 }
-
-/* The visitor is pointing at another window: that member's card is what to read. */
-.lz-home .city-guest.aside:not(:hover) {
-  opacity: 0.55;
+.lz-home .city-crossing .pair-name:hover {
+  background: #125040;
+  border-color: #ffdc8d;
 }
-
-.lz-home .city-guest.leaving {
+.lz-home .city-pair-stats:hover span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lz-home .city-crossing button:focus-visible {
+  outline: 2px solid #ffdf94;
+  outline-offset: 3px;
+}
+.lz-home .city-crossing.aside > button:not(:hover) {
+  opacity: .5;
+}
+.lz-home .city-crossing.leaving > button {
   opacity: 0;
-  transform: translateY(3px);
   pointer-events: none;
 }
-
 @keyframes lz-city-guest {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(4px);
   }
 }
-
+@media (max-width: 699px) {
+  .lz-home .city-crossing .city-pair-stats {
+    top: 6px;
+    left: var(--lz-gut);
+    translate: none;
+    max-width: calc(100% - 2 * var(--lz-gut) - 178px);
+    padding: 0;
+    text-align: left;
+    gap: 4px;
+    font: 600 clamp(13px, 3.8vw, 17px)/1.3 var(--sans);
+  }
+  .lz-home .city-pair-stats span:first-child {
+    text-wrap: balance;
+    word-break: keep-all;
+  }
+  .lz-home .city-crossing .pair-name {
+    animation-delay: .01s;
+    gap: 5px;
+    padding: 7px 9px;
+  }
+  .lz-home .city-crossing .city-peer {
+    animation-delay: .4s;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .lz-home .city-guest {
+  .lz-home .city-crossing > button {
     animation: none;
     transition: none;
   }
+}
+.lz-home dialog.city-pair-detail {
+  pointer-events: auto;
+}
+.lz-home .city-pair-detail .pair-total {
+  margin-block: 14px 8px;
+  font: 650 clamp(23px, 5vw, 30px)/1.35 var(--serif);
+  color: #ffdc8d;
+}
+.lz-home .pair-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 14px;
+  color: #d1dfd8;
+}
+.lz-home .city-pair-detail small,
+.lz-home .pair-dates span:last-child {
+  text-wrap: balance;
+}
+.lz-home .pair-members {
+  margin-block: 20px 16px;
+  border-block: 1px solid #c7e2c533;
+}
+.lz-home .city-pair-detail .pair-member {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  background: none;
+  border: 0;
+  padding: 9px 0;
+  gap: 10px;
+  color: #cfddd5;
+  font: 400 13px/1.45 var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lz-home .pair-member + .pair-member {
+  border-top: 1px solid #c7e2c52a;
+}
+.lz-home .pair-member .who {
+  min-width: 0;
+  font-weight: 600;
+  font-size: 16px;
+  margin-right: auto;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: #fff6dc;
+}
+.lz-home .pair-member:is(:hover,:focus-visible) .who,
+.lz-home .pair-member span:last-child {
+  color: #ffdc8d;
 }
 
 /* A person's card in the window. CityWindow places it (left and top), so it
@@ -4728,6 +4804,15 @@
   cursor: pointer;
   touch-action: manipulation;
   transition: opacity 0.2s;
+}
+
+@media (max-width: 359px) {
+  .lz-home .city-zoom button {
+    padding-inline: 8px;
+  }
+  .lz-home .city-crossing .city-pair-stats {
+    max-width: calc(100% - 2 * var(--lz-gut) - 167px);
+  }
 }
 
 .lz-home .city-zoom button:disabled {

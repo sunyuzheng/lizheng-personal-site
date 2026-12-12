@@ -21,6 +21,10 @@ const coordinates: WindowPoint[] = [
 ];
 const c = {
   months: 24,
+  names: coordinates.map((_, i) => String(i)),
+  linked: coordinates.map((_, i) => "link" + i),
+  joined: new Int16Array(coordinates.length),
+  pairFirst: new Uint8Array(8),
   pairA: [1, 0, 3, 4, 0, 0, 7, 0],
   pairB: [0, 2, 0, 0, 5, 6, 0, 8],
   offsets: [0, 8],

@@ -44,14 +44,24 @@ export function selectCrossing(
     )
       continue;
     visible.push(contact);
-    if (!c.pairComments[pair] || span < 0.3) continue;
+    if (
+      !c.pairComments[pair] ||
+      span < 0.32 ||
+      !c.names[member] ||
+      !c.linked[member] ||
+      c.names[member] === c.names[source] ||
+      v > bottom - 44 * dpr ||
+      c.pairFirst[pair] < Math.max(c.joined[member], c.joined[source])
+    )
+      continue;
     // On a small screen, send the main light up and away from the name.
     if (width < 700 * dpr && v > y + 7 * dpr) continue;
     const rank =
       1 -
       Math.abs(0.54 - span) * 1.6 +
       (c.pairLast[pair] >= c.months - 2 ? 0.18 : 0) +
-      (c.tie[pair] === 3 ? 0.1 : 0);
+      (c.tie[pair] === 3 ? 0.1 : 0) +
+      (c.pairComments[pair] >= 2 && c.likes[pair] > 0 ? 0.48 : 0);
     if (rank > score) {
       score = rank;
       main = contact;
@@ -130,7 +140,7 @@ export function paintCrossing(
   const w = g.canvas.width;
   const narrow = w < 700 * dpr;
   const skyline = Math.min(shore, g.canvas.height);
-  const ceiling = (narrow ? 74 : 24) * dpr;
+  const ceiling = (narrow ? 74 : 58) * dpr;
   const origin = position(shot.source);
   const target = position(shot.main.member);
   const rgb = named ? FOCUS : TINT[c.tie[shot.main.pair]];
@@ -258,4 +268,17 @@ export function paintCrossing(
     g.globalAlpha = alpha;
   }
   g.restore();
+  // Hit-test the exact illuminated portion, not the bounding rectangle.
+  if (!named) return null;
+  const hit = new Path2D();
+  const [u, v] = path(out);
+  const [, mid] = path(out * 0.5);
+  hit.moveTo(...origin);
+  hit.quadraticCurveTo(
+    (origin[0] + u) * 0.5,
+    2 * mid - (origin[1] + v) * 0.5,
+    u,
+    v
+  );
+  return hit;
 }

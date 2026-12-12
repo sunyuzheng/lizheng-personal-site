@@ -13,7 +13,11 @@ import {
   type Ref,
 } from "react";
 import type { Community } from "../../../community-app/data";
-import type { CityWindow as WindowHandle } from "../../../community-app/embed";
+import { CityPair } from "./CityPair";
+import type {
+  CityWindow as WindowHandle,
+  SkylinePair,
+} from "../../../community-app/embed";
 import { findMembers, normalizeName } from "../../../community-app/find";
 import CityField from "./CityField";
 import { projectWindows } from "@shared/project-windows";
@@ -77,17 +81,7 @@ interface Links {
 // The card keeps this far from its light and from the frame's edges.
 const GAP = 14;
 const EDGE = 8;
-// A name the city puts beside a window keeps clear of the ring around it.
-const GUEST_GAP = 20;
-
-/** Someone the city is introducing: where their window is on the canvas (CSS pixels). */
-interface Guest {
-  member: number;
-  x: number;
-  y: number;
-  /** The introduction is over: the name is fading. */
-  leaving: boolean;
-}
+type Guest = SkylinePair & { leaving: boolean };
 
 // Embedded in another page, the ways on open in a new tab instead of inside the frame.
 
@@ -175,7 +169,7 @@ export default function CityWindow({
   const [links, setLinks] = useState<Links | null>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [guest, setGuest] = useState<Guest | null>(null);
-  const guestRef = useRef<HTMLButtonElement>(null);
+  const pairButton = useRef<HTMLButtonElement>(null);
   const guestTimer = useRef(0);
   const [query, setQuery] = useState("");
   const [listOpen, setListOpen] = useState(false);
@@ -342,13 +336,12 @@ export default function CityWindow({
             if (!dockedRef.current) closeCard();
           },
           docked: () => dockedRef.current,
-          // The city introduces someone: their name beside their window, until the
-          // introduction is over (it fades) or the visitor takes over (it goes).
+          onCrossing: () => pairButton.current?.click(),
           onGuest: embed
             ? undefined
-            : (member, x, y, quick) => {
+            : (intro, quick) => {
                 window.clearTimeout(guestTimer.current);
-                if (member >= 0) setGuest({ member, x, y, leaving: false });
+                if (intro) setGuest({ ...intro, leaving: false });
                 else if (quick) setGuest(null);
                 else {
                   setGuest(current => current && { ...current, leaving: true });
@@ -369,10 +362,6 @@ export default function CityWindow({
               // A docked card does not depend on where its light is.
               return current && dockedRef.current ? current : null;
             });
-            setGuest(current => {
-              const at = current && handleRef.current?.locate(current.member);
-              return current && at ? { ...current, x: at[0], y: at[1] } : null;
-            });
           },
         });
         handleRef.current.setAuthors?.(highlightedRef.current);
@@ -387,29 +376,6 @@ export default function CityWindow({
       handleRef.current = null;
     };
   }, [data, embed, view, showCard, closeCard]);
-
-  // Keep the name below the window, clear of the illuminated arc above it;
-  // its stem points at the window wherever the plate had to move to.
-  useBrowserLayoutEffect(() => {
-    const element = guestRef.current;
-    const wrap = wrapRef.current;
-    if (!guest || !element || !wrap) return;
-    const width = element.offsetWidth;
-    const height = element.offsetHeight;
-    const left = Math.max(
-      EDGE,
-      Math.min(guest.x - width / 2, wrap.clientWidth - width - EDGE)
-    );
-    const below = guest.y + GUEST_GAP;
-    const fits = below + height + EDGE <= wrap.clientHeight;
-    element.style.left = `${left}px`;
-    element.style.top = `${fits ? below : guest.y - GUEST_GAP - height}px`;
-    element.dataset.side = fits ? "below" : "above";
-    element.style.setProperty(
-      "--stem",
-      `${Math.max(14, Math.min(guest.x - left, width - 14))}px`
-    );
-  }, [guest]);
 
   // A tapped window can be near the very bottom of a phone. Scroll only
   // far enough to reveal the work, keeping the lit window in view.
@@ -703,10 +669,19 @@ export default function CityWindow({
                           <span>{activityHint(lang, lens)}</span>
                         )}
                       </>
-                    ) : en ? (
-                      "Choose an activity to light up members’ windows."
                     ) : (
-                      "选一种参与方式，点亮相应成员的窗。"
+                      <>
+                        <span>
+                          {en
+                            ? "The streaks of light come from comments and likes."
+                            : "划过楼群的光，来自评论和点赞。"}
+                        </span>
+                        <span>
+                          {en
+                            ? "Select the gold line for details."
+                            : "点金线看详情。"}
+                        </span>
+                      </>
                     )}
                   </div>
                   <button
@@ -837,42 +812,17 @@ export default function CityWindow({
             />
           </>
         )}
-        {guest && data && !(card && (card.open || docked)) && (
-          // Not in the reading order: the search box and "meet someone" open the same cards.
-          <button
-            // Each member's name makes its own entrance.
-            key={guest.member}
-            ref={guestRef}
-            type="button"
-            className={
-              "city-guest" +
-              (guest.leaving ? " leaving" : "") +
-              // Set back while the visitor points at another window; still there to be opened.
-              (card ? " aside" : "")
-            }
-            tabIndex={-1}
-            aria-hidden="true"
-            onClick={() => showCard(guest.member, true)}
-            onPointerEnter={() => handleRef.current?.holdGuest?.(true)}
-            onPointerLeave={() => handleRef.current?.holdGuest?.(false)}
-          >
-            <span className="who">
-              {data.names[guest.member] || view.someone}
-            </span>
-            <span className="since">
-              {joinedText(data, guest.member, copy)}
-            </span>
-            <svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true">
-              <path
-                d="M1 1l4.5 4.5L1 10"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
+        {guest && data && !highlighted && !(card && (card.open || docked)) && (
+          <CityPair
+            key={guest.pair}
+            intro={guest}
+            button={pairButton}
+            data={data}
+            lang={lang}
+            aside={!!card}
+            hold={held => handleRef.current?.holdGuest?.(held)}
+            open={member => showCard(member, true)}
+          />
         )}
         {!embed && docked && zooming.zoomable && (
           <div

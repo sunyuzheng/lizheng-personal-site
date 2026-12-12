@@ -857,14 +857,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   };
 
   // ---------- The city introduces its people ----------
-  // People gave the picture a few seconds and did not know it could be clicked (Yuzheng,
-  // 2026-12-02). So, left alone, the city does what a visitor would: it rings one window, draws
-  // the way to that member's closest few people, and the page puts their name beside it
-  // (onGuest); a little later, someone else. One window named says what the caption says in
-  // words: every window is somebody, and opens. The name does not run from a pointer coming
-  // for it: pointing at other windows on the way leaves it where it is (set back, its lines
-  // put away), and close to it nobody else answers. Moving the picture takes it away, and once
-  // the visitor has opened anyone the city stops introducing people for good.
+  // The homepage repeats the opening arc with two named windows. The arc
+  // opens their shared history, each endpoint opens its own member. Keep
+  // names in place as the pointer approaches, even across other windows.
+  // Moving the camera hides this pair. Picking a member ends the tour.
   const GUEST_HOLD = 2950;
   const GUEST_REST = 360;
   let authors: readonly number[] | null = null;
@@ -872,6 +868,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   let touring = Boolean(options.onGuest) && !page;
   let guest = -1; // the member being introduced
   let featured: Crossing | null = null; // also draws the outgoing introduction
+  let hitArc: Path2D | null = null;
   let guestSince = 0;
   let guestLevel = 0; // 0–1, how far the introduction has faded in
   let guestHeld = false; // the pointer is on the name: it stays
@@ -946,6 +943,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         dpr
       );
       if (!shot) continue;
+      const { pair } = shot.main;
       const seen = lastGuests.includes(member);
       if (!seen) eligible++;
       const span = Math.abs(x - centre(shot.main.member)[0]) / canvas.width;
@@ -956,6 +954,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         move +
         Math.min(span, 0.55) +
         (shot.branches.length / limit) * 0.36 +
+        (c.pairComments[pair] >= 2 && c.likes[pair] > 0 ? 0.38 : 0) +
+        (c.pairFirst[pair] !== c.pairLast[pair] ? 0.1 : 0) +
         hash(member * 1.3) * 0.09 -
         (seen ? 2 : 0);
       if (score > bestScore) {
@@ -981,20 +981,37 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     guestSince = now;
     guestHeld = false;
     guestCount++;
-    const [x, y] = centre(member);
-    lastGuestX = x;
-    options.onGuest?.(member, x / dpr, y / dpr);
+    lastGuestX = centre(member)[0];
+    hitArc = null;
+    const point = (member: number) => {
+      const [x, y] = centre(member);
+      return { member, x: x / dpr, y: y / dpr };
+    };
+    options.onGuest?.({
+      source: point(member),
+      target: point(shot.main.member),
+      pair: shot.main.pair,
+    });
   };
-  /**
-   * Whether a point (CSS pixels on the canvas) is beside the introduced member's window or
-   * under their name, which stands just below it: there the pointer or finger means them.
-   */
-  const nearGuest = (sx: number, sy: number) => {
-    if (guest < 0) return false;
-    const [gx, gy] = centre(guest);
-    const dx = sx * dpr - gx;
-    const dy = sy * dpr - gy;
-    return Math.abs(dx) < 96 * dpr && dy > -22 * dpr && dy < 62 * dpr;
+  // The two windows open their respective cards. Only the gold stroke opens
+  // the pair. Leave all other windows and the canvas pan gesture available.
+  const guestAt = (sx: number, sy: number) => {
+    if (guest < 0 || !featured) return -1;
+    for (const member of [guest, featured.main.member]) {
+      const [x, y] = centre(member);
+      if (Math.hypot(x / dpr - sx, y / dpr - sy) < (coarse ? 18 : 13))
+        return member;
+    }
+    return -1;
+  };
+  const onGold = (x: number, y: number) => {
+    if (guest < 0 || !hitArc || !options.onCrossing) return false;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.lineWidth = (coarse ? 32 : 20) * dpr;
+    const hit = ctx.isPointInStroke(hitArc, x * dpr, y * dpr);
+    ctx.restore();
+    return hit;
   };
   /** The introduction is over; the next may begin after `rest` milliseconds. */
   const dismissGuest = (now: number, rest: number, quick = false) => {
@@ -1002,7 +1019,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     if (quick) guestLevel = 0;
     if (guest < 0) return;
     guest = -1;
-    options.onGuest?.(-1, 0, 0, quick);
+    options.onGuest?.(null, quick);
   };
   /** The visitor has opened someone themselves: they know. */
   const endTour = () => {
@@ -1010,7 +1027,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     guestLevel = 0;
     if (guest < 0) return;
     guest = -1;
-    options.onGuest?.(-1, 0, 0, true);
+    options.onGuest?.(null, true);
   };
 
   // ---------- Highlight ----------
@@ -1202,7 +1219,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         const strength = guestLevel * (1 - level);
         g.fillStyle = `rgba(${NIGHT}, ${0.13 * strength})`;
         g.fillRect(0, 0, canvas.width, waterline);
-        paintCrossing(
+        hitArc = paintCrossing(
           g,
           c,
           featured,
@@ -1688,7 +1705,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       seenY = event.clientY;
       lastMove = clock(performance.now());
     }
-    const beside = !held && nearGuest(x, y);
+    const beside = !held && (guestAt(x, y) >= 0 || onGold(x, y));
     const member = beside ? -1 : memberAt(x, y);
     canvas.style.cursor =
       member >= 0 || beside
@@ -1773,8 +1790,19 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       lastTap = null;
       return;
     }
+    const paired = guestAt(x, y);
+    if (paired >= 0) {
+      lastTap = null;
+      options.onPick(paired);
+      return;
+    }
+    if (onGold(x, y)) {
+      lastTap = null;
+      options.onCrossing?.();
+      return;
+    }
     lastTap = { x, y, time: event.timeStamp };
-    options.onPick(nearGuest(x, y) ? guest : memberAt(x, y));
+    options.onPick(memberAt(x, y));
   };
   const onCancel = () => {
     down = null;
@@ -1941,6 +1969,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
           now - guestSince > GUEST_HOLD &&
           now > keepNameUntil &&
           !guestHeld &&
+          !down &&
+          !fingers &&
           !reducedMotion &&
           // (Not from under a pointer that may be on its way to it.)
           now - lastMove > 900
@@ -2074,6 +2104,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   document.addEventListener("visibilitychange", run);
   const resize = new ResizeObserver(() => {
     if (!layout()) return;
+    if (guest >= 0 && !guestHeld)
+      dismissGuest(clock(performance.now()), 0, true);
     announce();
     run();
     options.onResize?.();

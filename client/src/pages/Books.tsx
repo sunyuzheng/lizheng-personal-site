@@ -211,30 +211,31 @@ export default function Books() {
                 {zh ? (
                   <>
                     <p>
-                      有了AI，把一个主意讲得头头是道，容易多了。发现自己想错了，也容易多了。
+                      靠自己挣钱，得会四件事。选对问题，解决问题，找到客户，收到钱。
                     </p>
                     <p>
-                      在大公司时，我有些想法压根儿没去试。光是想想得说服多少人，就算了。现在，一个下午够我写完方案，也够我把第一版做出来，拿给人用用看。
+                      在大厂干十年，你可能只练了第二件。
+                      <strong>偏偏AI正在给第二件事降价。</strong>
                     </p>
                     <p>
-                      两个下午都像是有了进展。接下来五年，你想把哪门本事练得更好？
+                      我在腾讯带着三十来个人。后来我降薪去了Statsig，一个人也不带，干的活儿跟销售差不多。我想练另外三件事。
                     </p>
                   </>
                 ) : (
                   <>
                     <p>
-                      AI makes it cheaper to sound right. It also makes it
-                      cheaper to find out you’re wrong.
+                      To make a living on your own, you have to pick a problem,
+                      solve it, find a customer, and get paid.
                     </p>
                     <p>
-                      I used to drop ideas at work because getting permission to
-                      try them took too long. Today I can spend an afternoon
-                      polishing a pitch or putting a prototype in someone’s
-                      hands.
+                      At a big company, you can spend a decade practicing only
+                      the second.{" "}
+                      <strong>That’s the one AI is making cheaper.</strong>
                     </p>
                     <p>
-                      Both feel like progress. Which skill do you want to spend
-                      the next five years practicing?
+                      At Tencent I led a team of about thirty. I took a pay cut
+                      to join Statsig, where I managed no one and did what
+                      amounted to sales. I wanted to practice the other three.
                     </p>
                   </>
                 )}

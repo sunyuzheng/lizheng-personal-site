@@ -504,7 +504,7 @@ const zh = {
     flp: {
       meta: "著 · 英文 · 2026",
       title: "Feels Like Progress",
-      body: "每份工作都在训练你。十年下来，你更擅长看出用户需要什么，还是猜出老板想听什么？",
+      body: "三天的活，用AI三分钟就干完了。是你更值钱了，还是这活儿更便宜了？",
       go: "在Amazon查看",
       alt: "《Feels Like Progress》封面",
     },
@@ -954,7 +954,7 @@ const en: HomeCopy = {
     flp: {
       meta: "Author · 2026",
       title: "Feels Like Progress",
-      body: "Every job is practice. Ten years in, are you better at spotting what customers need or guessing what your boss wants to hear?",
+      body: "AI turns three days of work into three minutes. Did you get more valuable, or did the work get cheaper?",
       go: "View on Amazon",
       alt: "Cover of Feels Like Progress",
     },

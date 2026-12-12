@@ -4038,7 +4038,7 @@
   box-shadow: 0 14px 32px -14px rgb(0 0 0 / 0.85);
   color: var(--lz-on-forest);
   font: inherit;
-  font-size: 13px;
+  font-size: clamp(13px, 1.04vw, 16px);
   line-height: 1.3;
   white-space: nowrap;
   cursor: pointer;
@@ -4048,7 +4048,7 @@
     background-color 0.2s,
     opacity 0.28s,
     transform 0.28s;
-  animation: lz-city-guest 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) 0.14s both;
+  animation: lz-city-guest 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s backwards;
 }
 
 /* A finger needs more to land on than the plate shows. */
@@ -4078,12 +4078,12 @@
   overflow: hidden;
   max-width: 12em;
   text-overflow: ellipsis;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .lz-home .city-guest .since {
   color: var(--lz-on-forest-2);
-  font-size: 12px;
+  font-size: max(12px, 0.87em);
 }
 
 .lz-home .city-guest svg {

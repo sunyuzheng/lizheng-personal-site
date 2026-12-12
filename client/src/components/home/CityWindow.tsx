@@ -388,7 +388,7 @@ export default function CityWindow({
     };
   }, [data, embed, view, showCard, closeCard]);
 
-  // The introduced member's name: above their window, else below it, and inside the frame;
+  // Keep the name below the window, clear of the illuminated arc above it;
   // its stem points at the window wherever the plate had to move to.
   useBrowserLayoutEffect(() => {
     const element = guestRef.current;
@@ -400,10 +400,11 @@ export default function CityWindow({
       EDGE,
       Math.min(guest.x - width / 2, wrap.clientWidth - width - EDGE)
     );
-    const above = guest.y - GUEST_GAP - height;
+    const below = guest.y + GUEST_GAP;
+    const fits = below + height + EDGE <= wrap.clientHeight;
     element.style.left = `${left}px`;
-    element.style.top = `${above >= EDGE ? above : guest.y + GUEST_GAP}px`;
-    element.dataset.side = above >= EDGE ? "above" : "below";
+    element.style.top = `${fits ? below : guest.y - GUEST_GAP - height}px`;
+    element.dataset.side = fits ? "below" : "above";
     element.style.setProperty(
       "--stem",
       `${Math.max(14, Math.min(guest.x - left, width - 14))}px`

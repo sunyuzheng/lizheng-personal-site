@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import type { Community } from "../client/community-app/data";
+import {
+  selectCrossing,
+  skyArc,
+  type WindowPoint,
+} from "../client/community-app/skyline-motion";
+
+// The focus member is at both ends of the adjacency records. Some links
+// lie outside the viewport, behind the name, or go to team members.
+const coordinates: WindowPoint[] = [
+  [95, 215],
+  [310, 138],
+  [165, 245],
+  [500, 147],
+  [271, 120],
+  [198, 135],
+  [201, 158],
+  [320, 60],
+  [355, 183],
+];
+const c = {
+  months: 24,
+  pairA: [1, 0, 3, 4, 0, 0, 7, 0],
+  pairB: [0, 2, 0, 0, 5, 6, 0, 8],
+  offsets: [0, 8],
+  adjacency: [0, 1, 2, 3, 4, 5, 6, 7],
+  staff: new Set([4]),
+  pairComments: [3, 2, 10, 88, 4, 1, 2, 0],
+  likes: [4, 0, 1, 1, 6, 1, 0, 40],
+  tie: [3, 2, 3, 3, 3, 2, 2, 1],
+  pairLast: [23, 23, 23, 23, 23, 23, 23, 23],
+} as unknown as Community;
+const shot = (graph: Community, positions = coordinates) =>
+  selectCrossing(graph, 0, i => positions[i], 390, 86, 300, 4, 1);
+describe("Interactive homepage skyline", () => {
+  it("keeps one genuine pair in view with one branch per landing area", () => {
+    const result = shot(c)!;
+    expect(result.main.member).toBe(1);
+    expect(result.main.pair).toBe(0);
+    expect(result.branches.map(b => b.member)).toEqual([5, 8]);
+    expect(result.branches.map(b => c.tie[b.pair])).toEqual([3, 1]);
+  });
+  it("does not promote a like, an obscured contact or a staff connection", () => {
+    expect(shot({ ...c, pairComments: new Uint32Array(8) })).toBeNull();
+    expect(shot({ ...c, staff: new Set([0]) })).toBeNull();
+    const moved = coordinates.slice();
+    moved[1] = [310, 256];
+    expect(shot(c, moved)).toBeNull();
+  });
+  it("leaves sparse connections sparse", () => {
+    const result = shot({ ...c, staff: new Set([4, 5, 6, 8]) })!;
+    expect(result.main.member).toBe(1);
+    expect(result.branches).toEqual([]);
+  });
+  it("hits the actual windows and clears the controls at any height difference", () => {
+    const a: WindowPoint = [330, 257],
+      b: WindowPoint = [58, 96];
+    const curve = skyArc(a, b, 74);
+    expect(curve(0)).toEqual(a);
+    expect(curve(1)).toEqual(b);
+    const highest = Math.min(
+      ...Array.from({ length: 501 }, (_, i) => curve(i / 500)[1])
+    );
+    expect(highest).toBeGreaterThanOrEqual(74);
+    expect(highest).toBeCloseTo(74, 2);
+  });
+});

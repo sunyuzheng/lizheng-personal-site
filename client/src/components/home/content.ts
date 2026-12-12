@@ -504,7 +504,7 @@ const zh = {
     flp: {
       meta: "著 · 英文 · 2026",
       title: "Feels Like Progress",
-      body: "AI会先把假工作吹大，再让它大幅贬值。什么还留得下来？一本讲假工作、假学习的英文书。",
+      body: "我在Facebook写了36页报告。如今AI几分钟就能写出一份。那位读完报告的工程师，究竟需要我做什么？",
       go: "在Amazon查看",
       alt: "《Feels Like Progress》封面",
     },
@@ -954,7 +954,7 @@ const en: HomeCopy = {
     flp: {
       meta: "Author · 2026",
       title: "Feels Like Progress",
-      body: "Fake work, fake learning, and what will last when AI can blow it all up. A book of ideas.",
+      body: "AI can write a 36-page report in minutes. Can you tell the engineer who reads it what she should do next?",
       go: "View on Amazon",
       alt: "Cover of Feels Like Progress",
     },

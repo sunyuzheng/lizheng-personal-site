@@ -31,7 +31,7 @@ const PAGES: { name: string; stated: (string | undefined)[]; files: string[] }[]
   { name: "/about", stated: [ABOUT_PAGE_META.zh.lastModified, ABOUT_PAGE_META.en.lastModified], files: [`${pages}/About.tsx`] },
   { name: "/for-agents", stated: [PRODUCT_GUIDE_META.zh.lastModified, PRODUCT_GUIDE_META.en.lastModified], files: [`${pages}/ProductGuide.tsx`, "shared/product-guide.ts"] },
   { name: "/courses", stated: [COURSES_PAGE_META.zh.lastModified, COURSES_PAGE_META.en.lastModified], files: [`${pages}/Courses.tsx`, "shared/courses.ts"] },
-  { name: "/books", stated: [BOOKS_PAGE_META.zh.lastModified, BOOKS_PAGE_META.en.lastModified], files: [`${pages}/Books.tsx`, "client/src/components/book-gallery"] },
+  { name: "/books", stated: [BOOKS_PAGE_META.zh.lastModified, BOOKS_PAGE_META.en.lastModified], files: [`${pages}/Books.tsx`, "client/src/components/books", "client/src/pages/books.css"] },
   { name: "/collab", stated: [COLLAB_PAGE_META.zh.lastModified, COLLAB_PAGE_META.en.lastModified], files: [`${pages}/Collab.tsx`] },
   { name: "/collab/creators", stated: [CREATOR_COLLAB_PAGE_META.zh.lastModified, CREATOR_COLLAB_PAGE_META.en.lastModified], files: [`${pages}/CreatorCollab.tsx`] },
   { name: "/collab/enterprise", stated: [ENTERPRISE_TRAINING_PAGE_META.zh.lastModified, ENTERPRISE_TRAINING_PAGE_META.en.lastModified], files: [`${pages}/EnterpriseTraining.tsx`] },

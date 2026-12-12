@@ -76,19 +76,19 @@ export const BOOKS_PAGE_META: Record<SiteLang, PageMeta> = {
     title:
       "Books and publishing · Yuzheng Sun & Superlinear Press",
     description:
-      "Feels Like Progress: fake work, fake learning, and what will last when AI can blow it all up. Growth Data Analytics Playbook by Mengying Li, Joe Kumar, and Yuzheng Sun. Real Stuff (真本事) by Yuzheng Sun. White Lyu’s Content Creation from Zero to One from Superlinear Press.",
+      "Read the prologue to Feels Like Progress, explore Growth Data Analytics Playbook and Real Stuff, and see how Superlinear Press published White Lyu’s English edition.",
     canonical: "https://www.lizheng.ai/en/books",
     ogImage: "https://www.lizheng.ai/home/books/gallery-shelf-en.jpg",
-    lastModified: "2026-11-18",
+    lastModified: "2026-12-11",
   },
   zh: {
     title:
       "书与出版｜孙煜征与Superlinear Press",
     description:
-      "孙煜征的《Feels Like Progress》《真本事》，与Mengying Li、Joe Kumar合著的《Growth Data Analytics Playbook》，以及Superlinear Press为吕白出版《从零开始做内容》英文版的故事。",
+      "试读孙煜征的英文新书《Feels Like Progress》，免费读《Growth Data Analytics Playbook》中文版，了解《真本事》和Superlinear Press为吕白出版《从零开始做内容》英文版的故事。",
     canonical: "https://www.lizheng.ai/books",
     ogImage: "https://www.lizheng.ai/home/books/gallery-shelf-zh.jpg",
-    lastModified: "2026-11-18",
+    lastModified: "2026-12-11",
   },
 };
 

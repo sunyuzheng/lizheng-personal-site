@@ -11,7 +11,7 @@ import { ext } from "@/lib/outbound";
  * own chapter (the conversations) and Superlinear Academy is the city, so this
  * chapter holds only the books, standing on one shelf. The newest, Feels Like
  * Progress, comes first and a size larger; it links to the book on Amazon (the
- * books page also links to its free opening on makewhatlasts.com).
+ * books page also offers its free prologue).
  */
 export default function Works({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang].works;
@@ -123,7 +123,10 @@ export default function Works({ lang }: { lang: Lang }) {
             <h2>{t.title.join(lang === "en" ? " " : "")}</h2>
           </div>
           <p>
-            <Phrases text={t.intro} />
+            <Phrases text={t.intro} />{" "}
+            <Link className="lz-link" href={withLanguage("/books", lang)}>
+              {lang === "zh" ? "试读与出版故事" : "Explore the books"} <Arrow />
+            </Link>
           </p>
         </div>
         {/* One shelf: the three covers stand on one line, the newest a size larger, each with its

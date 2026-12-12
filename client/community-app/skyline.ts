@@ -199,7 +199,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   let panMin = 0; // how far it may be shifted, as laid out (not magnified)
   let panMax = 0;
   // Where the skyline is wider than the picture (a phone), the picture can be magnified. A
-  // point of the picture as laid out, (x, y), is drawn at (x * zoom + pan, y * zoom + panY).
+  // point of the picture is projected with zoom along the shore and scaleY vertically.
   let zoom = 1;
   let panY = 0;
   let zoomMin = 1; // the whole skyline across the picture
@@ -338,6 +338,11 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     return true;
   }
 
+  // Fitting all months on a phone reduces the horizontal spacing more
+  // than the height. Use the same projection for drawing, hit tests and
+  // gesture anchors. Above 1x and in standalone City it stays isotropic.
+  const scaleY = (z = zoom) => (pannable && z < 1 ? 0.65 + 0.35 * z : z);
+
   /**
    * How far the view may be shifted at a magnification. Smaller than the picture, the city is
    * centred and stays on its waterline; larger, any part of it can be brought into view.
@@ -348,7 +353,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const room = canvas.width - insetRight;
     const fits = wide <= room;
     const x0 = fits ? (room - wide) / 2 : room - wide;
-    const y0 = z <= 1 ? ground * (1 - z) : canvas.height * (1 - z);
+    const y0 = z <= 1 ? ground * (1 - scaleY(z)) : canvas.height * (1 - z);
     return { x0, x1: fits ? x0 : 0, y0, y1: z <= 1 ? y0 : 0 };
   };
   function keepInside() {
@@ -357,7 +362,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     panY = clamp(panY, edge.y0, edge.y1);
   }
   /** Where the waterline is on the screen. */
-  const shore = () => ground * zoom + panY;
+  const shore = () => ground * scaleY() + panY;
 
   // ---------- Colours ----------
   // Four lamps for each level of activity, so no two floors look printed: among the bright
@@ -809,7 +814,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
 
   const centre = (member: number): [number, number] => [
     (winX[member] + winW / 2) * zoom + pan,
-    (winY[member] + winH / 2) * zoom + panY,
+    (winY[member] + winH / 2) * scaleY() + panY,
   ];
   /** The way from one window to another: up over the roofs and down again. */
   const arc = (from: number, to: number) => {
@@ -1008,7 +1013,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       g.fillRect(0, waterline, canvas.width, canvas.height - waterline);
     }
     g.imageSmoothingEnabled = true;
-    g.drawImage(base, pan, panY, base.width * zoom, base.height * zoom);
+    g.drawImage(base, pan, panY, base.width * zoom, base.height * scaleY());
     if (zoom >= SHARP && built >= 1) paintMagnified(g);
     // The lights' glow in the air above the water.
     g.save();
@@ -1017,7 +1022,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     g.clip();
     g.globalCompositeOperation = "lighter";
     g.globalAlpha = page ? 0.46 : zoom >= SHARP ? 0.6 : 0.85;
-    g.drawImage(soft, pan, panY, base.width * zoom, base.height * zoom);
+    g.drawImage(soft, pan, panY, base.width * zoom, base.height * scaleY());
     g.restore();
     paintShore(g, built);
     // While the city is going up (or the timeline is somewhere in its past), nothing else moves.
@@ -1030,7 +1035,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       g.fillStyle = `rgba(255, 110, 84, ${0.25 + 0.75 * blink})`;
       g.beginPath();
       const cx = crane.x * zoom + pan;
-      const cy = crane.y * zoom + panY;
+      const cy = crane.y * scaleY() + panY;
       g.arc(cx, cy, 1.7 * dpr * Math.max(1, zoom * 0.6), 0, 6.2832);
       g.fill();
       g.fillStyle = `rgba(255, 110, 84, ${0.16 * blink})`;
@@ -1045,9 +1050,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       g.fillStyle = `rgba(255, 236, 200, ${0.5 * glow})`;
       g.fillRect(
         winX[light.member] * zoom + pan,
-        winY[light.member] * zoom + panY,
+        winY[light.member] * scaleY() + panY,
         winW * zoom,
-        winH * zoom
+        winH * scaleY()
       );
     }
     g.globalCompositeOperation = "source-over";
@@ -1060,13 +1065,14 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       shade.addColorStop(1, "#03161147");
       g.fillStyle = shade;
       g.fillRect(0, 0, canvas.width, waterline);
+      const density = pannable && zoom < 1 ? Math.sqrt(scaleY() * zoom) : 1;
       const radius =
         (authors.length > 180
           ? width < 480
-            ? 1.55
+            ? 1.55 * density
             : 1.9
           : width < 480
-            ? 2.3
+            ? 2.3 * Math.sqrt(density)
             : 2.9) * dpr;
       g.beginPath();
       for (const i of authors) {
@@ -1151,9 +1157,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         g.fillStyle = `rgba(${MINT}, ${flash})`;
         g.fillRect(
           winX[flight.to] * zoom + pan - dpr,
-          winY[flight.to] * zoom + panY - dpr,
+          winY[flight.to] * scaleY() + panY - dpr,
           winW * zoom + 2 * dpr,
-          winH * zoom + 2 * dpr
+          winH * scaleY() + 2 * dpr
         );
       }
     }
@@ -1190,9 +1196,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
           g.fillStyle = `rgba(${MINT}, ${lit * guestLevel * alone})`;
           g.fillRect(
             winX[guestAround[k]] * zoom + pan - grow,
-            winY[guestAround[k]] * zoom + panY - grow,
+            winY[guestAround[k]] * scaleY() + panY - grow,
             winW * zoom + 2 * grow,
-            winH * zoom + 2 * grow
+            winH * scaleY() + 2 * grow
           );
         }
       }
@@ -1251,9 +1257,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         g.fillStyle = `rgba(${MINT}, ${lit * level * (other.tie >= 3 ? 1 : other.tie === 2 ? 0.82 : 0.6)})`;
         g.fillRect(
           at - grow,
-          winY[other.member] * zoom + panY - grow,
+          winY[other.member] * scaleY() + panY - grow,
           winW * zoom + 2 * grow,
-          winH * zoom + 2 * grow
+          winH * scaleY() + 2 * grow
         );
       }
       // The way to the people they are closest to.
@@ -1512,7 +1518,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       Math.max(pitchX, pitchY) * 0.75
     );
     const px = (sx * dpr - pan) / zoom;
-    const py = (sy * dpr - panY) / zoom;
+    const py = (sy * dpr - panY) / scaleY();
     let best = -1;
     let bestDistance = reach * reach;
     for (const tower of towers) {
@@ -1529,7 +1535,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
           if (k < 0 || start + k >= end) continue;
           const member = tower.first + start + k;
           const dx = winX[member] + winW / 2 - px;
-          const dy = winY[member] + winH / 2 - py;
+          const dy = ((winY[member] + winH / 2 - py) * scaleY()) / zoom;
           const d = dx * dx + dy * dy;
           if (d < bestDistance) {
             bestDistance = d;
@@ -1601,7 +1607,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     aim = {
       zoom: clamp(to, zoomMin, zoomMax),
       wx: (sx - pan) / zoom,
-      wy: (sy - panY) / zoom,
+      wy: (sy - panY) / scaleY(),
       sx,
       sy,
     };
@@ -1769,10 +1775,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     travel = null;
     glide = 0;
     const wx = (x - pan) / zoom;
-    const wy = (y - panY) / zoom;
+    const wy = (y - panY) / scaleY();
     zoom = to;
     pan = x - wx * zoom;
-    panY = y - wy * zoom;
+    panY = y - wy * scaleY();
     moved = zoom > zoomMin * 1.001;
     dragged = true;
     keepInside();
@@ -1823,7 +1829,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       span: mid.span,
       zoom,
       wx: (mid.x - pan) / zoom,
-      wy: (mid.y - panY) / zoom,
+      wy: (mid.y - panY) / scaleY(),
     };
     down = null;
     lastTap = null;
@@ -1850,7 +1856,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const mid = between(event.touches);
     zoom = clamp((pinch.zoom * mid.span) / pinch.span, zoomMin, zoomMax);
     pan = mid.x - pinch.wx * zoom;
-    panY = mid.y - pinch.wy * zoom;
+    panY = mid.y - pinch.wy * scaleY();
     keepInside();
     announce();
     run();
@@ -1960,7 +1966,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       zoom *= Math.pow(aim.zoom / zoom, k);
       if (Math.abs(aim.zoom / zoom - 1) < 0.004) zoom = aim.zoom;
       pan = aim.sx - aim.wx * zoom;
-      panY = aim.sy - aim.wy * zoom;
+      panY = aim.sy - aim.wy * scaleY();
       keepInside();
       if (zoom === aim.zoom) aim = null;
       announce();
@@ -2102,7 +2108,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
             edge.x1
           );
           panY = clamp(
-            canvas.height / 2 - (winY[member] + winH / 2) * zoom,
+            canvas.height / 2 - (winY[member] + winH / 2) * scaleY(),
             edge.y0,
             edge.y1
           );
@@ -2143,7 +2149,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
             y:
               zoom > 1
                 ? clamp(
-                    canvas.height / 2 - (winY[member] + winH / 2) * zoom,
+                    canvas.height / 2 - (winY[member] + winH / 2) * scaleY(),
                     edge.y0,
                     edge.y1
                   )
@@ -2189,7 +2195,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       zoom = clamp(scale, zoomMin, zoomMax);
       pan =
         (canvas.width - insetRight) * 0.5 - (winX[member] + winW / 2) * zoom;
-      panY = canvas.height * y - ground * zoom;
+      panY = canvas.height * y - ground * scaleY();
       aim = null;
       keepInside();
       announce();

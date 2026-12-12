@@ -1,5 +1,5 @@
 // Generated from the pinned Open Context release. Do not edit by hand.
-// Manifest SHA256: 93d73d4153d193f06191fef3ecdb794db340fa531b490a8d2d91a593447cc273
+// Manifest SHA256: 370612146379f7f59530fda6f88eee6c5b1c8f1df697c6d18b1e646303fc7e65
 // guests.json SHA256: 59b53fe737f6a5cf7b0220b88f87507796805045ac78aa8c5caba1e11a164ea0
 // guest-articles.json SHA256: dd45794f82e396cb7d2eed5c0fab6ad8d4d64742e3b691f08d5ceb0191cd21ac
 // guest-names.json SHA256: 498589031f3cb54088373c3aeb5430d04967d88a2d175b89c3c69382c5b60c06

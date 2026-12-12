@@ -43,7 +43,7 @@ import "./city-wall.css";
 void import("./fonts.css");
 
 /** How long the city takes to go up on replay. */
-const INTRO_SECONDS = 9;
+const INTRO_SECONDS = 6;
 // The layouts for phones and for short screens (style.css uses the same sizes).
 const PHONE_WIDTH = 760;
 
@@ -674,6 +674,7 @@ function start(c: Community) {
       }
     }
   };
+  $("meet-lit").onclick = meetRandom;
   const search = attachSearch(findInput, $("find-list"), c, t, {
     accepts: activity.accepts,
     typing: () => {
@@ -724,8 +725,8 @@ function start(c: Community) {
     featured = showPair && spotlight.available;
   };
   $("swap").onclick = () => {
+    if (!city.classList.contains("featured")) overviewMode(true);
     spotlight.next();
-    overviewMode(true);
   };
   overview.onclick = () => overviewMode(overview.textContent === t.pair);
   $("return").onclick = () => {

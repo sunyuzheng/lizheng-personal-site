@@ -22,8 +22,10 @@ export function mountActivity(
   const city = document.getElementById("city")!;
   const sky = document.getElementById("sky")!;
   const group = document.getElementById("activity")!;
-  const text = city.querySelector<HTMLElement>(".intro .lede")!;
-  const original = text.textContent!;
+  const result = document.getElementById("activity-result")!;
+  const text = result.querySelector<HTMLElement>("p")!;
+  const meet = document.getElementById("meet-lit") as HTMLButtonElement;
+  meet.textContent = zh ? "认识一位 →" : "Meet one →";
   const label = sky.getAttribute("aria-label")!;
   const random = document.getElementById("random") as HTMLButtonElement;
   const input = document.getElementById("find-input") as HTMLInputElement;
@@ -33,6 +35,7 @@ export function mountActivity(
   let eligible: Set<number> | null = null;
   let members: readonly number[] | null = null;
   let makers: ReturnType<typeof projectWindows> | undefined;
+  const groups: Partial<Record<"posts" | "comments", number[]>> = {};
   let revision = 0;
 
   group.setAttribute(
@@ -45,6 +48,12 @@ export function mountActivity(
     b.dataset.lens = option.id;
     b.textContent = option[lang];
     b.setAttribute("aria-pressed", String(option.id === lens));
+    // Start just the shared index on intent. No project images are needed here.
+    if (option.id === "makers") {
+      const warm = () => void homeWall();
+      b.addEventListener("pointerenter", warm, { once: true });
+      b.addEventListener("focus", warm, { once: true });
+    }
     b.onclick = () => choose(option.id);
     group.append(b);
     return b;
@@ -55,6 +64,8 @@ export function mountActivity(
     eligible = indices && new Set(indices);
     map.setAuthors?.(indices);
     random.disabled = indices?.length === 0;
+    meet.hidden = !indices?.length;
+    result.hidden = !indices;
   }
 
   async function select(next: MemberLens) {
@@ -75,7 +86,7 @@ export function mountActivity(
     );
     if (next === "everyone") {
       light(null);
-      text.textContent = original;
+      text.replaceChildren();
       sky.setAttribute("aria-label", label);
       return;
     }
@@ -95,7 +106,9 @@ export function mountActivity(
       makers = projectWindows(c.linked, file.items, "makers");
     }
     const indices =
-      next === "makers" ? makers!.authors : activeMembers(c, next);
+      next === "makers"
+        ? makers!.authors
+        : (groups[next] ??= activeMembers(c, next));
     light(indices);
     const summary = activitySummary(lang, next, indices.length, makers?.count);
     const hint = indices.length ? activityHint(lang, next) : "";

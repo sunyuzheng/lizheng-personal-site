@@ -100,26 +100,33 @@
               <path d="m16 16 6 6" /></svg
             ><span data-copy="look">找人</span>
           </button>
-          <button id="rotation" type="button" aria-controls="spotlight" hidden>
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-              <circle cx="16" cy="16" r="14" />
-              <circle
-                class="elapsed"
-                cx="16"
-                cy="16"
-                r="14"
-                pathLength="1"
-                transform="rotate(-90 16 16)"
-              />
-              <path class="pause" d="M11 10h3v12h-3zM18 10h3v12h-3z" />
-              <path class="resume" d="M12 9v14l11-7z" />
-            </svg>
-          </button>
-          <button id="swap">
-            <svg viewBox="0 0 24 24">
-              <path d="M21 3v7h-7M21 10a9 9 0 1 0-1 7" /></svg
-            ><span data-copy="swap">换一组</span>
-          </button>
+          <div id="pair-actions">
+            <button
+              id="rotation"
+              type="button"
+              aria-controls="spotlight"
+              hidden
+            >
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="16" cy="16" r="14" />
+                <circle
+                  class="elapsed"
+                  cx="16"
+                  cy="16"
+                  r="14"
+                  pathLength="1"
+                  transform="rotate(-90 16 16)"
+                />
+                <path class="pause" d="M11 10h3v12h-3zM18 10h3v12h-3z" />
+                <path class="resume" d="M12 9v14l11-7z" />
+              </svg>
+            </button>
+            <button id="swap">
+              <svg viewBox="0 0 24 24">
+                <path d="M21 3v7h-7M21 10a9 9 0 1 0-1 7" /></svg
+              ><span data-copy="swap">换一组</span>
+            </button>
+          </div>
           <button id="overview" data-copy="overview">全城</button>
         </div>
         <button type="button" id="wall-close" data-copy="back" hidden>
@@ -160,11 +167,14 @@
       </section>
       <header class="intro">
         <h1 data-copy="heading">我们在建一座城</h1>
-        <p class="lede" data-copy="lede" aria-live="polite">
-          一个月一栋楼，一位成员一扇窗。
-          有人留言、点赞，两扇窗之间就亮起一道光。
+        <p class="lede" data-copy="lede">
+          每月一栋楼，每人一扇窗。 留言或点赞，就会亮起一条连线。
         </p>
         <div id="activity" role="group"></div>
+        <div id="activity-result" hidden>
+          <p class="lede" aria-live="polite"></p>
+          <button id="meet-lit" type="button"></button>
+        </div>
       </header>
       <div class="zoom" id="zoom" role="group" aria-label="缩放">
         <button type="button" data-zoom="in" aria-label="放大">+</button>

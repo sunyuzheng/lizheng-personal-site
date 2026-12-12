@@ -3,7 +3,7 @@ import { calendar, type Community } from "./data";
 import type { SkylineLayout } from "./embed";
 import { formatNumber, type Copy } from "./copy";
 
-const PAIR_MS = 8000;
+export const PAIR_MS = 4000;
 const PAUSE_KEY = "city.pairs.paused";
 
 // Use actual window positions. The two labels should clear both the buildings
@@ -56,6 +56,54 @@ export function featuredPairs(c: Community, map: SkylineLayout) {
     });
 }
 
+/** CSS pixel placement. The mobile caption gets a row of its own. On desktop
+ * it can occupy the unused sky to the right of the introduction. */
+export function pairPosition({
+  w,
+  h,
+  ground,
+  x,
+  y,
+  r,
+  s,
+  tabsRight,
+  tabsBottom,
+  labelWidth,
+  labelHeight,
+}: {
+  w: number;
+  h: number;
+  ground: number;
+  x: number;
+  y: number;
+  r: number;
+  s: number;
+  tabsRight: number;
+  tabsBottom: number;
+  labelWidth: number;
+  labelHeight: number;
+}) {
+  const compact = h < 550;
+  const phone = w <= 760 && h > 490;
+  const natural = Math.min(
+    ground * (phone ? 0.535 : 0.49),
+    Math.min(y, s) - (compact ? 48 : 64)
+  );
+  const gap = Math.max(12, Math.min(24, h * 0.023));
+  const rowTop = Math.max(
+    tabsBottom + gap,
+    Math.min(natural - labelHeight - 14, tabsBottom + 36)
+  );
+  const peak = phone ? Math.max(natural, rowTop + labelHeight + 13) : natural;
+  const naturalCentre = Math.max(w * 0.39, Math.min(w * 0.61, (x + r) / 2));
+  const beside = peak - (compact ? 5 : 19) - labelHeight < tabsBottom + 14;
+  const centre = Math.min(
+    w - labelWidth / 2 - 12,
+    Math.max(naturalCentre, beside ? tabsRight + 26 + labelWidth / 2 : 0)
+  );
+  return { peak, centre, rowTop };
+}
+
 export function mountSpotlight(
   c: Community,
   t: Copy,
@@ -79,23 +127,9 @@ export function mountSpotlight(
   const buttons = modal.querySelectorAll<HTMLButtonElement>("[data-go]");
   const caption = host.querySelector<HTMLButtonElement>(".caption")!;
   const filters = document.getElementById("activity")!;
-  // A wide screen can put the first pair beside the activity controls.
-  // Reserve their real width, including after a locale or font change.
-  function keepClear() {
-    const w = layout.width / layout.dpr;
-    if (host.hidden || (w <= 760 && layout.height / layout.dpr > 490)) return;
-    const tabs = filters.getBoundingClientRect();
-    const box = caption.getBoundingClientRect();
-    if (
-      tabs.width &&
-      box.top < tabs.bottom + 12 &&
-      box.left < tabs.right + 32
-    ) {
-      caption.style.left =
-        Math.min(w - box.width / 2 - 12, tabs.right + 32 + box.width / 2) +
-        "px";
-    }
-  }
+  const actions = document.getElementById("pair-actions")!;
+  const intro = document.querySelector<HTMLElement>(".intro")!;
+  const lede = intro.querySelector<HTMLElement>(".lede")!;
   const route = host.querySelector<SVGPathElement>("#route")!;
   const dot = host.querySelector<SVGCircleElement>(".spark")!;
   const draw = () => {
@@ -109,11 +143,45 @@ export function mountSpotlight(
       y = winY[a] / dpr,
       r = winX[b] / dpr,
       s = winY[b] / dpr;
+    const first = label(c.pairFirst[pair]);
+    const last = label(c.pairLast[pair]);
+    const comments = c.pairComments[pair],
+      likes = c.likes[pair];
+    const stats = zh
+      ? `${formatNumber(comments)}次评论，${formatNumber(likes)}次点赞`
+      : t.pairDetail(comments, likes);
+    caption.querySelector("small")!.textContent = zh
+      ? first + "首次互动"
+      : "First interaction · " + first;
+    caption.querySelector("b")!.textContent = stats;
     const compact = h < 550;
-    const peak = Math.min(
-      g * (compact ? 0.49 : w <= 760 ? 0.535 : 0.49),
-      Math.min(y, s) - (compact ? 48 : 64)
-    );
+    const phone = w <= 760 && h > 490;
+    const tabs = filters.getBoundingClientRect();
+    // In phone browsers text can wrap differently at identical viewport sizes.
+    // The bottom of the real filter row is the start of the next row.
+    const captionHeight = Math.max(caption.offsetHeight, 42);
+    const coords = pairPosition({
+      w,
+      h,
+      ground: g,
+      x,
+      y,
+      r,
+      s,
+      tabsRight: phone
+        ? tabs.right
+        : Math.max(tabs.right, lede.getBoundingClientRect().right),
+      tabsBottom: tabs.bottom,
+      labelWidth: caption.offsetWidth,
+      labelHeight: captionHeight,
+    });
+    const { peak, rowTop } = coords;
+    caption.style.left = phone ? "" : coords.centre + "px";
+    caption.style.top = phone
+      ? rowTop + "px"
+      : peak - (compact ? 5 : 19) + "px";
+    if (phone) actions.style.top = rowTop + (captionHeight - 44) / 2 + "px";
+    else actions.style.removeProperty("top");
     const control = 2 * peak - (y + s) / 2;
     route.setAttribute("d", `M${x} ${y} Q${(x + r) / 2} ${control} ${r} ${s}`);
     const u = 0.64;
@@ -132,25 +200,32 @@ export function mountSpotlight(
       );
       el.style.left = left + "px";
       el.style.top = top + "px";
+
+      const tag = el.querySelector("span")!;
+      if (tag.textContent !== c.names[member])
+        tag.textContent = c.names[member];
+      const half = tag.offsetWidth / 2;
+      const tagHeight = tag.offsetHeight || 39;
+      const minTop = phone
+        ? rowTop + captionHeight + 16
+        : peak + (compact ? 1 : 4);
+      const lift = Math.min(offset, top - minTop - tagHeight);
+      // On a short screen a window can be level with the caption. In that
+      // case label it on the other side of the light, still pointing to it.
+      const below = phone && lift < 10;
+      el.classList.toggle("below", below);
       el.style.setProperty(
         "--lift",
-        Math.min(offset, top - peak - (compact ? 30 : 42)) + "px"
+        (below ? Math.max(13, minTop - top) : Math.max(10, lift)) + "px"
       );
-      const tag = el.querySelector("span")!;
-      tag.textContent = c.names[member];
-      const half = Math.min(
-        w * 0.21,
-        (w <= 760 ? 20 : 26) +
-          [...c.names[member]].reduce(
-            (n, c) => n + (/[ -~]/.test(c) ? 0.31 : 0.5) * (w <= 760 ? 14 : 17),
-            0
-          )
-      );
+      const mid = w * 0.5;
+      const margin = 8;
+      const preferred = left + (phone ? (i ? 1 : -1) * 12 : 0);
+      const bound = i
+        ? Math.max(mid + half + 4, preferred)
+        : Math.min(mid - half - 4, preferred);
       tag.style.left =
-        Math.min(
-          w - half - 8,
-          Math.max(half + 8, left + (w <= 760 ? (i ? 1 : -1) * 12 : 0))
-        ) -
+        Math.min(w - half - margin, Math.max(half + margin, bound)) -
         left +
         "px";
       el.onclick = () => open(member, i ? a : b);
@@ -160,21 +235,6 @@ export function mountSpotlight(
         open(member, i ? a : b);
       };
     });
-    const first = label(c.pairFirst[pair]);
-    const last = label(c.pairLast[pair]);
-    const comments = c.pairComments[pair],
-      likes = c.likes[pair];
-    const stats = zh
-      ? `${formatNumber(comments)}次评论，${formatNumber(likes)}次点赞`
-      : t.pairDetail(comments, likes);
-    caption.querySelector("small")!.textContent = zh
-      ? first + "首次互动"
-      : "First interaction · " + first;
-    caption.querySelector("b")!.textContent = stats;
-    caption.style.left =
-      Math.max(w * 0.39, Math.min(w * 0.61, (x + r) / 2)) + "px";
-    caption.style.top = peak - (compact ? 5 : w <= 760 ? 10 : 19) + "px";
-    keepClear();
     modal.querySelector("h2")!.textContent = stats;
     modal.querySelector("p")!.textContent =
       first === last ? first : first + " – " + last;
@@ -196,6 +256,7 @@ export function mountSpotlight(
   const growth = document.getElementById("growth")!;
   let visible = false;
   let due = 0;
+  let heldAt: number | null = null;
   let fading = false;
   let hovered = false;
   let reducedMotion = motion.matches;
@@ -206,6 +267,7 @@ export function mountSpotlight(
     ring?.cancel();
     ring = undefined;
     due = 0;
+    heldAt = null;
     if (fading) {
       fading = false;
       host.classList.remove("fading");
@@ -240,7 +302,7 @@ export function mountSpotlight(
     setPaused(pausedByUser || reducedMotion);
   });
 
-  // Let the reader finish the interaction, then give them a full interval.
+  // Hold the countdown while reading or pressing, without restarting on each tap.
   // Mouse hover is separate from touch, which can leave :hover stuck on.
   for (const el of [host, growth]) {
     el.addEventListener("pointerenter", e => {
@@ -252,36 +314,47 @@ export function mountSpotlight(
   }
   document.addEventListener("pointerdown", e => {
     pointers.add(e.pointerId);
-    defer();
   });
   for (const event of ["pointerup", "pointercancel"] as const)
     document.addEventListener(event, e => pointers.delete(e.pointerId));
+  window.addEventListener("blur", () => {
+    pointers.clear();
+    hovered = false;
+  });
   document.addEventListener("visibilitychange", () => {
     pointers.clear();
     defer();
   });
-  document.addEventListener("keydown", defer);
 
   const next = () => {
     if (!canRotate) return;
     defer();
     index = (index + 1) % choices.length;
-    draw();
+    if (visible) draw();
     // Restart the trace, but leave the label opacity transition alone.
     for (const animation of route.ownerSVGElement!.getAnimations({
       subtree: true,
     }))
       if (animation instanceof CSSAnimation) animation.currentTime = 0;
   };
-  draw();
+  // Reflow only when geometry changes. Pair changes never rebuild the skyline.
+  const observer = new ResizeObserver(() => {
+    if (visible) draw();
+  });
+  for (const item of [
+    intro,
+    filters,
+    caption,
+    ...Array.from(names, el => el.querySelector("span")!),
+  ])
+    observer.observe(item);
   return {
     available: choices.length > 0,
     canRotate,
     resize(next: SkylineLayout) {
-      defer();
       layout = next;
       distantPaths(background, c, next);
-      draw();
+      if (visible) draw();
     },
     next,
     show(on: boolean, now: number, busy = false) {
@@ -289,23 +362,34 @@ export function mountSpotlight(
       if (show !== visible) {
         visible = show;
         host.hidden = !visible;
-        if (visible) keepClear();
         city.classList.toggle("featured", visible);
+        if (visible) draw();
       }
+      if (!visible || !canRotate || paused || document.hidden) {
+        if (due) defer();
+        return;
+      }
+      const focus = document.activeElement;
       if (
-        !visible ||
-        !canRotate ||
-        paused ||
         busy ||
         hovered ||
         pointers.size ||
-        document.hidden ||
         modal.open ||
-        host.contains(document.activeElement) ||
-        growth === document.activeElement
+        ((host.contains(focus) || growth === focus) &&
+          focus?.matches(":focus-visible"))
       ) {
-        defer();
+        if (due && heldAt === null) {
+          heldAt = now;
+          ring?.pause();
+          fading = false;
+          host.classList.remove("fading");
+        }
         return;
+      }
+      if (heldAt !== null) {
+        due += now - heldAt;
+        heldAt = null;
+        ring?.play();
       }
       if (!due) {
         due = now + PAIR_MS;
@@ -314,7 +398,7 @@ export function mountSpotlight(
           ring = elapsed.animate({ strokeDashoffset: [1, 0] }, PAIR_MS);
       }
       if (now >= due) next();
-      else if (!fading && !reducedMotion && due - now <= 260) {
+      else if (!fading && !reducedMotion && due - now <= 130) {
         fading = true;
         host.classList.add("fading");
       }

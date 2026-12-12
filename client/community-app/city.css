@@ -158,7 +158,8 @@ dialog button {
 }
 .city.skyline .lede {
   white-space: pre-line;
-  width: fit-content;
+  width: max-content;
+  text-wrap: wrap;
   font-size: clamp(15px, 1.15vw, 19px);
   line-height: 1.85;
   max-width: 36em;
@@ -331,6 +332,16 @@ dialog button {
   color: var(--gold);
   font: 900 clamp(22px, 1.95vw, 36px) / 1.24 var(--serif);
 }
+.caption b::after {
+  content: "";
+  display: inline-block;
+  width: 0.33em;
+  height: 0.33em;
+  margin: 0 0.18em 0.13em 0.36em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
 #spotlight .caption:hover b {
   color: #fff5dd;
 }
@@ -427,14 +438,14 @@ dialog button {
 }
 @media (prefers-reduced-motion: no-preference) {
   #spotlight > :is(button, svg) {
-    transition: opacity 0.38s ease-out;
+    transition: opacity 0.19s ease-out;
   }
   #spotlight.fading > :is(button, svg) {
     opacity: 0;
-    transition: opacity 0.24s ease-in;
+    transition: opacity 0.12s ease-in;
   }
   .featured #spotlight {
-    --trace: 1.25s cubic-bezier(0.23, 0.5, 0.36, 1) both;
+    --trace: 0.56s cubic-bezier(0.23, 0.5, 0.36, 1) both;
   }
   .featured #spotlight .beam {
     stroke-dasharray: 1 1;
@@ -443,10 +454,10 @@ dialog button {
   .featured #spotlight .tracer {
     animation:
       travel var(--trace),
-      light 0.24s 1.18s reverse both;
+      light 0.14s 0.51s reverse both;
   }
   .featured .spark {
-    animation: light 0.45s 0.72s both;
+    animation: light 0.18s 0.34s both;
   }
   @keyframes light {
     from {
@@ -1166,22 +1177,6 @@ dialog button {
     font-size: clamp(12px, 3.45vw, 15px);
   }
 }
-@media (max-width: 760px) and (max-height: 815px) {
-  .city.skyline .intro {
-    top: max(61px, 9vh);
-  }
-  .city.skyline .intro h1 {
-    font-size: min(9.2vw, 5.6vh);
-  }
-  .city.skyline .intro .lede {
-    margin-top: 5px;
-    line-height: 1.55;
-    font-size: clamp(12px, min(3.55vw, 2vh), 16px);
-  }
-  #activity {
-    margin-top: 2px;
-  }
-}
 @media (max-height: 730px) {
   #activity {
     margin-top: 1px;
@@ -1190,7 +1185,7 @@ dialog button {
     min-height: 38px;
   }
 }
-@media (max-height: 630px) {
+@media (min-width: 761px) and (max-height: 630px) {
   .city.skyline .intro {
     top: 55px;
   }
@@ -1208,14 +1203,16 @@ dialog button {
     font-size: min(8vw, 5.8vh);
   }
 }
-@media (max-height: 554px) {
-  .city.skyline:not(.filtering) .intro .lede,
-  .city.skyline.filtering .intro .lede span {
-    display: none;
+@media (min-width: 761px) and (max-width: 940px) {
+  /* Keep the longer heading clear of the 320px search field on tablets. */
+  html[lang="en"] .city.skyline .intro h1 {
+    font-size: min(4.65vw, 5.8vh);
   }
-  .city.skyline.filtering .intro .lede {
-    display: block;
-    font-size: 14px;
+}
+@media (max-height: 554px) {
+  .city.skyline .intro > .lede,
+  .city.skyline #activity-result .lede span {
+    display: none;
   }
 }
 @media (max-height: 490px) {
@@ -1232,5 +1229,186 @@ dialog button {
   }
   #activity button {
     font-size: 13px;
+  }
+}
+
+#pair-actions {
+  display: contents;
+}
+#spotlight .endpoint.below span {
+  bottom: auto;
+  top: calc(50% + var(--lift));
+}
+#spotlight .endpoint.below::after {
+  top: calc(50% + 9px);
+  bottom: auto;
+}
+#activity-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(12px, 2vh, 22px);
+  max-width: 420px;
+}
+.city.skyline #activity-result p {
+  width: auto;
+  text-wrap: balance;
+  margin: 0;
+  font-size: clamp(14px, 1.1vw, 17px);
+  line-height: 1.55;
+  display: block;
+}
+#meet-lit {
+  border: 1px solid #ffdfa173;
+  background: #072923ac;
+  padding: 0 14px;
+  min-height: 42px;
+  border-radius: 24px;
+  color: var(--gold);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#meet-lit:hover,
+#meet-lit:focus-visible {
+  background: #205143;
+}
+.city.near #activity-result {
+  display: none;
+}
+
+/* Match the pair controls to the numbers they operate on. Keep the three
+   navigation targets in the same places in search, city and filter views. */
+@media (max-width: 760px) and (min-height: 491px) {
+  .city.skyline .intro {
+    top: max(calc(var(--mast) + 52px), min(10vh, 106px));
+    right: var(--gut);
+  }
+  .city.skyline .intro h1 {
+    font-size: clamp(28px, min(9.65vw, 5.6vh), 50px);
+  }
+  html[lang="en"] .city.skyline .intro h1 {
+    font-size: min(7.95vw, 5.05vh, 46px);
+  }
+  .city.skyline .intro > .lede,
+  html[lang="en"] .city.skyline .intro > .lede {
+    max-width: none;
+    width: 100%;
+    font-size: clamp(13px, min(3.75vw, 2.16vh), 17px);
+    line-height: 1.52;
+    margin-top: clamp(6px, 1.12vh, 13px);
+  }
+  html[lang="en"] .city.skyline .intro > .lede {
+    font-size: clamp(12px, 3.52vw, 16px);
+  }
+  #activity {
+    margin-top: clamp(4px, 1vh, 12px);
+    width: 100%;
+  }
+  #activity button {
+    min-height: clamp(40px, 5.7vh, 48px);
+  }
+  #pair-actions {
+    display: none;
+  }
+  .city.featured #pair-actions {
+    position: fixed;
+    display: flex;
+    right: var(--gut);
+    align-items: center;
+    gap: 4px;
+    height: 44px;
+    pointer-events: auto;
+  }
+  #pair-actions #rotation {
+    margin: 0;
+    width: 42px;
+    min-height: 44px;
+    color: var(--gold);
+  }
+  #pair-actions #rotation svg {
+    width: 30px;
+    height: 30px;
+  }
+  .masthead #swap {
+    font-size: 14px;
+    min-height: 44px;
+    gap: 5px;
+    color: var(--ink);
+    padding: 0 2px 0 5px;
+  }
+  .masthead #swap svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+    color: var(--gold);
+  }
+  #spotlight .caption {
+    left: var(--gut);
+    transform: none;
+    align-items: flex-start;
+    min-height: 42px;
+    gap: 3px;
+    text-align: left;
+  }
+  .caption small {
+    font-size: clamp(12px, 3.3vw, 15px);
+    line-height: 1.3;
+  }
+  .caption b {
+    font-size: clamp(18px, 5.5vw, 26px);
+    line-height: 1.2;
+  }
+  .city.skyline .endpoint span {
+    padding: 9px 12px;
+    font-size: clamp(13px, 3.55vw, 16px);
+  }
+  #activity-result {
+    margin-top: clamp(12px, 2.3vh, 24px);
+    max-width: none;
+    gap: 6px;
+  }
+  .city.skyline #activity-result p {
+    font-size: clamp(13px, 3.6vw, 16px);
+  }
+  #meet-lit {
+    font-size: clamp(13px, 3.6vw, 15px);
+    padding: 0 12px;
+  }
+  .city.skyline .zoom {
+    top: calc(var(--mast) + 48px);
+  }
+}
+@media (max-width: 760px) and (min-height: 491px) and (max-height: 605px) {
+  .city.skyline .intro {
+    top: 55px;
+  }
+  .city.skyline .intro > .lede,
+  html[lang="en"] .city.skyline .intro > .lede {
+    margin-top: 4px;
+    line-height: 1.42;
+    font-size: 12px;
+  }
+  #activity {
+    margin-top: 0;
+  }
+}
+@media (max-height: 490px) {
+  #activity-result {
+    margin-top: 4px;
+  }
+  #meet-lit {
+    min-height: 34px;
+  }
+}
+@media (max-width: 359px) {
+  .city.skyline .endpoint span {
+    padding-inline: 7px;
+    max-width: calc(50vw - 14px);
+  }
+  .endpoint span::after {
+    margin-left: 3px;
   }
 }

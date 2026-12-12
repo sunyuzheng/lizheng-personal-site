@@ -484,6 +484,35 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     }
   }
 
+  // A sample of recent links in map coordinates, behind the buildings.
+  function paintRecent(g: CanvasRenderingContext2D) {
+    g.save();
+    const samples = Math.min(recent.length, page ? 42 : 70);
+    for (let j = 0; j < samples; j++) {
+      const k = recent[Math.floor((j * recent.length) / samples)];
+      const a = c.pairA[k],
+        b = c.pairB[k];
+      const x1 = winX[a],
+        x2 = winX[b],
+        span = Math.abs(x2 - x1);
+      if (span < total * 0.08 || span > total * 0.68) continue;
+      const y1 = roofY[a],
+        y2 = roofY[b];
+      const peak = Math.max(
+        ground * ((page ? 0.47 : 0.07) + 0.16 * hash(k + 12)),
+        Math.min(y1, y2) - ground * (0.04 + hash(k + 5) * 0.27)
+      );
+      const cy = 2 * peak - (y1 + y2) / 2;
+      g.beginPath();
+      g.moveTo(x1, y1);
+      g.quadraticCurveTo((x1 + x2) / 2, cy, x2, y2);
+      g.lineWidth = dpr * (j % 4 === 0 ? 0.68 : 0.44);
+      g.strokeStyle = j % 4 === 0 ? "#ffdf934d" : "#ccffe12d";
+      g.stroke();
+    }
+    g.restore();
+  }
+
   function paintBase(built: number) {
     const g = baseCtx;
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -506,35 +535,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
 
     if (whole) {
       atmosphere(g, ground, dpr, !page);
-      // City has a separate network renderer. For the homepage, cache a
-      // few actual recent links behind the skyline, in map coordinates.
-      if (!page || (authors && height > 460)) {
-        g.save();
-        const samples = Math.min(recent.length, page ? 42 : 70);
-        for (let j = 0; j < samples; j++) {
-          const k = recent[Math.floor((j * recent.length) / samples)];
-          const a = c.pairA[k],
-            b = c.pairB[k];
-          const x1 = winX[a],
-            x2 = winX[b],
-            span = Math.abs(x2 - x1);
-          if (span < total * 0.08 || span > total * 0.68) continue;
-          const y1 = roofY[a],
-            y2 = roofY[b];
-          const peak = Math.max(
-            ground * ((page ? 0.47 : 0.07) + 0.16 * hash(k + 12)),
-            Math.min(y1, y2) - ground * (0.04 + hash(k + 5) * 0.27)
-          );
-          const cy = 2 * peak - (y1 + y2) / 2;
-          g.beginPath();
-          g.moveTo(x1, y1);
-          g.quadraticCurveTo((x1 + x2) / 2, cy, x2, y2);
-          g.lineWidth = dpr * (j % 4 === 0 ? 0.68 : 0.44);
-          g.strokeStyle = j % 4 === 0 ? "#ffdf934d" : "#ccffe12d";
-          g.stroke();
-        }
-        g.restore();
-      }
+      if (!page) paintRecent(g);
     }
     // Buildings: darker than the lit air behind them, with a roof line that catches the light.
     towers.forEach((tower, index) => paintBody(g, tower, index, floors[index]));
@@ -1013,6 +1014,15 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       g.fillRect(0, waterline, canvas.width, canvas.height - waterline);
     }
     g.imageSmoothingEnabled = true;
+    // Changing the group must not invalidate the whole skyline and every
+    // window. Only the links and the highlighted points depend on this view.
+    if (page && authors && height > 460 && month >= c.months - 0.001) {
+      g.save();
+      g.translate(pan, panY);
+      g.scale(zoom, scaleY());
+      paintRecent(g);
+      g.restore();
+    }
     g.drawImage(base, pan, panY, base.width * zoom, base.height * scaleY());
     if (zoom >= SHARP && built >= 1) paintMagnified(g);
     // The lights' glow in the air above the water.
@@ -2018,7 +2028,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     // Once it stands, with nothing moving, there is nothing to draw again.
     const still =
       built >= 1 &&
-      reducedMotion &&
+      (reducedMotion || (page && !!authors && idle)) &&
       !glide &&
       !aim &&
       travel === null &&
@@ -2081,7 +2091,6 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   return {
     setAuthors(next) {
       if (authors === next) return;
-      if (page && !!authors !== !!next) baseBuilt = -1;
       authors = next;
       if (next) {
         // A visitor picked a view: stop the automatic introduction and let

@@ -349,7 +349,7 @@
     font-size: 15px;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 480px) and (max-height: 490px) {
   #explore #search-toggle span {
     position: absolute;
     width: 1px;
@@ -368,6 +368,8 @@
   #wall-launch svg {
     display: none;
   }
+}
+@media (max-width: 480px) {
   html[lang="en"] #home {
     font-size: 14px;
   }
@@ -587,5 +589,53 @@
   }
   #work-grid {
     gap: 14px;
+  }
+}
+
+@media (max-width: 760px) and (min-height: 491px) {
+  .masthead #explore {
+    gap: clamp(14px, 4.6vw, 28px);
+    align-items: center;
+  }
+  .masthead #explore #search-toggle svg,
+  .masthead #wall-launch svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+  }
+  .masthead #wall-launch,
+  .masthead #search-toggle,
+  .masthead #overview {
+    font-size: 14px;
+    gap: 5px;
+    min-height: 42px;
+  }
+  .masthead #overview {
+    min-width: 44px;
+    position: relative;
+  }
+  .masthead #overview::before {
+    position: absolute;
+    inset: 5px -5px;
+    content: "";
+    border-radius: 18px;
+    border: 1px solid #f2f5e45c;
+  }
+}
+@media (max-width: 374px) and (min-height: 491px) {
+  .masthead #explore {
+    gap: 13px;
+  }
+  .masthead #wall-launch svg,
+  .masthead #pair-actions #swap svg {
+    display: none;
+  }
+  .masthead #search-toggle,
+  .masthead #overview,
+  .masthead #wall-launch {
+    font-size: 13px;
+  }
+  .city.featured #pair-actions {
+    gap: 0;
   }
 }

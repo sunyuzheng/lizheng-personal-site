@@ -1,3 +1,4 @@
+import { displayImage } from "@shared/display-images";
 import GuestsLayout from "@/components/guests/GuestsLayout";
 import GuestInsightCard from "@/components/guests/GuestInsightCard";
 import GuestCommunityResources from "@/components/guests/GuestCommunityResources";
@@ -267,7 +268,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
               )}
             </div>
             <a className="lz-guest-featured" {...ext(featured.url)}>
-              <img src={featured.thumbnailUrl} alt={featured.title} width={640} height={360} />
+              <img {...displayImage(featured.thumbnailUrl, "(max-width: 860px) 92vw, 430px")} alt={featured.title} width={640} height={360} />
               <span className="lz-guest-featured-title">{featured.title}</span>
               {episodeMeta(featured, lang) && <span className="lz-guest-featured-meta">{episodeMeta(featured, lang)}</span>}
             </a>
@@ -293,7 +294,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
               {guest.episodes.map(episode => (
                 <li key={episode.url}>
                   <a className="lz-episode" {...ext(episode.url)}>
-                    <img src={episode.thumbnailUrl} alt="" loading="lazy" width={352} height={198} />
+                    <img {...displayImage(episode.thumbnailUrl, "(max-width: 640px) 36vw, 250px")} alt="" loading="lazy" width={352} height={198} />
                     <span>
                       <span className="lz-episode-meta">{episodeMeta(episode, lang)}</span>
                       <span className="lz-episode-title">{episode.title}</span>

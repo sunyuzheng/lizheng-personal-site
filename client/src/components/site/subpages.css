@@ -60,6 +60,45 @@
   color: var(--lz-muted);
 }
 
+/* Keep a long link and its arrow inside their own column at every width. */
+.lz-sub.l-en .lz-link {
+  white-space: normal;
+  max-width: 100%;
+  text-wrap: pretty;
+}
+
+.lz-sub.l-en .lz-link > i {
+  flex: none;
+}
+
+/* Put the decision alongside the title, before the detailed comparison. */
+.lz-sub .facing .cta-row {
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 24px;
+}
+
+@media (min-width: 861px) {
+  .lz-sub .facing .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+
+  .lz-sub .facing .lede {
+    margin-top: 0;
+  }
+
+  .lz-sub .facing h1 {
+    font-size: clamp(42px, 4.9vw, 65px);
+  }
+
+  .lz-sub.l-en .facing h1 {
+    font-size: clamp(36px, 4.1vw, 57px);
+  }
+}
+
 /* ---------- Chapters ---------- */
 
 /* A chapter opens under a hairline in ink, as the homepage's reading chapters do. */
@@ -900,41 +939,57 @@
 
 /* ---------- About ---------- */
 
-/* The opening, on the forest: the name large, two sentences, four plain facts. */
+/* The same portrait visitors saw on the homepage, with the name and the
+   introduction side by side. The full career timeline follows directly. */
 .lz-sub .about-top {
   position: relative;
   isolation: isolate;
-  padding-block: clamp(52px, 6vw, 92px) clamp(44px, 4.6vw, 68px);
+  padding-block: clamp(40px, 5.6vw, 84px);
   background: var(--lz-forest);
   color: var(--lz-on-forest);
 }
 
 .lz-sub .about-top .wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 40px 72px;
-  align-items: end;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 28px clamp(36px, 5vw, 72px);
+  align-items: center;
+}
+
+.lz-sub .about-top .byline {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 18px clamp(18px, 2vw, 28px);
+}
+
+.lz-sub .about-top img {
+  width: clamp(88px, 9vw, 128px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: 1px solid var(--lz-forest-line);
 }
 
 .lz-sub .about-top .eyebrow {
   color: var(--lz-on-forest-3);
+  margin-bottom: 8px;
 }
 
 .lz-sub .about-top h1 {
-  font-size: clamp(64px, 8.6vw, 124px);
-  line-height: 1.05;
-  letter-spacing: 0.06em;
+  font-size: clamp(52px, 5.7vw, 82px);
+  line-height: 1.09;
+  letter-spacing: 0.04em;
 }
 
 .lz-sub.l-en .about-top h1 {
-  font-size: clamp(48px, 6.4vw, 92px);
-  letter-spacing: -0.01em;
+  font-size: clamp(32px, 3.9vw, 56px);
+  letter-spacing: -0.02em;
 }
 
 .lz-sub .about-top .aka {
-  margin-top: 14px;
+  grid-column: 1 / -1;
   font-family: var(--serif);
-  font-size: clamp(18px, 1.7vw, 23px);
+  font-size: clamp(16px, 1.48vw, 20px);
   font-weight: 700;
   line-height: 1.5;
   color: var(--lz-on-forest-2);
@@ -945,42 +1000,17 @@
 }
 
 .lz-sub .about-top .lede {
-  max-width: 30em;
-  margin-top: 26px;
+  max-width: 31em;
   font-size: clamp(17px, 1.45vw, 19px);
   line-height: 1.85;
 }
 
 .lz-sub .about-top .belief {
-  max-width: 32em;
-  margin-top: 12px;
+  max-width: 35em;
+  margin-top: 14px;
   font-size: 16px;
   line-height: 1.85;
   color: var(--lz-on-forest-2);
-}
-
-.lz-sub .about-top dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0;
-  border-top: 1px solid var(--lz-forest-line);
-}
-
-.lz-sub .about-top dl > div {
-  padding: 16px 16px 16px 0;
-  border-bottom: 1px solid var(--lz-forest-line);
-}
-
-.lz-sub .about-top dt {
-  font-size: 14px;
-  color: var(--lz-on-forest-3);
-}
-
-.lz-sub .about-top dd {
-  margin: 4px 0 0;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.6;
 }
 
 /* A chapter of the biography: its name in the left column, its matter on the right. */

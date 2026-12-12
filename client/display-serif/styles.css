@@ -15,6 +15,20 @@
 }
 
 @font-face {
+  font-family: "LZ Pages Serif";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./pages-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "LZ Pages Serif";
+  font-weight: 900;
+  font-display: swap;
+  src: url("./pages-900.woff2") format("woff2");
+}
+
+@font-face {
   font-family: "LZ City Serif";
   font-weight: 700;
   font-display: swap;
@@ -33,6 +47,14 @@
   --lz-serif-zh: "LZ Home Serif", "Noto Serif SC", "Songti SC", "STSong", serif;
   --lz-serif-en:
     "Source Serif 4 Variable", "Source Serif 4", Georgia, "LZ Home Serif",
+    "Noto Serif SC", serif;
+  --lz-num: var(--lz-serif-en);
+}
+
+.lz-site {
+  --lz-serif-zh: "LZ Pages Serif", "Noto Serif SC", "Songti SC", "STSong", serif;
+  --lz-serif-en:
+    "Source Serif 4 Variable", "Source Serif 4", Georgia, "LZ Pages Serif",
     "Noto Serif SC", serif;
   --lz-num: var(--lz-serif-en);
 }

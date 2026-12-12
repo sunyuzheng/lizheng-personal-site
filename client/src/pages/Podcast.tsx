@@ -1,3 +1,4 @@
+import { displayImage } from "@shared/display-images";
 import { SoloFooter, SoloHeader } from "@/components/site/SoloShell";
 import { applyPageSeo } from "@/lib/seo";
 import { PODCAST_PAGE_META } from "@shared/page-meta";
@@ -183,7 +184,7 @@ function Artwork({
 }) {
   return (
     <img
-      src={src || SHOW_COVER}
+      {...displayImage(src || SHOW_COVER, eager ? "(max-width: 640px) 152px, 300px" : "100px")}
       alt={alt}
       className={className}
       width={560}
@@ -191,7 +192,8 @@ function Artwork({
       loading={eager ? "eager" : "lazy"}
       onError={event => {
         const fallback = new URL(SHOW_COVER, window.location.origin).href;
-        if (event.currentTarget.src !== fallback) {
+        if (event.currentTarget.srcset || event.currentTarget.src !== fallback) {
+          event.currentTarget.removeAttribute("srcset");
           event.currentTarget.src = SHOW_COVER;
         }
       }}

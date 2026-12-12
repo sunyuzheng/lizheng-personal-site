@@ -183,7 +183,11 @@
   min-height: 50px;
   white-space: nowrap;
 }
-#topics button:hover,
+@media (hover: hover) {
+  #topics button:hover {
+    color: var(--ink);
+  }
+}
 #topics button[aria-pressed="true"] {
   color: var(--gold);
   border-color: var(--gold);

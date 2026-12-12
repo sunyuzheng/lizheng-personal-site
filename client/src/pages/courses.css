@@ -3,12 +3,6 @@
  * an ink rule, columns between hairlines, the closing band. These few rules are the page's own.
  */
 
-/* The way to the course's own site, and the link down the page beside it. */
-.lz-sub.courses .page-head .cta-row {
-  align-items: center;
-  gap: 12px 22px;
-}
-
 /* Course names are Latin: the Latin serif, as product names are set elsewhere on the site. */
 .lz-sub.courses .cols h3:lang(en) {
   font-family: var(--num);

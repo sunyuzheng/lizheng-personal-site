@@ -351,19 +351,6 @@ export default function About() {
   const home = HOME_COPY[lang];
   const names =
     lang === "en" ? ["孙煜征", "课代表立正"] : ["孙煜征", "Yuzheng Sun", "课代表立正"];
-  const facts: Array<[string, string]> = [
-    [lang === "en" ? "Based in" : "现居", "Seattle / 西雅图"],
-    [
-      lang === "en" ? "Education" : "学历",
-      lang === "en" ? "Cornell PhD in Economics" : "康奈尔经济学博士",
-    ],
-    [lang === "en" ? "Public name" : "公开名称", "课代表立正"],
-    [
-      lang === "en" ? "Current role" : "现在",
-      lang === "en" ? "Founder · Author" : "创始人 · 作者",
-    ],
-  ];
-
   return (
     <div
       className={
@@ -376,13 +363,19 @@ export default function About() {
       <SiteHeader current="about" />
 
       <main>
-        {/* The opening, on the forest like the homepage's first screen: his name large, who he is
-            in two sentences, and four plain facts; the career band stands under it. */}
         <section className="about-top grain">
           <div className="wrap">
-            <div>
-              <div className="eyebrow">{copy.eyebrow}</div>
-              <h1>{lang === "en" ? "Yuzheng Sun" : "立正"}</h1>
+            <div className="byline">
+              <img
+                src="/home/portrait-thinking.webp"
+                width={1254}
+                height={1254}
+                alt=""
+              />
+              <div>
+                <div className="eyebrow">{copy.eyebrow}</div>
+                <h1>{lang === "en" ? "Yuzheng Sun" : "立正"}</h1>
+              </div>
               <p className="aka">
                 {names.map((name, index) => (
                   <Fragment key={name}>
@@ -394,17 +387,11 @@ export default function About() {
                   </Fragment>
                 ))}
               </p>
+            </div>
+            <div>
               <p className="lede">{copy.intro}</p>
               <p className="belief">{copy.belief}</p>
             </div>
-            <dl>
-              {facts.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </section>
 

@@ -1,4 +1,4 @@
-import { Phrases } from "@/components/home/parts";
+import { Arrow, Phrases } from "@/components/home/parts";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -182,6 +182,7 @@ function buildMailto(lang: "en" | "zh") {
 export default function Collab() {
   const { lang } = useLanguage();
   const t = copy[lang];
+  const training = t.paths.find(path => path.action?.href === "/collab/enterprise")?.action;
 
   useEffect(
     () =>
@@ -215,22 +216,36 @@ export default function Collab() {
       <SiteHeader current="collab" />
 
       <main>
-        <section className="page-head">
+        <section className="page-head facing">
           <div className="wrap">
-            <div className="eyebrow">{t.eyebrow}</div>
-            <h1>
-              {lang === "zh" ? (
-                <>
-                  AI变了，
-                  <br />
-                  工作也该变了。
-                </>
-              ) : (
-                t.h1
-              )}
-            </h1>
-            <p className="lede">{t.intro}</p>
-            <p className="aside">{t.proofLine}</p>
+            <div>
+              <div className="eyebrow">{t.eyebrow}</div>
+              <h1>
+                {lang === "zh" ? (
+                  <>
+                    AI变了，
+                    <br />
+                    工作也该变了。
+                  </>
+                ) : (
+                  t.h1
+                )}
+              </h1>
+            </div>
+            <div>
+              <p className="lede">{t.intro}</p>
+              <p className="aside">{t.proofLine}</p>
+              <div className="cta-row">
+                {training && (
+                  <Link className="lz-link" href={withLanguage(training.href, lang)}>
+                    {training.label} <Arrow />
+                  </Link>
+                )}
+                <Link className="lz-link" href={withLanguage("/collab/creators", lang)}>
+                  {t.creatorLabel} <Arrow />
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 

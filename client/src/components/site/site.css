@@ -137,10 +137,11 @@
 
 .lz-nav {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 24px;
   margin-left: auto;
-  font-size: 14.5px;
+  font-size: clamp(15px, 1.15vw, 16px);
 }
 
 .lz-nav > a,
@@ -280,6 +281,36 @@
   opacity: 0.85;
   cursor: pointer;
   transition: opacity 0.2s;
+}
+
+/* Keep the language switch visually separate from the join action. */
+.lz-header:not(.solo) .lz-lang {
+  font-size: 15px;
+  box-shadow: none;
+  height: 44px;
+}
+
+@media (min-width: 1024px) {
+  .lz-header:not(.solo) .lz-lang {
+    padding-inline: 20px 0;
+    border-radius: 0;
+    position: relative;
+  }
+
+  .lz-header:not(.solo) .lz-lang::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 22px;
+    background: currentColor;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1150px) {
+  .lz-header.l-en :is(.bar, .lz-nav) {
+    gap: 14px;
+  }
 }
 
 .lz-lang:hover {
@@ -629,6 +660,11 @@
  * on dark surfaces, which is what makes the remap safe.
  */
 .lz-site {
+  --lz-forest: #082e27;
+  --lz-forest-2: #062922;
+  --lz-forest-3: #05231e;
+  --lz-on-forest-2: rgb(248 241 228 / 0.82);
+  --lz-on-forest-3: rgb(248 241 228 / 0.69);
   --color-lizheng-deep: var(--lz-forest-3);
   --color-lizheng-dark: var(--lz-forest-3);
   --color-lizheng-raised: var(--lz-forest-2);

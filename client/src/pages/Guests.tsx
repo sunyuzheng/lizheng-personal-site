@@ -1,3 +1,4 @@
+import { displayImage } from "@shared/display-images";
 import GuestsLayout from "@/components/guests/GuestsLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useGuestDirectory } from "@/hooks/useGuestDirectory";
@@ -54,7 +55,16 @@ function GuestItem({ guest, lang, underYear, eager }: { guest: GuestProfile; lan
   return (
     <Link href={withLanguage(`/guests/${guest.slug}`, lang)} className="lz-guest">
       <span className="lz-guest-thumb">
-        <img src={guest.primary_episode.thumbnailUrl} alt={copy.cover(name)} loading={eager ? "eager" : "lazy"} width={320} height={180} />
+        <img
+          {...displayImage(
+            guest.primary_episode.thumbnailUrl,
+            "(max-width: 639px) 124px, (max-width: 860px) 44vw, (max-width: 1120px) 30vw, 264px"
+          )}
+          alt={copy.cover(name)}
+          loading={eager ? "eager" : "lazy"}
+          width={320}
+          height={180}
+        />
       </span>
       <span className="lz-guest-name">{name}</span>
       {intro && <span className="lz-guest-intro">{intro}</span>}

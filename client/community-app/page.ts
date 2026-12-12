@@ -40,8 +40,8 @@ import "./city.css";
 import { mountProjectBrowser, isProjectRoute } from "./city-wall";
 import "./city-wall.css";
 
-// Serif fonts load after first paint (see fonts.css).
-void import("./fonts.css");
+// Serif fonts load after first paint (shared with the homepage).
+void import("../src/fonts.css");
 
 /** How long the city takes to go up on replay. */
 const INTRO_SECONDS = 6;

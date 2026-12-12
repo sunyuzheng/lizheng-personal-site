@@ -48,6 +48,8 @@ import { setPrerenderRoute } from "../client/src/lib/outbound.ts";
 import { bookSitemapUrls } from "./book-pages.ts";
 import { writingSitemapUrls } from "./writing-pages.ts";
 import { deckSitemapUrls } from "./deck-pages.ts";
+import { displayImages, displayPath } from "../shared/display-images.ts";
+import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -311,6 +313,16 @@ function routeDirectory(route: string) {
   return path.join(ROOT, "dist", "public", ...segments);
 }
 
+// Derive responsive candidates from the same originals we ship for sharing.
+for (const [original, widths] of Object.entries(displayImages)) {
+  const image = sharp(routeDirectory(original));
+  for (const width of widths) {
+    await image.clone().resize({ width }).webp({ quality: 85 }).toFile(
+      routeDirectory(displayPath(original, width))
+    );
+  }
+}
+
 // The language comes from the route itself (/en/… is English).
 async function renderApp(route: string): Promise<string> {
   // Links that leave the site say which page they were on (shared/outbound.ts); pages are
@@ -349,13 +361,13 @@ interface StaticPage {
 
 function findBuiltStylesheet(pattern: RegExp): string {
   const assetsDirectory = path.join(ROOT, "dist", "public", "assets");
-  const filename = fs
-    .readdirSync(assetsDirectory)
-    .find(asset => pattern.test(asset));
-  if (!filename) {
-    throw new Error(`Built stylesheet not found for ${pattern}`);
+  // Every entry uses the same font sheet. A second one here would let the
+  // prerendered page fetch a different font set before the app takes over.
+  const matches = fs.readdirSync(assetsDirectory).filter(asset => pattern.test(asset));
+  if (matches.length !== 1) {
+    throw new Error(`Expected one built stylesheet for ${pattern}, got ${matches.length}`);
   }
-  return `/assets/${filename}`;
+  return `/assets/${matches[0]}`;
 }
 
 const homeAlternates = languageAlternates(

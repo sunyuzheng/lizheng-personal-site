@@ -1173,8 +1173,12 @@ dialog button {
   color: var(--ink-2);
   text-shadow: 0 1px 5px #031918;
 }
-#activity button[aria-pressed="true"],
-#activity button:hover {
+@media (hover: hover) {
+  #activity button:hover {
+    color: var(--ink);
+  }
+}
+#activity button[aria-pressed="true"] {
   color: var(--gold);
   border-color: currentColor;
 }

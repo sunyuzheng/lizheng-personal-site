@@ -1,9 +1,0 @@
-/*
- * Serif fonts for the page's few words, loaded by main.ts after first paint so
- * the page never waits for them (self-hosted; never Google Fonts, which mainland
- * China blocks). The opening words are drawn from outlines (glyphs.ts) and need
- * no font at all.
- */
-@import "@fontsource/noto-serif-sc/700.css";
-@import "@fontsource/noto-serif-sc/900.css";
-@import "@fontsource-variable/source-serif-4/opsz.css";

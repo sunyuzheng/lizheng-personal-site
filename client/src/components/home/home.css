@@ -305,22 +305,7 @@
   :is(.lz-nav > a, .lz-more > button, .lz-lang):hover {
   color: #f8d08a;
 }
-.lz-home .lz-header.is-overlay .lz-lang {
-  box-shadow: none;
-  font-size: 15px;
-}
-@media (min-width: 1024px) and (max-width: 1150px) {
-  .lz-home.l-en .lz-header.is-overlay :is(.bar, .lz-nav) {
-    gap: 16px;
-  }
-}
 @media (min-width: 1024px) {
-  .lz-home .lz-header.is-overlay .lz-lang {
-    padding-inline: clamp(18px, 2vw, 36px) 0;
-    border-left: 1px solid currentColor;
-    border-radius: 0;
-    height: 24px;
-  }
   .lz-home .lz-header.hero-join-shown:not(.tinted) .bar {
     height: clamp(72px, 10svh, 112px);
   }
@@ -4453,7 +4438,11 @@
   color: var(--lz-on-forest-2);
 }
 
-.lz-home .maker-lenses button:hover,
+@media (hover: hover) {
+  .lz-home .maker-lenses button:hover {
+    color: var(--lz-on-forest);
+  }
+}
 .lz-home .maker-lenses button[aria-pressed="true"] {
   color: #ffdc8d;
   border-color: currentColor;

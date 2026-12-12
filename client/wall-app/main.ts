@@ -22,8 +22,8 @@ import { mountHero } from "./hero";
 import { mountLightbox } from "./lightbox";
 import "./style.css";
 
-// Serif fonts load after first paint (see fonts.css).
-void import("./fonts.css");
+// Serif fonts load after first paint (shared with the homepage).
+void import("../src/fonts.css");
 if (import.meta.env.PROD) inject();
 
 const $ = <T extends HTMLElement>(id: string) =>

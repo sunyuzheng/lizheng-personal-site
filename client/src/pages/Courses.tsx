@@ -68,28 +68,32 @@ export default function Courses() {
       <SiteHeader current="courses" />
 
       <main>
-        <section className="page-head">
+        <section className="page-head facing">
           <div className="wrap">
-            <h1>
-              {text.title.map((line, index) => (
-                <Fragment key={line}>
-                  {index > 0 && <br />}
-                  {line}
-                </Fragment>
-              ))}
-            </h1>
-            <p className="lede">{text.intro}</p>
-            <div className="cta-row">
-              <a
-                className="btn btn-green"
-                {...ext(COURSE_SITE)}
-                onClick={toCourseSite("hero")}
-              >
-                {text.primary}
-              </a>
-              <SectionLink to="learning-path" className="lz-link">
-                {text.secondary} <Arrow />
-              </SectionLink>
+            <div>
+              <h1>
+                {text.title.map((line, index) => (
+                  <Fragment key={line}>
+                    {index > 0 && <br />}
+                    {line}
+                  </Fragment>
+                ))}
+              </h1>
+            </div>
+            <div>
+              <p className="lede">{text.intro}</p>
+              <div className="cta-row">
+                <a
+                  className="btn btn-green"
+                  {...ext(COURSE_SITE)}
+                  onClick={toCourseSite("hero")}
+                >
+                  {text.primary}
+                </a>
+                <SectionLink to="learning-path" className="lz-link">
+                  {text.secondary} <Arrow />
+                </SectionLink>
+              </div>
             </div>
           </div>
         </section>

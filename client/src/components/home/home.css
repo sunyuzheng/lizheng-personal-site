@@ -498,6 +498,20 @@
   white-space: nowrap;
   transition: background 0.25s;
 }
+/* The keyboard focus rectangle and link centre belong to the skyline.
+   Both prints still run edge to edge, behind the heading. */
+@media (min-width: 861px) {
+  .lz-home .hero-city {
+    left: 50%;
+  }
+  .lz-home .hero-city :is(picture, svg) {
+    left: -100%;
+    width: 200%;
+  }
+  .lz-home .map-label {
+    left: 48%;
+  }
+}
 .lz-home .map-label strong {
   display: flex;
   align-items: center;
@@ -4558,7 +4572,7 @@
 
   .lz-home .city-stage .city-window .field canvas {
     height: clamp(340px, 92vw, 460px);
-    height: clamp(340px, 50svh, 470px);
+    height: clamp(306px, 44svh, 470px);
   }
 
   .lz-home .city-stage .city-legend {

@@ -401,7 +401,8 @@ export default function CityWindow({
     const timer = window.setTimeout(() => {
       const element = cardRef.current;
       if (!element) return;
-      const bottom = element.getBoundingClientRect().bottom;
+      const first = element.querySelector(".member-projects a");
+      const bottom = (first ?? element).getBoundingClientRect().bottom;
       if (bottom > window.innerHeight - 12)
         window.scrollBy({
           top: bottom - window.innerHeight + 12,

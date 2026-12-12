@@ -1,15 +1,11 @@
-// Offline illustration for the homepage. In a Chromium tab on the local Vite
-// server with client/public/community/graph.json (2026-12-11, 29 months),
-// run the function in the browser console, then for each printing:
-//   const graph = await (await fetch('/community/graph.json')).json();
-//   const {canvas, paths} = harbour(graph, false); // true for mobile
-//   const a = document.createElement("a");
-//   a.href = canvas.toDataURL("image/webp", .884);
-//   a.download = "harbour.webp"; a.click(); // harbour-mobile.webp on mobile
-// Put both prints in client/public/home. Pick three entries from paths for
-// the animated glints in Hero.tsx. Update plots for a new month count.
-// A print has one light per profile in the snapshot. Each thread connects a
-// pair with a recorded interaction. The interactive map uses the daily data.
+// Offline prints for the homepage. Bundle this module with esbuild (browser,
+// IIFE, globalName Harbour) and call Harbour.harbour(graph, mobile) in a
+// Chromium tab with the same public snapshot for both widths. Export the
+// canvas as WebP (.884) and save the two returned paths as {wide,narrow}
+// in harbour-paths.json. No profile IDs are shipped with the illustration.
+// The interactive maps read the daily graph independently of this print.
+import { TINT, FOCUS } from "../client/community-app/relationships.ts";
+
 export function harbour(data, mobile = false) {
   const W = mobile ? 960 : 1600,
     H = mobile ? 808 : 1000;
@@ -316,61 +312,119 @@ export function harbour(data, mobile = false) {
     rect("#f8d071", x, shore + u * (H - shore), 0.7 + rand() * 6, 0.8);
   }
   g.globalAlpha = 1;
-  // Curves use real pairs. Only the right half carries the bright threads,
-  // so the headline has a quiet field to its left.
+  // Every arc, including the animated one, belongs to a recorded pair.
+  // Choose the foreground by its space in the print, not by member identity.
   const pairs = [];
+  const staff = new Set(data.staff);
   let from = 0;
-  for (let i = 0; i < data.pairs.a.length; i++) {
-    from += data.pairs.a[i];
-    const a = points[from],
-      b = points[data.pairs.b[i]];
-    if (
-      !a ||
-      !b ||
-      a[0] > b[0] ||
-      a[0] < W * (mobile ? 0.045 : 0.27) ||
-      b[0] - a[0] < W * 0.13
-    )
-      continue;
-    pairs.push([a, b]);
+  const records = data.pairs;
+  for (let id = 0; id < records.a.length; id++) {
+    from += records.a[id];
+    const to = records.b[id];
+    if (staff.has(from) || staff.has(to)) continue;
+    const [left, right] =
+      points[from][0] < points[to][0] ? [from, to] : [to, from];
+    const a = points[left],
+      b = points[right];
+    if (a[0] < W * (mobile ? 0.03 : 0.3) || b[0] - a[0] < W * 0.07) continue;
+    pairs.push({ id, left, right, a, b, tie: Number(records.tie[id]) });
   }
-  const paths = [];
-  for (let j = 0; j < 72; j++) {
-    const [a, b] = pairs[Math.floor(rand() * pairs.length)];
-    const high = j < 5;
-    const y = Math.max(
-      mobile ? 15 : 103,
-      Math.min(a[1], b[1]) - (b[0] - a[0]) * (0.54 + 0.52 * rand())
-    );
-    const m = (a[0] + b[0]) / 2 + (rand() - 0.5) * (b[0] - a[0]) * 0.24;
-    const path = new Path2D();
-    path.moveTo(...a);
-    path.bezierCurveTo(
+  const score = ({ a, b }) =>
+    Math.abs(a[0] / W - (mobile ? 0.12 : 0.505)) +
+    Math.abs(b[0] / W - 0.89) +
+    Math.abs(a[1] / H - (mobile ? 0.686 : 0.6)) * 0.6 +
+    Math.abs(b[1] / H - (mobile ? 0.46 : 0.495)) * 0.5;
+  const focus = pairs
+    .filter(
+      p =>
+        p.tie === 3 &&
+        records.comments[p.id] >= 2 &&
+        records.likes[p.id] &&
+        p.a[0] > W * (mobile ? 0.06 : 0.47) &&
+        p.b[0] > W * 0.825
+    )
+    .sort((a, b) => score(a) - score(b))[0];
+  if (!focus) throw Error("No conversation in the clear area of the skyline");
+  const linked = p =>
+    [p.left, p.right].some(i => i === focus.left || i === focus.right);
+  function thread(p, layer) {
+    const { a, b, tie } = p;
+    const main = layer === 2,
+      branch = layer === 1;
+    const y = main
+      ? mobile
+        ? H * 0.074
+        : H * 0.105
+      : Math.max(
+          H * (mobile ? 0.11 : 0.15),
+          Math.min(a[1], b[1]) - (b[0] - a[0]) * (0.35 + 0.45 * rand())
+        );
+    const m =
+      (a[0] + b[0]) / 2 + (main ? 0 : (rand() - 0.5) * (b[0] - a[0]) * 0.24);
+    const xy = [
+      ...a,
       m * 0.56 + a[0] * 0.44,
       y,
       m * 0.56 + b[0] * 0.44,
       y,
-      ...b
-    );
-    g.strokeStyle = high ? "#ffda86b8" : j % 2 ? "#ffcf7f61" : "#b0e5c14a";
-    g.lineWidth = high ? 1.3 : 0.45 + rand() * 0.35;
-    g.stroke(path);
-    if (high) {
-      star(...a, 2);
-      star(...b, 2);
-      paths.push(
-        [
-          a[0],
-          a[1],
-          m * 0.56 + a[0] * 0.44,
-          y,
-          m * 0.56 + b[0] * 0.44,
-          y,
-          ...b,
-        ].map(Math.round)
-      );
+      ...b,
+    ];
+    const d =
+      "M" +
+      xy.slice(0, 2).map(Math.round).join(" ") +
+      "C" +
+      xy.slice(2).map(Math.round).join(" ");
+    const path = new Path2D(d);
+    const color = main ? FOCUS : TINT[tie];
+    g.save();
+    if (main) {
+      g.shadowColor = "#ffbe54";
+      g.shadowBlur = 8;
+      g.strokeStyle = "rgba(255,187,74,.18)";
+      g.lineWidth = 5;
+      g.stroke(path);
     }
+    const alpha = main
+      ? 0.98
+      : branch
+        ? [0, 0.34, 0.48, 0.65][tie]
+        : [0, 0.21, 0.28, 0.32][tie];
+    g.strokeStyle = "rgba(" + color + "," + alpha + ")";
+    g.lineWidth = main ? 2.1 : branch ? 0.7 + tie * 0.18 : 0.48 + tie * 0.09;
+    g.stroke(path);
+    g.restore();
+    if (branch) {
+      const point = [focus.left, focus.right].includes(p.left) ? b : a;
+      disc("rgba(" + color + ",.95)", ...point, 2.2);
+    }
+    if (main)
+      for (const point of [a, b]) {
+        halo(...point, 24, "#ffd05acc");
+        disc("#ffdd89", ...point, 6.5);
+        disc("#fff9df", ...point, 4);
+        g.strokeStyle = "#fff2b9e0";
+        g.lineWidth = 1.45;
+        g.beginPath();
+        g.arc(...point, 11, 0, 2 * Math.PI);
+        g.stroke();
+      }
+    return d;
   }
+  // Faint skyline context, a fan of contacts, and one focused conversation.
+  const background = pairs.filter(p => !linked(p));
+  for (const tie of [1, 2, 3]) {
+    const pool = background.filter(p => p.tie === tie);
+    const count = Math.min(pool.length, [0, 26, 28, 16][tie]);
+    for (let i = 0; i < count; i++)
+      thread(pool[Math.floor((i * pool.length) / count)], 0);
+  }
+  const adjacent = pairs
+    .filter(p => p !== focus && linked(p))
+    .sort(
+      (a, b) => b.tie - a.tie || records.comments[b.id] - records.comments[a.id]
+    );
+  for (const p of adjacent.slice(0, 10)) thread(p, 1);
+  const path = thread(focus, 2);
   if (!mobile) {
     rect(
       grad(
@@ -400,5 +454,5 @@ export function harbour(data, mobile = false) {
       200
     );
   }
-  return { canvas, paths };
+  return { canvas, path };
 }

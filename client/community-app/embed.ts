@@ -10,7 +10,8 @@
  */
 import { Camera } from "./camera";
 import type { Community } from "./data";
-import { busyPairs, Pulses } from "./pulses";
+import { busyPairs } from "./relationships";
+import { Pulses } from "./pulses";
 import { Renderer } from "./renderer";
 import { buildScene, Grid, highlightAround } from "./scene";
 

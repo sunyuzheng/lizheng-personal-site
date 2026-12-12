@@ -14,6 +14,7 @@
  * the skyline's width) tells the shader where a building stands. Where WebGL2 is missing the
  * skyline simply has no lines in its sky.
  */
+import { shaderColour } from "./relationships";
 import type { Community } from "./data";
 import type { SkylineLayout, SkylineView } from "./embed";
 
@@ -105,19 +106,19 @@ out vec4 colour;
 
 void main() {
   float edge = 1.0 - smoothstep(0.35, 1.0, abs(vAcross));
-  vec3 warm = vec3(1.0, 0.74, 0.42);
-  vec3 pale = vec3(1.0, 0.88, 0.66);
-  vec3 mint = vec3(0.49, 0.94, 0.69);
+  vec3 warm = ${shaderColour(1)};
+  vec3 pale = ${shaderColour(2)};
+  vec3 mint = ${shaderColour(3)};
+  vec3 tint = vTie > 2.5 ? mint : vTie > 1.5 ? pale : warm;
   if (uFocus > 0.5) {
-    // One member's lines: mint, the closest people brightest.
+    // The same tie colours at every scale. Make stronger links brighter.
     float alpha = edge * uLevel * (0.2 + 0.62 * vWeight) * uGain;
-    colour = vec4(mint * alpha, alpha);
+    colour = vec4(tint * alpha, alpha);
     return;
   }
   // Behind the buildings (on the water, every line shows as far as the shore).
   float roof = texture(uRoofs, vec2((vPlace.x + 0.5) / uSpan, 0.5)).r;
   if (uMirror < 0.5 && vPlace.y > roof - 0.5) discard;
-  vec3 tint = vTie > 2.5 ? mint : vTie > 1.5 ? pale : warm;
   float strength = vTie > 2.5 ? 0.14 : vTie > 1.5 ? 0.009 : 0.0048;
   // A glint occasionally follows an established conversation.
   float glint = 0.0;
@@ -163,6 +164,7 @@ export class Arcs {
   private begunBy: Uint32Array;
   private ownCount = 0;
   private ownOf = -1;
+  private excluded = -1;
   private roofs: WebGLTexture;
   private roofValues = new Float32Array(1);
   private roofMonth = -1;
@@ -314,14 +316,15 @@ export class Arcs {
   }
 
   /** One member's lines, from their window to each of the others', the closest first. */
-  private setOwn(member: number) {
+  private setOwn(member: number, excluded: number) {
     const { gl, c, layout } = this;
     this.ownOf = member;
+    this.excluded = excluded;
     this.ownCount = 0;
     if (member < 0 || !layout) return;
     const pairs: number[] = [];
     for (let k = c.offsets[member]; k < c.offsets[member + 1]; k++)
-      pairs.push(c.adjacency[k]);
+      if (c.adjacency[k] !== excluded) pairs.push(c.adjacency[k]);
     pairs.sort((p, q) => said(c, q) - said(c, p));
     // The first few hundred are lines; past that the windows alone say it (skyline.ts).
     const shown = Math.min(pairs.length, 900);
@@ -358,11 +361,14 @@ export class Arcs {
     still: boolean,
     roofline: (into: Float32Array) => void,
     full = true,
-    replay = false
+    replay = false,
+    selectedPair = -1
   ) {
     const { gl, layout, c } = this;
     if (!layout || this.lost) return;
-    if (view.focus !== this.ownOf) this.setOwn(view.focus);
+    // The selected pair already has its own gold SVG path above the skyline.
+    if (view.focus !== this.ownOf || selectedPair !== this.excluded)
+      this.setOwn(view.focus, selectedPair);
     if (view.month !== this.roofMonth) {
       this.roofMonth = view.month;
       roofline(this.roofValues);

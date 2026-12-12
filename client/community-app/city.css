@@ -1,3 +1,4 @@
+@import "./map-key.css";
 /* City, full screen. Keep the skyline, one story and the controls in
    separate layers, including while the graph or the face sheet loads. */
 :root {
@@ -208,7 +209,6 @@ dialog button {
   gap: 4vw;
 }
 .city .bar .note,
-.city .bar .legend,
 .city:not(.focused) [data-zoom="all"] {
   display: none;
 }
@@ -286,10 +286,46 @@ dialog button {
   z-index: 2;
   overflow: visible;
 }
+#spotlight .network {
+  pointer-events: none;
+}
+.network path {
+  fill: none;
+  stroke-linecap: round;
+}
+.network [data-tie="1"] {
+  stroke-width: 0.85;
+  opacity: 0.55;
+}
+.network [data-tie="2"] {
+  stroke-width: 1.05;
+  opacity: 0.6;
+}
+.network [data-tie="3"] {
+  stroke-width: 1.4;
+  opacity: 0.72;
+}
+.network circle {
+  stroke: #0c362b;
+  stroke-width: 0.65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .featured .network {
+    animation: reveal-network 0.34s ease-out 0.12s both;
+  }
+}
+@keyframes reveal-network {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 #spotlight .beam {
   fill: none;
-  stroke: #ffdfa1;
-  stroke-width: 1.8;
+  stroke: rgb(255, 215, 125);
+  stroke-width: 2.05;
   filter: drop-shadow(0 0 2px #ffc45c) drop-shadow(0 0 8px #ffbf38);
 }
 #spotlight .tracer {
@@ -393,6 +429,32 @@ dialog button {
   color: var(--gold);
   font: 500 13px var(--sans);
 }
+@media (min-height: 491px) {
+  .city.skyline #spotlight .endpoint span {
+    text-align: left;
+    width: max-content;
+    padding-inline-end: 26px;
+    border-radius: 14px;
+    padding-block: 7px;
+    line-height: 1.3;
+    background: #07241ff5;
+  }
+  #spotlight .endpoint span::after {
+    content: attr(data-reach);
+    display: block;
+    margin: 2px 0 0;
+    color: #c0d8ca;
+    font: 500 clamp(11px, 2.85vw, 13px) / 1.25 var(--sans);
+  }
+  #spotlight .endpoint span::before {
+    content: "↗";
+    position: absolute;
+    right: 9px;
+    top: 8px;
+    color: var(--gold);
+    font: 500 12px var(--sans);
+  }
+}
 .endpoint:hover span,
 .endpoint:focus-visible span {
   background: #16463b;
@@ -414,10 +476,25 @@ dialog button {
 #conversation form {
   text-align: right;
 }
+#conversation form button {
+  min-width: 44px;
+  min-height: 36px;
+  margin-top: -10px;
+}
+#conversation button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 20px;
+}
 #conversation p,
 #conversation small {
   color: var(--ink-2);
   font-size: 14px;
+}
+#conversation .relation {
+  display: block;
+  font-size: 16px;
+  margin-top: -4px;
 }
 #conversation h2 {
   font: 900 26px var(--serif);
@@ -843,31 +920,29 @@ dialog button {
 #growth:focus-visible b {
   color: var(--gold);
 }
-#numbers {
-  width: min(88vw, 382px);
-  padding: 26px;
-  background: #092b26;
-  color: var(--ink);
-  border: 1px solid #fff3df44;
-  border-radius: 14px;
+@media (min-width: 761px) and (max-width: 1050px), (max-height: 490px) {
+  #map-key::before {
+    display: none;
+  }
+  #map-key {
+    font-size: 13px;
+  }
+  .city .track {
+    gap: 10px;
+  }
+  .city.skyline .track input {
+    min-width: 52px;
+    width: 60px;
+  }
 }
-#numbers::backdrop {
-  background: #021211b5;
-}
-#numbers form {
-  text-align: right;
-}
-#numbers h2 {
-  font: 700 22px var(--serif);
-  margin: 0;
-  color: var(--gold);
-}
-#numbers p {
-  font-size: 15px;
-  line-height: 1.9;
-}
-#numbers small {
-  color: var(--ink-3);
+@media (max-height: 490px) and (max-width: 700px) {
+  .city.skyline .time {
+    display: grid;
+    gap: 0 10px;
+  }
+  .city.skyline .track {
+    grid-row: 2;
+  }
 }
 #connection,
 #connection svg {
@@ -883,7 +958,7 @@ dialog button {
   filter: drop-shadow(0 0 7px #ffd775);
 }
 #connection .beam {
-  stroke: var(--gold);
+  stroke: rgb(255, 215, 125);
   stroke-width: 1.9;
   fill: none;
   filter: drop-shadow(0 0 4px #ffca6c);
@@ -1407,6 +1482,12 @@ dialog button {
   .city.skyline .endpoint span {
     padding-inline: 7px;
     max-width: calc(50vw - 14px);
+  }
+  .city.skyline #spotlight .endpoint span {
+    padding-inline-end: 21px;
+  }
+  #spotlight .endpoint span::before {
+    right: 6px;
   }
   .endpoint span::after {
     margin-left: 3px;

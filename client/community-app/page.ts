@@ -1,3 +1,4 @@
+import { showMapKey } from "./map-key";
 /**
  * city.lizheng.ai: Superlinear Academy as a city at night, seen from across the water
  * (docs/community-graph.md). The same skyline as on the homepage, filling the window: every
@@ -95,7 +96,6 @@ function applyCopy() {
   findInput.placeholder = t.find.placeholder;
   $("random").setAttribute("aria-label", t.randomLabel);
   monthInput.setAttribute("aria-label", t.timeline);
-  document.querySelector(".legend")?.setAttribute("aria-label", t.legend);
   zoomControls.setAttribute("aria-label", t.zoom.label);
   zoomIn.setAttribute("aria-label", t.zoom.in);
   zoomOut.setAttribute("aria-label", t.zoom.out);
@@ -282,21 +282,8 @@ function start(c: Community) {
   const dateLabel = $("date");
   const growthLabel = $("growth");
   const info = $<HTMLDialogElement>("numbers");
-  info.querySelector("p")!.textContent =
-    lang === "zh"
-      ? "每条评论、回复和每次点赞各算一次互动。两个人之间无论来往多少次，只画一条线。全城视图省略了团队成员的连线，点开个人可以看到。"
-      : "Each comment, reply or like counts once. One line connects each pair. Staff connections appear on individual profiles.";
-  info.querySelector("small")!.textContent =
-    lang === "zh"
-      ? "数据来自超线性学院社区，不含私信。"
-      : "Based on community activity. Private messages are excluded.";
-  info.onclick = e => {
-    if (e.target === info) info.close();
-  };
-  growthLabel.onclick = () => {
-    info.querySelector("h2")!.textContent = dateLabel.textContent;
-    info.showModal();
-  };
+  $("map-key").onclick = growthLabel.onclick = () =>
+    showMapKey(info, lang, dateLabel.textContent ?? "");
   let shownMonth = -1;
   const updateTimeLabels = () => {
     const index = Math.max(0, Math.min(c.months - 1, Math.floor(month)));
@@ -801,11 +788,13 @@ function start(c: Community) {
       // The full network is expensive on devices running software WebGL.
       // Draw it once at rest, or at a bounded cadence during the replay.
       const active = view.focus >= 0;
+      const focusPair = current() === view.focus ? preview?.pair : undefined;
       const full = !pair && !active && atHome;
       const replay = month < c.months;
       const key = active
         ? [
             view.focus,
+            focusPair,
             view.level.toFixed(2),
             view.zoom.toFixed(4),
             Math.round(view.pan),
@@ -829,7 +818,8 @@ function start(c: Community) {
           reducedMotion || !active,
           skyline.roofline!,
           full,
-          replay
+          replay,
+          focusPair
         );
         lastView = key;
         lastDraw = now;

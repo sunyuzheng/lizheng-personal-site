@@ -1,3 +1,4 @@
+@import "../../../community-app/map-key.css";
 /*
  * Homepage (/ and /zh), ported from the approved 2026-09-30 prototype.
  * A person, then a city: deep-green bookends (hero, academy) hold an ivory
@@ -446,21 +447,15 @@
 .lz-home .hero-city svg {
   fill: none;
   stroke: #fff3bc;
-  stroke-width: 2;
+  stroke-width: 4;
   stroke-linecap: round;
-  stroke-dasharray: 12 1000;
+  stroke-dasharray: 8 1000;
   stroke-dashoffset: 20;
   filter: drop-shadow(0 0 5px #ffd265);
 }
 @media (prefers-reduced-motion: no-preference) {
   .lz-home .hero-city path {
-    animation: crossing 8.6s linear infinite;
-  }
-  .lz-home .hero-city path:nth-child(2) {
-    animation-delay: -5.4s;
-  }
-  .lz-home .hero-city path:nth-child(3) {
-    animation-delay: -2.2s;
+    animation: crossing 4s ease-in-out infinite;
   }
   @keyframes crossing {
     0% {
@@ -468,10 +463,10 @@
       opacity: 0;
     }
     5%,
-    35% {
+    46% {
       opacity: 1;
     }
-    44%,
+    54%,
     100% {
       stroke-dashoffset: -1000;
       opacity: 0;
@@ -867,7 +862,7 @@
   .lz-home .hero {
     display: flex;
     flex-direction: column;
-    min-height: clamp(620px, 100svh, 1120px);
+    min-height: clamp(540px, 100svh, 1120px);
     padding: max(72px, 9svh) 0 0;
     background: #062b25;
   }
@@ -972,6 +967,15 @@
   .lz-home .map-label {
     font-size: 13px;
     top: 75%;
+  }
+}
+@media (max-width: 860px) and (max-height: 650px) {
+  .lz-home .hero-city {
+    height: clamp(205px, 42svh, 264px);
+  }
+  .lz-home .map-label {
+    padding: 8px 14px;
+    top: 76%;
   }
 }
 @media (min-width: 861px) and (max-aspect-ratio: 6/5) {
@@ -4417,11 +4421,18 @@
   cursor: default;
 }
 
+.lz-home .maker-instructions {
+  display: flex;
+  align-items: center;
+  gap: 12px 22px;
+  margin-top: 4px;
+  justify-content: space-between;
+  max-width: 540px;
+}
 .lz-home .maker-guide {
   display: flex;
   flex-wrap: wrap;
   gap: 2px clamp(6px, 2.2vw, 18px);
-  margin-top: 10px;
   color: var(--lz-on-forest-2);
   font-size: clamp(14px, 1.1vw, 16px);
   line-height: 1.55;

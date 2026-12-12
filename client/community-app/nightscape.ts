@@ -1,3 +1,4 @@
+import { TINT } from "./relationships";
 import type { Tower } from "./skyline";
 import type { Community } from "./data";
 import type { SkylineLayout } from "./embed";
@@ -228,7 +229,8 @@ export function harbour(
 export function distantPaths(
   canvas: HTMLCanvasElement,
   c: Community,
-  l: SkylineLayout
+  l: SkylineLayout,
+  featured: ReadonlySet<number>
 ) {
   const { width, height, dpr, ground, winX, roofY } = l;
   canvas.width = width;
@@ -236,7 +238,7 @@ export function distantPaths(
   const g = canvas.getContext("2d")!;
   g.lineWidth = dpr * (width < 1300 ? 0.44 : 0.6);
   for (let i = 0; i < c.pairCount; i++) {
-    if (c.tie[i] !== 3) continue;
+    if (c.tie[i] !== 3 || featured.has(i)) continue;
     const a = c.pairA[i],
       b = c.pairB[i];
     if (c.staff.has(a) || c.staff.has(b) || c.joined[a] === c.joined[b])
@@ -255,7 +257,7 @@ export function distantPaths(
     g.beginPath();
     g.moveTo(x1, y1);
     g.quadraticCurveTo(cx, cy, x2, y2);
-    g.strokeStyle = `rgba(194,227,184,${0.045 + noise(i + 3) * 0.105})`;
+    g.strokeStyle = `rgba(${TINT[3]},0.09)`;
     g.stroke();
     if (noise(i + 123) > 0.85) {
       const t = 0.1 + 0.8 * noise(i + 95),

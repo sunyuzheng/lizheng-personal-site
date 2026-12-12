@@ -23,14 +23,6 @@ export function linePoint(c: Community, pair: number, s: number) {
   ] as const;
 }
 
-/** Lines with at least a comment that were busy in the last two months. */
-export function busyPairs(c: Community) {
-  const pairs: number[] = [];
-  for (let k = 0; k < c.pairCount; k++)
-    if (c.pairLast[k] >= c.months - 2 && c.tie[k] >= 2) pairs.push(k);
-  return pairs;
-}
-
 interface Look {
   /** At most this many running at once. */
   max: number;
@@ -90,7 +82,7 @@ export class Pulses {
         continue;
       }
       const fade = Math.sin(Math.PI * Math.min(1, progress * 1.15));
-      const mint = c.tie[pulse.pair] === 3 ? 1 : 0.35;
+      const mint = c.tie[pulse.pair] === 3 ? 1 : 0;
       for (let k = 0; k < look.trail; k++) {
         const s = progress - k * look.spacing;
         if (s < 0) break;

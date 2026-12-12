@@ -1,3 +1,4 @@
+import threads from "./harbour-paths.json";
 import type { Lang } from "@/contexts/LanguageContext";
 import { ext } from "@/lib/outbound";
 import { HOME_COPY, LINKS, SECTION } from "./content";
@@ -5,20 +6,6 @@ import { Arrow, SectionLink } from "./parts";
 
 // React 18 does not know the camelCase prop.
 const PRIORITY = { fetchpriority: "high" } as Record<string, string>;
-
-// Three of the recorded connections in each print (scripts/home-harbour.mjs).
-const threads = {
-  wide: [
-    "M1172 574C1225 419 1322 419 1391 789",
-    "M577 746C698 195 928 195 1098 527",
-    "M625 764C782 103 1104 103 1356 733",
-  ],
-  narrow: [
-    "M498 443C546 245 632 245 694 580",
-    "M343 569C393 299 484 299 548 513",
-    "M604 444C668 252 766 252 828 503",
-  ],
-};
 
 function Crossings({ size }: { size: keyof typeof threads }) {
   return (
@@ -28,9 +15,7 @@ function Crossings({ size }: { size: keyof typeof threads }) {
       viewBox={size === "wide" ? "0 0 1600 1000" : "0 0 960 808"}
       preserveAspectRatio="none"
     >
-      {threads[size].map(d => (
-        <path key={d} d={d} pathLength="1000" />
-      ))}
+      <path d={threads[size]} pathLength="1000" />
     </svg>
   );
 }

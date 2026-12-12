@@ -1,3 +1,4 @@
+import { showMapKey } from "../../../community-app/map-key";
 import type { Lang } from "@/contexts/LanguageContext";
 import {
   useCallback,
@@ -140,6 +141,7 @@ export default function CityWindow({
   onLens?: (value: MemberLens) => void;
   onProjects?: (available: boolean) => void;
 }) {
+  const keyRef = useRef<HTMLDialogElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -691,19 +693,35 @@ export default function CityWindow({
                     </button>
                   ))}
                 </div>
-                <div className="maker-guide" aria-live="polite">
-                  {selection ? (
-                    <>
-                      <b>{selection}</b>
-                      {!!highlighted?.length && (
-                        <span>{activityHint(lang, lens)}</span>
-                      )}
-                    </>
-                  ) : en ? (
-                    "Choose an activity to light up members’ windows."
-                  ) : (
-                    "选一种参与方式，点亮相应成员的窗。"
-                  )}
+                <div className="maker-instructions">
+                  <div className="maker-guide" aria-live="polite">
+                    {selection ? (
+                      <>
+                        <b>{selection}</b>
+                        {!!highlighted?.length && (
+                          <span>{activityHint(lang, lens)}</span>
+                        )}
+                      </>
+                    ) : en ? (
+                      "Choose an activity to light up members’ windows."
+                    ) : (
+                      "选一种参与方式，点亮相应成员的窗。"
+                    )}
+                  </div>
+                  <button
+                    className="city-key"
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-controls="city-key-info"
+                    onClick={() => showMapKey(keyRef.current!, lang)}
+                  >
+                    {en ? "Legend" : "图例"}
+                  </button>
+                  <dialog
+                    ref={keyRef}
+                    className="network-key"
+                    id="city-key-info"
+                  />
                 </div>
               </>
             )}

@@ -1,3 +1,4 @@
+import { shaderColour } from "./relationships";
 /**
  * Draws the city with WebGL2. Lines and lights are added together as light
  * in a floating-point buffer, then compressed into the visible range, so the
@@ -97,7 +98,7 @@ uniform vec4 u_tieAlpha;
 uniform vec4 u_tieWidth;
 out float v_side;
 out float v_alpha;
-out float v_mint;
+out float v_tie;
 out float v_soft;
 
 void main() {
@@ -154,7 +155,7 @@ void main() {
   v_side = side * half_ / (drawn * 0.5);
   v_soft = 1.0 + (u_dpr * 0.75) / (drawn * 0.5);
   v_alpha = alpha;
-  v_mint = tie == 3 ? 1.0 : 0.0;
+  v_tie = a_style.x;
   gl_Position = vec4(p.x / u_viewport.x * 2.0 - 1.0, 1.0 - p.y / u_viewport.y * 2.0, 0.0, 1.0);
 }`;
 
@@ -162,15 +163,13 @@ const EDGE_FS = `#version 300 es
 precision highp float;
 in float v_side;
 in float v_alpha;
-in float v_mint;
+in float v_tie;
 in float v_soft;
 out vec4 o;
 void main() {
   float d = abs(v_side);
   float a = v_alpha * (1.0 - smoothstep(1.0, v_soft, d));
-  vec3 ivory = vec3(1.0, 0.93, 0.80);
-  vec3 mint = vec3(0.50, 0.95, 0.66);
-  vec3 c = mix(ivory, mint, v_mint);
+  vec3 c = v_tie > 2.5 ? ${shaderColour(3)} : v_tie > 1.5 ? ${shaderColour(2)} : ${shaderColour(1)};
   o = vec4(c * a, a);
 }`;
 

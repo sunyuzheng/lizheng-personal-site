@@ -1,3 +1,4 @@
+import { neighboursForPair, TINT } from "./relationships";
 import { distantPaths } from "./nightscape";
 import { calendar, type Community } from "./data";
 import type { SkylineLayout } from "./embed";
@@ -94,7 +95,13 @@ export function pairPosition({
     tabsBottom + gap,
     Math.min(natural - labelHeight - 14, tabsBottom + 36)
   );
-  const peak = phone ? Math.max(natural, rowTop + labelHeight + 13) : natural;
+  const peak = phone
+    ? Math.max(
+        natural,
+        rowTop + labelHeight + 13,
+        Math.min(y - 34, s - 34, rowTop + labelHeight + 66)
+      )
+    : natural;
   const naturalCentre = Math.max(w * 0.39, Math.min(w * 0.61, (x + r) / 2));
   const beside = peak - (compact ? 5 : 19) - labelHeight < tabsBottom + 14;
   const centre = Math.min(
@@ -122,16 +129,26 @@ export function mountSpotlight(
   };
   const background = document.createElement("canvas");
   host.prepend(background);
-  distantPaths(background, c, layout);
+  // Reserve these relations for the window-to-window layer so a gold pair
+  // never also gets a second, green roof-to-roof arc.
+  const foreground = new Set(choices.map(p => p.pair));
+  for (const { a, b } of choices)
+    for (const member of [a, b])
+      for (let k = c.offsets[member]; k < c.offsets[member + 1]; k++)
+        foreground.add(c.adjacency[k]);
+  distantPaths(background, c, layout, foreground);
   const names = host.querySelectorAll<HTMLButtonElement>(".endpoint");
   const buttons = modal.querySelectorAll<HTMLButtonElement>("[data-go]");
+  const relation = modal.querySelector<HTMLElement>(".relation")!;
   const caption = host.querySelector<HTMLButtonElement>(".caption")!;
   const filters = document.getElementById("activity")!;
   const actions = document.getElementById("pair-actions")!;
   const intro = document.querySelector<HTMLElement>(".intro")!;
   const lede = intro.querySelector<HTMLElement>(".lede")!;
   const route = host.querySelector<SVGPathElement>("#route")!;
+  const network = host.querySelector<SVGGElement>(".network")!;
   const dot = host.querySelector<SVGCircleElement>(".spark")!;
+  let lastNetwork = "";
   const draw = () => {
     if (!choices.length) return;
     const { a, b, pair } = choices[index];
@@ -182,6 +199,44 @@ export function mountSpotlight(
       : peak - (compact ? 5 : 19) + "px";
     if (phone) actions.style.top = rowTop + (captionHeight - 44) / 2 + "px";
     else actions.style.removeProperty("top");
+    // These paths live under the interactive gold line. Rebuild only when
+    // the pair or geometry changes, never on an animation frame.
+    const networkKey = [pair, w, h, peak, g].join("/");
+    if (lastNetwork !== networkKey) {
+      lastNetwork = networkKey;
+      const links = neighboursForPair(c, pair, winX, width, w <= 760 ? 8 : 14);
+      const group = document.createDocumentFragment();
+      const ns = "http://www.w3.org/2000/svg";
+      for (const link of links) {
+        const x0 = winX[link.from] / dpr,
+          y0 = winY[link.from] / dpr;
+        const x2 = winX[link.to] / dpr,
+          y2 = winY[link.to] / dpr;
+        const span = Math.abs(x2 - x0);
+        const side = x0 < w / 2 ? 1 : -1;
+        const cx = (x0 + x2) * 0.5 + side * Math.max(0, 20 - span * 0.42);
+        const rise = Math.min(g * 0.23, 14 + span * 0.27);
+        const top = Math.max(
+          peak + Math.min(52, Math.max(18, (Math.min(y0, y2) - peak) * 0.37)),
+          Math.min(y0, y2) - rise
+        );
+        const cy = Math.min(Math.min(y0, y2) - 8, 2 * top - (y0 + y2) * 0.5);
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute(
+          "d",
+          "M" + x0 + " " + y0 + " Q" + cx + " " + cy + " " + x2 + " " + y2
+        );
+        path.dataset.tie = String(link.tie);
+        path.setAttribute("stroke", "rgb(" + TINT[link.tie] + ")");
+        const light = document.createElementNS(ns, "circle");
+        light.setAttribute("cx", String(x2));
+        light.setAttribute("cy", String(y2));
+        light.setAttribute("r", String(1.45 + 0.35 * link.tie));
+        light.setAttribute("fill", "rgb(" + TINT[link.tie] + ")");
+        group.append(path, light);
+      }
+      network.replaceChildren(group);
+    }
     const control = 2 * peak - (y + s) / 2;
     route.setAttribute("d", `M${x} ${y} Q${(x + r) / 2} ${control} ${r} ${s}`);
     const u = 0.64;
@@ -204,6 +259,16 @@ export function mountSpotlight(
       const tag = el.querySelector("span")!;
       if (tag.textContent !== c.names[member])
         tag.textContent = c.names[member];
+      const degree = c.degree[member];
+      const count = formatNumber(degree);
+      const detail = zh
+        ? "与" + count + "人有来往"
+        : count + (degree === 1 ? " connection" : " connections");
+      if (tag.dataset.reach !== detail) tag.dataset.reach = detail;
+      el.setAttribute(
+        "aria-label",
+        c.names[member] + (zh ? "，" : ", ") + detail
+      );
       const half = tag.offsetWidth / 2;
       const tagHeight = tag.offsetHeight || 39;
       const minTop = phone
@@ -235,6 +300,8 @@ export function mountSpotlight(
         open(member, i ? a : b);
       };
     });
+    relation.textContent = t.ties[c.tie[pair] - 1];
+    relation.style.color = "rgb(" + TINT[c.tie[pair]] + ")";
     modal.querySelector("h2")!.textContent = stats;
     modal.querySelector("p")!.textContent =
       first === last ? first : first + " – " + last;
@@ -353,7 +420,8 @@ export function mountSpotlight(
     canRotate,
     resize(next: SkylineLayout) {
       layout = next;
-      distantPaths(background, c, next);
+      lastNetwork = "";
+      distantPaths(background, c, next, foreground);
       if (visible) draw();
     },
     next,

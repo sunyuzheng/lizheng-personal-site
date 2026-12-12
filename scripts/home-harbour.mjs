@@ -1,10 +1,10 @@
 // Offline prints for the homepage. Bundle this module with esbuild (browser,
 // IIFE, globalName Harbour) and call Harbour.harbour(graph, mobile) in a
 // Chromium tab with the same public snapshot for both widths. Export the
-// canvas as WebP (.884) and save the two returned paths as {wide,narrow}
+// canvas as WebP (.884) and save the two returned scenes as {wide,narrow}
 // in harbour-paths.json. No profile IDs are shipped with the illustration.
 // The interactive maps read the daily graph independently of this print.
-import { TINT, FOCUS } from "../client/community-app/relationships.ts";
+import { TINT } from "../client/community-app/relationships.ts";
 
 export function harbour(data, mobile = false) {
   const W = mobile ? 960 : 1600,
@@ -147,7 +147,9 @@ export function harbour(data, mobile = false) {
   ];
   if (plots.length !== members.length)
     throw Error("Provide a plot for every month in the snapshot");
-  const points = [];
+  const points = [],
+    crowns = [],
+    litWindows = [];
   for (const [index, origin, width, height] of plots) {
     const list = members[index];
     const x = mobile ? origin * 0.605 : origin;
@@ -186,6 +188,7 @@ export function harbour(data, mobile = false) {
       line("#0b2927", 2, cx, base, cx, base - m);
       line("#f3d28fba", 0.9, cx - 0.8, base, cx - 0.8, base - m);
       star(cx, base - m, index === 27 ? 2.6 : 1.5);
+      crowns.push([Math.round(cx), Math.round(base - m)]);
     } else {
       crown(x + w * 0.12, top - 3, w * 0.62, 4);
       if (index % 2 === 0) line("#103e34", 1, cx, top, cx, top - 10);
@@ -228,6 +231,8 @@ export function harbour(data, mobile = false) {
       const c = rand(),
         tint = rand() + strips[col] * 0.27;
       const lit = c < 0.12 + active * 0.077 + (strips[col] > 0.93 ? 0.26 : 0);
+      if (lit && active >= 3 && (mobile || px > W * 0.44) && py < shore - 12)
+        litWindows.push([Math.round(px), Math.round(py)]);
       const color =
         tint > 0.99
           ? "#ccf4d9"
@@ -329,102 +334,140 @@ export function harbour(data, mobile = false) {
     if (a[0] < W * (mobile ? 0.03 : 0.3) || b[0] - a[0] < W * 0.07) continue;
     pairs.push({ id, left, right, a, b, tie: Number(records.tie[id]) });
   }
-  const score = ({ a, b }) =>
-    Math.abs(a[0] / W - (mobile ? 0.12 : 0.505)) +
-    Math.abs(b[0] / W - 0.89) +
-    Math.abs(a[1] / H - (mobile ? 0.686 : 0.6)) * 0.6 +
-    Math.abs(b[1] / H - (mobile ? 0.46 : 0.495)) * 0.5;
-  const focus = pairs
-    .filter(
-      p =>
-        p.tie === 3 &&
-        records.comments[p.id] >= 2 &&
-        records.likes[p.id] &&
-        p.a[0] > W * (mobile ? 0.06 : 0.47) &&
-        p.b[0] > W * 0.825
-    )
-    .sort((a, b) => score(a) - score(b))[0];
-  if (!focus) throw Error("No conversation in the clear area of the skyline");
-  const linked = p =>
-    [p.left, p.right].some(i => i === focus.left || i === focus.right);
-  function thread(p, layer) {
-    const { a, b, tie } = p;
-    const main = layer === 2,
-      branch = layer === 1;
-    const y = main
-      ? mobile
-        ? H * 0.074
-        : H * 0.105
-      : Math.max(
-          H * (mobile ? 0.11 : 0.15),
-          Math.min(a[1], b[1]) - (b[0] - a[0]) * (0.35 + 0.45 * rand())
-        );
-    const m =
-      (a[0] + b[0]) / 2 + (main ? 0 : (rand() - 0.5) * (b[0] - a[0]) * 0.24);
-    const xy = [
+  // Normalised composition targets, not fabricated endpoints. Pick different
+  // real conversations in the open sky above the map link. No staff links.
+  const targets = mobile
+    ? [
+        [0.12, 0.67, 0.89, 0.43, 0.074],
+        [0.735, 0.315, 0.27, 0.59, 0.05],
+        [0.41, 0.575, 0.96, 0.545, 0.138],
+        [0.08, 0.64, 0.68, 0.5, 0.095],
+      ]
+    : [
+        [0.513, 0.58, 0.89, 0.49, 0.105],
+        [0.775, 0.345, 0.474, 0.655, 0.085],
+        [0.58, 0.526, 0.945, 0.6, 0.165],
+        [0.494, 0.66, 0.704, 0.455, 0.122],
+      ];
+  const seen = new Set();
+  const clear = ([x, y]) =>
+    mobile
+      ? x < W * 0.13 || x > W * 0.89 || y < H * 0.62
+      : x < W * 0.56 || x > W * 0.94 || y < H * 0.615;
+  const eligible = pairs.filter(
+    p =>
+      records.comments[p.id] >= 2 &&
+      records.likes[p.id] &&
+      p.a[0] > W * (mobile ? 0.055 : 0.47) &&
+      p.b[0] < 0.97 * W &&
+      p.b[0] - p.a[0] >= W * (mobile ? 0.375 : 0.205) &&
+      clear(p.a) &&
+      clear(p.b)
+  );
+  const curve = (a, b, cy, skew = 0) => {
+    const mid = (a[0] + b[0]) / 2 + (b[0] - a[0]) * skew;
+    return [
       ...a,
-      m * 0.56 + a[0] * 0.44,
-      y,
-      m * 0.56 + b[0] * 0.44,
-      y,
+      mid * 0.56 + a[0] * 0.44,
+      cy,
+      mid * 0.56 + b[0] * 0.44,
+      cy,
       ...b,
-    ];
-    const d =
-      "M" +
-      xy.slice(0, 2).map(Math.round).join(" ") +
-      "C" +
-      xy.slice(2).map(Math.round).join(" ");
-    const path = new Path2D(d);
-    const color = main ? FOCUS : TINT[tie];
-    g.save();
-    if (main) {
-      g.shadowColor = "#ffbe54";
-      g.shadowBlur = 8;
-      g.strokeStyle = "rgba(255,187,74,.18)";
-      g.lineWidth = 5;
-      g.stroke(path);
-    }
-    const alpha = main
-      ? 0.98
-      : branch
-        ? [0, 0.34, 0.48, 0.65][tie]
-        : [0, 0.21, 0.28, 0.32][tie];
-    g.strokeStyle = "rgba(" + color + "," + alpha + ")";
-    g.lineWidth = main ? 2.1 : branch ? 0.7 + tie * 0.18 : 0.48 + tie * 0.09;
-    g.stroke(path);
-    g.restore();
-    if (branch) {
-      const point = [focus.left, focus.right].includes(p.left) ? b : a;
-      disc("rgba(" + color + ",.95)", ...point, 2.2);
-    }
-    if (main)
-      for (const point of [a, b]) {
-        halo(...point, 24, "#ffd05acc");
-        disc("#ffdd89", ...point, 6.5);
-        disc("#fff9df", ...point, 4);
-        g.strokeStyle = "#fff2b9e0";
-        g.lineWidth = 1.45;
-        g.beginPath();
-        g.arc(...point, 11, 0, 2 * Math.PI);
-        g.stroke();
-      }
-    return d;
-  }
-  // Faint skyline context, a fan of contacts, and one focused conversation.
-  const background = pairs.filter(p => !linked(p));
-  for (const tie of [1, 2, 3]) {
-    const pool = background.filter(p => p.tie === tie);
-    const count = Math.min(pool.length, [0, 26, 28, 16][tie]);
-    for (let i = 0; i < count; i++)
-      thread(pool[Math.floor((i * pool.length) / count)], 0);
-  }
-  const adjacent = pairs
-    .filter(p => p !== focus && linked(p))
-    .sort(
-      (a, b) => b.tie - a.tie || records.comments[b.id] - records.comments[a.id]
+    ].map(Math.round);
+  };
+  const used = new Set();
+  const scenes = targets.map(([x0, y0, x1, y1, lift]) => {
+    const reverse = x0 > x1;
+    const distance = (xy, x, y) =>
+      Math.abs(xy[0] / W - x) + 0.62 * Math.abs(xy[1] / H - y);
+    const score = ({ a, b, tie }) =>
+      (tie === 3 ? 0 : 0.08) +
+      distance(reverse ? b : a, x0, y0) +
+      distance(reverse ? a : b, x1, y1);
+    const focus = eligible
+      .filter(p => !seen.has(p.left) && !seen.has(p.right))
+      .sort((a, b) => score(a) - score(b))[0];
+    if (!focus)
+      throw Error(
+        "Not enough public conversations in the clear part of the skyline"
+      );
+    seen.add(focus.left);
+    seen.add(focus.right);
+    used.add(focus.id);
+    const arc = curve(
+      reverse ? focus.b : focus.a,
+      reverse ? focus.a : focus.b,
+      lift * H
     );
-  for (const p of adjacent.slice(0, 10)) thread(p, 1);
-  const path = thread(focus, 2);
+    const neighbours = [];
+    for (const p of pairs) {
+      if (p === focus) continue;
+      const startsHere = p.left === focus.left || p.left === focus.right;
+      if (!startsHere && p.right !== focus.left && p.right !== focus.right)
+        continue;
+      const origin = startsHere ? p.a : p.b,
+        other = startsHere ? p.b : p.a;
+      if (!mobile && other[0] < 0.435 * W) continue;
+      if (!clear(other) && other[1] < H * 0.81) continue;
+      neighbours.push({ p, origin, other });
+    }
+    neighbours.sort(
+      (a, b) =>
+        b.p.tie - a.p.tie || records.comments[b.p.id] - records.comments[a.p.id]
+    );
+    // Prefer distinct landing windows spread over the waterfront.
+    const bins = new Set(),
+      first = [],
+      rest = [];
+    for (const n of neighbours) {
+      const bin = Math.floor((n.other[0] / W) * 20);
+      (bins.has(bin) ? rest : first).push(n);
+      bins.add(bin);
+    }
+    const branches = first
+      .concat(rest)
+      .slice(0, mobile ? 8 : 11)
+      .map(({ p, origin, other }) => {
+        used.add(p.id);
+        const y = Math.max(
+          H * (lift + 0.07),
+          Math.min(origin[1], other[1]) -
+            Math.abs(origin[0] - other[0]) * (0.29 + 0.48 * rand())
+        );
+        return [p.tie, ...curve(origin, other, y, (rand() - 0.5) * 0.24)];
+      });
+    return { arc, branches };
+  });
+  // Distant conversations stay on the print. Foreground threads and glints
+  // are drawn at runtime. Both layers use the same measured window positions.
+  for (const tie of [1, 2, 3]) {
+    const pool = pairs.filter(p => p.tie === tie && !used.has(p.id));
+    const count = Math.min(pool.length, [0, 26, 28, 16][tie]);
+    for (let i = 0; i < count; i++) {
+      const { a, b } = pool[Math.floor((i * pool.length) / count)];
+      const y = Math.max(
+        H * (mobile ? 0.11 : 0.15),
+        Math.min(a[1], b[1]) - (b[0] - a[0]) * (0.35 + 0.45 * rand())
+      );
+      const xy = curve(a, b, y, (rand() - 0.5) * 0.24);
+      g.beginPath();
+      g.moveTo(xy[0], xy[1]);
+      g.bezierCurveTo(...xy.slice(2));
+      g.strokeStyle =
+        "rgba(" + TINT[tie] + "," + [0, 0.21, 0.28, 0.32][tie] + ")";
+      g.lineWidth = 0.48 + tie * 0.09;
+      g.stroke();
+    }
+  }
+  const lamps = [];
+  const sampleCount = Math.min(litWindows.length, mobile ? 170 : 242);
+  for (let i = 0; i < sampleCount; i++) {
+    lamps.push(
+      ...litWindows[
+        Math.floor(((i + rand()) * litWindows.length) / sampleCount)
+      ]
+    );
+  }
   if (!mobile) {
     rect(
       grad(
@@ -454,5 +497,8 @@ export function harbour(data, mobile = false) {
       200
     );
   }
-  return { canvas, path };
+  return {
+    canvas,
+    scene: { width: W, height: H, shore, crowns, lamps, scenes },
+  };
 }

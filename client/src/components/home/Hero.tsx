@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from "react";
+import { FOCUS, TINT } from "../../../community-app/relationships";
+import { mountHarbour } from "./harbour-motion";
 import threads from "./harbour-paths.json";
 import type { Lang } from "@/contexts/LanguageContext";
 import { ext } from "@/lib/outbound";
@@ -7,15 +10,40 @@ import { Arrow, SectionLink } from "./parts";
 // React 18 does not know the camelCase prop.
 const PRIORITY = { fetchpriority: "high" } as Record<string, string>;
 
+const path = (p: number[]) =>
+  "M" + p[0] + " " + p[1] + "C" + p.slice(2).join(" ");
+
+// Complete still for reduced motion, server rendering and non-Canvas browsers.
 function Crossings({ size }: { size: keyof typeof threads }) {
+  const { width, height, scenes } = threads[size];
+  const { arc, branches } = scenes[0];
   return (
     <svg
       className={size}
       aria-hidden="true"
-      viewBox={size === "wide" ? "0 0 1600 1000" : "0 0 960 808"}
+      viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
+      fill="none"
+      stroke={"rgb(" + FOCUS + ")"}
+      strokeWidth={size === "wide" ? 2.5 : 3.6}
     >
-      <path d={threads[size]} pathLength="1000" />
+      {branches.map(([tie, ...p], i) => (
+        <path
+          key={i}
+          stroke={"rgb(" + TINT[tie] + ")"}
+          opacity=".7"
+          strokeWidth={size === "wide" ? 1.3 : 1.9}
+          d={path(p)}
+        />
+      ))}
+      <path d={path(arc)} opacity=".16" strokeWidth="11" />
+      <path d={path(arc)} />
+      {[0, 6].map(i => (
+        <g key={i} transform={`translate(${arc[i]} ${arc[i + 1]})`}>
+          <circle r="12" />
+          <circle r="5" fill="#fffce0" />
+        </g>
+      ))}
     </svg>
   );
 }
@@ -29,6 +57,16 @@ export default function Hero({
 }) {
   const t = HOME_COPY[lang].hero;
   const en = lang === "en";
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const motion = useRef<ReturnType<typeof mountHarbour>>(null);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    motion.current = mountHarbour(canvas.current!, threads);
+    return () => {
+      motion.current?.destroy();
+      motion.current = null;
+    };
+  }, []);
   return (
     <section className="hero" id={SECTION.hero}>
       <div className="hero-copy">
@@ -80,6 +118,7 @@ export default function Hero({
         </picture>
         <Crossings size="wide" />
         <Crossings size="narrow" />
+        <canvas className="harbour-motion" ref={canvas} aria-hidden="true" />
         <span className="map-label">
           <span className="map-beacon" aria-hidden="true" />
           <span>
@@ -93,6 +132,39 @@ export default function Hero({
           </span>
         </span>
       </a>
+      <button
+        className="harbour-toggle"
+        type="button"
+        aria-label={
+          paused
+            ? en
+              ? "Play city animation"
+              : "播放城市动画"
+            : en
+              ? "Pause city animation"
+              : "暂停城市动画"
+        }
+        onClick={() => {
+          motion.current?.setPaused(!paused);
+          setPaused(!paused);
+        }}
+      >
+        <svg
+          viewBox="0 0 32 32"
+          width="32"
+          height="32"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d={
+              paused
+                ? "M12 9L23 16L12 23Z"
+                : "M11 10h3.5v12H11zM18 10h3.5v12H18z"
+            }
+          />
+        </svg>
+      </button>
     </section>
   );
 }

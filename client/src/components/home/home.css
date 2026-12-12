@@ -435,7 +435,7 @@
   inset: 0;
   z-index: -1;
 }
-.lz-home .hero-city :is(picture, img, svg) {
+.lz-home .hero-city :is(picture, img, svg, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -444,33 +444,59 @@
 .lz-home .hero-city .narrow {
   display: none;
 }
-.lz-home .hero-city svg {
-  fill: none;
-  stroke: #fff3bc;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 8 1000;
-  stroke-dashoffset: 20;
-  filter: drop-shadow(0 0 5px #ffd265);
+.lz-home .hero-city > svg {
+  filter: drop-shadow(0 0 5px #ffd26599);
+  pointer-events: none;
+}
+.lz-home .harbour-motion {
+  visibility: hidden;
+  pointer-events: none;
+}
+.lz-home .harbour-toggle {
+  display: none;
+  place-items: center;
+  position: absolute;
+  right: clamp(4px, 2vw, 36px);
+  bottom: clamp(5px, 1.75svh, 26px);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: #fff4d7;
+  cursor: pointer;
+}
+.lz-home .harbour-toggle svg {
+  border-radius: 50%;
+  background: #052c26cf;
+  box-shadow: inset 0 0 0 1px #fbe5ab85;
+}
+.lz-home .harbour-toggle:focus-visible {
+  outline: 2px solid #fff4d7;
+}
+.lz-home .harbour-toggle:hover svg {
+  background: #0c493f;
+  box-shadow: inset 0 0 0 1px #fbe5ab;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lz-home .hero-city path {
-    animation: crossing 4s ease-in-out infinite;
+  /* Let the first moving frame appear before showing the fallback. */
+  .lz-home .hero-city > svg {
+    animation: harbour-still 0.18s 0.8s backwards;
   }
-  @keyframes crossing {
-    0% {
-      stroke-dashoffset: 20;
+  @keyframes harbour-still {
+    from {
       opacity: 0;
     }
-    5%,
-    46% {
-      opacity: 1;
-    }
-    54%,
-    100% {
-      stroke-dashoffset: -1000;
-      opacity: 0;
-    }
+  }
+  .lz-home .hero-city.motion-ready > svg {
+    display: none;
+  }
+  .lz-home .motion-ready .harbour-motion {
+    visibility: visible;
+  }
+  .lz-home .motion-ready + .harbour-toggle {
+    display: grid;
   }
 }
 .lz-home .map-label {
@@ -499,7 +525,7 @@
   .lz-home .hero-city {
     left: 50%;
   }
-  .lz-home .hero-city :is(picture, svg) {
+  .lz-home .hero-city :is(picture, svg, canvas) {
     left: -100%;
     width: 200%;
   }
@@ -976,6 +1002,23 @@
   .lz-home .map-label {
     padding: 8px 14px;
     top: 76%;
+  }
+}
+/* Keep the whole 44px play target clear of the map, including English. */
+@media (max-width: 430px) {
+  .lz-home.l-en .map-beacon {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .lz-home .map-beacon {
+    display: none;
+  }
+  .lz-home.l-en .map-label {
+    padding-inline: 10px;
+  }
+  .lz-home .harbour-toggle {
+    right: 0;
   }
 }
 @media (min-width: 861px) and (max-aspect-ratio: 6/5) {

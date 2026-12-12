@@ -31,7 +31,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import SiteFooter from "@/components/site/SiteFooter";
 import LizhengMark from "@/components/site/LizhengMark";
-import FoundingBooksLink from "@/components/FoundingBooksLink";
+import MemberEditions from "@/components/books/MemberEditions";
 import type { Plate } from "@/components/books/ReadingRoom";
 
 const ReadingRoom = lazy(() => import("@/components/books/ReadingRoom"));
@@ -162,7 +162,8 @@ export default function Books() {
         <nav aria-label={zh ? "书与出版" : "Books & publishing"}>
           <a href="#flp">{zh ? "新书" : "Latest"}</a>
           <a href="#more-books">{zh ? "其他作品" : "More books"}</a>
-          <a href="#superlinear-press">{zh ? "出版" : "Publishing"}</a>
+          <a href="#ebooks">{zh ? "电子书" : "Ebooks"}</a>
+          <a href="#superlinear-press">{zh ? "出版" : "Press"}</a>
           <a
             className="folio-lang"
             href={zh ? "/en/books" : "/books"}
@@ -379,8 +380,8 @@ export default function Books() {
                 </p>
               </article>
             </div>
-            <FoundingBooksLink lang={lang} className="folio-members" />
           </section>
+          <MemberEditions lang={lang} />
         </div>
         <section
           id="superlinear-press"

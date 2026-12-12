@@ -1,7 +1,6 @@
 import type { Lang } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { Link } from "wouter";
-import FoundingBooksLink from "@/components/FoundingBooksLink";
 import { HOME_COPY, LINKS, SECTION } from "./content";
 import { Arrow, Phrases } from "./parts";
 import { ext } from "@/lib/outbound";
@@ -125,14 +124,13 @@ export default function Works({ lang }: { lang: Lang }) {
           <p>
             <Phrases text={t.intro} />{" "}
             <Link className="lz-link" href={withLanguage("/books", lang)}>
-              {lang === "zh" ? "试读与出版故事" : "Explore the books"} <Arrow />
+              {lang === "zh" ? "试读与电子书" : "Samples & ebooks"} <Arrow />
             </Link>
           </p>
         </div>
         {/* One shelf: the three covers stand on one line, the newest a size larger, each with its
-            words under it. The member line closes the chapter, as quiet as a colophon. */}
+            words under it. */}
         <div className="shelf">{books}</div>
-        <FoundingBooksLink lang={lang} className="mt-10" />
       </div>
     </section>
   );

@@ -2290,11 +2290,6 @@
   color: var(--lz-muted);
 }
 
-/* The line that closes the shelf is an explanation with a link beside it: the size of both. */
-.lz-home .works .shelf + aside > p {
-  font-size: var(--body-copy);
-}
-
 .lz-home .book p {
   margin-top: 10px;
   font-size: var(--body-copy);
@@ -2346,10 +2341,9 @@
     margin-bottom: 24px;
   }
 
-  .lz-home .works .shelf + aside {
-    margin-top: 0;
-    border-top: 0;
-    padding-top: 24px;
+  .lz-home .works .book:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
   }
 }
 

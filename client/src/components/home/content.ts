@@ -504,7 +504,7 @@ const zh = {
     flp: {
       meta: "著 · 英文 · 2026",
       title: "Feels Like Progress",
-      body: "我在Facebook写了36页报告。如今AI几分钟就能写出一份。那位读完报告的工程师，究竟需要我做什么？",
+      body: "每份工作都在训练你。十年下来，你更擅长看出用户需要什么，还是猜出老板想听什么？",
       go: "在Amazon查看",
       alt: "《Feels Like Progress》封面",
     },
@@ -954,7 +954,7 @@ const en: HomeCopy = {
     flp: {
       meta: "Author · 2026",
       title: "Feels Like Progress",
-      body: "AI can write a 36-page report in minutes. Can you tell the engineer who reads it what she should do next?",
+      body: "Every job is practice. Ten years in, are you better at spotting what customers need or guessing what your boss wants to hear?",
       go: "View on Amazon",
       alt: "Cover of Feels Like Progress",
     },

@@ -211,27 +211,30 @@ export default function Books() {
                 {zh ? (
                   <>
                     <p>
-                      在Facebook，一位年轻工程师加班读完了我写的36页报告。第二天，她来问我，“你现在知道了这么多，能不能告诉我，我该做什么？”
+                      有了AI，把一个主意讲得头头是道，容易多了。发现自己想错了，也容易多了。
                     </p>
-                    <p>我答不上来。心里还想，她怎么不去问她老板？</p>
                     <p>
-                      今天，AI几分钟就能写出一份像样的报告。要是她再来问我，我能给她什么答案？
+                      在大公司时，我有些想法压根儿没去试。光是想想得说服多少人，就算了。现在，一个下午够我写完方案，也够我把第一版做出来，拿给人用用看。
+                    </p>
+                    <p>
+                      两个下午都像是有了进展。接下来五年，你想把哪门本事练得更好？
                     </p>
                   </>
                 ) : (
                   <>
                     <p>
-                      A junior engineer at Facebook read all thirty-six pages of
-                      my report. Then she asked, “Now that you know all of this,
-                      can you tell me what I should do?”
+                      AI makes it cheaper to sound right. It also makes it
+                      cheaper to find out you’re wrong.
                     </p>
                     <p>
-                      I had no answer. I remember thinking,{" "}
-                      <em>Isn’t that her manager’s job?</em>
+                      I used to drop ideas at work because getting permission to
+                      try them took too long. Today I can spend an afternoon
+                      polishing a pitch or putting a prototype in someone’s
+                      hands.
                     </p>
                     <p>
-                      AI can write a report like mine in minutes. What would I
-                      tell her today?
+                      Both feel like progress. Which skill do you want to spend
+                      the next five years practicing?
                     </p>
                   </>
                 )}

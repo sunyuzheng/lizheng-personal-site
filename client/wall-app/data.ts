@@ -44,3 +44,12 @@ export const escapeHtml = (value: string) =>
     /[&<>"]/g,
     char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]!
   );
+
+// The two homepage views share one snapshot. A failed request can be retried.
+let snapshot: Promise<WallFile | null> | undefined;
+export function homeWall() {
+  return (snapshot ??= loadWall().then(file => {
+    if (!file) snapshot = undefined;
+    return file;
+  }));
+}

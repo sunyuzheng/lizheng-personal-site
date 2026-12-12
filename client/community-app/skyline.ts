@@ -867,6 +867,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   const GUEST_HOLD = 4600; // milliseconds one member is introduced for
   const GUEST_REST = 2600; // and the city is left to itself between two
   const GUEST_LINES = 9;
+  let authors: readonly number[] | null = null;
   let touring = Boolean(options.onGuest) && !page;
   let guest = -1; // the member being introduced
   let guestDrawn = -1; // the last one, while their lines fade
@@ -1075,8 +1076,29 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     }
     g.globalCompositeOperation = "source-over";
 
+    // In the project view, dim every facade equally and put a warm point
+    // exactly on the window used for hit testing, including during a pan.
+    if (authors) {
+      g.fillStyle = "rgba(3, 22, 17, .46)";
+      g.fillRect(0, 0, canvas.width, waterline);
+      const radius = (authors.length > 180 ? 2.35 : 3.4) * dpr;
+      g.beginPath();
+      for (const i of authors) {
+        const [x, y] = centre(i);
+        if (x < 0 || x > canvas.width || y < 0 || y > waterline) continue;
+        g.moveTo(x + radius, y);
+        g.arc(x, y, radius, 0, Math.PI * 2);
+      }
+      g.save();
+      g.shadowColor = "#ffb74e";
+      g.shadowBlur = 7 * dpr;
+      g.fillStyle = "#ffdd86";
+      g.fill();
+      g.restore();
+    }
+
     // Messages on their way.
-    if (!reducedMotion && recent.length && hovered < 0) {
+    if (!authors && !reducedMotion && recent.length && hovered < 0) {
       if (now >= nextFlight && guest < 0 && flights.length < (page ? 7 : 3)) {
         const pair =
           recent[Math.floor(hash(flightSeed++ * 3.7) * recent.length)];
@@ -1206,7 +1228,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     if (level > 0.01 && hovered >= 0) {
       // The rest of the city steps back, so the people they know stand out. Someone who knows
       // nobody yet has nobody to stand out: the city stays as it is around them.
-      g.fillStyle = `rgba(${NIGHT}, ${(around.length ? 0.5 : 0.12) * level})`;
+      g.fillStyle = `rgba(${NIGHT}, ${(authors ? 0.26 : around.length ? 0.5 : 0.12) * level})`;
       g.fillRect(0, 0, canvas.width, waterline);
       // The lines grow out of the window, the closest people first; a window lights as its
       // line arrives. Chosen, they take their time; under a passing pointer they are quick.
@@ -1473,6 +1495,21 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   /** The member whose window is under a point (CSS pixels on the canvas), or -1. */
   const memberAt = (sx: number, sy: number) => {
     if (built < 1) return -1;
+    if (authors) {
+      let closest = -1;
+      const waterline = shore();
+      let distance = ((coarse ? 24 : 14) * dpr) ** 2;
+      for (const i of authors) {
+        const [x, y] = centre(i);
+        if (x < 0 || x > canvas.width || y < 0 || y > waterline) continue;
+        const d = (x - sx * dpr) ** 2 + (y - sy * dpr) ** 2;
+        if (d < distance) {
+          closest = i;
+          distance = d;
+        }
+      }
+      return closest;
+    }
     // A fingertip's reach on the screen, and never less than the way to the nearest window.
     const reach = Math.max(
       ((coarse ? 9 : 4) * dpr) / zoom,
@@ -2028,6 +2065,53 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   if (layout()) announce();
 
   return {
+    setAuthors(next) {
+      if (page || authors === next) return;
+      authors = next;
+      if (next) {
+        // A visitor picked a view: stop the automatic introduction and let
+        // the visitor choose the first project, even mid entrance animation.
+        endTour();
+        built = 1;
+        settled = true;
+        introStart = 0;
+        flights.length = 0;
+        // After a drag or zoom, sparse categories can be entirely offscreen.
+        // Centre one window if needed, without opening or endorsing a project.
+        glide = 0;
+        travel = aim = null;
+        if (
+          pannable &&
+          next.length &&
+          !next.some(i => {
+            const [x, y] = centre(i);
+            return (
+              x >= 24 * dpr &&
+              x < canvas.width - 24 * dpr &&
+              y >= 0 &&
+              y <= shore()
+            );
+          })
+        ) {
+          const member = next[Math.floor(next.length / 2)];
+          const edge = limits(zoom);
+          pan = clamp(
+            canvas.width / 2 - (winX[member] + winW / 2) * zoom,
+            edge.x0,
+            edge.x1
+          );
+          panY = clamp(
+            canvas.height / 2 - (winY[member] + winH / 2) * zoom,
+            edge.y0,
+            edge.y1
+          );
+        }
+      }
+      setHovered(-1);
+      held = false;
+      level = guestLevel = 0;
+      run();
+    },
     highlight(member: number, hold = false) {
       setHovered(member);
       held = hold && member >= 0;

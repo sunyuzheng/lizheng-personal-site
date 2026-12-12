@@ -335,17 +335,10 @@ export interface WindowCopy {
 const zh = {
   hero: {
     title: ["学点真本事，", "做点真东西。"],
-    lede: [
-      "我是立正，创办了",
-      { strong: "超线性学院" },
-      // Two sentences, a line each on a laptop (Yuzheng, 2026-12-02: 「字儿太多了」). Until then a
-      // last clause followed (再把学到的带回教学和真实的工作里); the second of the three sentences
-      // under the hero says as much (不断学习和分享).
-      `，${membersWan()}人在这里学着用AI做东西。`,
-    ] as Inline[],
-    conversations: `从2020年起，我和顶尖研究者、创业者等${guestsZh()}嘉宾做了深度对话。`,
-    primary: "免费加入超线性学院",
-    secondary: "看我的对话",
+    intro: "我是立正，超线性学院创始人。",
+    projects: `看成员用AI做的${PROJECTS_ZH}个项目`,
+    primary: "免费加入学院",
+    secondary: `对话${guestsZh()}嘉宾`,
   },
   career: {
     label: "履历",
@@ -746,7 +739,7 @@ const zh = {
         // The year is not said here any more: the years are written along the waterline.
         drag: () => "左右拖动，双指放大",
         beyond: (count: string) => `还有${count}位`,
-        zoom: { label: "放大或缩小这座城", larger: "放大", smaller: "缩小", all: "全城" },
+        zoom: { label: "放大或缩小这座城", larger: "放大", smaller: "缩小", all: "全景" },
         month: (year: number, month: number) => `${year}年${month}月`,
         label: (count: string, months: number) =>
           `社区的天际线：${count}位成员，每人一扇窗，按加入的月份排成${months}栋楼，亮着的是最近来过或发过言的人。点一扇窗，看看是谁。`,
@@ -842,14 +835,10 @@ const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const en: HomeCopy = {
   hero: {
     title: ["MAKE WHAT", "LASTS."],
-    lede: [
-      "I’m Yuzheng Sun. I founded ",
-      { strong: "Superlinear Academy" },
-      `, where ${membersFigure()} people learn to build with AI.`,
-    ],
-    conversations: `Since 2020 I’ve hosted long conversations with ${guestsFigure()} guests, leading researchers and founders among them.`,
-    primary: "Join the free community",
-    secondary: "Watch the conversations",
+    intro: "I’m Yuzheng, founder of Superlinear Academy.",
+    projects: `See ${PROJECTS_FIGURE} projects`,
+    primary: "Join for free",
+    secondary: `Talks with ${guestsFigure()} guests`,
   },
   career: {
     label: "Career",
@@ -1177,7 +1166,7 @@ const en: HomeCopy = {
           label: "Zoom the city",
           larger: "Zoom in",
           smaller: "Zoom out",
-          all: "Whole city",
+          all: "Fit city",
         },
         month: (year, month) => `${MONTHS[month - 1]} ${year}`,
         label: (count, months) =>

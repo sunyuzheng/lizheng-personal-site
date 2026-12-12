@@ -7,8 +7,7 @@
  * MAKE WHAT / LASTS, with the chapter's line beside the second (three lines on a phone).
  * The band's height follows its width; home.css reserves the same height before this loads.
  */
-import type { WallItem } from "@shared/project-wall";
-import { loadWall, pictureUrl } from "./data";
+import { homeWall, pictureUrl } from "./data";
 import {
   lineWidth,
   mountDoor,
@@ -28,7 +27,6 @@ export interface WallDoorOptions {
   column(): [number, number];
   /** English, wide screens: the chapter's line, placed beside the last word. */
   side?: HTMLElement | null;
-  projects?: (items: WallItem[]) => void;
 }
 
 /** Below this width the words take the lines of a phone. */
@@ -98,7 +96,7 @@ function band(
     gap: narrow ? 6 : 10,
     centre: [W / 2, height / 2],
     side:
-      lang === "en" && !narrow && right - beside >= 300
+      lang === "en" && !narrow && right - beside >= 510
         ? {
             left: beside,
             bottom: height - (lastTop + lastHeight),
@@ -142,18 +140,8 @@ export function mountWallDoor(options: WallDoorOptions) {
   });
   const apply = () => door.set(progress, visible);
 
-  void loadWall().then(file => {
+  void homeWall().then(file => {
     if (stopped || !file) return;
-    const pictures = file.hero
-      .slice(0, PICTURES)
-      .map(i => file.items[i])
-      .filter(Boolean);
-    options.projects?.(
-      pictures
-        .filter(item => item.u && item.a && item.c > 0 && item.n.length <= 50)
-        .sort((a, b) => Math.min(30, b.c) - Math.min(30, a.c))
-        .slice(0, 5)
-    );
     door.setPictures(
       file.hero
         .slice(0, PICTURES)

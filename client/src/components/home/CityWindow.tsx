@@ -15,6 +15,13 @@ import type { Community } from "../../../community-app/data";
 import type { CityWindow as WindowHandle } from "../../../community-app/embed";
 import { findMembers, normalizeName } from "../../../community-app/find";
 import CityField from "./CityField";
+import { projectWindows, lenses, type Lens } from "./project-windows";
+import {
+  WALL_BLOB_DIR,
+  WALL_BLOB_ORIGIN,
+  wallPictureUrl,
+  type WallItem,
+} from "@shared/project-wall";
 import { LINKS, type CityCopy, type WindowCopy } from "./content";
 import { Arrow, Phrases } from "./parts";
 import { ext, extNew } from "@/lib/outbound";
@@ -37,7 +44,7 @@ import { ext, extNew } from "@/lib/outbound";
  * small plate that opens their card. It is how someone who gives the picture
  * five seconds sees that every window is a person and can be opened.
  *
- * The drawing code and data load only when the section nears the screen.
+ * The drawing code and data load on idle or as the section comes into view.
  *
  * `embed` is the same window alone, for city.lizheng.ai/window (which other
  * pages embed): no caption or calls to action, and its links open in a new
@@ -105,6 +112,9 @@ export default function CityWindow({
   embed = false,
   onCount,
   onReady,
+  lens = "everyone",
+  onLens,
+  onProjects,
 }: {
   lang: Lang;
   /** The dot map's words: its fallback, search, and the card's figures. */
@@ -118,6 +128,9 @@ export default function CityWindow({
   onReady?: () => void;
   /** Share the loaded graph count with the homepage skyline. */
   onCount?: (count: number) => void;
+  lens?: Lens;
+  onLens?: (value: Lens) => void;
+  onProjects?: (available: boolean) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -126,6 +139,17 @@ export default function CityWindow({
   const handleRef = useRef<WindowHandle | null>(null);
   const [mode, setMode] = useState<"window" | "fallback">("window");
   const [data, setData] = useState<Community | null>(null);
+  const [items, setItems] = useState<WallItem[] | null>(null);
+  const projects = useMemo(
+    () =>
+      data && items && mode === "window"
+        ? projectWindows(data.linked, items, lens)
+        : null,
+    [data, items, lens, mode]
+  );
+  const authors = lens !== "everyone" && projects ? projects.authors : null;
+  const authorsRef = useRef(authors);
+  authorsRef.current = authors;
   const [links, setLinks] = useState<Links | null>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [guest, setGuest] = useState<Guest | null>(null);
@@ -180,6 +204,22 @@ export default function CityWindow({
     setCard(null);
   }, []);
 
+  useEffect(() => {
+    onProjects?.(
+      !!items &&
+        !!data &&
+        mode === "window" &&
+        (lens !== "everyone" || !!projects?.count)
+    );
+  }, [data, items, mode, lens, projects, onProjects]);
+
+  useEffect(() => {
+    handleRef.current?.setAuthors?.(authors);
+    setQuery("");
+    setListOpen(false);
+    setCard(null);
+  }, [authors]);
+
   // Fetch the data and the drawing code once the page has settled, long before the section is
   // seen. Fetched only when the section came near, the city appeared about 1.2 seconds after
   // someone scrolled down to it on a phone (the data takes a second to arrive), which is long
@@ -200,6 +240,14 @@ export default function CityWindow({
           ? import("../../../community-app/embed")
           : import("../../../community-app/skyline")
       ).catch(() => undefined);
+      if (!embed) {
+        void import("../../../wall-app/data")
+          .then(m => m.homeWall())
+          .then(file => {
+            if (file && !cancelled) setItems(file.items);
+          })
+          .catch(() => undefined); // No wall today: the city still works on its own.
+      }
       const source = await import("../../../community-app/source");
       const community = await source.loadCommunity();
       if (cancelled) return;
@@ -310,6 +358,7 @@ export default function CityWindow({
             });
           },
         });
+        handleRef.current.setAuthors?.(authorsRef.current);
         readyRef.current?.();
       })
       .catch(() => setMode("fallback"));
@@ -344,10 +393,28 @@ export default function CityWindow({
     );
   }, [guest]);
 
-  // Keep the card inside the frame: above its light, else below, else
-  // against the edge farther from it. On the homepage the search box lies
-  // over the map's top corner: a card that would land on it goes below its
-  // light instead, or just under the box.
+  // A tapped window can be near the very bottom of a phone. Scroll only
+  // far enough to reveal the work, keeping the lit window in view.
+  const picked = card?.open ? card.member : null;
+  useEffect(() => {
+    if (!docked || picked === null || !projects?.byMember.has(picked)) return;
+    const timer = window.setTimeout(() => {
+      const element = cardRef.current;
+      if (!element) return;
+      const bottom = element.getBoundingClientRect().bottom;
+      if (bottom > window.innerHeight - 12)
+        window.scrollBy({
+          top: bottom - window.innerHeight + 12,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "auto"
+            : "smooth",
+        });
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [docked, picked, projects]);
+
+  // Keep floating cards inside the frame, clear of the embedded search box.
   useBrowserLayoutEffect(() => {
     const element = cardRef.current;
     const wrap = wrapRef.current;
@@ -385,7 +452,7 @@ export default function CityWindow({
     }
     element.style.left = `${left}px`;
     element.style.top = `${top}px`;
-  }, [card, docked]);
+  }, [card, docked, projects]);
 
   // Escape closes an open card.
   useEffect(() => {
@@ -411,10 +478,12 @@ export default function CityWindow({
     () =>
       data
         ? findMembers(data, searchIndex, query, {
-            accept: member => !!data.linked[member],
+            accept: member =>
+              !!data.linked[member] &&
+              (!authors || !!projects?.byMember.has(member)),
           })
         : [],
-    [query, searchIndex, data]
+    [query, searchIndex, data, authors, projects]
   );
   const showList = listOpen && query.trim() !== "";
 
@@ -429,7 +498,7 @@ export default function CityWindow({
     else if (!openRef.current) closeCard();
   }, [showList, matches, active, showCard, closeCard]);
 
-  // On a phone the search is under the picture, and typing scrolls the picture away. Once
+  // On a phone typing can scroll the picture away. Once
   // someone is chosen the keyboard goes, and the picture comes back under the header, so the
   // view can be seen gliding to them.
   const bringCityBack = () => {
@@ -442,6 +511,11 @@ export default function CityWindow({
       if (!field) return;
       const box = field.getBoundingClientRect();
       const header = 72;
+      if (
+        cardRef.current?.classList.contains("with-projects") &&
+        box.top >= header
+      )
+        return;
       if (box.top >= header && box.bottom <= window.innerHeight) return;
       window.scrollTo({
         top: window.scrollY + box.top - header,
@@ -483,6 +557,13 @@ export default function CityWindow({
 
   const meetRandom = () => {
     if (!data) return;
+    if (authors) {
+      if (authors.length) {
+        const previous = card?.open ? authors.indexOf(card.member) : -1;
+        choose(authors[(previous + 1) % authors.length]);
+      }
+      return;
+    }
     for (let attempt = 0; attempt < 50; attempt++) {
       const member =
         data.ranked[Math.floor(Math.random() * data.ranked.length)];
@@ -513,6 +594,21 @@ export default function CityWindow({
     );
   }
 
+  const en = lang === "en";
+  const activeProjects = authors && projects;
+  const next = en
+    ? card?.open
+      ? "Next maker"
+      : "Meet a maker"
+    : card?.open
+      ? "下一位作者"
+      : "看一位作者";
+  const find = en ? "Find a maker" : "搜索作者";
+  const projectCount =
+    activeProjects &&
+    (en
+      ? `${authors.length} makers · ${activeProjects.count} projects`
+      : `${authors.length} 位作者 · ${activeProjects.count} 个项目`);
   const count = data ? data.count.toLocaleString("en-US") : "";
   const connections = data ? data.linkCount.toLocaleString("en-US") : "";
   // The homepage shows the skyline; under it, what it is and what to do with it, then the way
@@ -534,6 +630,50 @@ export default function CityWindow({
         className={data ? "city-tools" : "city-tools idle"}
         aria-hidden={data ? undefined : true}
       >
+        {!embed && (
+          <div className="maker-panel" id="makers" tabIndex={-1}>
+            {projects && onLens && (projects.count > 0 || authors !== null) && (
+              <>
+                <div
+                  className="maker-lenses"
+                  role="group"
+                  aria-label={
+                    en ? "Highlight makers by project" : "按作品点亮作者的窗"
+                  }
+                >
+                  {lenses.map(option => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={lens === option.id}
+                      onClick={() => onLens(option.id)}
+                    >
+                      {option[lang]}
+                    </button>
+                  ))}
+                </div>
+                <div className="maker-guide" aria-live="polite">
+                  {activeProjects ? (
+                    <>
+                      <b>{projectCount}</b>
+                      {!!activeProjects.count && (
+                        <span>
+                          {en
+                            ? "Pick a gold window to see their work."
+                            : "点金色的窗，看作品。"}
+                        </span>
+                      )}
+                    </>
+                  ) : en ? (
+                    "Choose a project category to light up its makers’ windows."
+                  ) : (
+                    "选一类作品，点亮作者的窗。"
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        )}
         <div ref={findRef} className="city-find">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <circle
@@ -554,8 +694,8 @@ export default function CityWindow({
           <input
             type="search"
             value={query}
-            placeholder={copy.find.placeholder}
-            aria-label={copy.find.label}
+            placeholder={authors ? find : copy.find.placeholder}
+            aria-label={authors ? find : copy.find.label}
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={showList}
@@ -579,9 +719,10 @@ export default function CityWindow({
               type="button"
               className="city-random"
               onClick={meetRandom}
-              aria-label={copy.randomLabel}
+              disabled={authors?.length === 0}
+              aria-label={authors ? next : copy.randomLabel}
             >
-              {copy.random}
+              {authors ? next : copy.random}
             </button>
           )}
           {showList && (
@@ -618,7 +759,7 @@ export default function CityWindow({
               ? copy.fallbackLabel
               : embed
                 ? view.label(count, connections)
-                : view.skyline.label(count, data.months)
+                : projectCount || view.skyline.label(count, data.months)
           }
         />
         {card && data && links && !docked && (
@@ -635,6 +776,7 @@ export default function CityWindow({
               data={data}
               links={links}
               card={card}
+              projects={projects?.byMember.get(card.member)}
               copy={copy}
               view={view}
               onClose={closeCard}
@@ -690,7 +832,12 @@ export default function CityWindow({
               disabled={!zooming.canShrink}
               onClick={() => handleRef.current?.zoomStep?.(-1)}
             >
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                aria-hidden="true"
+              >
                 <path
                   d="M2 7h10"
                   stroke="currentColor"
@@ -705,7 +852,12 @@ export default function CityWindow({
               disabled={!zooming.canGrow}
               onClick={() => handleRef.current?.zoomStep?.(1)}
             >
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                aria-hidden="true"
+              >
                 <path
                   d="M2 7h10M7 2v10"
                   stroke="currentColor"
@@ -724,10 +876,7 @@ export default function CityWindow({
             </button>
           </div>
         )}
-        <a
-          className="city-enter"
-          {...(embed ? extNew(map) : ext(map))}
-        >
+        <a className="city-enter" {...(embed ? extNew(map) : ext(map))}>
           {view.enter} <span aria-hidden="true">→</span>
         </a>
       </div>
@@ -744,19 +893,37 @@ export default function CityWindow({
               <MemberCard
                 // Each member's card is its own element, so it makes its entrance again.
                 key={card.member}
+                element={cardRef}
                 docked
                 embed={embed}
                 lang={lang}
                 data={data}
                 links={links}
                 card={card}
+                projects={projects?.byMember.get(card.member)}
                 copy={copy}
                 view={view}
                 onClose={closeCard}
               />
             ) : (
               <p>
-                <Phrases text={caption} />
+                {activeProjects ? (
+                  <a
+                    className="lz-link"
+                    href={lens === "makers" ? LINKS.wall : `/wall/t/${lens}`}
+                  >
+                    {lens === "makers"
+                      ? en
+                        ? "Open the project wall"
+                        : "打开项目墙"
+                      : en
+                        ? "More in this category"
+                        : "去项目墙看这类作品"}{" "}
+                    <Arrow />
+                  </a>
+                ) : (
+                  <Phrases text={caption} />
+                )}
                 <a className="lz-link city-more" {...ext(map)}>
                   {more} <Arrow />
                 </a>
@@ -783,6 +950,7 @@ function MemberCard({
   data,
   links,
   card,
+  projects,
   copy,
   view,
   onClose,
@@ -795,6 +963,7 @@ function MemberCard({
   data: Community;
   links: Links;
   card: Card;
+  projects?: WallItem[];
   copy: CityCopy;
   view: WindowCopy;
   onClose: () => void;
@@ -815,7 +984,8 @@ function MemberCard({
       ref={element}
       className={
         (docked ? "city-card docked" : "city-tip city-card") +
-        (open ? " open" : "")
+        (open ? " open" : "") +
+        (open && projects ? " with-projects" : "")
       }
       role={open && !docked ? "dialog" : undefined}
       aria-label={open ? name : undefined}
@@ -833,19 +1003,66 @@ function MemberCard({
           ))}
         </span>
       )}
+      {open && projects && (
+        <div
+          className="member-projects"
+          aria-label={lang === "en" ? "Projects" : "作品"}
+          role="group"
+        >
+          {projects.map(item => (
+            <a key={item.id} href={`/wall/p/${item.s}`}>
+              <img
+                width={54}
+                height={44}
+                src={wallPictureUrl(
+                  item,
+                  "s",
+                  WALL_BLOB_ORIGIN + "/" + WALL_BLOB_DIR
+                )}
+                alt=""
+                loading="lazy"
+                onError={e => {
+                  e.currentTarget.style.visibility = "hidden";
+                }}
+              />
+              <span>
+                <strong>{item.n}</strong>
+                <small>
+                  {lang === "en" ? "View project" : "看作品"}
+                  {item.c > 0 &&
+                    (lang === "en"
+                      ? ` · ${item.c} comments`
+                      : ` · ${item.c} 条评论`)}{" "}
+                  →
+                </small>
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
       {open && uid ? (
         <span className="ways">
-          <a
-            {...extNew(links.profile(uid))}
-          >
+          <a {...extNew(links.profile(uid))}>
             {view.profile} <span aria-hidden="true">↗</span>
           </a>
-          <a {...(embed ? extNew(links.page(lang, uid)) : ext(links.page(lang, uid)))}>
+          <a
+            {...(embed
+              ? extNew(links.page(lang, uid))
+              : ext(links.page(lang, uid)))}
+          >
             {view.explore} <span aria-hidden="true">→</span>
           </a>
         </span>
       ) : (
-        !open && <span className="enter-hint">{view.hint}</span>
+        !open && (
+          <span className="enter-hint">
+            {projects
+              ? lang === "en"
+                ? "Click to see their work"
+                : `点开看 ${projects.length} 个作品`
+              : view.hint}
+          </span>
+        )
       )}
       {open && (
         <button

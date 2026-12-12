@@ -5,7 +5,6 @@ import Introduction from "@/components/home/Introduction";
 import Invite from "@/components/home/Invite";
 import Join from "@/components/home/Join";
 import Talks from "@/components/home/Talks";
-import Wall from "@/components/home/Wall";
 import Works from "@/components/home/Works";
 import Writing from "@/components/home/Writing";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -88,7 +87,6 @@ export default function Home() {
         <Hero lang={lang} members={members} />
         <Introduction lang={lang} />
         <City lang={lang} onCount={setMembers} />
-        <Wall lang={lang} />
         <Ask lang={lang} />
         <Talks lang={lang} />
         <Works lang={lang} />

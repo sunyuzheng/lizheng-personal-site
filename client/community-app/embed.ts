@@ -107,6 +107,8 @@ export interface CityWindow {
   zoomStep?(direction: 1 | -1): void;
   /** The skyline only: the pointer is on the introduced member's name (it stays), or has left it. */
   holdGuest?(hold: boolean): void;
+  /** Highlight and hit-test only the project creators. Null restores the whole map. */
+  setAuthors?(authors: readonly number[] | null): void;
   fitAll?(): void;
   /** The skyline as a page: the month to show, its layout, its view, and its roofs along x. */
   setMonth?(month: number, follow?: boolean): void;

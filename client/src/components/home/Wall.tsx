@@ -1,19 +1,5 @@
 import type { Lang } from "@/contexts/LanguageContext";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type PointerEvent,
-} from "react";
-import {
-  PROJECTS_SPACE_URL,
-  WALL_BLOB_ORIGIN,
-  WALL_BLOB_DIR,
-  wallPictureUrl,
-  type WallItem,
-} from "@shared/project-wall";
-import { ext } from "@/lib/outbound";
+import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import type { WallDoor } from "../../../wall-app/embed";
 import { HOME_COPY, LINKS, SECTION } from "./content";
 import { Arrow, Phrases } from "./parts";
@@ -32,12 +18,14 @@ import { Arrow, Phrases } from "./parts";
  * (client/wall-app/embed.ts). Before that, and where they cannot load, the band is empty night
  * and the line and the link under it still say what is behind it.
  */
-export default function Wall({ lang }: { lang: Lang }) {
+export default function Wall({
+  lang,
+  onFind,
+}: {
+  lang: Lang;
+  onFind?: () => void;
+}) {
   const t = HOME_COPY[lang].wall;
-  const [projects, setProjects] = useState<WallItem[]>([]);
-  const [current, setCurrent] = useState(0);
-  const item = projects[current % projects.length];
-  const zh = lang === "zh";
   const boxRef = useRef<HTMLAnchorElement>(null);
   const wallRef = useRef<HTMLCanvasElement>(null);
   const maskRef = useRef<HTMLCanvasElement>(null);
@@ -65,7 +53,6 @@ export default function Wall({ lang }: { lang: Lang }) {
               mask,
               lang,
               side: footRef.current,
-              projects: setProjects,
               column() {
                 const band = box.getBoundingClientRect();
                 const column = rule.getBoundingClientRect();
@@ -139,63 +126,18 @@ export default function Wall({ lang }: { lang: Lang }) {
             <br />
             <Phrases text={t.caption[1]} />
           </p>
-          <a className="lz-link" href={LINKS.wall} onClick={enter}>
-            {t.enter} <Arrow />
-          </a>
+          <div className="wall-actions">
+            <a className="btn btn-ivory" href={LINKS.wall} onClick={enter}>
+              {t.enter} <Arrow />
+            </a>
+            {onFind && (
+              <button className="lz-link" type="button" onClick={onFind}>
+                {lang === "en" ? "Find makers in the city" : "在城里找作者"} ↑
+              </button>
+            )}
+          </div>
         </div>
       </div>
-      {item && (
-        <div className="wrap">
-          <figure className="wall-feature" aria-live="polite">
-            <a
-              className="sample-image"
-              key={item.id}
-              href={`/wall/p/${item.s}`}
-              aria-label={item.n}
-            >
-              <img
-                src={wallPictureUrl(
-                  item,
-                  "l",
-                  WALL_BLOB_ORIGIN + "/" + WALL_BLOB_DIR
-                )}
-                loading="lazy"
-                alt=""
-              />
-            </a>
-            <figcaption>
-              <a
-                {...ext(`https://city.lizheng.ai/${zh ? "" : "en"}#${item.u}`)}
-                className="sample-author"
-              >
-                {item.a}　·　
-                {zh ? "在城里找到作者" : "Find the maker in the city"} ↗
-              </a>
-              <h3>
-                <a href={`/wall/p/${item.s}`}>
-                  {item.n} <Arrow />
-                </a>
-              </h3>
-              <div>
-                <a {...ext(PROJECTS_SPACE_URL + item.s)}>
-                  {zh
-                    ? `看原帖和${item.c}条评论`
-                    : `Post and ${item.c} comment${item.c === 1 ? "" : "s"}`}{" "}
-                  ↗
-                </a>
-                {projects.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setCurrent(n => (n + 1) % projects.length)}
-                  >
-                    {zh ? "换一个作品" : "Next project"} <Arrow />
-                  </button>
-                )}
-              </div>
-            </figcaption>
-          </figure>
-        </div>
-      )}
     </section>
   );
 }

@@ -1,5 +1,8 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import type { Lang } from "@/contexts/LanguageContext";
+import type { Lens } from "./project-windows";
+import { scrollToSection } from "@/lib/scroll";
+import Wall from "./Wall";
 import CityWindow from "./CityWindow";
 import { HOME_COPY, LINKS, SECTION } from "./content";
 import { Phrases, RichText } from "./parts";
@@ -21,6 +24,8 @@ export default function City({
   onCount: (count: number) => void;
 }) {
   const t = HOME_COPY[lang].city;
+  const [lens, setLens] = useState<Lens>("everyone");
+  const [hasMakers, setHasMakers] = useState(false);
 
   return (
     <section className="sec city city-stage grain" id={SECTION.academy}>
@@ -54,16 +59,30 @@ export default function City({
       {/* The city itself, outside the text column: it runs the full width of the window. */}
       <CityWindow
         onCount={onCount}
+        lens={lens}
+        onLens={setLens}
+        onProjects={setHasMakers}
         lang={lang}
         copy={t.field}
         view={t.window}
         join={
-          <a
-            className="btn btn-ivory city-join"
-            {...ext(LINKS.community)}
-          >
+          <a className="btn btn-ivory city-join" {...ext(LINKS.community)}>
             {t.field.join}
           </a>
+        }
+      />
+      <Wall
+        lang={lang}
+        onFind={
+          hasMakers
+            ? () => {
+                setLens("makers");
+                scrollToSection("makers");
+                document
+                  .getElementById("makers")
+                  ?.focus({ preventScroll: true });
+              }
+            : undefined
         }
       />
       <div className="wrap">

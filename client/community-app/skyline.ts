@@ -1066,14 +1066,22 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       g.fillStyle = shade;
       g.fillRect(0, 0, canvas.width, waterline);
       const density = pannable && zoom < 1 ? Math.sqrt(scaleY() * zoom) : 1;
+      // Thousands of commenters can share the same facade. Cap the point
+      // size against the actual window spacing, keeping the hit radius intact.
       const radius =
-        (authors.length > 180
-          ? width < 480
-            ? 1.55 * density
-            : 1.9
-          : width < 480
-            ? 2.3 * Math.sqrt(density)
-            : 2.9) * dpr;
+        authors.length > 1000
+          ? clamp(
+              Math.sqrt(pitchX * zoom * pitchY * scaleY()) * 0.32,
+              0.68 * dpr,
+              1.55 * dpr
+            )
+          : (authors.length > 180
+              ? width < 480
+                ? 1.55 * density
+                : 1.9
+              : width < 480
+                ? 2.3 * Math.sqrt(density)
+                : 2.9) * dpr;
       g.beginPath();
       for (const i of authors) {
         const [x, y] = centre(i);
@@ -1083,7 +1091,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       }
       g.save();
       g.shadowColor = "#ffb74e";
-      g.shadowBlur = (width < 480 ? 4 : 6) * dpr;
+      g.shadowBlur = (authors.length > 1000 ? 2.6 : width < 480 ? 4 : 6) * dpr;
       g.fillStyle = "#ffdd86";
       g.fill();
       if (authors.length <= 6) {

@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import type { Lang } from "@/contexts/LanguageContext";
-import type { Lens } from "@shared/project-windows";
+import type { MemberLens } from "@shared/member-lenses";
 import { scrollToSection } from "@/lib/scroll";
 import Wall from "./Wall";
 import CityWindow from "./CityWindow";
@@ -24,7 +24,7 @@ export default function City({
   onCount: (count: number) => void;
 }) {
   const t = HOME_COPY[lang].city;
-  const [lens, setLens] = useState<Lens>("everyone");
+  const [lens, setLens] = useState<MemberLens>("everyone");
   const [hasMakers, setHasMakers] = useState(false);
 
   return (

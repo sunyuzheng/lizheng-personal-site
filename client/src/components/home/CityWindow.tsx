@@ -15,7 +15,15 @@ import type { Community } from "../../../community-app/data";
 import type { CityWindow as WindowHandle } from "../../../community-app/embed";
 import { findMembers, normalizeName } from "../../../community-app/find";
 import CityField from "./CityField";
-import { projectWindows, lenses, type Lens } from "@shared/project-windows";
+import { projectWindows } from "@shared/project-windows";
+import {
+  memberLenses,
+  activeMembers,
+  memberHash,
+  activitySummary,
+  activityHint,
+  type MemberLens,
+} from "@shared/member-lenses";
 import {
   WALL_BLOB_DIR,
   WALL_BLOB_ORIGIN,
@@ -128,8 +136,8 @@ export default function CityWindow({
   onReady?: () => void;
   /** Share the loaded graph count with the homepage skyline. */
   onCount?: (count: number) => void;
-  lens?: Lens;
-  onLens?: (value: Lens) => void;
+  lens?: MemberLens;
+  onLens?: (value: MemberLens) => void;
   onProjects?: (available: boolean) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -143,13 +151,25 @@ export default function CityWindow({
   const projects = useMemo(
     () =>
       data && items && mode === "window"
-        ? projectWindows(data.linked, items, lens)
+        ? projectWindows(data.linked, items, "makers")
         : null,
-    [data, items, lens, mode]
+    [data, items, mode]
   );
-  const authors = lens !== "everyone" && projects ? projects.authors : null;
-  const authorsRef = useRef(authors);
-  authorsRef.current = authors;
+  const activity = useMemo(
+    () =>
+      data && (lens === "posts" || lens === "comments")
+        ? activeMembers(data, lens)
+        : null,
+    [data, lens]
+  );
+  const highlighted =
+    lens === "makers" ? (projects?.authors ?? null) : activity;
+  const allowed = useMemo(
+    () => highlighted && new Set(highlighted),
+    [highlighted]
+  );
+  const highlightedRef = useRef(highlighted);
+  highlightedRef.current = highlighted;
   const [links, setLinks] = useState<Links | null>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [guest, setGuest] = useState<Guest | null>(null);
@@ -205,20 +225,15 @@ export default function CityWindow({
   }, []);
 
   useEffect(() => {
-    onProjects?.(
-      !!items &&
-        !!data &&
-        mode === "window" &&
-        (lens !== "everyone" || !!projects?.count)
-    );
-  }, [data, items, mode, lens, projects, onProjects]);
+    onProjects?.(!!projects?.count);
+  }, [projects, onProjects]);
 
   useEffect(() => {
-    handleRef.current?.setAuthors?.(authors);
+    handleRef.current?.setAuthors?.(highlighted);
     setQuery("");
     setListOpen(false);
     setCard(null);
-  }, [authors]);
+  }, [highlighted]);
 
   // Fetch the data and the drawing code once the page has settled, long before the section is
   // seen. Fetched only when the section came near, the city appeared about 1.2 seconds after
@@ -358,7 +373,7 @@ export default function CityWindow({
             });
           },
         });
-        handleRef.current.setAuthors?.(authorsRef.current);
+        handleRef.current.setAuthors?.(highlightedRef.current);
         readyRef.current?.();
       })
       .catch(() => setMode("fallback"));
@@ -480,11 +495,10 @@ export default function CityWindow({
       data
         ? findMembers(data, searchIndex, query, {
             accept: member =>
-              !!data.linked[member] &&
-              (!authors || !!projects?.byMember.has(member)),
+              !!data.linked[member] && (!allowed || allowed.has(member)),
           })
         : [],
-    [query, searchIndex, data, authors, projects]
+    [query, searchIndex, data, allowed]
   );
   const showList = listOpen && query.trim() !== "";
 
@@ -558,10 +572,16 @@ export default function CityWindow({
 
   const meetRandom = () => {
     if (!data) return;
-    if (authors) {
-      if (authors.length) {
-        const previous = card?.open ? authors.indexOf(card.member) : -1;
-        choose(authors[(previous + 1) % authors.length]);
+    if (highlighted) {
+      if (highlighted.length) {
+        const previous = card?.open ? highlighted.indexOf(card.member) : -1;
+        for (let step = 1; step <= highlighted.length; step++) {
+          const i = highlighted[(previous + step) % highlighted.length];
+          if (data.names[i] && data.linked[i]) {
+            choose(i);
+            break;
+          }
+        }
       }
       return;
     }
@@ -596,20 +616,34 @@ export default function CityWindow({
   }
 
   const en = lang === "en";
-  const activeProjects = authors && projects;
-  const next = en
-    ? card?.open
-      ? "Next maker"
-      : "Meet a maker"
-    : card?.open
-      ? "下一位作者"
-      : "看一位作者";
-  const find = en ? "Find a maker" : "搜索作者";
-  const projectCount =
-    activeProjects &&
-    (en
-      ? `${authors.length} makers · ${activeProjects.count} projects`
-      : `${authors.length} 位作者 · ${activeProjects.count} 个项目`);
+  const makers = lens === "makers";
+  const next = makers
+    ? en
+      ? card?.open
+        ? "Next maker"
+        : "Meet a maker"
+      : card?.open
+        ? "下一位作者"
+        : "看一位作者"
+    : en
+      ? card?.open
+        ? "Next member"
+        : "Meet someone"
+      : card?.open
+        ? "下一位成员"
+        : "看一位成员";
+  const find = makers
+    ? en
+      ? "Find a maker"
+      : "搜索作者"
+    : en
+      ? "Find a member"
+      : "搜索成员";
+  const selection =
+    highlighted && lens !== "everyone"
+      ? activitySummary(lang, lens, highlighted.length, projects?.count)
+      : "";
+  const selectedMap = map + memberHash(lens);
   const count = data ? data.count.toLocaleString("en-US") : "";
   const connections = data ? data.linkCount.toLocaleString("en-US") : "";
   // The homepage shows the skyline; under it, what it is and what to do with it, then the way
@@ -633,19 +667,23 @@ export default function CityWindow({
       >
         {!embed && (
           <div className="maker-panel" id="makers" tabIndex={-1}>
-            {projects && onLens && (projects.count > 0 || authors !== null) && (
+            {data && onLens && (
               <>
                 <div
                   className="maker-lenses"
                   role="group"
                   aria-label={
-                    en ? "Highlight makers by project" : "按作品点亮作者的窗"
+                    en
+                      ? "Highlight members by activity"
+                      : "按参与方式点亮成员的窗"
                   }
                 >
-                  {lenses.map(option => (
+                  {memberLenses.map(option => (
                     <button
                       key={option.id}
                       type="button"
+                      data-lens={option.id}
+                      disabled={option.id === "makers" && !projects?.count}
                       aria-pressed={lens === option.id}
                       onClick={() => onLens(option.id)}
                     >
@@ -654,21 +692,17 @@ export default function CityWindow({
                   ))}
                 </div>
                 <div className="maker-guide" aria-live="polite">
-                  {activeProjects ? (
+                  {selection ? (
                     <>
-                      <b>{projectCount}</b>
-                      {!!activeProjects.count && (
-                        <span>
-                          {en
-                            ? "Pick a gold window to see their work."
-                            : "点金色的窗，看作品。"}
-                        </span>
+                      <b>{selection}</b>
+                      {!!highlighted?.length && (
+                        <span>{activityHint(lang, lens)}</span>
                       )}
                     </>
                   ) : en ? (
-                    "Choose a project category to light up its makers’ windows."
+                    "Choose an activity to light up members’ windows."
                   ) : (
-                    "选一类作品，点亮作者的窗。"
+                    "选一种参与方式，点亮相应成员的窗。"
                   )}
                 </div>
               </>
@@ -695,8 +729,8 @@ export default function CityWindow({
           <input
             type="search"
             value={query}
-            placeholder={authors ? find : copy.find.placeholder}
-            aria-label={authors ? find : copy.find.label}
+            placeholder={highlighted ? find : copy.find.placeholder}
+            aria-label={highlighted ? find : copy.find.label}
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={showList}
@@ -720,10 +754,10 @@ export default function CityWindow({
               type="button"
               className="city-random"
               onClick={meetRandom}
-              disabled={authors?.length === 0}
-              aria-label={authors ? next : copy.randomLabel}
+              disabled={highlighted?.length === 0}
+              aria-label={highlighted ? next : copy.randomLabel}
             >
-              {authors ? next : copy.random}
+              {highlighted ? next : copy.random}
             </button>
           )}
           {showList && (
@@ -760,7 +794,7 @@ export default function CityWindow({
               ? copy.fallbackLabel
               : embed
                 ? view.label(count, connections)
-                : projectCount || view.skyline.label(count, data.months)
+                : selection || view.skyline.label(count, data.months)
           }
         />
         {card && data && links && !docked && (
@@ -877,7 +911,10 @@ export default function CityWindow({
             </button>
           </div>
         )}
-        <a className="city-enter" {...(embed ? extNew(map) : ext(map))}>
+        <a
+          className="city-enter"
+          {...(embed ? extNew(selectedMap) : ext(selectedMap))}
+        >
           {view.enter} <span aria-hidden="true">→</span>
         </a>
       </div>
@@ -908,28 +945,20 @@ export default function CityWindow({
               />
             ) : (
               <p>
-                {activeProjects ? (
-                  <a
-                    className="lz-link"
-                    {...ext(
-                      map +
-                        (lens === "makers" ? "#projects" : `#projects/${lens}`)
-                    )}
-                  >
-                    {lens === "makers"
-                      ? en
-                        ? "Open the project wall"
-                        : "打开项目墙"
-                      : en
-                        ? "More in this category"
-                        : "去项目墙看这类作品"}{" "}
-                    <Arrow />
+                {makers ? (
+                  <a className="lz-link" {...ext(map + "#projects")}>
+                    {en ? "Open the project wall" : "打开项目墙"} <Arrow />
                   </a>
-                ) : (
+                ) : !selection ? (
                   <Phrases text={caption} />
-                )}
-                <a className="lz-link city-more" {...ext(map)}>
-                  {more} <Arrow />
+                ) : null}
+                <a className="lz-link city-more" {...ext(selectedMap)}>
+                  {selection
+                    ? en
+                      ? "See these members in the city"
+                      : "在城里看这些成员"
+                    : more}{" "}
+                  <Arrow />
                 </a>
               </p>
             )}

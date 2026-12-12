@@ -247,8 +247,12 @@ export function mountProjectBrowser(
       "aria-label",
       summary.textContent + " " + hint.textContent
     );
-    for (const button of tabs.querySelectorAll("button"))
-      button.setAttribute("aria-pressed", String(button.dataset.lens === lens));
+    // Preserve existing shared URLs, without advertising legacy topics in the gallery.
+    for (const button of tabs.querySelectorAll("button")) {
+      const id = button.dataset.lens;
+      button.hidden = id !== "makers" && id !== "paid" && id !== lens;
+      button.setAttribute("aria-pressed", String(id === lens));
+    }
     grid.replaceChildren();
     grid.classList.toggle("single", rows.length === 1);
     notice.hidden = rows.length > 0;
@@ -264,6 +268,7 @@ export function mountProjectBrowser(
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.lens = option.id;
+    b.hidden = option.id !== "makers" && option.id !== "paid";
     b.textContent =
       option.id === "makers" ? (zh ? "全部作品" : "All") : option[lang];
     b.onclick = () => {

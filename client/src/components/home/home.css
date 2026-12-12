@@ -4411,6 +4411,12 @@
   border-color: currentColor;
 }
 
+.lz-home .maker-lenses button:disabled {
+  opacity: 0.5;
+  border-color: transparent;
+  cursor: default;
+}
+
 .lz-home .maker-guide {
   display: flex;
   flex-wrap: wrap;

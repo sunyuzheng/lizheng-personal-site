@@ -17,6 +17,7 @@ export function attachSearch(
   t: Copy,
   on: {
     typing(): void;
+    accepts(member: number): boolean;
     /** The highlighted match, to light up. */
     preview(member: number): void;
     choose(member: number): void;
@@ -38,6 +39,8 @@ export function attachSearch(
   };
 
   const close = () => {
+    matches = [];
+    input.removeAttribute("aria-activedescendant");
     list.hidden = true;
     input.setAttribute("aria-expanded", "false");
   };
@@ -45,7 +48,11 @@ export function attachSearch(
   const highlight = () => {
     for (const [i, element] of [...list.children].entries())
       element.setAttribute("aria-selected", String(i === active));
-    if (matches[active] === undefined) return;
+    if (matches[active] === undefined) {
+      input.removeAttribute("aria-activedescendant");
+      on.preview(-1);
+      return;
+    }
     input.setAttribute("aria-activedescendant", `find-${active}`);
     on.preview(matches[active]);
   };
@@ -56,7 +63,7 @@ export function attachSearch(
       close();
       return;
     }
-    matches = findMembers(c, names, query);
+    matches = findMembers(c, names, query, { accept: on.accepts });
     active = 0;
     list.innerHTML = matches.length
       ? matches

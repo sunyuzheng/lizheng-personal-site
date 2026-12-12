@@ -181,7 +181,7 @@ const en: Copy = {
   back: "Back to city　×",
   pair: "Pair",
   heading: "We're building a city",
-  lede: "One building per month. One window per member.\nA comment or a like lights a path between two windows.",
+  lede: "A building per month. A window per person.\nLikes and comments connect the windows.",
   stats: {
     members: "members",
     links: "interactions",

@@ -78,6 +78,24 @@ export function mountSpotlight(
   const names = host.querySelectorAll<HTMLButtonElement>(".endpoint");
   const buttons = modal.querySelectorAll<HTMLButtonElement>("[data-go]");
   const caption = host.querySelector<HTMLButtonElement>(".caption")!;
+  const filters = document.getElementById("activity")!;
+  // A wide screen can put the first pair beside the activity controls.
+  // Reserve their real width, including after a locale or font change.
+  function keepClear() {
+    const w = layout.width / layout.dpr;
+    if (host.hidden || (w <= 760 && layout.height / layout.dpr > 490)) return;
+    const tabs = filters.getBoundingClientRect();
+    const box = caption.getBoundingClientRect();
+    if (
+      tabs.width &&
+      box.top < tabs.bottom + 12 &&
+      box.left < tabs.right + 32
+    ) {
+      caption.style.left =
+        Math.min(w - box.width / 2 - 12, tabs.right + 32 + box.width / 2) +
+        "px";
+    }
+  }
   const route = host.querySelector<SVGPathElement>("#route")!;
   const dot = host.querySelector<SVGCircleElement>(".spark")!;
   const draw = () => {
@@ -156,6 +174,7 @@ export function mountSpotlight(
     caption.style.left =
       Math.max(w * 0.39, Math.min(w * 0.61, (x + r) / 2)) + "px";
     caption.style.top = peak - (compact ? 5 : w <= 760 ? 10 : 19) + "px";
+    keepClear();
     modal.querySelector("h2")!.textContent = stats;
     modal.querySelector("p")!.textContent =
       first === last ? first : first + " – " + last;
@@ -270,6 +289,7 @@ export function mountSpotlight(
       if (show !== visible) {
         visible = show;
         host.hidden = !visible;
+        if (visible) keepClear();
         city.classList.toggle("featured", visible);
       }
       if (

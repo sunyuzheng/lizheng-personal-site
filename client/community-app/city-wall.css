@@ -454,8 +454,8 @@
   }
   #topics {
     margin-top: 3px;
-    justify-content: space-between;
-    gap: 4px;
+    justify-content: flex-start;
+    gap: clamp(18px, 7vw, 32px);
   }
   #topics button {
     min-height: 44px;

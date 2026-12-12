@@ -18,6 +18,12 @@
  *   panel.ts, sheet.ts    a person's card and panel (a bottom sheet on phones)
  *   search.ts, find.ts    finding someone by name
  */
+import {
+  lensFromHash,
+  memberHash,
+  type MemberLens,
+} from "@shared/member-lenses";
+import { mountActivity } from "./activity";
 import { Arcs } from "./arcs";
 import { COPY, formatNumber, type Copy, type Lang } from "./copy";
 import { FaceChips } from "./faces";
@@ -239,6 +245,28 @@ function start(c: Community) {
     focusOn(member, { peer })
   );
   let featured = spotlight.available;
+  const activity = mountActivity(c, lang, skyline, kind => showMembers(kind));
+  const baseUrl = () => location.pathname + location.search;
+  function showMembers(kind: MemberLens, navigate = true) {
+    closeSearch();
+    finishIntro();
+    if (current() >= 0) clearFocus(false);
+    if (month < c.months) showMonth(c.months);
+    setPlayLabel();
+    noteInteraction();
+    tip.hidden = true;
+    skyline.fitAll!();
+    const hash = memberHash(kind);
+    if (navigate && location.hash !== hash)
+      history.pushState(null, "", baseUrl() + hash);
+    void activity.select(kind);
+    lastView = "";
+  }
+
+  // Counts describe the latest snapshot. Never overlay today's authors on a past month.
+  function leaveActivity() {
+    if (activity.lens !== "everyone") showMembers("everyone");
+  }
   $("swap").hidden = !spotlight.canRotate;
   const relayout = () => {
     const map = skyline.layout!();
@@ -453,6 +481,16 @@ function start(c: Community) {
     closeSearch();
     finishIntro();
     if (month < c.months) showMonth(c.months);
+    const from =
+      activity.lens !== "everyone"
+        ? memberHash(activity.lens)
+        : history.state?.from;
+    $("return").textContent = from
+      ? lang === "zh"
+        ? "返回筛选　×"
+        : "Back to filter　×"
+      : t.back;
+    if (activity.lens !== "everyone") void activity.select("everyone");
     if (options.push && current() !== member) selected.push(member);
     else selected = [member];
     tip.hidden = true;
@@ -466,7 +504,7 @@ function start(c: Community) {
     // Each person gets their own address, so back and forward walk between them.
     const hash = c.linked[member] ? `#${c.linked[member]}` : "";
     if (location.hash !== hash)
-      history.pushState(null, "", hash || location.pathname + location.search);
+      history.pushState({ from }, "", baseUrl() + hash);
     city.classList.add("focused");
     city.classList.toggle(
       "solitary",
@@ -492,8 +530,11 @@ function start(c: Community) {
     skyline.fitAll!();
     skyline.highlight(-1);
     if (isPhone()) skyline.relayout!();
-    if (navigate && location.hash)
-      history.pushState(null, "", location.pathname + location.search);
+    if (navigate && (location.hash || history.state?.from)) {
+      const previous = lensFromHash(history.state?.from ?? "");
+      history.pushState(null, "", baseUrl() + memberHash(previous));
+      if (previous !== "everyone") void activity.select(previous);
+    }
   };
 
   // ---------- Pointing at someone ----------
@@ -568,6 +609,7 @@ function start(c: Community) {
     if (event.key === "Escape") {
       if (!$("find").hidden) closeSearch();
       else if (current() >= 0) clearFocus();
+      else leaveActivity();
     } else if (event.key === "/" && document.activeElement !== findInput) {
       event.preventDefault();
       if (current() >= 0) clearFocus();
@@ -589,12 +631,15 @@ function start(c: Community) {
     introRunning = false;
     playing = false;
     if (current() >= 0) clearFocus();
-    showMonth(Number(monthInput.value));
+    const value = Number(monthInput.value);
+    leaveActivity();
+    showMonth(value);
     setPlayLabel();
   });
   playButton.addEventListener("click", () => {
     noteInteraction();
     if (current() >= 0) clearFocus();
+    leaveActivity();
     if (introRunning || playing) {
       introRunning = false;
       playing = false;
@@ -611,6 +656,15 @@ function start(c: Community) {
   // ---------- Search, and meeting someone at random ----------
   const meetRandom = () => {
     noteInteraction();
+    const group = activity.members;
+    if (group) {
+      const first = Math.floor(Math.random() * group.length);
+      for (let step = 0; step < group.length; step++) {
+        const i = group[(first + step) % group.length];
+        if (c.names[i]) return focusOn(i);
+      }
+      return;
+    }
     // Someone with a name and at least one connection.
     for (let attempt = 0; attempt < 50; attempt++) {
       const member = c.ranked[Math.floor(Math.random() * c.ranked.length)];
@@ -621,6 +675,7 @@ function start(c: Community) {
     }
   };
   const search = attachSearch(findInput, $("find-list"), c, t, {
+    accepts: activity.accepts,
     typing: () => {
       noteInteraction();
       finishIntro();
@@ -659,6 +714,7 @@ function start(c: Community) {
   });
   const overviewMode = (showPair: boolean) => {
     if (current() >= 0) clearFocus();
+    leaveActivity();
     closeSearch();
     finishIntro();
     showMonth(c.months);
@@ -672,7 +728,10 @@ function start(c: Community) {
     overviewMode(true);
   };
   overview.onclick = () => overviewMode(overview.textContent === t.pair);
-  $("return").onclick = () => overviewMode(false);
+  $("return").onclick = () => {
+    if (history.state?.from) clearFocus();
+    else overviewMode(false);
+  };
 
   // ---------- Frames ----------
   // The serif title and numerals can change size once their font arrives, and with them the room
@@ -725,16 +784,19 @@ function start(c: Community) {
     }
     const atHome =
       month >= c.months && current() < 0 && Math.abs(view.zoom - 1) < 0.001;
-    const pair = featured && atHome;
+    const filtering = activity.lens !== "everyone";
+    const pair = featured && atHome && !filtering;
     spotlight.show(
       pair && find.hidden,
       now,
       introRunning || playing || view.focus >= 0 || info.open
     );
     const action =
-      atHome && !featured && spotlight.available ? t.pair : t.overview;
+      atHome && (!featured || filtering) && spotlight.available
+        ? t.pair
+        : t.overview;
     if (overview.textContent !== action) overview.textContent = action;
-    if (arcs) {
+    if (arcs && !filtering) {
       // The full network is expensive on devices running software WebGL.
       // Draw it once at rest, or at a bounded cadence during the replay.
       const active = view.focus >= 0;
@@ -797,9 +859,10 @@ function start(c: Community) {
   const launch = $<HTMLAnchorElement>("wall-launch");
   launch.href = "#projects";
   const projects = mountProjectBrowser(c, lang, skyline, linkedIndex);
+  let wallFrom: MemberLens = "everyone";
   const exitWall = $("wall-close");
   exitWall.onclick = () => {
-    history.pushState(null, "", location.pathname + location.search);
+    history.pushState(null, "", baseUrl() + memberHash(wallFrom));
     address();
   };
 
@@ -816,6 +879,14 @@ function start(c: Community) {
       noteInteraction();
       tip.hidden = true;
       if (opening) {
+        wallFrom = activity.lens;
+        exitWall.textContent =
+          wallFrom !== "everyone"
+            ? lang === "zh"
+              ? "返回筛选　×"
+              : "Back to filter　×"
+            : t.back;
+        if (activity.lens !== "everyone") void activity.select("everyone");
         showMonth(c.months);
         spotlight.show(false, performance.now());
         city.classList.remove("near");
@@ -833,13 +904,19 @@ function start(c: Community) {
     }
     if (inWall) projects.open(uid);
     else if (member !== undefined && member !== current()) focusOn(member);
-    else if (!uid && current() >= 0) clearFocus(false);
+    else if (member === undefined) {
+      const kind = lensFromHash(location.hash);
+      if (current() >= 0) clearFocus(false);
+      if (kind !== "everyone" || activity.lens !== kind)
+        showMembers(kind, false);
+    }
   }
   window.addEventListener("hashchange", address);
   updateTimeLabels();
   setPlayLabel();
   address();
-  if (!inWall && current() < 0) spotlight.show(featured, performance.now());
+  if (!inWall && current() < 0 && activity.lens === "everyone")
+    spotlight.show(featured, performance.now());
   requestAnimationFrame(frame);
 }
 

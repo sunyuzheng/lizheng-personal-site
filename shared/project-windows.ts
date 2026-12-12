@@ -1,4 +1,4 @@
-import type { WallItem } from "@shared/project-wall";
+import type { WallItem } from "./project-wall";
 
 // These keys are also the public /wall/t/<key> routes. Only tags applied by
 // members are used for stage filters; neither title nor popularity implies one.

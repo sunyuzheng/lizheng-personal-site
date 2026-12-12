@@ -88,6 +88,12 @@
           ><span>Superlinear Academy</span></a
         >
         <div id="explore">
+          <a id="wall-launch" href="https://www.lizheng.ai/wall#in">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M2 2h6v7H2zM12 2h6v4h-6zM2 13h6v5H2zM12 10h6v8h-6z" />
+            </svg>
+            <span data-copy="wall">项目墙</span>
+          </a>
           <button id="search-toggle" aria-controls="find" aria-expanded="false">
             <svg viewBox="0 0 24 24">
               <circle cx="10" cy="10" r="8" />
@@ -116,8 +122,42 @@
           </button>
           <button id="overview" data-copy="overview">全城</button>
         </div>
+        <button type="button" id="wall-close" data-copy="back" hidden>
+          返回全城　×
+        </button>
         <button id="return" data-copy="back">返回全城　×</button>
       </nav>
+      <section id="city-projects" hidden aria-labelledby="wall-heading">
+        <header id="maker-intro">
+          <h2 id="wall-heading" tabindex="-1"></h2>
+          <p id="wall-summary"></p>
+          <p id="maker-hint"></p>
+        </header>
+        <span id="maker-name" hidden></span>
+        <div id="shelf">
+          <div id="wall-tools">
+            <div class="wall-row">
+              <input type="search" id="wall-query" autocomplete="off" />
+              <a
+                id="full-wall"
+                href="https://www.lizheng.ai/wall#in"
+                target="_blank"
+                rel="noopener"
+              ></a>
+            </div>
+            <div id="topics" role="group"></div>
+            <div id="maker-choice" hidden>
+              <button id="show-makers" type="button"></button>
+              <a id="who-made-it"></a>
+            </div>
+          </div>
+          <div id="wall-feed" tabindex="0">
+            <p id="wall-notice" role="status"></p>
+            <div id="work-grid"></div>
+            <button id="more-work" type="button" hidden></button>
+          </div>
+        </div>
+      </section>
       <header class="intro">
         <h1 data-copy="heading">我们在建一座城</h1>
         <p class="lede" data-copy="lede">

@@ -4353,10 +4353,10 @@
    closes the chapter. (The window alone, city.lizheng.ai/window, keeps its frame: these rules are
    scoped to .city-stage.) */
 .lz-home .city-stage {
-  --lz-night: #04170c;
+  --lz-night: #05231e;
   padding-block: var(--sp-5) var(--sp-4);
   background:
-    radial-gradient(70% 46% at 50% 52%, rgb(31 110 60 / 0.3), transparent 72%),
+    radial-gradient(70% 46% at 50% 52%, rgb(23 116 91 / 0.3), transparent 72%),
     var(--lz-night);
 }
 
@@ -4572,7 +4572,7 @@
 
   .lz-home .city-stage .city-window .field canvas {
     height: clamp(340px, 92vw, 460px);
-    height: clamp(306px, 44svh, 470px);
+    height: clamp(344px, 48svh, 478px);
   }
 
   .lz-home .city-stage .city-legend {
@@ -4860,7 +4860,7 @@
    title and its one picture; a line and the way in sit under it, as the caption and the way in
    sit under the city. */
 .lz-home .wall-sec {
-  --lz-night: #04170c;
+  --lz-night: #05231e;
   /* The text column's width, which sets the size of the words. */
   --wall-col: calc(min(100vw, var(--lz-wrap)) - 2 * var(--lz-gut));
   padding-block: var(--sp-4) 0;

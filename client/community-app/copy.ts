@@ -24,6 +24,7 @@ export interface Copy {
   description: string;
   brand: string;
   look: string;
+  wall: string;
   swap: string;
   pausePairs: string;
   resumePairs: string;
@@ -98,6 +99,7 @@ const zh: Copy = {
     "超线性学院的每一位成员是一扇窗，每个月是一栋楼；谁给谁留过言、点过赞，两扇窗之间就亮起一道光。看看这座城是怎么一个月一个月盖起来的。",
   brand: "超线性学院",
   look: "找人",
+  wall: "项目墙",
   swap: "换一组",
   pausePairs: "暂停自动换组",
   resumePairs: "继续自动换组",
@@ -171,6 +173,7 @@ const en: Copy = {
     "Every member of Superlinear Academy is a window, and every month a building. When one comments on or likes another's post, a line of light joins their windows. Watch the city go up, month by month.",
   brand: "Superlinear Academy",
   look: "Find",
+  wall: "Projects",
   swap: "Next",
   pausePairs: "Pause automatic pair rotation",
   resumePairs: "Resume automatic pair rotation",

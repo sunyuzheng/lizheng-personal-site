@@ -1,4 +1,4 @@
-import { loadWall, pageUrl, postUrl } from "../wall-app/data";
+import { homeWall, pageUrl, postUrl } from "../wall-app/data";
 import {
   WALL_BLOB_ORIGIN,
   WALL_BLOB_DIR,
@@ -6,7 +6,6 @@ import {
 } from "@shared/project-wall";
 import { pageKey, tagged } from "@shared/outbound";
 
-let wall: ReturnType<typeof loadWall> | undefined;
 /** A slow or unavailable wall must never block the map or replace another person's card. */
 export async function showProjects(
   element: HTMLElement,
@@ -15,11 +14,8 @@ export async function showProjects(
   changed: () => void
 ) {
   if (!uid) return;
-  const file = await (wall ??= loadWall());
-  if (!file) {
-    wall = undefined;
-    return;
-  }
+  const file = await homeWall();
+  if (!file) return;
   if (!element.isConnected) return;
   const items = file.items.filter(item => item.u === uid);
   if (!items.length) return;
@@ -61,6 +57,13 @@ export async function showProjects(
     row.append(a, discussion);
     element.append(row);
   }
+  const all = document.createElement("a");
+  all.href = "#projects/makers/" + encodeURIComponent(uid);
+  all.className = "author-wall";
+  all.textContent = zh
+    ? `在项目墙看全部 ${items.length} 个作品 →`
+    : `See on the project wall (${items.length}) →`;
+  element.append(all);
   const action = element.closest(".panel")?.querySelector(".panel-actions");
   if (action) {
     const peek = document.createElement("button");

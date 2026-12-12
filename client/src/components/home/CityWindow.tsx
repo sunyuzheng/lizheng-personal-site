@@ -15,7 +15,7 @@ import type { Community } from "../../../community-app/data";
 import type { CityWindow as WindowHandle } from "../../../community-app/embed";
 import { findMembers, normalizeName } from "../../../community-app/find";
 import CityField from "./CityField";
-import { projectWindows, lenses, type Lens } from "./project-windows";
+import { projectWindows, lenses, type Lens } from "@shared/project-windows";
 import {
   WALL_BLOB_DIR,
   WALL_BLOB_ORIGIN,
@@ -911,7 +911,10 @@ export default function CityWindow({
                 {activeProjects ? (
                   <a
                     className="lz-link"
-                    href={lens === "makers" ? LINKS.wall : `/wall/t/${lens}`}
+                    {...ext(
+                      map +
+                        (lens === "makers" ? "#projects" : `#projects/${lens}`)
+                    )}
                   >
                     {lens === "makers"
                       ? en

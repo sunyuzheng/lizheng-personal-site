@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import type { Lang } from "@/contexts/LanguageContext";
-import type { Lens } from "./project-windows";
+import type { Lens } from "@shared/project-windows";
 import { scrollToSection } from "@/lib/scroll";
 import Wall from "./Wall";
 import CityWindow from "./CityWindow";

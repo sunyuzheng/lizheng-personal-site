@@ -36,7 +36,7 @@ const PAD = { wide: 26, narrow: 14 };
 /** How many pictures drift behind the words: enough to fill the rows, few enough to load fast. */
 const PICTURES = 36;
 /** The homepage's night (home.css --lz-night). */
-const NIGHT: [number, number, number] = [4, 23, 12];
+const NIGHT: [number, number, number] = [5, 35, 30];
 
 interface Band extends DoorLayout {
   height: number;

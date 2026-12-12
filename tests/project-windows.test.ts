@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  lenses,
-  projectWindows,
-} from "../client/src/components/home/project-windows";
+import { lenses, projectWindows } from "../shared/project-windows";
 import type { WallItem } from "../shared/project-wall";
 import { hubByKey } from "../shared/wall-hubs";
 

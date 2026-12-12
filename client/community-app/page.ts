@@ -30,6 +30,8 @@ import { DATA_URL, loadCommunity } from "./source";
 import { mountSpotlight } from "./spotlight";
 import "./style.css";
 import "./city.css";
+import { mountProjectBrowser, isProjectRoute } from "./city-wall";
+import "./city-wall.css";
 
 // Serif fonts load after first paint (see fonts.css).
 void import("./fonts.css");
@@ -154,7 +156,9 @@ function start(c: Community) {
   // stays where it stands if the picture is laid out again meanwhile.)
   let footRoom = 0;
 
+  let inWall = false;
   const foot = () => {
+    if (inWall) return 0;
     if (isPhone() && current() >= 0 && !city.classList.contains("solitary"))
       return Math.min(city.clientHeight * 0.42, sheet.peekHeight() + 10);
     const rect = bar.getBoundingClientRect();
@@ -167,11 +171,19 @@ function start(c: Community) {
     reducedMotion,
     coarse,
     onHover(member, x, y) {
+      if (inWall) {
+        projects.indicate(member);
+        return;
+      }
       if (member >= 0 && member !== current()) showTip(member, x, y);
       else tip.hidden = true;
     },
     onPick(member) {
       noteInteraction();
+      if (inWall) {
+        if (member >= 0) projects.pick(member);
+        return;
+      }
       if (introRunning || playing) {
         finishIntro();
         return;
@@ -381,11 +393,11 @@ function start(c: Community) {
   panelElement.addEventListener("focusin", pointRow);
   const placeLine = (key: string) => {
     if (!preview || key === lastLine) return;
-    lastLine = key;
     const a = skyline.locate(current()),
       b = skyline.locate(preview.member);
     line.hidden = !a || !b;
     if (!a || !b) return;
+    lastLine = key;
     const w = isPhone()
       ? city.clientWidth
       : panelElement.getBoundingClientRect().left - 18;
@@ -471,7 +483,7 @@ function start(c: Community) {
     refreshKeepClear();
   };
 
-  const clearFocus = () => {
+  const clearFocus = (navigate = true) => {
     selected = [];
     previewPerson();
     panel.hide();
@@ -480,7 +492,7 @@ function start(c: Community) {
     skyline.fitAll!();
     skyline.highlight(-1);
     if (isPhone()) skyline.relayout!();
-    if (location.hash)
+    if (navigate && location.hash)
       history.pushState(null, "", location.pathname + location.search);
   };
 
@@ -549,6 +561,10 @@ function start(c: Community) {
 
   window.addEventListener("keydown", event => {
     if (document.querySelector("dialog[open]")) return;
+    if (inWall) {
+      projects.key(event);
+      return;
+    }
     if (event.key === "Escape") {
       if (!$("find").hidden) closeSearch();
       else if (current() >= 0) clearFocus();
@@ -669,6 +685,10 @@ function start(c: Community) {
   let wasNear = false;
   const frame = (now: number) => {
     requestAnimationFrame(frame);
+    if (inWall) {
+      projects.place();
+      return;
+    }
     if (introRunning) {
       const p = Math.min(1, (now - introStart) / 1000 / INTRO_SECONDS);
       // Ease out at the end so the final months settle.
@@ -774,19 +794,52 @@ function start(c: Community) {
 
   // ---------- Addresses ----------
   const linkedIndex = new Map(c.linked.map((uid, i) => [uid, i]));
-  // Back and forward (or an edited address) move between people.
-  window.addEventListener("hashchange", () => {
+  const launch = $<HTMLAnchorElement>("wall-launch");
+  launch.href = "#projects";
+  const projects = mountProjectBrowser(c, lang, skyline, linkedIndex);
+  const exitWall = $("wall-close");
+  exitWall.onclick = () => {
+    history.pushState(null, "", location.pathname + location.search);
+    address();
+  };
+
+  // A wall topic, an author's shelf and an individual window can all be
+  // bookmarked. Browser Back also restores the visitor's wall and search.
+  function address() {
     const uid = location.hash.slice(1);
-    const member = linkedIndex.get(uid);
-    if (uid && member !== undefined && member !== current()) focusOn(member);
-    else if (!uid && current() >= 0) clearFocus();
-  });
-  const fromHash = location.hash.slice(1);
+    const member = uid ? linkedIndex.get(uid) : undefined;
+    const opening = isProjectRoute(uid);
+    if (inWall !== opening) {
+      if (current() >= 0) clearFocus(false);
+      closeSearch();
+      finishIntro();
+      noteInteraction();
+      tip.hidden = true;
+      if (opening) {
+        showMonth(c.months);
+        spotlight.show(false, performance.now());
+        city.classList.remove("near");
+      } else projects.close();
+      inWall = opening;
+      city.classList.toggle("show-wall", inWall);
+      $("city-projects").hidden = !inWall;
+      exitWall.hidden = !inWall;
+      skyline.relayout!();
+      skyline.fitAll!();
+      lastView = "";
+      wasNear = false;
+      if (opening) $("wall-heading").focus({ preventScroll: true });
+      else if (member === undefined) launch.focus({ preventScroll: true });
+    }
+    if (inWall) projects.open(uid);
+    else if (member !== undefined && member !== current()) focusOn(member);
+    else if (!uid && current() >= 0) clearFocus(false);
+  }
+  window.addEventListener("hashchange", address);
   updateTimeLabels();
   setPlayLabel();
-  if (fromHash && linkedIndex.has(fromHash)) {
-    focusOn(linkedIndex.get(fromHash)!);
-  } else spotlight.show(featured, performance.now());
+  address();
+  if (!inWall && current() < 0) spotlight.show(featured, performance.now());
   requestAnimationFrame(frame);
 }
 

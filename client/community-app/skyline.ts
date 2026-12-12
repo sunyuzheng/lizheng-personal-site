@@ -63,13 +63,11 @@ const INTRO_SECONDS = 3.2;
 const INTRO_SECONDS_NARROW = 1.9;
 /** From this magnification on, the buildings in view are painted again at their size. */
 const SHARP = 1.3;
-/** A building's width against its height, in windows (more is squatter). */
-const ASPECT = 0.52;
 /** How lit a window is at rest, by the member's activity level (data.ts: heat 0–9). */
-const LIT = [0.03, 0.085, 0.2, 0.58, 0.74, 0.88, 1, 1, 1, 1];
+const LIT = [0.067, 0.145, 0.28, 0.65, 0.78, 0.92, 1, 1, 1, 1];
 const MINT = "126, 240, 176";
 const INK = "244, 239, 228";
-const NIGHT = "4, 23, 12";
+const NIGHT = "5, 35, 30";
 
 const clamp = (value: number, low = 0, high = 1) =>
   Math.min(high, Math.max(low, value));
@@ -253,102 +251,39 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     // The skyline fits as a whole. On narrow screens each window has the
     // same address as on desktop, with a tighter horizontal pitch.
     skyTop = page ? Math.round(ground * (width <= 760 ? 0.28 : 0.25)) : 0;
+    // Compute both pitches in continuous canvas coordinates. Rounding the
+    // pitch down a fraction of a pixel used to cost a hundred-storey tower
+    // close to half its height on some phones. Snap only when drawing.
     const tallest = page
       ? Math.max(24 * dpr, Math.min(ground * 0.39, canvas.width * 0.62))
-      : (ground - 36 * dpr) * 0.88;
-    const roots = runs.reduce(
-      (sum, run) => sum + Math.sqrt(Math.max(run.count, run.plot)),
-      0
+      : Math.max(24 * dpr, ground - (pannable ? 93 : 72) * dpr);
+    total = pannable
+      ? Math.round(Math.min(width * 2.15, 1080) * dpr)
+      : canvas.width;
+    const room = total - 2 * margin;
+    towers = runs.map(r =>
+      shape(
+        r.month,
+        r.first,
+        r.count,
+        (0.53 / (0.89 + 0.23 * hash(r.month * 3.1 + 2))) *
+          [1.06, 1.2, 0.79, 1.19, 0.93][r.month % 5],
+        r.plot
+      )
     );
-    const room = canvas.width - 2 * margin;
-    const build = (aspect: number) =>
-      runs.map(run => shape(run.month, run.first, run.count, aspect, run.plot));
-    const span = (list: Tower[], pitch: number) =>
-      list.reduce((sum, tower) => sum + tower.cols * pitch, 0) +
-      (list.length - 1) * Math.round(pitch * 1.6);
-    const most = (list: Tower[]) =>
-      list.reduce((floors, tower) => Math.max(floors, tower.rows), 1);
-    // A floor is at least two device pixels, so a city with too many floors stands taller than
-    // the room it was given, into the words above the picture. This is how tall it may be.
-    const limit = tallest * 1.02;
-    const fit = (pitch: number, dragged: boolean) => {
-      let list: Tower[];
-      if (dragged) {
-        // Wider than the picture, the buildings keep their proportions, unless that makes them
-        // too tall for it: then they are built wider.
-        let aspect = ASPECT;
-        list = build(aspect);
-        for (let pass = 0; pass < 6 && most(list) * 2 > limit; pass++) {
-          aspect *= Math.min(1.5, ((most(list) * 2) / limit) * 1.03);
-          list = build(aspect);
-        }
-      } else {
-        // The widest proportions that still fit across the picture.
-        let low = ASPECT * 0.4;
-        let high = ASPECT * 2.5;
-        for (let pass = 0; pass < 18; pass++) {
-          const mid = (low + high) / 2;
-          if (span(build(mid), pitch) > room) high = mid;
-          else low = mid;
-        }
-        list = build(low);
-      }
-      const floors = most(list);
-      const tall = Math.max(
-        2,
-        Math.min(Math.round(pitch * 2.2), Math.floor(tallest / floors))
-      );
-      return { pitch, list, tall, reach: floors * tall };
-    };
-    if (page) {
-      // A little variation in width, while keeping the heights readable as cohort sizes.
-      towers = runs.map(r =>
-        shape(
-          r.month,
-          r.first,
-          r.count,
-          0.55 / (0.89 + 0.23 * hash(r.month * 3.1 + 2)),
-          r.plot
-        )
-      );
-      gap = Math.max(2, Math.round(room * 0.004));
-      const columns = towers.reduce((n, tower) => n + tower.cols, 0);
-      pitchX = (room - (towers.length - 1) * gap) / columns;
-      pitchY = tallest / most(towers);
-      winW = Math.max(0.55, pitchX * 0.65);
-      winH = Math.max(0.65, pitchY * 0.64);
-      total = canvas.width;
-    } else {
-      // Windows sit on whole device pixels, so their rhythm is even. That leaves two widths of
-      // window to choose from on a wide screen; of those that fit under the top of the picture,
-      // the one whose tallest building comes nearest it makes the larger city.
-      const ideal = room / (ASPECT * roots + (runs.length - 1) * 1.6);
-      let choices = pannable
-        ? [fit(Math.round(2.5 * dpr), true)]
-        : [Math.max(2, Math.ceil(ideal)), Math.max(2, Math.floor(ideal))]
-            .map(pitch => fit(pitch, false))
-            .filter(choice => choice.reach <= limit);
-      // A picture too small to hold every window across its width (a narrow window on an ordinary
-      // screen) shows the city the way a phone does: wider than the picture, and dragged.
-      if (!choices.length) {
-        pannable = true;
-        margin = Math.round(14 * dpr);
-        choices = [fit(Math.round(2.5 * dpr), true)];
-      }
-      const best = choices.reduce((a, b) => (b.reach > a.reach ? b : a));
-      towers = best.list;
-      pitchX = best.pitch;
-      pitchY = best.tall;
-      gap = Math.round(pitchX * 1.6);
-      winW = Math.max(1, Math.round(pitchX * 0.64));
-      winH = Math.max(1, Math.round(pitchY * 0.66));
-      total = span(towers, pitchX) + 2 * margin;
-    }
+    const highest = Math.max(1, ...towers.map(t => t.rows));
+    for (const t of towers) if (t.rows === highest) t.roof = 2;
+    gap = Math.max(2, Math.round(room * 0.005));
+    const columns = towers.reduce((n, tower) => n + tower.cols, 0);
+    pitchX = (room - (towers.length - 1) * gap) / Math.max(1, columns);
+    pitchY = tallest / highest;
+    winW = Math.max(0.55, pitchX * 0.65);
+    winH = Math.max(0.65, pitchY * 0.64);
     let x = margin;
     towers.forEach((tower, index) => {
       tower.x = x;
       x += tower.cols * pitchX + gap;
-      const side = page ? (pitchX - winW) / 2 : Math.floor((pitchX - winW) / 2);
+      const side = (pitchX - winW) / 2;
       for (let row = 0; row < tower.rows; row++) {
         const start = tower.floorStart[row];
         const end = Math.min(tower.count, tower.floorStart[row + 1]);
@@ -429,9 +364,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   // windows three warm ones and a cool one; among the faint ones, fainter and less faint.
   const VARIANTS = 4;
   const lamp = (heat: number, variant: number) => {
-    const lit = page
-      ? [0.067, 0.145, 0.28, 0.65, 0.78, 0.92, 1, 1, 1, 1][Math.min(9, heat)]
-      : LIT[Math.min(9, heat)];
+    const lit = LIT[Math.min(9, heat)];
     if (heat < 3) {
       const warm = "255, 206, 138";
       return `rgba(${warm}, ${(lit * [0.5, 0.85, 1.2, 1.7][variant]).toFixed(3)})`;
@@ -492,18 +425,6 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     if (up <= 0) return;
     const full = tower.cols * pitchX;
     const top = ground - up * pitchY;
-    const face = g.createLinearGradient(0, top, 0, ground);
-    face.addColorStop(
-      0,
-      page
-        ? index % 2
-          ? "#0a2421"
-          : "#081e1e"
-        : index % 2
-          ? "rgb(7, 29, 17)"
-          : "rgb(6, 25, 15)"
-    );
-    face.addColorStop(1, page ? "#061514" : "rgb(3, 17, 9)");
     for (let row = 0; row < Math.ceil(up); ) {
       // One rectangle per run of floors of the same width.
       const inside = inset(tower, row);
@@ -513,10 +434,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       const to = ground - row * pitchY;
       const left = tower.x + inside * pitchX - 1;
       const wide = full - 2 * inside * pitchX + 2;
-      g.fillStyle = face;
-      g.fillRect(left, from, wide, to - from);
-      if (page)
-        facade(g, tower, left, from, wide, to - from, pitchX, pitchY, dpr);
+      facade(g, tower, left, from, wide, to - from, pitchX, pitchY, dpr);
       if (up >= end) {
         g.fillStyle = `rgba(${INK}, 0.16)`;
         g.fillRect(left, from, wide, line);
@@ -532,13 +450,25 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     );
     const boxLeft = tower.x + Math.round((full - box) / 2 / pitchX) * pitchX;
     const boxTall = Math.max(2, Math.round(pitchY * 1.6));
-    g.fillStyle = page ? "#0a2421" : "rgb(7, 29, 17)";
+    g.fillStyle = "#0a2421";
     g.fillRect(boxLeft, top - boxTall, box, boxTall);
     g.fillStyle = `rgba(${INK}, 0.16)`;
     g.fillRect(boxLeft, top - boxTall, box, line);
     if (tower.roof === 2) {
-      const mast = Math.round(pitchY * (5 + 6 * hash(tower.month + 31)));
-      if (page) beacon(g, boxLeft + box / 2, top - boxTall - mast, dpr);
+      const mast = Math.round(pitchY * (6 + 7 * hash(tower.month + 31)));
+      // Lanterns, then a narrow spire, above the occupied floors.
+      for (let step = 0; step < 3; step++) {
+        const w = box * (0.82 - step * 0.21);
+        const y = top - boxTall - mast * 0.16 * (step + 1);
+        const left = boxLeft + (box - w) / 2;
+        g.fillStyle = "#09231e";
+        g.fillRect(left, y, w, mast * 0.16);
+        g.fillStyle = "#ffd88680";
+        g.fillRect(left, y, w, 0.52 * dpr);
+        g.fillRect(left, y, 0.5 * dpr, mast * 0.16);
+        g.fillRect(left + w, y, 0.5 * dpr, mast * 0.16);
+      }
+      beacon(g, boxLeft + box / 2, top - boxTall - mast, dpr);
       g.fillStyle = `rgba(${INK}, 0.34)`;
       g.fillRect(
         boxLeft + Math.round(box / 2),
@@ -569,7 +499,38 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     g.fillStyle = haze;
     g.fillRect(0, ground - tallest, base.width, tallest);
 
-    if (page && whole) atmosphere(g, ground, dpr);
+    if (whole) {
+      atmosphere(g, ground, dpr, !page);
+      // City has a separate network renderer. For the homepage, cache a
+      // few actual recent links behind the skyline, in map coordinates.
+      if (!page || (authors && height > 460)) {
+        g.save();
+        const samples = Math.min(recent.length, page ? 42 : 70);
+        for (let j = 0; j < samples; j++) {
+          const k = recent[Math.floor((j * recent.length) / samples)];
+          const a = c.pairA[k],
+            b = c.pairB[k];
+          const x1 = winX[a],
+            x2 = winX[b],
+            span = Math.abs(x2 - x1);
+          if (span < total * 0.08 || span > total * 0.68) continue;
+          const y1 = roofY[a],
+            y2 = roofY[b];
+          const peak = Math.max(
+            ground * ((page ? 0.47 : 0.07) + 0.16 * hash(k + 12)),
+            Math.min(y1, y2) - ground * (0.04 + hash(k + 5) * 0.27)
+          );
+          const cy = 2 * peak - (y1 + y2) / 2;
+          g.beginPath();
+          g.moveTo(x1, y1);
+          g.quadraticCurveTo((x1 + x2) / 2, cy, x2, y2);
+          g.lineWidth = dpr * (j % 4 === 0 ? 0.68 : 0.44);
+          g.strokeStyle = j % 4 === 0 ? "#ffdf934d" : "#ccffe12d";
+          g.stroke();
+        }
+        g.restore();
+      }
+    }
     // Buildings: darker than the lit air behind them, with a roof line that catches the light.
     towers.forEach((tower, index) => paintBody(g, tower, index, floors[index]));
 
@@ -644,7 +605,20 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       g.fillRect(0, y, base.width, Math.max(1, Math.round(dpr * 0.75)));
     g.restore();
 
-    if (page && whole) harbour(g, lights, ground, dpr, towers, pitchX);
+    if (whole) {
+      harbour(g, lights, ground, dpr, towers, pitchX);
+      if (!page) {
+        g.save();
+        g.globalCompositeOperation = "destination-out";
+        const falloff = g.createLinearGradient(0, ground, 0, base.height);
+        falloff.addColorStop(0, "#0000");
+        falloff.addColorStop(0.48, "#0000");
+        falloff.addColorStop(1, "#000");
+        g.fillStyle = falloff;
+        g.fillRect(0, ground, base.width, water);
+        g.restore();
+      }
+    }
     baseBuilt = page ? month : built;
   }
 
@@ -1008,7 +982,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     hovered = member;
     since = clock(performance.now());
     around = [];
-    if (member < 0) return;
+    // In the wall, highlighted windows always mean authors of matching
+    // projects. A person's neighbours belong to the connections view.
+    if (member < 0 || authors) return;
     for (let k = c.offsets[member]; k < c.offsets[member + 1]; k++) {
       const pair = c.adjacency[k];
       around.push({
@@ -1079,9 +1055,19 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     // In the project view, dim every facade equally and put a warm point
     // exactly on the window used for hit testing, including during a pan.
     if (authors) {
-      g.fillStyle = "rgba(3, 22, 17, .46)";
+      const shade = g.createLinearGradient(0, 0, 0, Math.max(1, waterline));
+      shade.addColorStop(0, "#03161100");
+      shade.addColorStop(1, "#03161147");
+      g.fillStyle = shade;
       g.fillRect(0, 0, canvas.width, waterline);
-      const radius = (authors.length > 180 ? 2.35 : 3.4) * dpr;
+      const radius =
+        (authors.length > 180
+          ? width < 480
+            ? 1.55
+            : 1.9
+          : width < 480
+            ? 2.3
+            : 2.9) * dpr;
       g.beginPath();
       for (const i of authors) {
         const [x, y] = centre(i);
@@ -1091,9 +1077,19 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       }
       g.save();
       g.shadowColor = "#ffb74e";
-      g.shadowBlur = 7 * dpr;
+      g.shadowBlur = (width < 480 ? 4 : 6) * dpr;
       g.fillStyle = "#ffdd86";
       g.fill();
+      if (authors.length <= 6) {
+        g.lineWidth = 1.2 * dpr;
+        g.strokeStyle = "#ffe1a2";
+        for (const i of authors) {
+          const [x, y] = centre(i);
+          g.beginPath();
+          g.arc(x, y, dpr * 7.5, 0, Math.PI * 2);
+          g.stroke();
+        }
+      }
       g.restore();
     }
 
@@ -1461,7 +1457,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   function fadeEdges() {
     if (!pannable) return;
     const g = ctx;
-    const edge = 30 * dpr;
+    const edge = 15 * dpr;
     g.save();
     g.globalCompositeOperation = "destination-out";
     const side = limits(zoom);
@@ -1741,6 +1737,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     }
     if (
       page &&
+      !authors &&
       coarse &&
       !held &&
       zoom <= 1.01 &&
@@ -2063,10 +2060,14 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   });
   resize.observe(canvas);
   if (layout()) announce();
+  // A profile URL can need its window coordinates before the first
+  // IntersectionObserver callback. The page controls its own timeline.
+  if (page) startIntro();
 
   return {
     setAuthors(next) {
-      if (page || authors === next) return;
+      if (authors === next) return;
+      if (page && !!authors !== !!next) baseBuilt = -1;
       authors = next;
       if (next) {
         // A visitor picked a view: stop the automatic introduction and let

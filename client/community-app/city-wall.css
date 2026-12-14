@@ -631,7 +631,7 @@
     gap: 13px;
   }
   .masthead #wall-launch svg,
-  .masthead #pair-actions #swap svg {
+  .masthead #member-actions #swap svg {
     display: none;
   }
   .masthead #search-toggle,
@@ -639,7 +639,33 @@
   .masthead #wall-launch {
     font-size: 13px;
   }
-  .city.featured #pair-actions {
+  .city.featured #member-actions {
     gap: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .masthead #explore {
+    gap: clamp(6px, 2.6vw, 16px);
+  }
+  .masthead #explore #swap svg,
+  .masthead #explore #wall-launch svg {
+    display: none;
+  }
+  .masthead #explore #search-toggle span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .masthead #explore #search-toggle svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  .masthead #overview {
+    border: none;
+    padding: 0;
   }
 }

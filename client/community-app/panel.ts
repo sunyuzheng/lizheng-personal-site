@@ -5,6 +5,7 @@
  * their profile and a link to this view, the mix of their ties and the people
  * they know best. On phones the panel is a bottom sheet (sheet.ts).
  */
+import { levelOf } from "./relationships";
 import { formatNumber, type Copy } from "./copy";
 import { calendar, type Community, type Neighbour } from "./data";
 import { pageKey, tagged } from "@shared/outbound";
@@ -150,11 +151,22 @@ export class PersonPanel {
     return `<p class="alone">${t.alone}<br>${note}</p>${other >= 0 ? `<button class="cohort" data-member="${other}">${zh ? "认识一位同月加入的人" : "Meet someone from the same month"} ↗</button>` : ""}`;
   }
 
-  private render() {
+  private tie = 0;
+  filter(tie: number) {
+    this.tie = tie;
+    this.showAll = false;
+    this.renderContacts();
+    const body = this.element.querySelector<HTMLElement>(".panel-body")!;
+    body.querySelector<HTMLElement>(".projects")!.hidden = !!tie;
+    body.scrollTop = 0;
+    this.on.changed();
+  }
+  private renderContacts() {
     const { c, t, member } = this;
-    const neighbours = this.neighbours(member);
-    const counts = [0, 0, 0, 0];
-    for (const { pair } of neighbours) counts[c.tie[pair]]++;
+    const list = this.neighbours(member);
+    const neighbours = this.tie
+      ? list.filter(({ pair }) => levelOf(c, pair) === this.tie)
+      : list;
     const total = neighbours.length;
     const shown = this.showAll ? neighbours : neighbours.slice(0, 40);
     const rows = shown
@@ -166,24 +178,16 @@ export class PersonPanel {
         ]
           .filter(Boolean)
           .join(" · ");
-        return `<li><button type="button" data-member="${other}">${this.faceHtml(other, 26)}<span><span class="who">${escapeHtml(this.name(other))}</span><span class="detail">${escapeHtml(detail)}</span></span><span class="kind k${c.tie[pair]}">${t.ties[c.tie[pair] - 1]}</span></button></li>`;
+        return `<li><button type="button" data-member="${other}">${this.faceHtml(other, 26)}<span><span class="who">${escapeHtml(this.name(other))}${c.staff.has(other) ? `<span class="badge">${t.staff}</span>` : ""}</span><span class="detail">${escapeHtml(detail)}</span></span><span class="kind k${levelOf(c, pair)}">${t.ties[levelOf(c, pair) - 1]}</span></button></li>`;
       })
       .join("");
-    const mix = total
-      ? `<div class="mix" aria-hidden="true">${[3, 2, 1]
-          .map(k =>
-            counts[k]
-              ? `<i class="m${k}" style="width:${((counts[k] / total) * 100).toFixed(2)}%"></i>`
-              : ""
-          )
-          .join("")}</div><div class="mix-key">${[3, 2, 1]
-          .map(k =>
-            counts[k]
-              ? `<span>${t.ties[k - 1]}<b>${formatNumber(counts[k])}</b></span>`
-              : ""
-          )
-          .join("")}</div>`
-      : "";
+    this.element.querySelector(".contacts")!.innerHTML = `
+        ${total ? `<h3>${this.tie ? t.ties[this.tie - 1] : t.closest}</h3><ul class="people">${rows}</ul>` : ""}
+        ${!this.showAll && total > shown.length ? `<button type="button" class="text-button more" data-more>${t.more(total - shown.length)}</button>` : ""}
+`;
+  }
+  private render() {
+    const { c, t, member } = this;
     const profile = c.linked[member]
       ? `<a href="${escapeHtml(tagged(profileUrl(c.linked[member]), pageKey(location.pathname, location.hostname)))}" target="_blank" rel="noopener">${t.profile} ↗</a>`
       : "<span></span>";
@@ -199,15 +203,15 @@ export class PersonPanel {
           </div>
         </div>
         ${this.figuresHtml(member)}
-        ${!total ? this.cohort() : ""}
+        ${!c.degree[member] ? this.cohort() : ""}
         <div class="panel-actions">${profile}<button type="button" class="text-button" data-share>${t.share}</button></div>
-        ${mix}
       </div>
       <div class="panel-body">
         <section class="projects"></section>
-        ${total ? `<h3>${t.closest}</h3><ul class="people">${rows}</ul>` : ""}
-        ${!this.showAll && total > shown.length ? `<button type="button" class="text-button more" data-more>${t.more(total - shown.length)}</button>` : ""}
+        <div class="contacts"></div>
       </div>`;
+    this.tie = 0;
+    this.renderContacts();
     this.element.hidden = false;
     if (c.posts[member] > 0)
       void showProjects(
@@ -227,7 +231,7 @@ export class PersonPanel {
       this.on.close();
     } else if (target.closest("[data-more]")) {
       this.showAll = true;
-      this.render();
+      this.renderContacts();
       this.on.changed();
     } else {
       const share = target.closest<HTMLButtonElement>("[data-share]");

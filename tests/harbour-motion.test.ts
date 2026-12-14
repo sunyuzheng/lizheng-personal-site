@@ -30,16 +30,18 @@ for (const [name, plan] of Object.entries(plans)) {
         }
       }
     });
-    it("only expands branches from the focused pair and keeps the City palette", () => {
-      for (const { arc, branches } of scenes) {
-        const pair = [windowKey(arc), windowKey(arc.slice(-2))];
-        const targets = new Set<string>();
-        for (const [tie, ...path] of branches) {
+    it("expands only from the selected member with a City tier on every edge", () => {
+      for (const { arc, level, branches } of scenes) {
+        const source = windowKey(arc);
+        expect(TINT[level]).toBeTruthy();
+        expect(branches.length).toBeGreaterThan(0);
+        const targets = new Set([windowKey(arc.slice(-2))]);
+        for (const [tier, ...path] of branches) {
           expect(path).toHaveLength(8);
-          expect(TINT[tie]).toBeTruthy();
-          expect(pair).toContain(windowKey(path));
+          expect(TINT[tier]).toBeTruthy();
+          expect(windowKey(path)).toBe(source);
           const target = windowKey(path.slice(-2));
-          expect(pair).not.toContain(target);
+          expect(target).not.toBe(source);
           expect(targets.has(target)).toBe(false);
           targets.add(target);
         }

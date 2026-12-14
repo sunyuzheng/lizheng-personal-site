@@ -15,10 +15,8 @@ import { Pulses } from "./pulses";
 import { Renderer } from "./renderer";
 import { buildScene, Grid, highlightAround } from "./scene";
 
-export interface SkylinePair {
-  pair: number;
+export interface SkylineGuest {
   source: { member: number; x: number; y: number };
-  target: { member: number; x: number; y: number };
 }
 
 export interface CityWindowOptions {
@@ -42,9 +40,9 @@ export interface CityWindowOptions {
   docked?(): boolean;
   /** The skyline only: what to say over the water while it is wider than the picture and has not been dragged. */
   hint?: string;
-  /** Both members are projected in CSS pixels. Null ends the introduction. */
-  onGuest?(intro: SkylinePair | null, quick?: boolean): void;
-  /** Open the same detail as the count above the arc. */
+  /** The subject is projected in CSS pixels. Null ends the introduction. */
+  onGuest?(intro: SkylineGuest | null, quick?: boolean): void;
+  /** Open the member whose name is displayed. */
   onCrossing?(): void;
   /** The skyline only: how to say that so many of the chosen member's people are past an edge. */
   beyond?(count: number): string;
@@ -109,8 +107,8 @@ export interface CityWindow {
   /** The skyline only: one step larger or smaller, and the whole skyline in view. */
   centreWindow?(member: number, y: number, scale: number): void;
   zoomStep?(direction: 1 | -1): void;
-  /** The skyline only: the pointer is on the introduced member's name (it stays), or has left it. */
-  holdGuest?(hold: boolean): void;
+  /** Zero shows all categories. */
+  setTie?(level: number): void;
   /** Highlight and hit-test only the selected members. Null restores the whole map. */
   setAuthors?(authors: readonly number[] | null): void;
   fitAll?(): void;

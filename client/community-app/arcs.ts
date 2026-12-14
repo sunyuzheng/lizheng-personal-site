@@ -14,7 +14,7 @@
  * the skyline's width) tells the shader where a building stands. Where WebGL2 is missing the
  * skyline simply has no lines in its sky.
  */
-import { shaderColour } from "./relationships";
+import { levelOf, shaderColour } from "./relationships";
 import type { Community } from "./data";
 import type { SkylineLayout, SkylineView } from "./embed";
 
@@ -50,7 +50,7 @@ out float vSeed;
 void main() {
   float grown = uFocus > 0.5
     ? clamp(uGrow * 1.5 - aPair.z * 0.5, 0.0, 1.0)
-    : clamp(uMonth - aPair.x, 0.0, 1.0);
+    : uMonth < 0.0 ? 1.0 : clamp(uMonth - aPair.x, 0.0, 1.0);
   bool hidden = grown <= 0.0 || (uFocus < 0.5 && aTie < 0.5);
   float t = aAt.x * grown;
   vec2 a = aEnds.xy;
@@ -78,7 +78,7 @@ void main() {
   vAcross = aAt.y;
   vAlong = aAt.x;
   vPlace = p;
-  vTie = aTie;
+  vTie = uMonth >= 0.0 ? 1.0 : aTie;
   vWeight = aPair.y;
   vSeed = aPair.z;
 }`;
@@ -109,10 +109,11 @@ void main() {
   vec3 warm = ${shaderColour(1)};
   vec3 pale = ${shaderColour(2)};
   vec3 mint = ${shaderColour(3)};
-  vec3 tint = vTie > 2.5 ? mint : vTie > 1.5 ? pale : warm;
+  vec3 gold = ${shaderColour(4)};
+  vec3 tint = vTie > 3.5 ? gold : vTie > 2.5 ? mint : vTie > 1.5 ? pale : warm;
   if (uFocus > 0.5) {
     // The same tie colours at every scale. Make stronger links brighter.
-    float alpha = edge * uLevel * (0.2 + 0.62 * vWeight) * uGain;
+    float alpha = edge * uLevel * (vTie > 3.5 ? 1.0 : 0.16 + 0.60 * vWeight) * uGain;
     colour = vec4(tint * alpha, alpha);
     return;
   }
@@ -164,7 +165,6 @@ export class Arcs {
   private begunBy: Uint32Array;
   private ownCount = 0;
   private ownOf = -1;
-  private excluded = -1;
   private roofs: WebGLTexture;
   private roofValues = new Float32Array(1);
   private roofMonth = -1;
@@ -299,7 +299,7 @@ export class Arcs {
         c.pairFirst[pair],
         said(c, pair),
         seed,
-        c.tie[pair],
+        levelOf(c, pair),
       ];
       if (!team && c.tie[pair] === 3) close.push(...arc);
       // Hidden from the first pass: the team's, and those drawn again on top.
@@ -316,15 +316,14 @@ export class Arcs {
   }
 
   /** One member's lines, from their window to each of the others', the closest first. */
-  private setOwn(member: number, excluded: number) {
+  private setOwn(member: number) {
     const { gl, c, layout } = this;
     this.ownOf = member;
-    this.excluded = excluded;
     this.ownCount = 0;
     if (member < 0 || !layout) return;
     const pairs: number[] = [];
     for (let k = c.offsets[member]; k < c.offsets[member + 1]; k++)
-      if (c.adjacency[k] !== excluded) pairs.push(c.adjacency[k]);
+      pairs.push(c.adjacency[k]);
     pairs.sort((p, q) => said(c, q) - said(c, p));
     // The first few hundred are lines; past that the windows alone say it (skyline.ts).
     const shown = Math.min(pairs.length, 900);
@@ -341,7 +340,7 @@ export class Arcs {
           0,
           said(c, pair) * (0.35 + 0.65 * (1 - k / Math.max(1, shown))),
           k / Math.max(1, shown),
-          c.tie[pair],
+          levelOf(c, pair),
         ],
         k * 8
       );
@@ -361,14 +360,11 @@ export class Arcs {
     still: boolean,
     roofline: (into: Float32Array) => void,
     full = true,
-    replay = false,
-    selectedPair = -1
+    replay = false
   ) {
     const { gl, layout, c } = this;
     if (!layout || this.lost) return;
-    // The selected pair already has its own gold SVG path above the skyline.
-    if (view.focus !== this.ownOf || selectedPair !== this.excluded)
-      this.setOwn(view.focus, selectedPair);
+    if (view.focus !== this.ownOf) this.setOwn(view.focus);
     if (view.month !== this.roofMonth) {
       this.roofMonth = view.month;
       roofline(this.roofValues);
@@ -401,7 +397,7 @@ export class Arcs {
     const u = this.uniforms;
     gl.uniform2f(u.uSize, layout.width, layout.height);
     gl.uniform3f(u.uView, view.zoom, view.pan, view.panY);
-    gl.uniform1f(u.uMonth, view.month);
+    gl.uniform1f(u.uMonth, replay ? view.month : -1);
     gl.uniform1f(u.uSpan, layout.total);
     gl.uniform1f(u.uSkyTop, layout.skyTop);
     gl.uniform1f(u.uNear, 26 * layout.dpr);

@@ -49,9 +49,9 @@ export function activitySummary(
 export function activityHint(lang: "zh" | "en", lens: MemberLens) {
   if (lens === "makers")
     return lang === "zh"
-      ? "点金色的窗，看作品。"
-      : "Pick a gold window to see their work.";
+      ? "点亮起的窗，看作品。"
+      : "Pick a lit window to see their work.";
   return lang === "zh"
-    ? "点金色的窗，认识他们。"
-    : "Pick a gold window to meet someone.";
+    ? "点亮起的窗，认识他们。"
+    : "Pick a lit window to meet someone.";
 }

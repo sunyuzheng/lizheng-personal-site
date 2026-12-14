@@ -1,15 +1,14 @@
-import { FOCUS, TINT } from "../../../community-app/relationships";
+import { FOCUS, GOLD, TINT } from "../../../community-app/relationships";
 import type plans from "./harbour-paths.json";
 
 type Plan = typeof plans.wide;
 type Context = CanvasRenderingContext2D;
 const period = 5.2;
 const arrival = 1.46;
-const returnStart = 2.99;
-const returnEnd = 4.38;
-const white = "#fffce0";
-const gold = "rgb(" + FOCUS + ")";
-const tints = TINT.map(rgb => "rgb(" + rgb + ")");
+const fade = 4.58;
+const white = "rgb(" + FOCUS + ")";
+const gold = "rgb(" + GOLD + ")";
+const tints = TINT.map(rgb => "rgb(" + (rgb || FOCUS) + ")");
 
 function ramp(t: number, start: number, end: number) {
   const x = Math.min(1, Math.max(0, (t - start) / (end - start)));
@@ -71,23 +70,30 @@ function glowSprite(rgb: string) {
 function painter(ctx: Context, plan: Plan) {
   const { width, height, shore, scenes, lamps, crowns } = plan;
   const unit = width < 1000 ? 1.38 : 1;
-  const sprites = [glowSprite("255,185,65"), ...TINT.slice(1).map(glowSprite)];
-  const shots = scenes.map(({ arc, branches }) => ({
+  const sprites = TINT.map(rgb => glowSprite(rgb || FOCUS));
+  const shots = scenes.map(({ arc, level, branches }) => ({
     arc,
-    branches: branches.map(([tie, ...path], i) => ({
-      tie,
+    level,
+    branches: branches.map(([tier, ...path], i) => ({
+      tier,
       path,
-      start:
-        (path[0] === arc[0] && path[1] === arc[1] ? 0.52 : 1.32) + i * 0.102,
+      start: 0.45 + i * 0.205,
     })),
   }));
-  function glow(x: number, y: number, r: number, a: number, tie = 0) {
+  function glow(x: number, y: number, r: number, a: number, tier: number) {
     ctx.globalAlpha = a;
-    ctx.drawImage(sprites[tie], x - r, y - r, r * 2, r * 2);
+    ctx.drawImage(sprites[tier], x - r, y - r, r * 2, r * 2);
   }
-  function glint(x: number, y: number, w: number, h: number, a: number) {
+  function glint(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    a: number,
+    tier: number
+  ) {
     ctx.globalAlpha = a;
-    ctx.drawImage(sprites[0], x - w, y - h, 2 * w, 2 * h);
+    ctx.drawImage(sprites[tier], x - w, y - h, 2 * w, 2 * h);
   }
   function dot(x: number, y: number, r: number, colour: string, a: number) {
     ctx.globalAlpha = a;
@@ -96,30 +102,24 @@ function painter(ctx: Context, plan: Plan) {
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
-  function ring(x: number, y: number, r: number, a: number) {
+  // The white ring is the sole selection marker. The window at its
+  // centre keeps its own light, regardless of the outgoing line colours.
+  function focus(x: number, y: number, a: number, age: number) {
+    const pulse = 1 - ramp(age, 0, 1.05);
+    glow(x, y, unit * 42, a * (0.4 + 0.35 * pulse), 0);
+    if (pulse > 0) glint(x, y, unit * 89, unit * 3, a * pulse, 0);
     ctx.globalAlpha = a;
     ctx.strokeStyle = white;
-    ctx.lineWidth = unit * 1.4;
+    ctx.lineWidth = unit * 2.2;
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.arc(x, y, unit * (12 + 3 * pulse), 0, Math.PI * 2);
     ctx.stroke();
   }
-  function light(x: number, y: number, a: number, age: number) {
-    const pulse = ramp(age, 0, 1.05);
-    glow(x, y, unit * 46, a);
-    if (age >= 0 && age < 1.05) {
-      glow(x, y, unit * 93, a * (1 - pulse) * 0.82);
-      glint(x, y, unit * 98, unit * 3, a * (1 - pulse));
-      ring(x, y, unit * (10 + 34 * pulse), a * (1 - pulse) * 0.74);
-    }
-    ring(x, y, unit * 11, 0.86 * a);
-    dot(x, y, unit * 5.4, white, a);
-  }
-  // Shimmer directly below the two featured windows. The apparent width
-  // of the broken reflections grows towards the viewer.
-  function reflection(x: number, a: number, time: number) {
-    glint(x, shore + 2, 108, 11, 0.72 * a);
-    ctx.fillStyle = gold;
+
+  // Broken reflections grow wider towards the viewer.
+  function reflection(x: number, a: number, time: number, tier: number) {
+    glint(x, shore + 2, 108, 11, 0.72 * a, tier);
+    ctx.fillStyle = tints[tier];
     for (let i = 0; i < 94; i++) {
       const z = (i / 94) ** 1.5;
       const phase = i * 57.39 + x;
@@ -141,15 +141,11 @@ function painter(ctx: Context, plan: Plan) {
     const index = Math.floor(time / period);
     const shot = shots[index % shots.length];
     const t = time - index * period,
-      { arc } = shot;
-    const alpha = 1 - ramp(t, 4.58, period);
+      { arc, level } = shot;
+    const alpha = 1 - ramp(t, fade, period);
     const out = ramp(t, 0.08, arrival);
-    const back = ramp(t, returnStart, returnEnd);
-    const head = out - back;
-    const x = axis(arc, 0, head)[0],
-      y = axis(arc, 1, head)[0];
-    const start = alpha * (0.64 + 0.36 * (1 - out + back));
-    const end = alpha * (0.42 + 0.58 * out - 0.25 * back);
+    const x = axis(arc, 0, out)[0],
+      y = axis(arc, 1, out)[0];
 
     ctx.setTransform(
       ctx.canvas.width / width,
@@ -161,17 +157,9 @@ function painter(ctx: Context, plan: Plan) {
     );
     ctx.clearRect(0, 0, width, height);
     ctx.lineCap = "round";
-    // Lead into the next scene with its source window. The gold line only
-    // ever represents one pair; the current curve fades before the next one.
-    if (t > period - 0.46) {
-      const next = shots[(index + 1) % shots.length].arc;
-      const lead = ramp(t, period - 0.46, period);
-      light(next[0], next[1], lead, 0);
-      reflection(next[0], lead, time);
-    }
     // A wave of light through existing lit windows, never a second set of
     // member positions. The skyline itself does not move.
-    ctx.fillStyle = white;
+    ctx.fillStyle = gold;
     for (let i = 0; i < lamps.length; i += 2) {
       const lx = lamps[i],
         ly = lamps[i + 1];
@@ -180,72 +168,84 @@ function painter(ctx: Context, plan: Plan) {
         (0.24 + wave * 0.76) *
         (0.5 + 0.5 * Math.sin(time * 2.5 + i * 31.3 + ly * 0.02));
       if (a < 0.12) continue;
-      if (a > 0.45) glow(lx, ly, 11 * unit, a * 0.85);
+      if (a > 0.45) glow(lx, ly, 11 * unit, a * 0.85, 4);
       ctx.globalAlpha = a;
       ctx.fillRect(lx - 1.25, ly - 1.6, 2.5, 3.2);
     }
+    ctx.fillStyle = white;
     for (const [cx, cy] of crowns) {
       const shine = (0.5 + 0.5 * Math.cos(cx * 0.046 - time * 2.1)) ** 4;
-      glow(cx, cy, 36 * unit, shine * 0.74);
+      glow(cx, cy, 36 * unit, shine * 0.74, 0);
       ctx.globalAlpha = shine * 0.88;
       ctx.fillRect(cx - 0.65, cy - 14, 1.3, 28);
       ctx.fillRect(cx - 10, cy - 0.65, 20, 1.3);
     }
-    if (head > 0 && head < 1) {
-      const strength = Math.sin(head * Math.PI);
-      glint(x, shore + 8, 168, 34, 0.29 * strength);
-      reflection(x, 0.62 * strength, time);
+    if (out > 0 && out < 1) {
+      const strength = Math.sin(out * Math.PI);
+      glint(x, shore + 8, 168, 34, 0.29 * strength, level);
+      reflection(x, 0.62 * strength, time, level);
     }
-    reflection(arc[0], start, time);
-    reflection(arc[6], end, time);
-    for (const { path, tie, start: delay } of shot.branches) {
+    reflection(arc[0], alpha, time, 0);
+    reflection(arc[6], alpha * out * 0.64, time, level);
+    for (const { path, tier, start: delay } of shot.branches) {
       const progress = ramp(t, delay, delay + 1.05);
       if (!progress) continue;
-      const strength = alpha * [0, 0.57, 0.53, 0.77][tie];
+      const strength = alpha * (0.5 + tier * 0.085);
       trace(
         ctx,
         path,
         0,
         progress,
-        tints[tie],
-        unit * (0.84 + tie * 0.16),
+        tints[tier],
+        unit * (0.85 + tier * 0.2),
         strength
       );
       const bx = axis(path, 0, progress)[0],
         by = axis(path, 1, progress)[0];
-      glow(bx, by, unit * 17, strength, tie);
-      dot(bx, by, unit * (progress < 1 ? 2.75 : 2), tints[tie], alpha * 0.94);
+      glow(bx, by, unit * 17, strength, tier);
+      dot(bx, by, unit * (progress < 1 ? 2.75 : 2), tints[tier], alpha * 0.94);
     }
 
+    const colour = tints[level];
     if (out < 1)
-      trace(ctx, arc, out, 1, gold, 1.6 * unit, 0.51 * alpha * ramp(t, 0, 0.3));
+      trace(
+        ctx,
+        arc,
+        out,
+        1,
+        colour,
+        1.6 * unit,
+        0.51 * alpha * ramp(t, 0, 0.3)
+      );
     if (out > 0) {
-      trace(ctx, arc, 0, out, "#ffac38", 14 * unit, 0.095 * alpha);
-      trace(ctx, arc, 0, out, gold, 6.5 * unit, 0.22 * alpha);
-      trace(ctx, arc, 0, out, gold, 2.55 * unit, 0.97 * alpha);
+      trace(ctx, arc, 0, out, colour, 14 * unit, 0.095 * alpha);
+      trace(ctx, arc, 0, out, colour, 6.5 * unit, 0.22 * alpha);
+      trace(ctx, arc, 0, out, colour, unit * (1.4 + 0.3 * level), 0.97 * alpha);
     }
-    light(arc[0], arc[1], start, t < returnStart ? t : t - returnEnd);
-    light(arc[6], arc[7], end * ramp(t, 0, 0.3), t - arrival);
-    if (head > 0 && head < 1) {
-      const dir = back > 0 ? 1 : -1;
-      const energy = Math.sin(head * Math.PI) ** 0.5;
+    if (out > 0 && out < 1) {
+      const energy = Math.sin(out * Math.PI) ** 0.5;
       for (let j = 1; j <= 9; j++) {
-        const tail = Math.max(0, Math.min(1, head + dir * j * 0.024));
+        const tail = Math.max(0, out - j * 0.024);
         trace(
           ctx,
           arc,
           tail,
-          head,
-          white,
+          out,
+          colour,
           unit * (6 - 0.34 * j),
           energy * 0.22
         );
       }
-      glow(x, y, unit * 148, 0.31 * energy);
-      glow(x, y, unit * 69, 0.94 * energy);
-      glow(x, y, unit * 23, 1);
+      glow(x, y, unit * 148, 0.31 * energy, level);
+      glow(x, y, unit * 69, 0.94 * energy, level);
+      glow(x, y, unit * 23, 1, level);
       dot(x, y, unit * 5.9, white, 1);
+    } else if (out === 1) {
+      const hit = 1 - ramp(t, arrival, arrival + 0.85);
+      glow(x, y, unit * (18 + hit * 40), alpha * 0.8, level);
+      dot(x, y, unit * (2.6 + hit * 1.5), colour, alpha);
     }
+    focus(arc[0], arc[1], alpha, t);
     ctx.globalAlpha = 1;
   };
 }
@@ -258,23 +258,29 @@ export function mountHarbour(
   const ctx = canvas.getContext("2d");
   const city = canvas.closest(".hero-city")!;
   const image = city.querySelector("img")!;
-  if (!ctx || !window.IntersectionObserver || !window.ResizeObserver)
-    return null;
-
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const narrow = window.matchMedia("(max-width: 860px)");
+  const viewport = () => (narrow.matches ? data.narrow : data.wide);
+  const still = () => onScene(viewport().scenes[0].link);
+  still();
+  if (!ctx || !window.IntersectionObserver || !window.ResizeObserver) {
+    narrow.addEventListener("change", still);
+    return {
+      setPaused() {},
+      destroy: () => narrow.removeEventListener("change", still),
+    };
+  }
   let paused = false,
     inView = false,
     frame = 0;
   let elapsed = 0,
-    previous = 0,
     lastDraw = 0;
   let draw: ReturnType<typeof painter> | undefined;
   let plan: Plan | undefined;
 
   // Link the scene actually painted, including a paused frame. The SVG
-  // fallback always shows the first pair for its viewport.
-  let currentLink = "";
+  // fallback always shows the first member for its viewport.
+  let currentLink = viewport().scenes[0].link;
   function report(plan: Plan, seconds: number) {
     const { scenes } = plan;
     const link = scenes[Math.floor(seconds / period) % scenes.length].link;
@@ -284,12 +290,15 @@ export function mountHarbour(
   }
 
   function tickHarbour(now: number) {
-    if (previous) elapsed += Math.min(100, now - previous);
-    previous = now;
     const phase = (elapsed / 1000) % period;
-    const sweeping =
-      phase < arrival || (phase >= returnStart && phase < returnEnd);
+    const sweeping = phase < arrival;
     if (!lastDraw || now - lastDraw >= 1000 / (sweeping ? 60 : 30) - 1) {
+      const delta = lastDraw ? Math.min(100, now - lastDraw) : 0;
+      // Complete the current fan and hold its link for pointer, touch and
+      // keyboard users. Only advance the clock when painting a frame.
+      const holding =
+        phase + delta / 1000 >= fade && city.matches(":hover, :focus, :active");
+      elapsed += holding ? (fade - phase) * 1000 : delta;
       draw!(elapsed / 1000);
       report(plan!, elapsed / 1000);
       if (!lastDraw) city.classList.add("motion-ready");
@@ -299,8 +308,8 @@ export function mountHarbour(
   }
   function sync() {
     cancelAnimationFrame(frame);
-    previous = lastDraw = 0;
-    const next = narrow.matches ? data.narrow : data.wide;
+    lastDraw = 0;
+    const next = viewport();
     if (reduced.matches) {
       report(next, 0);
       city.classList.remove("motion-ready");

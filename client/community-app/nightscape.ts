@@ -1,7 +1,4 @@
-import { TINT } from "./relationships";
 import type { Tower } from "./skyline";
-import type { Community } from "./data";
-import type { SkylineLayout } from "./embed";
 
 type Brush = CanvasRenderingContext2D;
 function noise(k: number) {
@@ -9,10 +6,17 @@ function noise(k: number) {
   return v - Math.floor(v);
 }
 
-function halo(g: Brush, x: number, y: number, r: number, color: string) {
+function halo(
+  g: Brush,
+  x: number,
+  y: number,
+  r: number,
+  color: string,
+  fade = "rgba(245,181,88,0)"
+) {
   const light = g.createRadialGradient(x, y, 0, x, y, r);
   light.addColorStop(0, color);
-  light.addColorStop(1, "rgba(245,181,88,0)");
+  light.addColorStop(1, fade);
   g.fillStyle = light;
   g.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
@@ -157,12 +161,12 @@ export function facade(
 }
 
 export function beacon(g: Brush, x: number, y: number, scale: number) {
-  halo(g, x, y, scale * 11, "#ffbf5485");
-  halo(g, x, y, scale * 3, "#ffc770ce");
-  g.fillStyle = "#ffe8af8a";
+  halo(g, x, y, scale * 11, "#b6dff685", "#b6dff600");
+  halo(g, x, y, scale * 3, "#ecfaffce", "#ecfaff00");
+  g.fillStyle = "#f4ffff8a";
   g.fillRect(x - scale * 4, y, scale * 8, scale * 0.4);
   g.fillRect(x, y - scale * 6, scale * 0.36, scale * 9);
-  g.fillStyle = "#ffde94";
+  g.fillStyle = "#ffffed";
   g.fillRect(x - scale * 0.55, y - scale, scale * 1.1, scale * 1.35);
 }
 
@@ -222,51 +226,4 @@ export function harbour(
   g.fillStyle = "#ffdea266";
   g.fillRect(0, ground - 0.6 * dpr, w, 0.58 * dpr);
   g.restore();
-}
-
-// Only the closest non-team relationships describe the middle distance.
-// The complete network remains on the WebGL layer in the overview.
-export function distantPaths(
-  canvas: HTMLCanvasElement,
-  c: Community,
-  l: SkylineLayout,
-  featured: ReadonlySet<number>
-) {
-  const { width, height, dpr, ground, winX, roofY } = l;
-  canvas.width = width;
-  canvas.height = height;
-  const g = canvas.getContext("2d")!;
-  g.lineWidth = dpr * (width < 1300 ? 0.44 : 0.6);
-  for (let i = 0; i < c.pairCount; i++) {
-    if (c.tie[i] !== 3 || featured.has(i)) continue;
-    const a = c.pairA[i],
-      b = c.pairB[i];
-    if (c.staff.has(a) || c.staff.has(b) || c.joined[a] === c.joined[b])
-      continue;
-    const x1 = winX[a],
-      x2 = winX[b],
-      y1 = roofY[a],
-      y2 = roofY[b];
-    const rise =
-      (0.045 + 0.45 * Math.pow(Math.abs(x2 - x1) / width, 0.72)) *
-      ground *
-      (0.5 + 0.5 * noise(i));
-    const peak = Math.max(ground * 0.39, Math.min(y1, y2) - rise);
-    const cx = (x1 + x2) * 0.5 + (noise(i + 55) - 0.5) * width * 0.05;
-    const cy = peak * 2 - (y1 + y2) * 0.5;
-    g.beginPath();
-    g.moveTo(x1, y1);
-    g.quadraticCurveTo(cx, cy, x2, y2);
-    g.strokeStyle = `rgba(${TINT[3]},0.09)`;
-    g.stroke();
-    if (noise(i + 123) > 0.85) {
-      const t = 0.1 + 0.8 * noise(i + 95),
-        u = 1 - t;
-      const x = u * u * x1 + 2 * t * u * cx + t * t * x2,
-        y = u * u * y1 + 2 * t * u * cy + t * t * y2;
-      halo(g, x, y, 3.4 * dpr, "#ffdf8577");
-      g.fillStyle = "#ffecb397";
-      g.fillRect(x, y, dpr, dpr);
-    }
-  }
 }

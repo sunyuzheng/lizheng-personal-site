@@ -1,93 +1,60 @@
-import { describe, expect, it } from "vitest";
+import { describe, it, expect } from "vitest";
 import type { Community } from "../client/community-app/data";
 import type { SkylineLayout } from "../client/community-app/embed";
-import { featuredPairs, pairPosition } from "../client/community-app/spotlight";
-
-const city = {
-  pairCount: 5,
-  pairA: [1, 0, 2, 3, 0],
-  pairB: [0, 2, 3, 1, 4],
-  names: ["Anne", "Min", "Cathy", "Tao", "Alex"],
+import { fanFor, featuredMembers } from "../client/community-app/spotlight";
+import { personHash, resolvePerson } from "../client/community-app/pair-link";
+const c = {
+  count: 5,
+  names: ["A", "B", "C", "D", "E"],
   linked: ["aaaa", "bbbb", "cccc", "dddd", "eeee"],
-  staff: new Set([4]),
-  joined: [1, 7, 8, 2, 7],
-  pairFirst: [7, 8, 8, 9, 9],
-  likes: [1, 6, 2, 3, 5],
-  pairComments: [6, 2, 3, 3, 2],
-  tie: [3, 2, 3, 2, 3],
+  staff: new Set([3]),
+  degree: [3, 1, 1, 1, 0],
+  offsets: [0, 3, 4, 5, 6, 6],
+  adjacency: [0, 1, 2, 0, 1, 2],
+  pairA: [1, 0, 3],
+  pairB: [0, 2, 0],
+  likes: [12, 11, 1],
+  pairComments: [0, 9, 4],
+  pairFirst: [1, 1, 1],
+  pairLast: [5, 1, 3],
+  tie: [1, 3, 3],
 } as unknown as Community;
-const layout = {
+const map = {
   width: 100,
   ground: 100,
-  winX: [14, 71, 80, 19, 72],
-  winY: [81, 74, 84, 80, 76],
+  winX: [60, 20, 24, 83, 8],
+  winY: [92, 85, 76, 82, 80],
 } as unknown as SkylineLayout;
-
-describe("City's featured connections", () => {
-  it("uses actual window order, distinct people and non-staff pairs", () => {
-    const picks = featuredPairs(city, layout);
-    expect(picks.map(p => [p.a, p.b, p.pair])).toEqual([
-      [0, 1, 0],
-      [3, 2, 2],
+describe("One person's connections", () => {
+  it("draws only real contacts of the selected window and no invented gold", () => {
+    expect(fanFor(c, 1, map, 10).map(l => [l.member, l.level])).toEqual([
+      [0, 1],
     ]);
+    expect(fanFor(c, 4, map, 10)).toEqual([]);
+    expect(fanFor(c, 0, map, 1)[0]).toMatchObject({ member: 3, level: 4 });
+    expect(
+      fanFor(c, 0, map, 8)
+        .map(l => l.member)
+        .sort()
+    ).toEqual([1, 2, 3]);
   });
-  it("does not invent a story when records are incomplete", () => {
-    const incomplete = { ...city, linked: ["", "", "", "", "eeee"] };
-    expect(featuredPairs(incomplete, layout)).toEqual([]);
-  });
-  it("skips a relationship dated before the second person's arrival", () => {
-    const early = { ...city, pairFirst: new Uint8Array(5) };
-    expect(featuredPairs(early, layout)).toEqual([]);
-  });
-});
-
-describe("City connection placement", () => {
-  const shortPhone = {
-    w: 393,
-    h: 640,
-    ground: 468,
-    x: 55,
-    y: 427,
-    r: 258,
-    s: 370,
-    tabsRight: 373,
-    tabsBottom: 201,
-    labelWidth: 175,
-    labelHeight: 44,
-  };
-
-  it.each([186, 201, 222, 248])(
-    "clears filters ending at %ipx after wrapping or a font change",
-    tabsBottom => {
-      const { rowTop, peak } = pairPosition({ ...shortPhone, tabsBottom });
-      expect(rowTop).toBeGreaterThanOrEqual(tabsBottom + 12);
-      expect(peak).toBeGreaterThanOrEqual(rowTop + shortPhone.labelHeight + 12);
-    }
-  );
-
-  it("reserves room for a larger caption even when the windows are high", () => {
-    const { rowTop, peak } = pairPosition({
-      ...shortPhone,
-      s: 305,
-      labelHeight: 64,
-    });
-    expect(peak).toBeGreaterThanOrEqual(rowTop + 64 + 12);
-  });
-
-  it("moves the interaction to the right of the filters on a tablet", () => {
-    const tablet = {
-      ...shortPhone,
-      w: 768,
-      h: 700,
-      ground: 560,
-      tabsRight: 356,
-      tabsBottom: 220,
-      labelWidth: 222,
-    };
-    const { centre } = pairPosition(tablet);
-    expect(centre - tablet.labelWidth / 2).toBeGreaterThanOrEqual(
-      tablet.tabsRight + 20
+  it("keeps staff in counts but never promotes a staff or unlisted window", () => {
+    const options = featuredMembers(
+      {
+        ...c,
+        degree: new Uint32Array([8, 9, 12, 8, 0]),
+        linked: ["aaaa", "", "cccc", "dddd", "eeee"],
+      },
+      map
     );
-    expect(centre + tablet.labelWidth / 2).toBeLessThan(tablet.w);
+    expect(options.sort()).toEqual([0, 2]);
+  });
+  it("keeps member anchors stable and rejects ambiguous links", () => {
+    expect(resolvePerson(c, personHash("aaaa"))).toBe(0);
+    expect(resolvePerson(c, personHash("dddd"))).toBe(-1);
+    expect(resolvePerson(c, personHash("missing"))).toBe(-1);
+    expect(
+      resolvePerson({ ...c, linked: ["aaaa", "aaaa"] }, personHash("aaaa"))
+    ).toBe(-1);
   });
 });

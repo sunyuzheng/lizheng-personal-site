@@ -5,7 +5,7 @@ import { showMapKey } from "./map-key";
  * month a building, every member a window. Here the sky above it holds what the homepage only
  * hints at: a line of light between every two members who have liked or answered each other.
  *
- * On arrival the whole city is visible, with one pair in the foreground. Replay builds
+ * On arrival the whole city is visible, with one member's connections in the foreground. Replay builds
  * the skyline month by month from August 2024. Point at a window to see who it is, click to look at one person: their lines, and a
  * panel of the people they are closest to, from whom you can walk on. The timeline at the foot
  * goes back to any month; the wheel or two fingers magnify the picture.
@@ -27,13 +27,20 @@ import {
 import { mountActivity } from "./activity";
 import { Arcs } from "./arcs";
 import { COPY, formatNumber, type Copy, type Lang } from "./copy";
-import { FaceChips } from "./faces";
 import { calendar, neighboursOf, type Community, type Neighbour } from "./data";
 import { PersonPanel, type FaceSheet } from "./panel";
 import { attachSearch } from "./search";
 import { attachSheet } from "./sheet";
 import { mountSkyline } from "./skyline";
 import { DATA_URL, loadCommunity } from "./source";
+import {
+  TINT,
+  tally,
+  LINE_LIMIT,
+  MIN_REPLIES,
+  MONTH_GAP,
+  levelOf,
+} from "./relationships";
 import { mountSpotlight } from "./spotlight";
 import "./style.css";
 import "./city.css";
@@ -119,7 +126,6 @@ function start(c: Community) {
   sky.setAttribute("aria-label", t.canvasLabel(c.count, c.linkCount));
   $("note-source").textContent = t.noteSource;
   const bar = document.querySelector<HTMLElement>(".bar")!;
-  const intro = document.querySelector<HTMLElement>(".intro")!;
   const isPhone = () => city.clientWidth <= PHONE_WIDTH;
 
   // ---------- State ----------
@@ -203,7 +209,6 @@ function start(c: Community) {
     },
     onResize() {
       relayout();
-      refreshKeepClear();
     },
     docked: () => true,
     hint: t.dragHint,
@@ -241,9 +246,7 @@ function start(c: Community) {
   let lastView = "";
   const initial = skyline.layout!();
   arcs?.setLayout(initial);
-  const spotlight = mountSpotlight(c, t, initial, (member, peer) =>
-    focusOn(member, { peer })
-  );
+  const spotlight = mountSpotlight(c, t, initial, member => focusOn(member));
   let featured = spotlight.available;
   const activity = mountActivity(c, lang, skyline, kind => showMembers(kind));
   const baseUrl = () => location.pathname + location.search;
@@ -267,7 +270,7 @@ function start(c: Community) {
   function leaveActivity() {
     if (activity.lens !== "everyone") showMembers("everyone");
   }
-  $("swap").hidden = !spotlight.canRotate;
+  $("swap").hidden = !spotlight.canSwap;
   const relayout = () => {
     const map = skyline.layout!();
     arcs?.setLayout(map);
@@ -324,7 +327,6 @@ function start(c: Community) {
     close: () => clearFocus(),
     changed: () => {
       sheet.refresh();
-      refreshKeepClear();
     },
   });
   // On phones the panel is a bottom sheet resting at a peek.
@@ -336,122 +338,96 @@ function start(c: Community) {
         "--sheet-peek",
         `${Math.round(sheet.peekHeight())}px`
       );
-      refreshKeepClear();
     },
     labels: t.sheet,
   });
 
-  // Names and faces at the windows of the people someone is closest to.
-  const chips = new FaceChips($("names"), c, faces, t.noName, {
-    walk: member => focusOn(member, { push: true }),
-  });
-  let keepClear: DOMRect[] = [];
-  const refreshKeepClear = () => {
-    keepClear = [
-      intro,
-      bar,
-      ...(city.classList.contains("solitary") && isPhone()
-        ? []
-        : [panelElement]),
-      $("find"),
-      zoomControls,
-    ]
-      .filter(element => !element.hidden)
-      .map(element => element.getBoundingClientRect())
-      .filter(rect => rect.width > 0 && rect.height > 0);
-  };
-
-  // ---------- Looking at someone ----------
-  // Only one neighbour is emphasised. The ordered list and the picture
-  // share the very same pair id, even while keyboard focus moves down the list.
-  const line = $("connection");
-  const lineLabel = line.querySelector("button")!;
-  let preview: Neighbour | undefined;
-  let lastLine = "";
-  function previewPerson(neighbour?: Neighbour) {
-    preview = neighbour;
-    lastLine = "";
-    const member = current();
-    chips.show(member, neighbour ? [neighbour] : []);
-    panelElement.querySelector(".active-pair")?.classList.remove("active-pair");
-    if (!neighbour) {
-      line.hidden = true;
-      return;
+  // The selected window is the sole origin, including for members without links.
+  // One count per distinct neighbour. Filter the exact same edge ids in
+  // the map and in the list. A tap on a category never changes the subject.
+  const contacts = $("connections");
+  let chosenTie = 0;
+  function describe(member: number) {
+    const counts = tally(c, member);
+    contacts.hidden = !counts[0];
+    chosenTie = 0;
+    skyline.setTie!(0);
+    if (!counts[0]) return;
+    const zh = lang === "zh";
+    const title = contacts.querySelector("h2")!;
+    const group = contacts.querySelector("div")!;
+    const note = contacts.querySelector("p")!;
+    const name = panel.name(member);
+    title.textContent = zh ? name + " 的往来" : name + " · Connections";
+    group.setAttribute(
+      "aria-label",
+      zh ? "按互动类型筛选" : "Filter by interaction"
+    );
+    group.replaceChildren();
+    const labels = zh
+      ? ["全部", "只点赞", "有评论", "常来往", "长期往来"]
+      : ["All", "Likes", "Comments", "Regular", "Sustained"];
+    const staffCounts = [0, 0, 0, 0, 0];
+    for (const { member: other, pair } of neighbours(member)) {
+      if (!c.staff.has(other)) continue;
+      staffCounts[0]++;
+      staffCounts[levelOf(c, pair)]++;
     }
-    const { member: other, pair } = neighbour;
-    panelElement
-      .querySelector(`.people [data-member="${other}"]`)
-      ?.classList.add("active-pair");
-    const first = calendar(c, c.pairFirst[pair]);
-    lineLabel.querySelector("small")!.textContent = t.since(
-      first.year,
-      first.month
-    );
-    lineLabel.querySelector("b")!.textContent =
-      panel.name(member) + "  ·  " + panel.name(other) + " ↗";
-    lineLabel.querySelector("span")!.textContent = t.pairDetail(
-      c.pairComments[pair],
-      c.likes[pair]
-    );
-    lineLabel.onclick = () => focusOn(other, { push: true });
+    const select = (k: number) => {
+      for (const item of group.children)
+        item.setAttribute(
+          "aria-pressed",
+          String(item.getAttribute("data-tie") === String(k))
+        );
+      const staff = staffCounts[k];
+      const parts: string[] = [];
+      if (k === 4)
+        parts.push(
+          zh
+            ? `双方有来往，合计至少 ${MIN_REPLIES} 条评论或回复，首末互动月份相差至少 ${MONTH_GAP} 个月。`
+            : `Regular, with ${MIN_REPLIES}+ comments or replies and first and last activity at least ${MONTH_GAP} calendar months apart. `
+        );
+      if (staff)
+        parts.push(
+          zh ? `其中 ${staff} 位是团队成员。` : `Includes ${staff} staff. `
+        );
+      if (counts[k] > LINE_LIMIT)
+        parts.push(
+          zh
+            ? "图中只画部分连线，名单可查看全部。"
+            : "Totals include everyone. Only some lines are drawn."
+        );
+      note.textContent = parts.join("");
+      note.hidden = !note.textContent;
+    };
+    for (const k of [0, 4, 3, 2, 1]) {
+      if (!counts[k]) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.tie = String(k);
+      button.style.setProperty("--tint", k ? "rgb(" + TINT[k] + ")" : "white");
+      const number = document.createElement("b");
+      number.textContent = counts[k].toLocaleString("en-US");
+      button.append(labels[k], number);
+      button.onclick = () => {
+        if (chosenTie === k) return;
+        chosenTie = k;
+        skyline.setTie!(k);
+        panel.filter(k);
+        select(k);
+      };
+      group.append(button);
+    }
+    select(0);
   }
-  function pointRow(e: Event) {
-    const row = (e.target as Element).closest<HTMLElement>(
-      ".people [data-member]"
-    );
-    if (!row || Number(row.dataset.member) === preview?.member) return;
-    previewPerson(
-      neighbours(current()).find(n => n.member === Number(row.dataset.member))
-    );
-  }
-  panelElement.addEventListener("pointerover", pointRow);
-  panelElement.addEventListener("focusin", pointRow);
-  const placeLine = (key: string) => {
-    if (!preview || key === lastLine) return;
-    const a = skyline.locate(current()),
-      b = skyline.locate(preview.member);
-    line.hidden = !a || !b;
-    if (!a || !b) return;
-    lastLine = key;
-    const w = isPhone()
-      ? city.clientWidth
-      : panelElement.getBoundingClientRect().left - 18;
-    const h = isPhone()
-      ? city.clientHeight - sheet.peekHeight()
-      : city.clientHeight - foot();
-    const distance = Math.abs(a[0] - b[0]);
-    const peak = Math.max(
-      108,
-      Math.min(
-        Math.max(h * 0.415, Math.min(a[1], b[1]) - 100 - distance * 0.66),
-        Math.min(a[1], b[1]) - 68
-      )
-    );
-    const bend = Math.abs(a[0] - b[0]) < 64 ? (a[0] < w / 2 ? 72 : -72) : 0;
-    const x = (a[0] + b[0]) / 2 + bend;
-    line
-      .querySelector("path")!
-      .setAttribute(
-        "d",
-        `M${a[0]} ${a[1]} Q${x} ${2 * peak - (a[1] + b[1]) * 0.5} ${b[0]} ${b[1]}`
-      );
-    line.querySelectorAll("circle").forEach((dot, i) => {
-      const xy = i ? b : a;
-      dot.setAttribute("cx", String(xy[0]));
-      dot.setAttribute("cy", String(xy[1]));
-    });
-    lineLabel.style.left = w * 0.5 + "px";
-    lineLabel.style.maxWidth = w * 0.84 + "px";
-    lineLabel.style.top = Math.max(76, Math.min(h * 0.415, peak) - 126) + "px";
-    lineLabel.hidden = skyline.view!().zoom > 1.05 || h < 365;
-  };
   const framePerson = (member: number) => {
-    skyline.setInset!(
-      isPhone()
-        ? 0
-        : city.clientWidth - panelElement.getBoundingClientRect().left + 18
-    );
+    const reserved = isPhone()
+      ? 0
+      : city.clientWidth - panelElement.getBoundingClientRect().left + 18;
+    contacts.style.setProperty("--reserved", reserved + "px");
+    skyline.setInset!(reserved);
     skyline.highlight(member, true);
+    skyline.setTie!(chosenTie);
     if (city.classList.contains("solitary"))
       skyline.centreWindow!(
         member,
@@ -460,10 +436,7 @@ function start(c: Community) {
       );
     else if (isPhone() || skyline.view!().zoom > 1.01) skyline.fitAll!();
   };
-  const focusOn = (
-    member: number,
-    options: { push?: boolean; peer?: number } = {}
-  ) => {
+  const focusOn = (member: number, options: { push?: boolean } = {}) => {
     if (member < 0 || member >= c.count) return;
     closeSearch();
     finishIntro();
@@ -482,12 +455,8 @@ function start(c: Community) {
     else selected = [member];
     tip.hidden = true;
     const wasHidden = panelElement.hidden;
-    if (options.peer !== undefined) {
-      const list = neighbours(member);
-      const at = list.findIndex(p => p.member === options.peer);
-      if (at > 0) list.unshift(...list.splice(at, 1));
-    }
     panel.show(member);
+    describe(member);
     // Each person gets their own address, so back and forward walk between them.
     const hash = c.linked[member] ? `#${c.linked[member]}` : "";
     if (location.hash !== hash)
@@ -504,13 +473,12 @@ function start(c: Community) {
     );
     if (isPhone()) skyline.relayout!();
     else framePerson(member);
-    previewPerson(neighbours(member)[0]);
-    refreshKeepClear();
   };
 
   const clearFocus = (navigate = true) => {
     selected = [];
-    previewPerson();
+
+    contacts.hidden = true;
     panel.hide();
     city.classList.remove("focused", "solitary");
     skyline.setInset!(0);
@@ -542,7 +510,8 @@ function start(c: Community) {
     introRunning = true;
     introStart = performance.now();
     selected = [];
-    previewPerson();
+
+    contacts.hidden = true;
     panel.hide();
     city.classList.remove("focused", "solitary");
     skyline.setInset!(0);
@@ -700,7 +669,7 @@ function start(c: Community) {
   document.addEventListener("pointerdown", e => {
     if (!(e.target as Element).closest("#find,#search-toggle")) closeSearch();
   });
-  const overviewMode = (showPair: boolean) => {
+  const overviewMode = (showMember: boolean) => {
     if (current() >= 0) clearFocus();
     leaveActivity();
     closeSearch();
@@ -709,13 +678,18 @@ function start(c: Community) {
     setPlayLabel();
     skyline.fitAll!();
     noteInteraction();
-    featured = showPair && spotlight.available;
+    featured = showMember && spotlight.available;
   };
   $("swap").onclick = () => {
     if (!city.classList.contains("featured")) overviewMode(true);
     spotlight.next();
+    if (
+      location.hash.startsWith("#person/") ||
+      location.hash.startsWith("#pair/")
+    )
+      history.replaceState(null, "", baseUrl());
   };
-  overview.onclick = () => overviewMode(overview.textContent === t.pair);
+  overview.onclick = () => overviewMode(overview.textContent === t.person);
   $("return").onclick = () => {
     if (history.state?.from) clearFocus();
     else overviewMode(false);
@@ -773,28 +747,22 @@ function start(c: Community) {
     const atHome =
       month >= c.months && current() < 0 && Math.abs(view.zoom - 1) < 0.001;
     const filtering = activity.lens !== "everyone";
-    const pair = featured && atHome && !filtering;
-    spotlight.show(
-      pair && find.hidden,
-      now,
-      introRunning || playing || view.focus >= 0 || info.open
-    );
+    const featuring = featured && atHome && !filtering;
+    spotlight.show(featuring && find.hidden && !introRunning && !playing);
     const action =
       atHome && (!featured || filtering) && spotlight.available
-        ? t.pair
+        ? t.person
         : t.overview;
     if (overview.textContent !== action) overview.textContent = action;
-    if (arcs && !filtering) {
+    if (arcs && !filtering && current() < 0) {
       // The full network is expensive on devices running software WebGL.
       // Draw it once at rest, or at a bounded cadence during the replay.
       const active = view.focus >= 0;
-      const focusPair = current() === view.focus ? preview?.pair : undefined;
-      const full = !pair && !active && atHome;
+      const full = !featuring && !active && atHome;
       const replay = month < c.months;
       const key = active
         ? [
             view.focus,
-            focusPair,
             view.level.toFixed(2),
             view.zoom.toFixed(4),
             Math.round(view.pan),
@@ -818,30 +786,11 @@ function start(c: Community) {
           reducedMotion || !active,
           skyline.roofline!,
           full,
-          replay,
-          focusPair
+          replay
         );
         lastView = key;
         lastDraw = now;
       }
-    }
-    if (current() >= 0) {
-      const key = [
-        view.zoom.toFixed(4),
-        Math.round(view.pan),
-        Math.round(view.panY),
-        city.clientWidth,
-        city.clientHeight,
-        sheet.peekHeight() | 0,
-      ].join("/");
-      placeLine(key);
-      chips.place(
-        skyline.locate,
-        key,
-        keepClear,
-        city.clientWidth,
-        city.clientHeight
-      );
     }
   };
 
@@ -879,7 +828,7 @@ function start(c: Community) {
             : t.back;
         if (activity.lens !== "everyone") void activity.select("everyone");
         showMonth(c.months);
-        spotlight.show(false, performance.now());
+        spotlight.show(false);
         city.classList.remove("near");
       } else projects.close();
       inWall = opening;
@@ -904,14 +853,13 @@ function start(c: Community) {
   }
   window.addEventListener("hashchange", () => {
     address();
-    if (location.hash.startsWith("#pair/") && spotlight.restore(location.hash))
-      overviewMode(true);
+    if (spotlight.restore(location.hash)) overviewMode(true);
   });
   updateTimeLabels();
   setPlayLabel();
   address();
   if (!inWall && current() < 0 && activity.lens === "everyone")
-    spotlight.show(featured, performance.now());
+    spotlight.show(featured && !introRunning);
   requestAnimationFrame(frame);
 }
 

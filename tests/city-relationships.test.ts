@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { Community } from "../client/community-app/data";
 import {
   busyPairs,
-  neighboursForPair,
+  lampLevel,
+  lineLevel,
+  levelOf,
+  tally,
+  sampledFirst,
   FOCUS,
   TINT,
   shaderColour,
@@ -20,39 +24,50 @@ const c = {
   adjacency: [0, 0, 1, 2, 3, 4, 1, 2, 3, 4],
   likes: [1, 1, 1, 2, 6],
   pairComments: [4, 5, 1, 0, 10],
+  degree: [1, 5, 1, 1, 1, 1],
+  pairFirst: [9, 10, 4, 11, 9],
   pairLast: [11, 10, 4, 11, 11],
   tie: [3, 3, 2, 1, 3],
 } as unknown as Community;
-const x = [10, 70, 30, 31, 95, 35];
-describe("A pair and its contacts", () => {
-  it("does not invent lines, repeat the main pair, or include staff", () => {
-    const links = neighboursForPair(c, 0, x, 100, 8);
-    expect(links).toHaveLength(3);
-    expect(links.every(l => l.from === 1)).toBe(true);
-    expect(links.map(l => l.to).sort()).toEqual([2, 3, 4]);
-    for (const link of links) expect(link.tie).toBe(c.tie[link.pair]);
+describe("One scale for the whole city", () => {
+  it("measures breadth independently from frequency", () => {
+    expect([0, 1, 2, 3, 7, 8, 19, 20, 49, 50, 5000].map(lampLevel)).toEqual([
+      0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5,
+    ]);
   });
-  it("uses a spatial sample and keeps each member's own limit", () => {
-    expect(neighboursForPair(c, 0, x, 100, 2).map(l => l.to)).toEqual([2, 4]);
-    const additional = {
-      ...c,
-      adjacency: new Uint32Array([0, 0, 1, 2, 3, 4, 1, 2, 3, 4]),
-    };
-    expect(
-      neighboursForPair(additional, 0, x, 100, 1).map(l => l.pair)
-    ).toEqual([1]);
+  it("requires a regular mutual tie, four comments and a two-month gap", () => {
+    expect(lineLevel(3, 4, 0, 2)).toBe(4);
+    expect(lineLevel(3, 3, 0, 9)).toBe(3);
+    expect(lineLevel(3, 120, 3, 4)).toBe(3);
+    expect(lineLevel(2, 15, 1, 8)).toBe(2);
   });
-  it("can leave the gold line alone when no other public ties exist", () => {
+  it("counts both orientations, including staff, each once. Allows zero or multiple gold edges", () => {
+    expect(tally(c, 1)).toEqual([5, 1, 1, 1, 2]);
+    expect(tally(c, 2)).toEqual([1, 0, 0, 1, 0]);
+    expect(levelOf(c, 0)).toBe(4);
+    expect(tally(c, 0)).toEqual([1, 0, 0, 0, 1]);
+  });
+  it("preserves the mix when a member has more gold contacts than fit", () => {
+    const all = [4, 3, 2, 1].flatMap((level, i) =>
+      Array.from({ length: [367, 215, 2076, 1516][i] }, (_, id) => ({
+        id,
+        level,
+      }))
+    );
+    const sample = sampledFirst(all, 24);
+    expect(new Set(sample).size).toBe(all.length);
     expect(
-      neighboursForPair({ ...c, staff: new Set([2, 3, 4, 5]) }, 0, x, 100, 8)
-    ).toEqual([]);
+      [4, 3, 2, 1].map(
+        level => sample.slice(0, 24).filter(x => x.level === level).length
+      )
+    ).toEqual([2, 1, 12, 9]);
   });
   it("uses recent conversations between non-team members for ambient paths", () => {
     expect(busyPairs(c)).toEqual([0, 1]);
   });
   it("keeps the focus accent distinct from every tie in both renderers", () => {
-    expect(new Set([...TINT.slice(1), FOCUS]).size).toBe(4);
-    for (const tie of [1, 2, 3] as const) {
+    expect(new Set([...TINT.slice(1), FOCUS]).size).toBe(5);
+    for (const tie of [1, 2, 3, 4] as const) {
       const rgb = shaderColour(tie)
         .slice(5, -1)
         .split(",")

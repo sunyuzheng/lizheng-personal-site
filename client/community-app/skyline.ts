@@ -2,22 +2,30 @@
  * The homepage's picture of Superlinear Academy as a city at night, seen from across the water
  * (docs/community-graph.md). Every month since the community opened is a building, and every
  * member a window in the building of the month they joined, so the skyline is the community's
- * growth: a month when many people arrived stands tall. A window is bright when its member has
- * posted or commented (brighter the more they have), softly lit when they were here in the last
- * month, dim when in the last half year, and dark otherwise. The building on the right is this
+ * growth. A window's brightness counts distinct contacts. The building on the right is this
  * month's: its top floor is unfinished, and a crane stands on it.
  *
  * Pointing at a window lights the windows of everyone that member has been in touch with and
  * draws the way to the closest of them; the page around the canvas shows the member's card.
- * Left alone, the city introduces one person at a time. The gold line focuses on one actual
- * conversation. Other contacts follow in their own colours. On narrow screens the city is dragged
+ * The one named window is the origin of every foreground line. A click keeps the
+ * chosen member in focus. On narrow screens the city can be dragged
  * sideways, like walking along the waterfront.
  *
  * Drawn on a 2D canvas: the finished skyline is kept as a picture and only what moves is drawn
  * each frame. It answers to the same handle as the aerial window (embed.ts), so the page's card,
  * search and "meet someone" work with either.
  */
-import { busyPairs, TINT, FOCUS } from "./relationships";
+import {
+  busyPairs,
+  TINT,
+  FOCUS,
+  LAMPS,
+  lampLevel,
+  levelOf,
+  HOT,
+  LINE_LIMIT,
+  sampledFirst,
+} from "./relationships";
 import { selectCrossing, paintCrossing, type Crossing } from "./skyline-motion";
 import { atmosphere, facade, beacon, harbour } from "./nightscape";
 import { otherOf, type Community } from "./data";
@@ -57,9 +65,6 @@ const INTRO_SECONDS = 1.05;
 const INTRO_SECONDS_NARROW = 0.8;
 /** From this magnification on, the buildings in view are painted again at their size. */
 const SHARP = 1.3;
-/** How lit a window is at rest, by the member's activity level (data.ts: heat 0–9). */
-const LIT = [0.067, 0.145, 0.28, 0.65, 0.78, 0.92, 1, 1, 1, 1];
-
 const INK = "244, 239, 228";
 const NIGHT = "5, 35, 30";
 
@@ -359,44 +364,38 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   const shore = () => ground * scaleY() + panY;
 
   // ---------- Colours ----------
-  // Four lamps for each level of activity, so no two floors look printed: among the bright
-  // windows three warm ones and a cool one; among the faint ones, fainter and less faint.
-  const VARIANTS = 4;
-  const lamp = (heat: number, variant: number) => {
-    const lit = LIT[Math.min(9, heat)];
-    if (heat < 3) {
-      const warm = "255, 206, 138";
-      return `rgba(${warm}, ${(lit * [0.5, 0.85, 1.2, 1.7][variant]).toFixed(3)})`;
-    }
-    const colour = [
-      "255, 190, 104",
-      "255, 210, 138",
-      "255, 234, 200",
-      "220, 234, 255",
-    ][variant];
-    return `rgba(${colour}, ${heat >= 6 ? 1 : lit})`;
-  };
-  const styles: string[] = [];
-  const byStyle: number[][] = [];
+  const styles = LAMPS;
+  const byStyle: number[][] = styles.map(() => []);
   const styleOf = new Uint8Array(c.count);
-  const buckets: number[][] = []; // the windows in view, by lamp, while magnified
-  for (let heat = 0; heat < 10; heat++)
-    for (let variant = 0; variant < VARIANTS; variant++) {
-      styles.push(lamp(heat, variant));
-      byStyle.push([]);
-      buckets.push([]);
-    }
+  const buckets: number[][] = styles.map(() => []);
   for (let i = 0; i < c.count; i++) {
-    const pick = hash(i + 0.5);
-    // One bright window in sixteen is a cool lamp; the rest share the three warm ones.
-    const variant =
-      c.heat[i] >= 3
-        ? pick > 0.9375
-          ? 3
-          : Math.floor((pick / 0.9375) * 3)
-        : Math.floor(pick * VARIANTS);
-    styleOf[i] = Math.min(9, c.heat[i]) * VARIANTS + variant;
+    styleOf[i] = lampLevel(c.degree[i]);
     byStyle[styleOf[i]].push(i);
+  }
+  // Render the halo once on the cached lights layer. At phone scale a
+  // single window can be subpixel, so its centre has a minimum diameter.
+  const hot = byStyle[lampLevel(HOT)];
+  function hotspots(
+    g: CanvasRenderingContext2D,
+    members: number[],
+    magnified = false
+  ) {
+    const r = Math.max(1.3 * dpr, Math.min(2.2 * dpr, winW * 0.72));
+    g.save();
+    g.fillStyle = "#ffc24d";
+    g.shadowColor = "#ffab29";
+    g.shadowBlur = 4.6 * dpr;
+    g.beginPath();
+    for (const i of members) {
+      const [x, y] = magnified
+        ? centre(i)
+        : [winX[i] + winW / 2, winY[i] + winH / 2];
+      if (x < 0 || x > g.canvas.width || y < 0 || y > g.canvas.height) continue;
+      g.moveTo(x + r, y);
+      g.arc(x, y, r, 0, Math.PI * 2);
+    }
+    g.fill();
+    g.restore();
   }
 
   // ---------- The skyline as a picture ----------
@@ -482,7 +481,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   // Cache the two batches as geometry, independent of the window layer.
   let paths: Path2D[] = [];
   function buildRecent() {
-    paths = [new Path2D(), new Path2D()];
+    paths = [new Path2D(), new Path2D(), new Path2D()];
     const samples = Math.min(recent.length, 70);
     for (let j = 0; j < samples; j++) {
       const k = recent[Math.floor((j * recent.length) / samples)];
@@ -499,7 +498,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         Math.min(y1, y2) - ground * (0.04 + hash(k + 5) * 0.27)
       );
       const cy = 2 * peak - (y1 + y2) / 2;
-      const path = paths[c.tie[k] - 2];
+      const path = paths[levelOf(c, k) - 2];
       path.moveTo(x1, y1);
       path.quadraticCurveTo((x1 + x2) / 2, cy, x2, y2);
     }
@@ -557,12 +556,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     for (let style = 0; style < styles.length; style++) {
       const members = byStyle[style];
       if (!members.length) continue;
-      l.fillStyle = styles[style];
+      l.fillStyle = authors || (page && !whole) ? styles[1] : styles[style];
       for (const member of members)
         if (floorOf[member] < floors[towerOf[member]])
           l.fillRect(winX[member], winY[member], winW, winH);
     }
-    g.globalAlpha = page ? 0.86 : 1;
+    if (whole && !authors) hotspots(l, hot);
+    g.globalAlpha = page ? 0.94 : 1;
     g.drawImage(lights, 0, 0);
     g.globalAlpha = 1;
 
@@ -718,7 +718,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     for (let style = 0; style < styles.length; style++) {
       const bucket = buckets[style];
       if (!bucket.length) continue;
-      g.fillStyle = styles[style];
+      g.fillStyle =
+        authors || (page && month < c.months) ? styles[1] : styles[style];
       for (const member of bucket)
         g.fillRect(
           Math.round(winX[member] * zoom + pan),
@@ -800,7 +801,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   const shimmer: { member: number; rate: number; phase: number }[] = [];
   if (!reducedMotion) {
     const lit: number[] = [];
-    for (let i = 0; i < c.count; i++) if (c.heat[i] >= 3) lit.push(i);
+    for (let i = 0; i < c.count; i++) if (c.degree[i] >= HOT) lit.push(i);
     for (let k = 0; k < Math.min(90, lit.length); k++)
       shimmer.push({
         member: lit[Math.floor(hash(k * 7.3 + 1) * lit.length)],
@@ -824,10 +825,23 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const [x0, y0] = centre(from);
     const [x2, y2] = centre(to);
     const reach = Math.abs(x2 - x0);
-    const lift = Math.min(canvas.height * 0.4, 26 * dpr + reach * 0.3);
-    const x1 = (x0 + x2) / 2 + (reach < 40 * dpr ? 30 * dpr : 0);
-    const y1 = Math.max(10 * dpr, Math.min(y0, y2) - lift);
-    return { x0, y0, x1, y1, x2, y2 };
+    const lift =
+      page && held
+        ? Math.min(
+            canvas.height * 0.65,
+            (64 + hash(to) * 118) * dpr + reach * 0.48
+          )
+        : Math.min(canvas.height * 0.4, 26 * dpr + reach * 0.3);
+    const bend =
+      reach < 48 * dpr
+        ? (x0 > canvas.width * 0.55 ? -1 : 1) * (28 + hash(to + 89) * 65) * dpr
+        : 0;
+    const x1 = (x0 + x2) / 2 + bend;
+    const y1 = Math.max(
+      (page && held ? 106 : 10) * dpr,
+      Math.min(y0, y2) - lift
+    );
+    return { x0, y0, x1, y1, x2, y2, bend };
   };
   // When a visitor has already opened a profile, let the skyline keep moving
   // without bringing the automatic name plates back. Only visible recent pairs.
@@ -857,12 +871,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   };
 
   // ---------- The city introduces its people ----------
-  // The homepage repeats the opening arc with two named windows. The arc
-  // opens their shared history, each endpoint opens its own member. Keep
-  // names in place as the pointer approaches, even across other windows.
-  // Moving the camera hides this pair. Picking a member ends the tour.
-  const GUEST_HOLD = 2950;
-  const GUEST_REST = 360;
+  // Keep the introduction in place until the visitor acts.
   let authors: readonly number[] | null = null;
   let lensSince = -Infinity;
   let touring = Boolean(options.onGuest) && !page;
@@ -871,8 +880,6 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   let hitArc: Path2D | null = null;
   let guestSince = 0;
   let guestLevel = 0; // 0–1, how far the introduction has faded in
-  let guestHeld = false; // the pointer is on the name: it stays
-  let keepNameUntil = 0;
   let guestCount = 0;
   let candidate = 0;
   const lastGuests: number[] = [];
@@ -976,10 +983,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const member = shot.source;
     lastGuests.push(member);
     if (lastGuests.length > 8) lastGuests.shift();
-    keepNameUntil = 0;
     guest = member;
     guestSince = now;
-    guestHeld = false;
     guestCount++;
     lastGuestX = centre(member)[0];
     hitArc = null;
@@ -989,22 +994,17 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     };
     options.onGuest?.({
       source: point(member),
-      target: point(shot.main.member),
-      pair: shot.main.pair,
     });
   };
-  // The two windows open their respective cards. Only the gold stroke opens
-  // the pair. Leave all other windows and the canvas pan gesture available.
+  // A generous hit area around the one subject. Other windows retain their usual targets.
   const guestAt = (sx: number, sy: number) => {
     if (guest < 0 || !featured) return -1;
-    for (const member of [guest, featured.main.member]) {
-      const [x, y] = centre(member);
-      if (Math.hypot(x / dpr - sx, y / dpr - sy) < (coarse ? 18 : 13))
-        return member;
-    }
-    return -1;
+    const [x, y] = centre(guest);
+    return Math.hypot(x / dpr - sx, y / dpr - sy) < (coarse ? 18 : 13)
+      ? guest
+      : -1;
   };
-  const onGold = (x: number, y: number) => {
+  const onStrand = (x: number, y: number) => {
     if (guest < 0 || !hitArc || !options.onCrossing) return false;
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1046,10 +1046,12 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     ready: boolean;
   } | null = null;
   let level = 0; // 0–1, how far the highlight has faded in
-  let around: { member: number; weight: number; tie: number }[] = [];
+  let around: { member: number; weight: number; level: number }[] = [];
   let since = 0; // when the highlight last changed: its lines draw themselves from then
-  const setHovered = (member: number) => {
-    if (member === hovered) return;
+  let tieFilter = 0;
+  const setHovered = (member: number, force = false) => {
+    if (member === hovered && !force) return;
+    if (member !== hovered) tieFilter = 0;
     hovered = member;
     since = clock(performance.now());
     around = [];
@@ -1058,13 +1060,17 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     if (member < 0 || authors) return;
     for (let k = c.offsets[member]; k < c.offsets[member + 1]; k++) {
       const pair = c.adjacency[k];
+      if (tieFilter && levelOf(c, pair) !== tieFilter) continue;
       around.push({
         member: otherOf(c, pair, member),
         weight: c.likes[pair] + 3 * c.pairComments[pair],
-        tie: c.tie[pair],
+        level: levelOf(c, pair),
       });
     }
-    around.sort((p, q) => q.weight - p.weight);
+    around = sampledFirst(
+      around.sort((p, q) => q.weight - p.weight),
+      LINE_LIMIT
+    );
   };
 
   function draw(now: number) {
@@ -1081,7 +1087,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     g.imageSmoothingEnabled = true;
     // A filter shows matching windows, not a claim that the people
     // collaborated. The standalone City has its own network renderer.
-    if (!page && !authors && built >= 1) {
+    if (!page && !authors && built >= 1 && !held) {
       g.save();
       g.translate(pan, panY);
       g.scale(zoom, scaleY());
@@ -1093,7 +1099,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       g.restore();
     }
     g.drawImage(base, pan, panY, base.width * zoom, base.height * scaleY());
-    if (zoom >= SHARP && built >= 1) paintMagnified(g);
+    if (zoom >= SHARP && built >= 1) {
+      paintMagnified(g);
+      if (!authors && (!page || month >= c.months)) hotspots(g, hot, true);
+    }
     // The lights' glow in the air above the water.
     g.save();
     g.beginPath();
@@ -1124,19 +1133,20 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     }
 
     g.globalCompositeOperation = "lighter";
-    for (const light of shimmer) {
-      const glow = 0.5 + 0.5 * Math.sin(seconds * light.rate + light.phase);
-      g.fillStyle = `rgba(255, 236, 200, ${0.5 * glow})`;
-      g.fillRect(
-        winX[light.member] * zoom + pan,
-        winY[light.member] * scaleY() + panY,
-        winW * zoom,
-        winH * scaleY()
-      );
-    }
+    if (!authors)
+      for (const light of shimmer) {
+        const glow = 0.5 + 0.5 * Math.sin(seconds * light.rate + light.phase);
+        g.fillStyle = `rgba(255, 236, 200, ${0.5 * glow})`;
+        g.fillRect(
+          winX[light.member] * zoom + pan,
+          winY[light.member] * scaleY() + panY,
+          winW * zoom,
+          winH * scaleY()
+        );
+      }
     g.globalCompositeOperation = "source-over";
 
-    // In the project view, dim every facade equally and put a warm point
+    // In the project view, dim every facade equally and put a mint point
     // exactly on the window used for hit testing, including during a pan.
     if (authors) {
       const shade = g.createLinearGradient(0, 0, 0, Math.max(1, waterline));
@@ -1169,9 +1179,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         g.arc(x, y, radius, 0, Math.PI * 2);
       }
       g.save();
-      g.shadowColor = "#ffb74e";
+      g.shadowColor = "#4cf6da";
       g.shadowBlur = (authors.length > 1000 ? 2.6 : width < 480 ? 4 : 6) * dpr;
-      g.fillStyle = "#ffdd86";
+      g.fillStyle = "#8fffe0";
       // All matches appear immediately. A single glint traverses only the
       // matching windows, with no lines implying that they worked together.
       const progress = (now - lensSince) / 360;
@@ -1183,15 +1193,15 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
           x + canvas.width * 0.2,
           0
         );
-        shine.addColorStop(0, "#ffdd86");
-        shine.addColorStop(0.5, "#fffbe0");
-        shine.addColorStop(1, "#ffdd86");
+        shine.addColorStop(0, "#8fffe0");
+        shine.addColorStop(0.5, "#e4fff6");
+        shine.addColorStop(1, "#8fffe0");
         g.fillStyle = shine;
       }
       g.fill();
       if (authors.length <= 6) {
         g.lineWidth = 1.2 * dpr;
-        g.strokeStyle = "#ffe1a2";
+        g.strokeStyle = "#8fffe0";
         for (const i of authors) {
           const [x, y] = centre(i);
           g.beginPath();
@@ -1273,10 +1283,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       const reveal = reducedMotion
         ? 1
         : clamp((now - since) / (held ? 640 : 280));
-      const shown = Math.min(around.length, 42);
+      const shown = Math.min(around.length, LINE_LIMIT);
       const reached = (k: number) =>
         k < shown ? ease(clamp(reveal * 1.6 - (k / shown) * 0.6)) : reveal;
-      const grow = Math.max(1, Math.round(dpr * 0.5));
+      const grow = Math.max(
+        1,
+        Math.round(dpr * (around.length < 40 ? 1.8 : 0.5))
+      );
       let left = 0;
       let right = 0;
       // Of the people past the first lines, the closest ones in view (they are in order of
@@ -1287,10 +1300,11 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         const at = winX[other.member] * zoom + pan;
         if (at < 0) left++;
         else if (at > canvas.width) right++;
-        else if (k >= shown && near.length < 14 && pannable) near.push(k);
+        else if (k >= shown && near.length < 10 && pannable && zoom > 1.2)
+          near.push(k);
         const lit = clamp(reached(k) * 3 - 2);
         if (lit <= 0) continue;
-        g.fillStyle = `rgba(${TINT[other.tie]}, ${lit * level * (other.tie >= 3 ? 1 : other.tie === 2 ? 0.82 : 0.6)})`;
+        g.fillStyle = `rgba(${TINT[other.level]}, ${lit * level * (other.level >= 3 ? 1 : other.level === 2 ? 0.82 : 0.6)})`;
         g.fillRect(
           at - grow,
           winY[other.member] * scaleY() + panY - grow,
@@ -1300,17 +1314,17 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       }
       // The way to the people they are closest to.
       g.lineWidth = Math.max(1, dpr * 0.9);
-      // (As a page, the lines are drawn over this picture by arcs.ts: all of them, not the first few.)
-      if (reveal >= 1 && !page)
+      // A held member uses the same bounded fan with and without WebGL.
+      if (reveal >= 1 && (!page || held))
         for (const k of near) {
           const path = arc(hovered, around[k].member);
-          g.strokeStyle = `rgba(${TINT[around[k].tie]}, ${0.2 * level})`;
+          g.strokeStyle = `rgba(${TINT[around[k].level]}, ${0.2 * level})`;
           g.beginPath();
           g.moveTo(path.x0, path.y0);
           g.quadraticCurveTo(path.x1, path.y1, path.x2, path.y2);
           g.stroke();
         }
-      for (let k = shown - 1; k >= 0 && !page; k--) {
+      for (let k = shown - 1; k >= 0 && (!page || held); k--) {
         const t = reached(k);
         if (t <= 0) continue;
         const path = arc(hovered, around[k].member);
@@ -1319,34 +1333,60 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         const ay = path.y0 + (path.y1 - path.y0) * t;
         const bx = path.x1 + (path.x2 - path.x1) * t;
         const by = path.y1 + (path.y2 - path.y1) * t;
-        g.strokeStyle = `rgba(${TINT[around[k].tie]}, ${level * (0.16 + 0.5 * (1 - k / shown))})`;
+        const tie = around[k].level;
+        g.lineWidth = Math.max(1, dpr * [0, 1.14, 1.32, 1.55, 2.15][tie]);
+        g.strokeStyle = `rgba(${TINT[tie]}, ${level * (tie === 4 ? 0.96 : 0.34 + 0.5 * (1 - k / shown))})`;
         g.beginPath();
         g.moveTo(path.x0, path.y0);
-        g.quadraticCurveTo(ax, ay, ax + (bx - ax) * t, ay + (by - ay) * t);
+        if (path.bend && held) {
+          // Neighbours can live a pixel apart in the same tower. A single
+          // quadratic then folds back on itself. Open a small loop into the
+          // available sky, keeping both endpoints on their actual windows.
+          const reverse = (path.x2 - path.x0) * path.bend < 0;
+          const cx = path.x0 + (reverse ? path.bend : 0),
+            dx = path.x2 + (reverse ? 0 : path.bend);
+          const px = path.x0 + (cx - path.x0) * t,
+            py = ay;
+          const qx = cx + (dx - cx) * t;
+          const rx = dx + (path.x2 - dx) * t;
+          const sx = px + (qx - px) * t,
+            sy = py + (path.y1 - py) * t;
+          const tx = qx + (rx - qx) * t,
+            ty = path.y1 + (by - path.y1) * t;
+          g.bezierCurveTo(
+            px,
+            py,
+            sx,
+            sy,
+            sx + (tx - sx) * t,
+            sy + (ty - sy) * t
+          );
+        } else
+          g.quadraticCurveTo(ax, ay, ax + (bx - ax) * t, ay + (by - ay) * t);
         g.stroke();
       }
       const [x, y] = centre(hovered);
-      const side = Math.max(winW, winH) * zoom * 1.1 + 2 * dpr;
-      g.fillStyle = `rgba(255, 250, 235, ${level})`;
+      const side = Math.max(
+        6 * dpr,
+        Math.max(winW, winH) * zoom * 1.1 + 2 * dpr
+      );
+      g.fillStyle = c.degree[hovered] >= HOT ? styles[5] : "#f5fffd";
       g.fillRect(x - side / 2, y - side / 2, side, side);
       // The ring clears the window, however large the window is.
-      const ring = Math.max(
-        (page && !around.length ? 12 : 8) * dpr,
-        side * 0.72 + 3 * dpr
-      );
+      const ring = Math.max((page ? 12 : 9) * dpr, side * 0.72 + 3 * dpr);
 
       // Where the card sits under the picture, the picture marks the chosen window itself: a
       // ring that travels with the city, and one ripple when it is chosen.
-      if (held && options.docked?.()) {
+      if (held) {
         const breath = reducedMotion
           ? 0.5
           : 0.5 + 0.5 * Math.sin(seconds * 2.6);
-        g.lineWidth = 1.5 * dpr;
-        if (page && !around.length) {
+        g.lineWidth = 1.9 * dpr;
+        if (page && !c.degree[hovered]) {
           g.save();
-          g.shadowColor = "#ffce6d";
+          g.shadowColor = "#bffff7";
           g.shadowBlur = 18 * dpr;
-          g.fillStyle = "#ffde8d66";
+          g.fillStyle = "#bcfff233";
           g.beginPath();
           g.arc(x, y, ring, 0, Math.PI * 2);
           g.fill();
@@ -1705,7 +1745,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       seenY = event.clientY;
       lastMove = clock(performance.now());
     }
-    const beside = !held && (guestAt(x, y) >= 0 || onGold(x, y));
+    const beside = !held && (guestAt(x, y) >= 0 || onStrand(x, y));
     const member = beside ? -1 : memberAt(x, y);
     canvas.style.cursor =
       member >= 0 || beside
@@ -1790,13 +1830,17 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       lastTap = null;
       return;
     }
-    const paired = guestAt(x, y);
-    if (paired >= 0) {
+    if (held && hovered >= 0) {
+      const [u, v] = centre(hovered);
+      if (Math.hypot(x - u / dpr, y - v / dpr) <= 12) return;
+    }
+    const subject = guestAt(x, y);
+    if (subject >= 0) {
       lastTap = null;
-      options.onPick(paired);
+      options.onPick(subject);
       return;
     }
-    if (onGold(x, y)) {
+    if (onStrand(x, y)) {
       lastTap = null;
       options.onCrossing?.();
       return;
@@ -1965,17 +2009,6 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       );
       if (guest >= 0) {
         if (moving) dismissGuest(now, 1500, true);
-        else if (
-          now - guestSince > GUEST_HOLD &&
-          now > keepNameUntil &&
-          !guestHeld &&
-          !down &&
-          !fingers &&
-          !reducedMotion &&
-          // (Not from under a pointer that may be on its way to it.)
-          now - lastMove > 900
-        )
-          dismissGuest(now, GUEST_REST);
       } else if (
         now >= nextGuest &&
         !moving &&
@@ -2107,8 +2140,15 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   document.addEventListener("visibilitychange", run);
   const resize = new ResizeObserver(() => {
     if (!layout()) return;
-    if (guest >= 0 && !guestHeld)
-      dismissGuest(clock(performance.now()), 0, true);
+    if (guest >= 0) {
+      const [x, y] = centre(guest);
+      if (x < 0 || x > canvas.width || y < 0 || y > shore())
+        dismissGuest(clock(performance.now()), 0, true);
+      else
+        options.onGuest?.({
+          source: { member: guest, x: x / dpr, y: y / dpr },
+        });
+    }
     announce();
     run();
     options.onResize?.();
@@ -2122,6 +2162,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   return {
     setAuthors(next) {
       if (authors === next) return;
+      if (Boolean(authors) !== Boolean(next)) baseBuilt = -1;
       authors = next;
       if (next) {
         // A visitor picked a view: stop the automatic introduction and let
@@ -2166,6 +2207,12 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       setHovered(-1);
       held = false;
       level = guestLevel = 0;
+      run();
+    },
+    setTie(next) {
+      if (next === tieFilter) return;
+      tieFilter = next;
+      setHovered(hovered, true);
       run();
     },
     highlight(member: number, hold = false) {
@@ -2214,12 +2261,6 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       run();
     },
     locate,
-    holdGuest(hold: boolean) {
-      guestHeld = hold && guest >= 0;
-      // Releasing the plate extends its lifetime without replaying its animation.
-      if (!hold && guest >= 0) keepNameUntil = clock(performance.now()) + 900;
-      run();
-    },
     zoomStep(direction: 1 | -1) {
       // Around the chosen window if it is in view, else around the middle of the picture.
       const at = held && hovered >= 0 ? centre(hovered) : null;

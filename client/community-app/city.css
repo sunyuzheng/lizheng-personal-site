@@ -97,8 +97,7 @@ dialog button {
   white-space: nowrap;
 }
 .masthead button:hover,
-.masthead button[aria-expanded="true"],
-#conversation button:hover {
+.masthead button[aria-expanded="true"] {
   color: var(--gold);
 }
 .masthead svg {
@@ -107,34 +106,6 @@ dialog button {
   stroke: currentColor;
   stroke-width: 1.65;
   fill: none;
-}
-#rotation {
-  width: 38px;
-  margin-inline: -8px;
-}
-#rotation svg {
-  fill: currentColor;
-  stroke: none;
-  width: 28px;
-  height: 28px;
-}
-#rotation circle {
-  fill: none;
-  stroke: #fff4dc55;
-  stroke-width: 1.6;
-}
-#rotation .elapsed {
-  stroke: var(--gold);
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-#rotation.paused .pause,
-#rotation:not(.paused) .resume,
-.city:not(.featured, .searching) #rotation {
-  display: none;
-}
-.searching #rotation {
-  visibility: hidden;
 }
 #overview {
   border: 1px solid #fff4dc66;
@@ -286,237 +257,6 @@ dialog button {
   z-index: 2;
   overflow: visible;
 }
-#spotlight .network {
-  pointer-events: none;
-}
-.network path {
-  fill: none;
-  stroke-linecap: round;
-}
-.network [data-tie="1"] {
-  stroke-width: 0.85;
-  opacity: 0.55;
-}
-.network [data-tie="2"] {
-  stroke-width: 1.05;
-  opacity: 0.6;
-}
-.network [data-tie="3"] {
-  stroke-width: 1.4;
-  opacity: 0.72;
-}
-.network circle {
-  stroke: #0c362b;
-  stroke-width: 0.65;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .featured #spotlight:not(.paused) .network path {
-    stroke-dasharray: 1 1;
-    animation: trace 0.58s ease-out var(--delay) both;
-  }
-  .featured #spotlight:not(.paused) .network circle {
-    animation: reveal-network 0.18s ease-out var(--delay) both;
-  }
-}
-@keyframes reveal-network {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-#spotlight .beam {
-  fill: none;
-  stroke: rgb(255, 215, 125);
-  stroke-width: 2.05;
-  filter: drop-shadow(0 0 2px #ffc45c) drop-shadow(0 0 8px #ffbf38);
-}
-#spotlight .tracer {
-  stroke: #fffce3;
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-dasharray: 0.001 1;
-  fill: none;
-  opacity: 0;
-  filter: drop-shadow(0 0 5px #ffdf9b);
-}
-#spotlight .target {
-  stroke: transparent;
-  fill: none;
-  stroke-width: 26;
-  pointer-events: stroke;
-  cursor: pointer;
-}
-#spotlight .spark {
-  fill: #fff;
-  filter: drop-shadow(0 0 5px #fff);
-}
-#spotlight button {
-  position: absolute;
-  pointer-events: auto;
-  z-index: 3;
-}
-#spotlight .caption {
-  transform: translate(-50%, -100%);
-  flex-direction: column;
-  gap: 3px;
-  white-space: nowrap;
-  text-shadow: 0 2px 12px #061d1a;
-}
-.caption small {
-  font: 500 14px var(--sans);
-  color: #deebe1;
-}
-.caption b {
-  color: var(--gold);
-  font: 900 clamp(22px, 1.95vw, 36px) / 1.24 var(--serif);
-}
-.caption b::after {
-  content: "";
-  display: inline-block;
-  width: 0.33em;
-  height: 0.33em;
-  margin: 0 0.18em 0.13em 0.36em;
-  border: solid currentColor;
-  border-width: 1.5px 1.5px 0 0;
-  transform: rotate(45deg);
-}
-#spotlight .caption:hover b {
-  color: #fff5dd;
-}
-#spotlight .endpoint {
-  width: 34px;
-  height: 34px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-}
-.endpoint::before {
-  content: "";
-  width: 15px;
-  height: 15px;
-  border: 1px solid #fff0c1;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fffcde 29%, #ffc36666 35%);
-  box-shadow:
-    0 0 6px #ffcb6a,
-    0 0 22px 8px #ffb34188;
-}
-.endpoint::after {
-  content: "";
-  position: absolute;
-  bottom: calc(50% + 9px);
-  height: calc(var(--lift) - 9px);
-  width: 1px;
-  background: linear-gradient(#ffebbd66, #ffebbd);
-}
-.endpoint span {
-  position: absolute;
-  bottom: calc(50% + var(--lift));
-  margin-left: 17px;
-  transform: translateX(-50%);
-  display: block;
-  max-width: 42vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  border-radius: 24px;
-  border: 1px solid #ffdfa188;
-  color: #fff3d3;
-  background: #092621f5;
-  padding: 9px 15px;
-  font: 700 17px/1.25 var(--num);
-}
-.endpoint span::after {
-  content: "↗";
-  margin-left: 7px;
-  color: var(--gold);
-  font: 500 13px var(--sans);
-}
-@media (min-height: 491px) {
-  .city.skyline #spotlight .endpoint span {
-    text-align: left;
-    width: max-content;
-    padding-inline-end: 26px;
-    border-radius: 14px;
-    padding-block: 7px;
-    line-height: 1.3;
-    background: #07241ff5;
-  }
-  #spotlight .endpoint span::after {
-    content: attr(data-reach);
-    display: block;
-    margin: 2px 0 0;
-    color: #c0d8ca;
-    font: 500 clamp(11px, 2.85vw, 13px) / 1.25 var(--sans);
-  }
-  #spotlight .endpoint span::before {
-    content: "↗";
-    position: absolute;
-    right: 9px;
-    top: 8px;
-    color: var(--gold);
-    font: 500 12px var(--sans);
-  }
-}
-.endpoint:hover span,
-.endpoint:focus-visible span {
-  background: #16463b;
-  border-color: var(--gold);
-}
-#conversation button:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-#conversation .pair-close {
-  display: grid;
-  place-content: center;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #spotlight > :is(button, svg) {
-    transition: opacity 0.19s ease-out;
-  }
-  #spotlight.fading > :is(button, svg) {
-    opacity: 0;
-    transition: opacity 0.12s ease-in;
-  }
-  /* The gold stroke goes first. Secondary paths follow in order. A single
-     glint travels back before the next relationship comes into view. */
-  .featured #spotlight:not(.paused) .beam {
-    stroke-dasharray: 1 1;
-    animation: trace 0.82s cubic-bezier(.25,.38,.35,1) both;
-  }
-  .featured #spotlight:not(.paused) .tracer {
-    animation: travel 3.05s linear both;
-  }
-  .featured #spotlight:not(.paused) .spark {
-    animation: light 0.18s 0.62s both;
-  }
-  @keyframes light {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes trace {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes travel {
-    0% { opacity: 1; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(.25,.38,.35,1); }
-    27% { opacity: 1; stroke-dashoffset: -1; }
-    31%, 62% { opacity: 0; stroke-dashoffset: -1; }
-    63% { opacity: 1; stroke-dashoffset: -1; animation-timing-function: ease-in-out; }
-    96% { opacity: 1; stroke-dashoffset: 0; }
-    100% { opacity: 0; stroke-dashoffset: 0; }
-  }
-}
 @media (max-width: 1090px) {
   .city .time {
     gap: 2vw;
@@ -639,20 +379,7 @@ dialog button {
   .city.skyline.focused .zoom {
     top: 64px;
   }
-  .caption small {
-    font-size: 12px;
-  }
-  .caption b {
-    font-size: clamp(18px, 5.6vw, 25px);
-  }
-  .endpoint span {
-    font-size: 14px;
-    padding: 8px 10px;
-  }
-  .endpoint span::after {
-    margin-left: 5px;
-    font-size: 11px;
-  }
+
   .city.skyline.searching .intro {
     visibility: hidden;
   }
@@ -688,9 +415,6 @@ dialog button {
     margin-top: 1vh;
     line-height: 1.6;
   }
-  .city.skyline .caption b {
-    font-size: min(5vw, 3.35vh);
-  }
 }
 @media (max-height: 620px) {
   :root {
@@ -708,16 +432,6 @@ dialog button {
   }
   .city .time {
     gap: 0 10px;
-  }
-  #spotlight .caption {
-    gap: 0;
-  }
-  .caption small {
-    font-size: 11px;
-  }
-  .endpoint span {
-    font-size: 12px;
-    padding: 5px 8px;
   }
 }
 @media (max-height: 490px) {
@@ -743,9 +457,6 @@ dialog button {
   }
   .city.skyline .panel-body {
     overflow: visible;
-  }
-  .city.skyline .caption b {
-    font-size: 16px;
   }
 }
 /* Person and project details */
@@ -900,61 +611,6 @@ dialog button {
     grid-row: 2;
   }
 }
-#connection,
-#connection svg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-#connection circle {
-  fill: #fffae4;
-  stroke: #f9b54e;
-  stroke-width: 2px;
-  filter: drop-shadow(0 0 7px #ffd775);
-}
-#connection .beam {
-  stroke: rgb(255, 215, 125);
-  stroke-width: 1.9;
-  fill: none;
-  filter: drop-shadow(0 0 4px #ffca6c);
-}
-#connection button {
-  cursor: pointer;
-  position: absolute;
-  transform: translateX(-50%);
-  background: none;
-  border: 0;
-  pointer-events: auto;
-  z-index: 2;
-  text-shadow: 0 2px 12px #031b18;
-}
-#connection b {
-  display: block;
-  font: 700 clamp(19px, 2vw, 32px) / 1.35 var(--serif);
-  margin: 6px 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#connection button:hover b,
-#connection span {
-  color: var(--gold);
-}
-#connection small {
-  font: 500 13px var(--sans);
-  color: var(--ink-2);
-}
-.city.skyline.focused:not(.solitary) .arcs {
-  opacity: 0.36;
-}
-.city .people .active-pair {
-  box-shadow: inset 3px 0 var(--gold);
-  background: #ffdb8c0e;
-}
-.city .people .active-pair .who {
-  color: var(--gold);
-}
 .city .people .kind {
   color: var(--ink-3);
 }
@@ -1033,27 +689,13 @@ dialog button {
   .city.solitary .panel-head .figures {
     margin-top: 6px;
   }
-  .city.solitary .chip .face {
-    display: none;
-  }
-  .city.solitary .chip .chip-name {
-    border: 1px solid #ffdfa1;
-    padding: 9px 14px;
-    border-radius: 24px;
-    background: #06211e;
-  }
 }
 @media (max-width: 760px) {
   .city.skyline.focused .zoom {
     top: calc(var(--mast) + 50px);
   }
 }
-#spotlight > canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
+
 .city.skyline.featured .arcs {
   opacity: 0.035;
 }
@@ -1062,17 +704,6 @@ dialog button {
 }
 .city.skyline.solitary .arcs {
   opacity: 0;
-}
-.city.solitary .chip.own.on {
-  opacity: 1;
-}
-.city.solitary .chip.own.on .chip-name {
-  color: var(--ink);
-  opacity: 1;
-}
-
-.city.skyline .chip {
-  transition: opacity 0.18s;
 }
 .city.skyline.focused .panel-close {
   cursor: pointer;
@@ -1092,9 +723,6 @@ dialog button {
   }
   .city.skyline.focused:not(.solitary) .sheet-handle {
     height: 30px;
-  }
-  .city.skyline .endpoint span {
-    padding-block: 10px;
   }
 }
 @media (min-width: 761px) and (max-width: 940px) {
@@ -1126,10 +754,7 @@ dialog button {
   #explore {
     gap: 10px;
   }
-  #rotation {
-    margin-inline: -4px;
-    width: 34px;
-  }
+
   html[lang="en"] #swap svg,
   html[lang="en"] #search-toggle svg {
     display: none;
@@ -1267,17 +892,10 @@ dialog button {
   }
 }
 
-#pair-actions {
+#member-actions {
   display: contents;
 }
-#spotlight .endpoint.below span {
-  bottom: auto;
-  top: calc(50% + var(--lift));
-}
-#spotlight .endpoint.below::after {
-  top: calc(50% + 9px);
-  bottom: auto;
-}
+
 #activity-result {
   display: flex;
   align-items: center;
@@ -1345,28 +963,6 @@ dialog button {
   #activity button {
     min-height: clamp(40px, 5.7vh, 48px);
   }
-  #pair-actions {
-    display: none;
-  }
-  .city.featured #pair-actions {
-    position: fixed;
-    display: flex;
-    right: var(--gut);
-    align-items: center;
-    gap: 4px;
-    height: 44px;
-    pointer-events: auto;
-  }
-  #pair-actions #rotation {
-    margin: 0;
-    width: 42px;
-    min-height: 44px;
-    color: var(--gold);
-  }
-  #pair-actions #rotation svg {
-    width: 30px;
-    height: 30px;
-  }
   .masthead #swap {
     font-size: 14px;
     min-height: 44px;
@@ -1380,26 +976,7 @@ dialog button {
     height: 15px;
     color: var(--gold);
   }
-  #spotlight .caption {
-    left: var(--gut);
-    transform: none;
-    align-items: flex-start;
-    min-height: 42px;
-    gap: 3px;
-    text-align: left;
-  }
-  .caption small {
-    font-size: clamp(12px, 3.3vw, 15px);
-    line-height: 1.3;
-  }
-  .caption b {
-    font-size: clamp(18px, 5.5vw, 26px);
-    line-height: 1.2;
-  }
-  .city.skyline .endpoint span {
-    padding: 9px 12px;
-    font-size: clamp(13px, 3.55vw, 16px);
-  }
+
   #activity-result {
     margin-top: clamp(12px, 2.3vh, 24px);
     max-width: none;
@@ -1438,18 +1015,244 @@ dialog button {
     min-height: 34px;
   }
 }
-@media (max-width: 359px) {
-  .city.skyline .endpoint span {
-    padding-inline: 7px;
-    max-width: calc(50vw - 14px);
+
+/* The badge, its guide and a single ring share the same window. */
+.city.skyline.focused .arcs {
+  opacity: 0;
+  transition: none;
+}
+#spotlight svg {
+  color: white;
+}
+#spotlight path {
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+}
+#spotlight .glint {
+  display: none;
+}
+#spotlight .person-summary {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 3;
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 4px;
+  max-width: min(82vw, 310px);
+  background: rgba(5, 34, 29, 0.95);
+  border: 1px solid #e9fff880;
+  box-shadow: 0 5px 20px #00181155;
+  color: #fff7e7;
+  border-radius: 16px;
+  padding: 10px 20px;
+}
+.person-summary b {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 700 clamp(19px, 1.75vw, 28px) / 1.2 var(--serif);
+}
+.person-summary span {
+  font: 500 15px/1.35 var(--sans);
+  color: #aff4d5;
+  white-space: nowrap;
+}
+#spotlight .person-summary:is(:hover, :focus-visible) {
+  border-color: white;
+  background: #154738;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #spotlight .strand {
+    stroke-dasharray: 1;
+    animation: member-fan 0.55s ease-out both;
   }
-  .city.skyline #spotlight .endpoint span {
-    padding-inline-end: 21px;
+  #spotlight .glint {
+    display: block;
+    stroke-dasharray: 0.037 0.963;
+    animation: member-light 3.2s ease-in-out infinite;
   }
-  #spotlight .endpoint span::before {
-    right: 6px;
+  @keyframes member-fan {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
   }
-  .endpoint span::after {
-    margin-left: 3px;
+  @keyframes member-light {
+    0%,
+    50%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: 0;
+    }
+    58% {
+      opacity: 1;
+    }
+    91% {
+      opacity: 0.9;
+    }
+    98% {
+      opacity: 0;
+      stroke-dashoffset: -0.955;
+    }
+  }
+}
+@media (max-width: 760px), (max-height: 630px) {
+  #spotlight .person-summary {
+    padding: 8px 14px;
+    border-radius: 12px;
+    flex-direction: row;
+    gap: 10px;
+  }
+  .person-summary span {
+    font-size: 13px;
+  }
+  .person-summary b {
+    font-size: 17px;
+  }
+}
+
+.city:not(.focused) #connections,
+.city.show-wall #connections {
+  display: none;
+}
+#connections {
+  position: absolute;
+  z-index: 3;
+  top: clamp(82px, 13vh, 144px);
+  left: var(--gut);
+  width: min(760px, 100% - var(--gut) - var(--reserved, 0px));
+  pointer-events: none;
+}
+#connections h2 {
+  margin: 0 0 14px;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff9e9;
+  font: 700 clamp(24px, 2.7vw, 44px) / 1.22 var(--serif);
+}
+#connections div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 2vw, 28px);
+}
+#connections button {
+  pointer-events: auto;
+  background: none;
+  cursor: pointer;
+  font: 500 15px/1.2 var(--sans);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--tint);
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+#connections button[aria-pressed="true"] {
+  border-bottom-color: currentColor;
+}
+#connections b {
+  font: 700 22px/1 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+#connections p {
+  color: #c3d9cf;
+  font: 400 14px/1.56 var(--sans);
+  margin-top: 12px;
+  max-width: 32em;
+  text-shadow: 0 1px 4px #05251b;
+}
+.city.focused:not(.near) .zoom {
+  top: auto;
+  bottom: calc(var(--bar, 84px) + 38px);
+}
+@media (max-width: 760px) {
+  #connections {
+    top: calc(var(--mast) + 55px);
+    width: calc(100% - 2 * var(--gut));
+  }
+  #connections h2 {
+    font-size: 22px;
+    margin: 0 0 5px;
+  }
+  #connections p {
+    font-size: 12px;
+    margin-top: 6px;
+  }
+  .city.skyline.focused .zoom {
+    left: auto;
+    right: var(--gut);
+    top: calc(var(--mast) + 46px);
+    bottom: auto;
+    flex-direction: row;
+  }
+  .city.skyline.focused .zoom button {
+    height: 36px;
+    min-width: 36px;
+  }
+  #connections h2 {
+    max-width: calc(100% - 60px);
+  }
+  .city.near #connections {
+    visibility: hidden;
+  }
+}
+@media (max-width: 990px) {
+  #connections div {
+    display: flex;
+    justify-content: flex-start;
+    column-gap: clamp(6px, 3vw, 19px);
+    flex-wrap: nowrap;
+  }
+  #connections button {
+    display: grid;
+    justify-items: center;
+    white-space: nowrap;
+    row-gap: 5px;
+    min-width: 40px;
+    padding: 9px 0 6px;
+    font-size: clamp(11px, 3.36vw, 14px);
+  }
+  #connections b {
+    font-size: clamp(15px, 4.6vw, 20px);
+  }
+  #connections div:has(:nth-child(5)) {
+    justify-content: space-between;
+    column-gap: 0;
+  }
+  html[lang="en"] #connections button {
+    font-size: clamp(10px, 2.95vw, 13px);
+  }
+}
+@media (max-height: 490px) {
+  #connections h2,
+  #connections p {
+    display: none;
+  }
+  #connections {
+    top: 45px;
+  }
+  #connections button {
+    font-size: 12px;
+  }
+}
+
+#spotlight .origin-target {
+  pointer-events: all;
+  cursor: pointer;
+}
+#spotlight .strand-target {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  #connections button:is(:hover, :focus-visible) {
+    background: #ffffff0d;
   }
 }

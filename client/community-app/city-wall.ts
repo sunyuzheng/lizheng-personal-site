@@ -57,8 +57,8 @@ export function mountProjectBrowser(
   visit.textContent = zh ? "看作者的来往 →" : "See connections →";
   more.textContent = zh ? "更多作品 ↓" : "Load more ↓";
   const initialHint = zh
-    ? "点金色的窗，看这位成员的作品。"
-    : "Pick a gold window to see their work.";
+    ? "点亮起的窗，看这位成员的作品。"
+    : "Pick a lit window to see their work.";
   let file: WallItem[] | null = null,
     rows: WallItem[] = [];
   let lens: Lens = "makers",

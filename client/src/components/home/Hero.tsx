@@ -16,7 +16,8 @@ const path = (p: number[]) =>
 // Complete still for reduced motion, server rendering and non-Canvas browsers.
 function Crossings({ size }: { size: keyof typeof threads }) {
   const { width, height, scenes } = threads[size];
-  const { arc, branches } = scenes[0];
+  const { arc, level, branches } = scenes[0];
+  const unit = size === "wide" ? 1 : 1.45;
   return (
     <svg
       className={size}
@@ -24,26 +25,27 @@ function Crossings({ size }: { size: keyof typeof threads }) {
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
       fill="none"
-      stroke={"rgb(" + FOCUS + ")"}
-      strokeWidth={size === "wide" ? 2.5 : 3.6}
+      stroke={"rgb(" + TINT[level] + ")"}
+      strokeWidth={unit * (1.4 + 0.3 * level)}
     >
-      {branches.map(([tie, ...p], i) => (
+      {branches.map(([tier, ...p], i) => (
         <path
           key={i}
-          stroke={"rgb(" + TINT[tie] + ")"}
+          stroke={"rgb(" + TINT[tier] + ")"}
           opacity=".7"
-          strokeWidth={size === "wide" ? 1.3 : 1.9}
+          strokeWidth={unit * (0.85 + 0.2 * tier)}
           d={path(p)}
         />
       ))}
       <path d={path(arc)} opacity=".16" strokeWidth="11" />
       <path d={path(arc)} />
-      {[0, 6].map(i => (
-        <g key={i} transform={`translate(${arc[i]} ${arc[i + 1]})`}>
-          <circle r="12" />
-          <circle r="5" fill="#fffce0" />
-        </g>
-      ))}
+      <circle
+        cx={arc[0]}
+        cy={arc[1]}
+        r={12 * unit}
+        stroke={"rgb(" + FOCUS + ")"}
+        strokeWidth={2.2 * unit}
+      />
     </svg>
   );
 }
@@ -59,7 +61,7 @@ export default function Hero({
   const en = lang === "en";
   const canvas = useRef<HTMLCanvasElement>(null);
   const motion = useRef<ReturnType<typeof mountHarbour>>(null);
-  const [crossing, setCrossing] = useState("");
+  const [crossing, setCrossing] = useState(threads.wide.scenes[0].link);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     motion.current = mountHarbour(canvas.current!, threads, setCrossing);

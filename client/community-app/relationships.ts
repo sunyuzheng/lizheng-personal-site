@@ -1,15 +1,62 @@
-import { neighboursOf, type Neighbour, type Community } from "./data";
+import { type Community } from "./data";
 
-// Values 1–3 come directly from tieOf in scripts/community/graph.ts.
-// The bright gold stroke is an interaction state, never a fourth kind of tie.
-export const FOCUS = "255, 215, 125";
+// A ring means "selected". It is independent of window brightness and of
+// the colour of each relationship. Level 4 is a subset of graph level 3.
+export const FOCUS = "246, 255, 252";
+export const GOLD = "255, 201, 86";
 export const TINT = [
   "",
-  "232, 151, 99",
-  "255, 242, 215",
-  "101, 239, 188",
-] as const;
-export function shaderColour(level: 1 | 2 | 3) {
+  "148, 193, 209",
+  "246, 238, 218",
+  "97, 236, 184",
+  GOLD,
+];
+export const HOT = 50;
+export const MIN_REPLIES = 4;
+export const MONTH_GAP = 2;
+export function lineLevel(
+  tie: number,
+  comments: number,
+  first: number,
+  last: number
+) {
+  return tie === 3 && comments >= MIN_REPLIES && last - first >= MONTH_GAP
+    ? 4
+    : tie;
+}
+export function levelOf(c: Community, pair: number) {
+  return lineLevel(
+    c.tie[pair],
+    c.pairComments[pair],
+    c.pairFirst[pair],
+    c.pairLast[pair]
+  );
+}
+
+// One window per member. Unique neighbours include the team and count once
+// even after a hundred exchanges. No per-screen rescaling or random colour.
+export const LAMPS = [
+  "rgba(156, 200, 183, .18)",
+  "rgba(245, 217, 172, .50)",
+  "rgba(250, 228, 188, .72)",
+  "rgba(255, 239, 201, .93)",
+  "#fff8da",
+  "rgb(" + GOLD + ")",
+];
+export function lampLevel(people: number) {
+  return people >= HOT
+    ? 5
+    : people >= 20
+      ? 4
+      : people >= 8
+        ? 3
+        : people >= 3
+          ? 2
+          : people > 0
+            ? 1
+            : 0;
+}
+export function shaderColour(level: 1 | 2 | 3 | 4) {
   return (
     "vec3(" +
     TINT[level]
@@ -34,33 +81,44 @@ export function busyPairs(c: Community) {
   return pairs;
 }
 
-// Sample independently around each of the two actual windows. Give stronger
-// ties priority, then spread the sample spatially so adjacent windows don't
-// collapse into one broad stripe. Never pad an isolated person's fan.
-export function neighboursForPair(
-  c: Community,
-  pair: number,
-  positions: ArrayLike<number>,
-  width: number,
+export const LINE_LIMIT = 24;
+export function tally(c: Community, member: number) {
+  const counts = [c.degree[member], 0, 0, 0, 0];
+  for (let k = c.offsets[member]; k < c.offsets[member + 1]; k++)
+    counts[levelOf(c, c.adjacency[k])]++;
+  return counts;
+}
+
+// Approximate the mix of the whole neighbourhood when only a sample fits.
+// Reserve one slot per non-empty category, then fill by largest deficit.
+// Order within each group is supplied by the caller (e.g. physical spread).
+export function sampledFirst<T extends { level: number }>(
+  links: T[],
   limit: number
 ) {
-  const links: { from: number; to: number; pair: number; tie: number }[] = [];
-  for (const from of [c.pairA[pair], c.pairB[pair]]) {
-    const bins = new Set<number>();
-    const rest: Neighbour[] = [];
-    const sample: Neighbour[] = [];
-    for (const entry of neighboursOf(c, from)) {
-      if (entry.pair === pair || c.staff.has(entry.member)) continue;
-      const bin = Math.floor((positions[entry.member] / width) * limit * 1.4);
-      if (bins.has(bin)) rest.push(entry);
-      else {
-        bins.add(bin);
-        sample.push(entry);
+  if (links.length <= limit) return links;
+  const groups = [4, 3, 2, 1]
+    .map(level => links.filter(link => link.level === level))
+    .filter(group => group.length);
+  const taken = groups.map(() => 0),
+    front: T[] = [];
+  for (let i = 0; i < limit; i++) {
+    let best = -1,
+      score = -Infinity;
+    groups.forEach((group, k) => {
+      if (taken[k] >= group.length) return;
+      const deficit =
+        taken[k] === 0
+          ? Infinity
+          : (limit * group.length) / links.length - taken[k];
+      if (deficit > score) {
+        best = k;
+        score = deficit;
       }
-      if (sample.length === limit) break;
-    }
-    for (const { member: to, pair: id } of sample.concat(rest).slice(0, limit))
-      links.push({ from, to, pair: id, tie: c.tie[id] });
+    });
+    front.push(groups[best][taken[best]++]);
   }
-  return links;
+  return front
+    .sort((a, b) => b.level - a.level)
+    .concat(...groups.map((group, k) => group.slice(taken[k])));
 }

@@ -1,5 +1,5 @@
 import { type Community, neighboursOf } from "./data";
-import { FOCUS, TINT } from "./relationships";
+import { FOCUS, TINT, levelOf } from "./relationships";
 
 export type WindowPoint = [number, number];
 type WindowPosition = (member: number) => WindowPoint;
@@ -143,7 +143,8 @@ export function paintCrossing(
   const ceiling = (narrow ? 74 : 58) * dpr;
   const origin = position(shot.source);
   const target = position(shot.main.member);
-  const rgb = named ? FOCUS : TINT[c.tie[shot.main.pair]];
+  const lead = levelOf(c, shot.main.pair);
+  const rgb = TINT[lead];
   const peak = Math.max(
     ceiling,
     skyline * 0.115,
@@ -153,7 +154,6 @@ export function paintCrossing(
   const path = skyArc(origin, target, peak);
   const duration = narrow ? 700 : 830;
   const out = still ? 1 : sweep(age / duration);
-  const back = named && !still ? sweep((age - 1560) / duration) : 0;
   const unit = dpr * (narrow ? 0.88 : 1);
 
   g.save();
@@ -190,14 +190,14 @@ export function paintCrossing(
       Math.min(origin[1], end[1]) - skyline * (0.13 + 0.72 * span)
     );
     const trail = skyArc(origin, end, high);
-    const tie = c.tie[pair];
+    const tie = levelOf(c, pair);
     stroke(
       g,
       trail,
       0,
       t,
       TINT[tie],
-      (0.72 + 0.19 * tie) * unit,
+      (0.72 + 0.22 * tie) * unit,
       0.36 + 0.094 * tie
     );
     if (t < 1)
@@ -207,14 +207,14 @@ export function paintCrossing(
 
   stroke(g, path, 0, out, rgb, 11 * unit, 0.105);
   stroke(g, path, 0, out, rgb, 5 * unit, 0.23);
-  stroke(g, path, 0, out, rgb, 2 * unit, 0.98);
-  const head = out - back;
+  stroke(g, path, 0, out, rgb, (lead === 4 ? 2.15 : 1.42) * unit, 0.89);
+  const head = out;
   if (head > 0 && head < 1) {
     for (let j = 1; j <= 7; j++)
       stroke(
         g,
         path,
-        clamp(head + (back ? 1 : -1) * j * 0.028),
+        clamp(head - j * 0.028),
         head,
         "255,252,225",
         unit * (4.6 - 0.32 * j),
@@ -225,7 +225,7 @@ export function paintCrossing(
     spark(point, "255,253,233", 21, 1);
   }
   for (const [point, at] of [
-    [origin, age >= 1560 ? 1560 + duration : 0],
+    [origin, 0],
     [target, duration],
   ] as const) {
     const [x, y] = point;
@@ -233,15 +233,20 @@ export function paintCrossing(
       ? 0
       : clamp(1 - (age - at) / 480) * clamp(1 + (age - at) / 90);
     const power = point === origin ? 1 : 0.38 + 0.62 * out;
-    spark(point, rgb, 19 + 11 * hit, power);
-    if (named) {
+    spark(
+      point,
+      point === origin ? FOCUS : rgb,
+      (point === origin ? 21 : 10) + 10 * hit,
+      power
+    );
+    if (named && point === origin) {
       g.lineWidth = 1.45 * unit;
       g.strokeStyle = "rgba(" + FOCUS + "," + power + ")";
       g.beginPath();
       g.arc(x, y, 8 * unit, 0, Math.PI * 2);
       g.stroke();
     }
-    if (hit > 0) {
+    if (hit > 0 && point === origin) {
       g.strokeStyle = "rgba(" + rgb + "," + hit * 0.75 + ")";
       g.lineWidth = unit * 1.55;
       g.beginPath();

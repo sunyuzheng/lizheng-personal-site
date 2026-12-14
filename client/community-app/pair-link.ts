@@ -10,6 +10,23 @@ function fingerprint(id: string) {
   return n >>> 0;
 }
 
+// The same member continues from the static harbour or the live window.
+// Resolve only unambiguous, public members. A stale link returns to the city.
+export function personHash(id: string) {
+  return id ? "#person/" + fingerprint(id).toString(36) : "";
+}
+export function resolvePerson(c: Community, hash: string) {
+  if (!/^#person\/[a-z0-9]{1,7}$/.test(hash)) return -1;
+  const key = parseInt(hash.slice(8), 36);
+  let match = -1;
+  for (let i = 0; i < c.linked.length; i++) {
+    if (!c.linked[i] || fingerprint(c.linked[i]) !== key) continue;
+    if (match !== -1) return -1;
+    match = i;
+  }
+  return match >= 0 && c.names[match] && !c.staff.has(match) ? match : -1;
+}
+
 export function pairHash(a: string, b: string) {
   if (!a || !b || a === b) return "";
   const x = fingerprint(a);

@@ -1,4 +1,4 @@
-import { pairHash } from "../../../community-app/pair-link";
+import { personHash } from "../../../community-app/pair-link";
 import { showMapKey } from "../../../community-app/map-key";
 import type { Lang } from "@/contexts/LanguageContext";
 import {
@@ -14,10 +14,10 @@ import {
   type Ref,
 } from "react";
 import type { Community } from "../../../community-app/data";
-import { CityPair } from "./CityPair";
+import { CityGuest } from "./CityGuest";
 import type {
   CityWindow as WindowHandle,
-  SkylinePair,
+  SkylineGuest,
 } from "../../../community-app/embed";
 import { findMembers, normalizeName } from "../../../community-app/find";
 import CityField from "./CityField";
@@ -53,8 +53,7 @@ import { ext, extNew } from "@/lib/outbound";
  * the browser cannot draw it (no WebGL2) or the data does not load, the
  * section falls back to the dot map (CityField).
  *
- * The skyline introduces a connection. Each name opens a member, the
- * arc opens their history, and the map link continues with this same pair.
+ * The name, its arc and the full map link all refer to the same member.
  *
  * The drawing code and data load on idle or as the section comes into view.
  *
@@ -80,7 +79,7 @@ interface Links {
 // The card keeps this far from its light and from the frame's edges.
 const GAP = 14;
 const EDGE = 8;
-type Guest = SkylinePair & { leaving: boolean };
+type Guest = SkylineGuest & { leaving: boolean };
 
 // Embedded in another page, the ways on open in a new tab instead of inside the frame.
 
@@ -168,7 +167,7 @@ export default function CityWindow({
   const [links, setLinks] = useState<Links | null>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [guest, setGuest] = useState<Guest | null>(null);
-  const pairButton = useRef<HTMLButtonElement>(null);
+  const guestButton = useRef<HTMLButtonElement>(null);
   const guestTimer = useRef(0);
   const [query, setQuery] = useState("");
   const [listOpen, setListOpen] = useState(false);
@@ -335,7 +334,7 @@ export default function CityWindow({
             if (!dockedRef.current) closeCard();
           },
           docked: () => dockedRef.current,
-          onCrossing: () => pairButton.current?.click(),
+          onCrossing: () => guestButton.current?.click(),
           onGuest: embed
             ? undefined
             : (intro, quick) => {
@@ -613,9 +612,13 @@ export default function CityWindow({
       : "";
   const crossing =
     lens === "everyone" && guest && !guest.leaving && !card && data
-      ? pairHash(data.linked[guest.source.member], data.linked[guest.target.member])
+      ? personHash(data.linked[guest.source.member])
       : "";
-  const selectedMap = map + (crossing || memberHash(lens));
+  const selectedMap =
+    map +
+    (data && picked !== null && data.linked[picked]
+      ? "#" + data.linked[picked]
+      : crossing || memberHash(lens));
   const count = data ? data.count.toLocaleString("en-US") : "";
   const connections = data ? data.linkCount.toLocaleString("en-US") : "";
   // The homepage shows the skyline; under it, what it is and what to do with it, then the way
@@ -676,13 +679,11 @@ export default function CityWindow({
                       <>
                         <span>
                           {en
-                            ? "The streaks of light come from comments and likes."
-                            : "划过楼群的光，来自评论和点赞。"}
+                            ? "Brighter windows mean more people connected by likes and comments."
+                            : "窗越亮，和这位成员有过互动的人越多。"}
                         </span>
                         <span>
-                          {en
-                            ? "Select the gold line for details."
-                            : "点金线看详情。"}
+                          {en ? "Pick a window to see who." : "点窗看往来。"}
                         </span>
                       </>
                     )}
@@ -815,15 +816,13 @@ export default function CityWindow({
             />
           </>
         )}
-        {guest && data && !highlighted && !(card && (card.open || docked)) && (
-          <CityPair
-            key={guest.pair}
+        {guest && data && !highlighted && !card && (
+          <CityGuest
+            key={guest.source.member}
             intro={guest}
-            button={pairButton}
+            button={guestButton}
             data={data}
             lang={lang}
-            aside={!!card}
-            hold={held => handleRef.current?.holdGuest?.(held)}
             open={member => showCard(member, true)}
           />
         )}

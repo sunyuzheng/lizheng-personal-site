@@ -18,13 +18,12 @@ const graph = {
 const link = pairHash("aaaa", "bbbb");
 
 describe("Passing a connection to the city", () => {
-  it("uses a distinct bookmark for every printed crossing", () => {
+  it("opens the primary member of each printed scene", () => {
     const links = [plans.wide, plans.narrow].flatMap(plan =>
       plan.scenes.map(scene => scene.link)
     );
     expect(new Set(links).size).toBe(8);
-    for (const hash of links)
-      expect(hash).toMatch(/^#pair\/[a-z0-9]+-[a-z0-9]+$/);
+    for (const hash of links) expect(hash).toMatch(/^#person\/[a-z0-9]{1,7}$/);
   });
 
   it("resolves in either direction and survives the next snapshot's ordering", () => {

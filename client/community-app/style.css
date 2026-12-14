@@ -83,7 +83,6 @@ input {
   -webkit-user-select: none;
 }
 
-
 .sky {
   position: absolute;
   inset: 0;
@@ -140,15 +139,6 @@ input {
     rgb(4 14 8 / 0.82) 40%,
     rgb(4 14 8 / 0) 74%
   );
-}
-
-/* Names float over the lights; a soft dark shadow keeps them legible over
-   the brightest neighbourhoods. */
-.names {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
 }
 
 /* ---------- Intro (top left) ---------- */
@@ -529,7 +519,6 @@ html[lang="en"] .date {
   filter: drop-shadow(0 0 3px rgb(143 212 164 / 0.8));
 }
 
-
 .end {
   display: flex;
   flex-direction: column;
@@ -884,48 +873,9 @@ html[lang="en"] .date {
 }
 
 /* The mix of ties, as one thin bar. */
-.mix {
-  display: flex;
-  height: 3px;
-  margin-top: 20px;
-  border-radius: 2px;
-  overflow: hidden;
-  background: var(--line);
+.kind.k4 {
+  color: #ffc956;
 }
-
-.mix i {
-  display: block;
-  height: 100%;
-}
-
-.mix .m3 {
-  background: var(--mint);
-}
-
-.mix .m2 {
-  background: rgb(248 241 228 / 0.8);
-}
-
-.mix .m1 {
-  background: rgb(248 241 228 / 0.3);
-}
-
-.mix-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 8px;
-  color: var(--ink-3);
-  font-size: 12px;
-}
-
-.mix-key b {
-  color: var(--ink);
-  font-family: var(--num);
-  font-weight: 600;
-  margin-left: 4px;
-}
-
 .panel-body {
   flex: 1;
   overflow-y: auto;
@@ -998,7 +948,7 @@ html[lang="en"] .date {
 }
 
 .kind.k1 {
-  color: var(--ink-4);
+  color: #94c1d1;
 }
 
 .kind.k2 {
@@ -1251,7 +1201,7 @@ html[lang="en"] .date {
     height: 4px;
     margin: 10px auto 0;
     border-radius: 2px;
-    background: rgb(248 241 228 / 0.3);
+    background: #94c1d1;
   }
 
   .face.photo {
@@ -1278,7 +1228,6 @@ html[lang="en"] .date {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chip,
   .hint,
   .status {
     transition: none;
@@ -1361,102 +1310,6 @@ html[lang="en"] .date {
     bottom: auto;
     max-height: calc(100% - 2 * var(--gut) - 56px - 150px - var(--safe-b));
   }
-}
-
-/* Names and faces at the windows of the people someone is closest to (faces.ts). */
-.city.skyline .names {
-  z-index: 2;
-}
-
-.chip {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 12px;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s 0.35s;
-  will-change: transform, opacity;
-}
-
-/* The name on a dark plate of its own: the lines behind it are bright. */
-.chip .chip-name {
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: rgb(4 16 9 / 0.78);
-}
-
-.chip.on {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.chip.left {
-  flex-direction: row-reverse;
-}
-
-.chip {
-  gap: 4px;
-}
-
-.chip .face {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border: 1.5px solid rgb(143 212 164 / 0.9);
-  font-size: 11px;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.6);
-}
-
-.chip .chip-name {
-  max-width: 11em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.chip:hover .chip-name {
-  color: var(--mint);
-  opacity: 1;
-}
-
-/* The member looked at: a label, not a button. A pinch may start on it. */
-.chip.own.on {
-  pointer-events: none;
-}
-
-.chip.own {
-  cursor: default;
-  font-family: var(--serif);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.chip.own .face {
-  width: 34px;
-  height: 34px;
-  border-color: var(--ink);
-  font-size: 14px;
-}
-
-/* The legend's lines, in the colours they have in the sky. */
-.city.skyline .tie-1 {
-  stroke: rgb(255 196 120 / 0.5);
-}
-
-.city.skyline .tie-2 {
-  stroke: rgb(255 224 168 / 0.95);
 }
 
 /* Magnified, the picture has the page: the title, the timeline and the legend stand back. */

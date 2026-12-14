@@ -26,11 +26,9 @@ export interface Copy {
   look: string;
   wall: string;
   swap: string;
-  pausePairs: string;
-  resumePairs: string;
   overview: string;
   back: string;
-  pair: string;
+  person: string;
   heading: string;
   lede: string;
   /**
@@ -38,7 +36,7 @@ export interface Copy {
    * comment and reply is a connection, so there are more than lines.
    */
   stats: { members: string; links: string };
-  ties: [string, string, string];
+  ties: [string, string, string, string];
   /** The legend's last line: what a building is. */
   building: string;
   hint: string;
@@ -100,16 +98,14 @@ const zh: Copy = {
   brand: "超线性学院",
   look: "找人",
   wall: "项目墙",
-  swap: "换一组",
-  pausePairs: "暂停自动换组",
-  resumePairs: "继续自动换组",
+  swap: "换一位",
   overview: "全城",
   back: "返回全城　×",
-  pair: "看连线",
+  person: "看成员",
   heading: "我们在建一座城",
-  lede: "每月一栋楼，每人一扇窗。\n留言或点赞，就会亮起一条连线。",
+  lede: "每月一栋楼，每人一扇窗。\n窗越亮，互动过的人越多。点窗看往来。",
   stats: { members: "人", links: "次互动" },
-  ties: ["只点过赞", "有过评论或回复", "常来常往"],
+  ties: ["只点过赞", "有过评论或回复", "常来常往", "长期往来"],
   building: "一栋楼，是同一个月加入的人",
   hint: "点一扇窗，看TA和谁连着",
   dragHint: "左右拖动，双指放大",
@@ -175,18 +171,21 @@ const en: Copy = {
   look: "Find",
   wall: "Projects",
   swap: "Next",
-  pausePairs: "Pause automatic pair rotation",
-  resumePairs: "Resume automatic pair rotation",
   overview: "City",
   back: "Back to city　×",
-  pair: "Pair",
+  person: "Member",
   heading: "We're building a city",
-  lede: "A building per month. A window per person.\nLikes and comments connect the windows.",
+  lede: "A building per month. A window per person.\nBrighter windows mean more people reached. Tap one to see who.",
   stats: {
     members: "members",
     links: "interactions",
   },
-  ties: ["Likes only", "Comments or replies", "Regular exchanges"],
+  ties: [
+    "Likes only",
+    "Comments or replies",
+    "Regular exchanges",
+    "Sustained exchanges",
+  ],
   building: "A building is everyone who joined in one month",
   hint: "Click a window to see who they're connected to",
   dragHint: "Drag sideways, pinch to zoom",

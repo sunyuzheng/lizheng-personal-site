@@ -302,7 +302,7 @@ export interface WindowCopy {
   /** The same two for the homepage's skyline (the aerial window keeps the ones above). */
   skyline: {
     /** What the picture is, and what to do with it. */
-    caption: (count: string) => string;
+    caption: (count: string) => [string, string];
     /** The way to the full map, under the caption: what is there, in its own number. */
     more: (connections: string) => string;
     /** On a phone the skyline is wider than the screen: said over the water until it is first dragged. */
@@ -730,7 +730,7 @@ const zh = {
         `社区关系图：${count}位成员，${links}条连接。点一盏灯，看看是谁。`,
       skyline: {
         caption: (count: string) =>
-          `${count} 位成员，一人一扇窗。线越亮，两人互动越多。`,
+          [`${count} 位成员，一人一扇窗。`, "线越亮，两人互动越多。"],
         more: (connections: string) =>
           `看他们之间的${connections}次留言和点赞`,
         // The year is not said here any more: the years are written along the waterline.
@@ -1153,7 +1153,7 @@ const en: HomeCopy = {
         `Community map: ${count} members and ${links} connections. Click a light to see who it is.`,
       skyline: {
         caption: count =>
-          `${count} members, one window each. Brighter lines mean more interactions.`,
+          [`${count} members, one window each.`, "Brighter lines mean more interactions."],
         // Short enough for one line on a phone ("See the … comments and likes between them"
         // ran 20px past the edge of one until 2026-12-01).
         more: connections => `See their ${connections} comments and likes`,

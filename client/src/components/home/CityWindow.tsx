@@ -645,13 +645,26 @@ export default function CityWindow({
   const connections = data ? data.linkCount.toLocaleString("en-US") : "";
   // The homepage shows the skyline; under it, what it is and what to do with it, then the way
   // to the full map. The window alone has no caption.
-  const caption = data ? view.skyline.caption(count) : copy.fallbackCaption[0];
+  const [caption, explanation] = data
+    ? view.skyline.caption(count)
+    : [copy.fallbackCaption[0], null];
+  const legend = data && onLens && (
+    <button
+      className="city-key"
+      type="button"
+      aria-haspopup="dialog"
+      aria-controls="city-key-info"
+      onClick={() => showMapKey(keyRef.current!, lang)}
+    >
+      {en ? "Legend" : "图例"}
+    </button>
+  );
   const more = data ? view.skyline.more(connections) : view.enter;
   // While the data loads, the caption keeps the height of its longest
   // version (drawn invisibly by CSS), so the sections below never move.
   const reserve = {
     "data-lines": [
-      view.skyline.caption("88,888"),
+      view.skyline.caption("88,888").join(en ? " " : ""),
       view.skyline.more("888,888"),
     ].join("\n"),
   };
@@ -705,15 +718,7 @@ export default function CityWindow({
                       </span>
                     )}
                   </div>
-                  <button
-                    className="city-key"
-                    type="button"
-                    aria-haspopup="dialog"
-                    aria-controls="city-key-info"
-                    onClick={() => showMapKey(keyRef.current!, lang)}
-                  >
-                    {en ? "Legend" : "图例"}
-                  </button>
+                  {(selection || makers) && legend}
                   <dialog
                     ref={keyRef}
                     className="network-key"
@@ -960,7 +965,18 @@ export default function CityWindow({
                     {en ? "Open the project wall" : "打开项目墙"} <Arrow />
                   </a>
                 ) : !selection ? (
-                  <Phrases text={caption} />
+                  <>
+                    <Phrases text={caption} />
+                    {explanation && (
+                      <>
+                        {en && " "}
+                        <span className="city-explanation">
+                          {explanation}
+                          {legend}
+                        </span>
+                      </>
+                    )}
+                  </>
                 ) : null}
                 <a className="lz-link city-more" {...ext(selectedMap)}>
                   {selection

@@ -288,6 +288,15 @@
 .lz-home .lz-header.hero-join-shown .bar .lz-join {
   display: none;
 }
+/* Mobile WebKit can skip backdrop blur over the skyline. Once the
+   opening is past, keep the fixed navigation independent of the text below. */
+@media (max-width: 860px) {
+  .lz-home .lz-header.is-overlay.solid {
+    background: rgb(248 245 238);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 .lz-home .lz-header.hero-join-shown .lz-nav {
   gap: clamp(18px, 2.35vw, 40px);
 }
@@ -3744,6 +3753,17 @@
   font-size: 13px;
 }
 
+.lz-home .city-explanation {
+  display: inline-block;
+  max-width: 100%;
+  text-wrap: pretty;
+}
+
+.lz-home .city-explanation .city-key {
+  margin-inline-start: 8px;
+  vertical-align: baseline;
+}
+
 .lz-home .city-caption small {
   display: block;
   margin-top: 4px;
@@ -4393,6 +4413,7 @@
 
 .lz-home .maker-instructions {
   display: flex;
+  min-height: 36px;
   align-items: center;
   gap: 12px 22px;
   margin-top: 4px;

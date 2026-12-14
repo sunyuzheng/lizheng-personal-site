@@ -4,9 +4,10 @@ import type plans from "./harbour-paths.json";
 
 type Plan = typeof plans.wide;
 type Context = CanvasRenderingContext2D;
-const periodMs = 5200;
-const arrival = 1.46;
-const fadeMs = 4580;
+const periodMs = 3000;
+const arrival = 1.1;
+const fadeMs = periodMs - 360;
+const branchMs = 800;
 
 function ramp(t: number, start: number, end: number) {
   const x = Math.min(1, Math.max(0, (t - start) / (end - start)));
@@ -91,7 +92,8 @@ function painter(ctx: Context, plan: Plan) {
     branches: branches.map(([s, ...path], i) => ({
       edge: streak(s),
       path,
-      start: 0.45 + i * 0.205,
+      // Even a full fan finishes at least 400 ms before the fade.
+      start: 0.32 + i * Math.min(0.14, 1.12 / Math.max(1, branches.length - 1)),
     })),
   }));
   function glow(
@@ -209,7 +211,7 @@ function painter(ctx: Context, plan: Plan) {
     reflection(arc[0], alpha, time, white);
     reflection(arc[6], intensity * out * 0.64, time, lead);
     for (const { path, edge, start: delay } of shot.branches) {
-      const progress = ramp(t, delay, delay + 1.05);
+      const progress = ramp(t, delay, delay + branchMs / 1000);
       if (!progress) continue;
       const light = alpha * edge.alpha;
       trace(ctx, scale, path, 0, progress, edge.colour, edge.width, light);

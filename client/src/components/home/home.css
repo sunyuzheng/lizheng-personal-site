@@ -510,8 +510,18 @@
 /* The keyboard focus rectangle and link centre belong to the skyline.
    Both prints still run edge to edge, behind the heading. */
 @media (min-width: 861px) {
+  /* The leftmost selection rings straddle the midpoint. Keep them clickable
+     without moving the artwork or its keyboard focus rectangle. */
+  .lz-home .hero-copy {
+    max-width: calc(48.75vw - var(--hero-gutter));
+  }
   .lz-home .hero-city {
     left: 50%;
+  }
+  .lz-home .hero-city::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -1.25vw;
   }
   .lz-home .hero-city :is(picture, svg, canvas) {
     left: -100%;
@@ -989,7 +999,7 @@
   }
   .lz-home .map-label {
     padding: 8px 14px;
-    top: 76%;
+    top: max(76%, 60% + 38px);
   }
 }
 /* Keep the whole 44px play target clear of the map, including English. */

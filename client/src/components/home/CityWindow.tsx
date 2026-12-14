@@ -676,16 +676,11 @@ export default function CityWindow({
                         )}
                       </>
                     ) : (
-                      <>
-                        <span>
-                          {en
-                            ? "Brighter windows mean more people connected by likes and comments."
-                            : "窗越亮，和这位成员有过互动的人越多。"}
-                        </span>
-                        <span>
-                          {en ? "Pick a window to see who." : "点窗看往来。"}
-                        </span>
-                      </>
+                      <span>
+                        {en
+                          ? "Pick a window to see who’s connected."
+                          : "点一扇窗，看谁和谁有往来。"}
+                      </span>
                     )}
                   </div>
                   <button

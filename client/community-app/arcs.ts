@@ -14,7 +14,15 @@
  * the skyline's width) tells the shader where a building stands. Where WebGL2 is missing the
  * skyline simply has no lines in its sky.
  */
-import { levelOf, shaderColour } from "./relationships";
+import {
+  strengthOf,
+  interactions,
+  shaderColour,
+  beam,
+  sampledFirst,
+  levelOf,
+  LINE_LIMIT,
+} from "./relationships";
 import type { Community } from "./data";
 import type { SkylineLayout, SkylineView } from "./embed";
 
@@ -25,8 +33,8 @@ layout(location = 0) in vec2 aAt;
 layout(location = 1) in vec4 aEnds;
 // The month the two first met, how much they have said to each other (0–1), a number of their own.
 layout(location = 2) in vec3 aPair;
-// 1, 2 or 3: likes only, a few words, back and forth. 0 hides the arc from the whole-city pass.
-layout(location = 3) in float aTie;
+// Visibility flag for the all-city pass. The second pass draws stronger lines last.
+layout(location = 3) in float aVisible;
 
 uniform vec2 uSize;
 uniform vec3 uView;      // zoom, pan, panY
@@ -43,7 +51,6 @@ uniform float uMirror;   // 1 while drawing the lines' light on the water
 out float vAcross;
 out float vAlong;
 out vec2 vPlace;
-out float vTie;
 out float vWeight;
 out float vSeed;
 
@@ -51,7 +58,7 @@ void main() {
   float grown = uFocus > 0.5
     ? clamp(uGrow * 1.5 - aPair.z * 0.5, 0.0, 1.0)
     : uMonth < 0.0 ? 1.0 : clamp(uMonth - aPair.x, 0.0, 1.0);
-  bool hidden = grown <= 0.0 || (uFocus < 0.5 && aTie < 0.5);
+  bool hidden = grown <= 0.0 || (uFocus < 0.5 && aVisible < 0.5);
   float t = aAt.x * grown;
   vec2 a = aEnds.xy;
   vec2 b = aEnds.zw;
@@ -71,15 +78,17 @@ void main() {
   vec2 n = normalize(vec2(-d.y, d.x) + vec2(0.0, 1e-5));
   // On the water the sky lies upside down, and shallower.
   vec2 q = uMirror > 0.5 ? vec2(p.x, uGround + (uGround - p.y) * 0.24) : p;
-  vec2 s = q * uView.x + uView.yz + n * aAt.y * uWidth * 0.5;
+  float intensity = uMonth >= 0.0 ? 0.0 : aPair.y;
+  float width = mix(${beam(0).width.toFixed(3)}, ${beam(1).width.toFixed(3)}, intensity);
+  vec2 s = q * uView.x + uView.yz + n * aAt.y * uWidth * 0.5 *
+    (uFocus>0.5 ? width : 0.75+0.31*intensity);
   gl_Position = hidden
     ? vec4(2.0, 2.0, 0.0, 1.0)
     : vec4(s.x / uSize.x * 2.0 - 1.0, 1.0 - s.y / uSize.y * 2.0, 0.0, 1.0);
   vAcross = aAt.y;
   vAlong = aAt.x;
   vPlace = p;
-  vTie = uMonth >= 0.0 ? 1.0 : aTie;
-  vWeight = aPair.y;
+  vWeight = intensity;
   vSeed = aPair.z;
 }`;
 
@@ -88,7 +97,6 @@ precision highp float;
 in float vAcross;
 in float vAlong;
 in vec2 vPlace;
-in float vTie;
 in float vWeight;
 in float vSeed;
 
@@ -106,32 +114,27 @@ out vec4 colour;
 
 void main() {
   float edge = 1.0 - smoothstep(0.35, 1.0, abs(vAcross));
-  vec3 warm = ${shaderColour(1)};
-  vec3 pale = ${shaderColour(2)};
-  vec3 mint = ${shaderColour(3)};
-  vec3 gold = ${shaderColour(4)};
-  vec3 tint = vTie > 3.5 ? gold : vTie > 2.5 ? mint : vTie > 1.5 ? pale : warm;
+  vec3 tint = mix(${shaderColour(0)},${shaderColour(1)},vWeight);
   if (uFocus > 0.5) {
-    // The same tie colours at every scale. Make stronger links brighter.
-    float alpha = edge * uLevel * (vTie > 3.5 ? 1.0 : 0.16 + 0.60 * vWeight) * uGain;
+    float alpha = edge * uLevel * mix(${beam(0).alpha.toFixed(3)}, 1.0, vWeight) * uGain;
     colour = vec4(tint * alpha, alpha);
     return;
   }
   // Behind the buildings (on the water, every line shows as far as the shore).
   float roof = texture(uRoofs, vec2((vPlace.x + 0.5) / uSpan, 0.5)).r;
   if (uMirror < 0.5 && vPlace.y > roof - 0.5) discard;
-  float strength = vTie > 2.5 ? 0.14 : vTie > 1.5 ? 0.009 : 0.0048;
+  float strength = 0.0048 + 0.145 * pow(vWeight, 3.0);
   // A glint occasionally follows an established conversation.
   float glint = 0.0;
-  if (uTime > 0.0 && vTie > 1.5 && vSeed < 0.015) {
+  if (uTime > 0.0 && vWeight > 0.45 && vSeed < 0.015) {
     float at = fract(uTime * (0.045 + 0.05 * fract(vSeed * 37.0)) + vSeed * 91.0);
     float gone = (vAlong - at);
     glint = smoothstep(-0.16, 0.0, gone) * (1.0 - smoothstep(0.0, 0.012, gone));
   }
   // Fainter where it leaves a roof and where it lands, so the roofs stay clean.
-  float ends = smoothstep(0.0, 0.12, vAlong) * smoothstep(1.0, 0.88, vAlong);
+  float ends = smoothstep(0.0, 0.12, vAlong) * (1.0 - smoothstep(0.88, 1.0, vAlong));
   // (The closest pairs most of all: many of them start from the same few roofs.)
-  float low = vTie > 2.5 ? 0.06 : 0.2;
+  float low = mix(0.2,0.06,vWeight);
   float alpha = edge * (strength * (low + (1.0 - low) * ends) + glint * 0.5) * uGain * (1.0 - 0.82 * uDim);
   colour = vec4(mix(tint, vec3(1.0), glint * 0.5) * alpha, alpha);
 }`;
@@ -144,10 +147,6 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
     throw new Error(gl.getShaderInfoLog(shader) || "shader");
   return shader;
 }
-
-/** How much two people have said to each other, 0–1 (a comment counts for three likes). */
-const said = (c: Community, pair: number) =>
-  Math.min(1, Math.log2(1 + c.likes[pair] + 3 * c.pairComments[pair]) / 7);
 
 export class Arcs {
   private gl: WebGL2RenderingContext;
@@ -241,7 +240,7 @@ export class Arcs {
     this.closeBy = new Uint32Array(community.months + 2);
     for (let k = 0; k < community.pairCount; k++)
       if (
-        community.tie[k] === 3 &&
+        levelOf(community, k) === 4 &&
         !community.staff.has(community.pairA[k]) &&
         !community.staff.has(community.pairB[k])
       )
@@ -297,13 +296,13 @@ export class Arcs {
         layout.winX[b],
         layout.roofY[b],
         c.pairFirst[pair],
-        said(c, pair),
+        strengthOf(c, pair),
         seed,
-        levelOf(c, pair),
+        1,
       ];
-      if (!team && c.tie[pair] === 3) close.push(...arc);
+      if (!team && levelOf(c, pair) === 4) close.push(...arc);
       // Hidden from the first pass: the team's, and those drawn again on top.
-      if (team || c.tie[pair] === 3) arc[7] = 0;
+      if (team || levelOf(c, pair) === 4) arc[7] = 0;
       data.set(arc, k * 8);
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, this.all.buffer);
@@ -321,15 +320,22 @@ export class Arcs {
     this.ownOf = member;
     this.ownCount = 0;
     if (member < 0 || !layout) return;
-    const pairs: number[] = [];
-    for (let k = c.offsets[member]; k < c.offsets[member + 1]; k++)
-      pairs.push(c.adjacency[k]);
-    pairs.sort((p, q) => said(c, q) - said(c, p));
-    // The first few hundred are lines; past that the windows alone say it (skyline.ts).
-    const shown = Math.min(pairs.length, 900);
+    const own = [];
+    for (let k = c.offsets[member]; k < c.offsets[member + 1]; k++) {
+      const pair = c.adjacency[k];
+      own.push({ pair, count: interactions(c, pair), level: levelOf(c, pair) });
+    }
+    const pairs = sampledFirst(
+      own.sort((a, b) => b.count - a.count),
+      LINE_LIMIT,
+      ({ pair }) =>
+        layout.winX[c.pairA[pair] === member ? c.pairB[pair] : c.pairA[pair]] /
+        layout.total
+    );
+    const shown = Math.min(pairs.length, LINE_LIMIT);
     const data = new Float32Array(shown * 8);
     for (let k = 0; k < shown; k++) {
-      const pair = pairs[k];
+      const { pair } = pairs[k];
       const other = c.pairA[pair] === member ? c.pairB[pair] : c.pairA[pair];
       data.set(
         [
@@ -338,9 +344,9 @@ export class Arcs {
           layout.winX[other],
           layout.winY[other],
           0,
-          said(c, pair) * (0.35 + 0.65 * (1 - k / Math.max(1, shown))),
+          strengthOf(c, pair),
           k / Math.max(1, shown),
-          levelOf(c, pair),
+          1,
         ],
         k * 8
       );
@@ -450,16 +456,12 @@ export class Arcs {
     if (view.focus >= 0 && this.ownCount && view.level > 0.01) {
       gl.uniform1f(u.uFocus, 1);
       gl.uniform1f(u.uMirror, 0);
-      // A few dozen lines are drawn brightly; hundreds are bright enough together.
-      gl.uniform1f(
-        u.uGain,
-        Math.min(1, Math.max(0.3, 1.5 / Math.sqrt(this.ownCount / 40)))
-      );
+      gl.uniform1f(u.uGain, 1);
       gl.uniform1f(
         u.uGrow,
         still ? 1 : Math.min(1, (now - view.since) / (view.held ? 760 : 320))
       );
-      gl.uniform1f(u.uWidth, layout.dpr * 2.1);
+      gl.uniform1f(u.uWidth, layout.dpr * 1.28);
       gl.bindVertexArray(this.own.vao);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, vertices, this.ownCount);
     }

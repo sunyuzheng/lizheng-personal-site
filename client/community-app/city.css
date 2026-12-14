@@ -1138,28 +1138,61 @@ dialog button {
 }
 #connections div {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 clamp(12px, 2vw, 28px);
+  align-items: stretch;
+  gap: clamp(14px, 2.3vw, 34px);
+  width: fit-content;
+  max-width: 100%;
+  border-bottom: 1px solid #e8ffed30;
 }
 #connections button {
   pointer-events: auto;
-  background: none;
+  position: relative;
+  border: none;
   cursor: pointer;
-  font: 500 15px/1.2 var(--sans);
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  color: var(--tint);
-  padding: 10px 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-}
-#connections button[aria-pressed="true"] {
-  border-bottom-color: currentColor;
+  background: none;
+  display: grid;
+  text-align: left;
+  row-gap: 6px;
+  align-content: start;
+  padding: 9px 0 13px;
+  white-space: nowrap;
+  font: 500 15px/1.3 var(--sans);
+  color: #c6d7cf;
 }
 #connections b {
-  font: 700 22px/1 var(--serif);
+  font: 700 clamp(17px, 1.65vw, 23px) / 1.18 var(--serif);
   font-variant-numeric: tabular-nums;
+  color: #fff6e7;
+}
+#connections b small {
+  margin-left: 3px;
+  font: 500 0.68em/1.2 var(--sans);
+}
+#connections button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: #ffda87;
+}
+#connections button:hover span,
+#connections button[aria-pressed="true"],
+#connections button[aria-pressed="true"] b {
+  color: #ffda87;
+}
+#connections button:focus-visible {
+  outline: 2px solid ivory;
+  outline-offset: 2px;
+}
+#connections button[data-tie]:not([data-tie="0"]) span::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 3px;
+  background: var(--beam);
+  transform: scaleY(var(--thickness));
+  margin-right: 7px;
+  vertical-align: 0.32em;
 }
 #connections p {
   color: #c3d9cf;
@@ -1203,31 +1236,38 @@ dialog button {
     visibility: hidden;
   }
 }
-@media (max-width: 990px) {
+@media (max-width: 1110px) {
   #connections div {
-    display: flex;
-    justify-content: flex-start;
-    column-gap: clamp(6px, 3vw, 19px);
-    flex-wrap: nowrap;
+    gap: clamp(8px, 2.8vw, 21px);
   }
   #connections button {
-    display: grid;
-    justify-items: center;
-    white-space: nowrap;
-    row-gap: 5px;
+    font-size: clamp(11px, 3.4vw, 14px);
     min-width: 40px;
-    padding: 9px 0 6px;
-    font-size: clamp(11px, 3.36vw, 14px);
+    row-gap: 5px;
+    padding: 9px 0;
+  }
+  #connections button[data-tie]:not([data-tie="0"]) span::before {
+    display: none;
   }
   #connections b {
-    font-size: clamp(15px, 4.6vw, 20px);
+    font-size: clamp(14px, 4.35vw, 19px);
   }
   #connections div:has(:nth-child(5)) {
+    width: min(100%, 450px);
     justify-content: space-between;
-    column-gap: 0;
+    gap: 0;
   }
-  html[lang="en"] #connections button {
-    font-size: clamp(10px, 2.95vw, 13px);
+}
+@media (min-width: 374px) and (max-width: 1110px) {
+  #connections:lang(zh) button[data-tie]:not([data-tie="0"]) span::before {
+    display: inline-block;
+    width: clamp(13px, 4vw, 20px);
+    margin-right: 4px;
+  }
+}
+@media (max-width: 410px) {
+  #connections:lang(en) h2 {
+    font-size: clamp(16px, 5.4vw, 22px);
   }
 }
 @media (max-height: 490px) {

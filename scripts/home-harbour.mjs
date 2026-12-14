@@ -4,24 +4,198 @@
 // canvas as WebP (.884) and save the two returned scenes as {wide,narrow}
 // in harbour-paths.json. No profile IDs are shipped with the illustration.
 // The interactive maps read the daily graph independently of this print.
+import { activeMembers } from "../client/community-app/discovery.ts";
 import { decode } from "../client/community-app/data.ts";
 import { beacon } from "../client/community-app/nightscape.ts";
-import { personHash } from "../client/community-app/pair-link.ts";
+import {
+  personHash,
+  resolvePerson,
+} from "../client/community-app/pair-link.ts";
 import {
   HOT,
   LAMPS,
-  TINT,
+  beam,
   lampLevel,
-  levelOf,
+  strengthOf,
 } from "../client/community-app/relationships.ts";
+
+// Find windows on both prints before choosing any starting member. Resizing
+// the hero must never redirect a click to somebody else.
+function layout(data, mobile) {
+  const W = mobile ? 960 : 1600,
+    H = mobile ? 808 : 1000;
+  const shore = mobile ? 620 : 823;
+  // Each cohort stands in its own tower. The smaller cohorts fill the old
+  // waterfront; the larger ones form two groups around a stepped spire.
+  const members = Array.from({ length: data.months }, () => []);
+  data.joined.forEach((m, i) => members[Math.max(0, m)].push(i));
+  const plots = [
+    [2, 0, 60, 84],
+    [8, 62, 52, 65],
+    [10, 120, 62, 61],
+    [6, 182, 63, 103],
+    [13, 250, 48, 78],
+    [9, 306, 37, 46],
+    [7, 352, 71, 85],
+    [12, 431, 50, 61],
+    [11, 490, 48, 97],
+    [15, 551, 37, 79],
+    [1, 593, 51, 110],
+    [3, 649, 34, 83],
+    [14, 688, 44, 126],
+    [16, 736, 55, 190],
+    [5, 797, 63, 248],
+    [18, 863, 51, 174],
+    [22, 917, 75, 363],
+    [0, 996, 58, 219],
+    [19, 1061, 67, 414],
+    [17, 1133, 41, 261],
+    [27, 1178, 91, 526],
+    [20, 1274, 69, 320],
+    [4, 1349, 58, 206],
+    [21, 1413, 57, 380],
+    [24, 1478, 68, 269],
+    [28, 1551, 55, 168],
+    [25, 873, 88, 165],
+    [26, 1114, 86, 231],
+    [23, 1321, 82, 143],
+  ].map(([index, left, width, height]) => [
+    index,
+    mobile ? left * 0.605 : left,
+    mobile ? width * 0.605 : width,
+    mobile ? height * 0.81 : height,
+  ]);
+  if (plots.length !== members.length)
+    throw Error("Provide a plot for every month in the snapshot");
+  const points = [],
+    visible = new Set();
+  const towers = plots.map(([index, x, w, h], plot) => {
+    const list = members[index];
+    const floors = Math.ceil(Math.sqrt((list.length * h) / (w * 1.2)));
+    const columns = Math.ceil(list.length / floors);
+    const dx = w / columns,
+      dy = h / floors;
+    // A few towers sit in front of others. Do not animate hidden windows.
+    const foreground = plots.slice(plot + 1);
+    for (const [k, member] of list.entries()) {
+      const px = x + ((k % columns) + 0.5) * dx,
+        py = shore - h + (0.55 + Math.floor(k / columns)) * dy;
+      points[member] = [px, py];
+      if (
+        py >= shore - 19 ||
+        px >= W - 4 ||
+        foreground.some(
+          ([, left, width, height]) =>
+            px >= left && px <= left + width && py > shore - height - 4
+        )
+      )
+        continue;
+      visible.add(member);
+    }
+    return { index, x, w, h, list, floors, columns, dx, dy };
+  });
+  return { mobile, W, H, shore, plots: towers, visible, points };
+}
+
+function crossings(graph, { mobile, W, H, visible, points }) {
+  const pairs = [];
+  const { staff, pairA, pairB } = graph;
+  const clear = ([x, y]) =>
+    mobile
+      ? x < W * 0.13 || x > W * 0.89 || y < H * 0.62
+      : x < W * 0.56 || x > W * 0.94 || y < H * 0.615;
+  const featured = new Map(
+    activeMembers(graph)
+      .filter(i => {
+        const [x] = points[i];
+        return (
+          visible.has(i) &&
+          x > W * (mobile ? 0.045 : 0.47) &&
+          x < W * 0.975 &&
+          clear(points[i])
+        );
+      })
+      .map(i => [i, []])
+  );
+  for (let id = 0; id < graph.pairCount; id++) {
+    const from = pairA[id],
+      to = pairB[id];
+    if (
+      staff.has(from) ||
+      staff.has(to) ||
+      !visible.has(from) ||
+      !visible.has(to)
+    )
+      continue;
+    const a = points[from],
+      b = points[to];
+    const span = Math.abs(a[0] - b[0]) / W;
+    if (Math.min(a[0], b[0]) < W * (mobile ? 0.03 : 0.3) || span < 0.07)
+      continue;
+    const strength = strengthOf(graph, id);
+    pairs.push({ id, a, b, strength });
+    if (
+      !clear(a) ||
+      !clear(b) ||
+      Math.min(a[0], b[0]) < W * (mobile ? 0.04 : 0.455) ||
+      Math.max(a[0], b[0]) > W * 0.975
+    )
+      continue;
+    featured.get(from)?.push({ id, target: to, other: b, strength, span });
+    featured.get(to)?.push({ id, target: from, other: a, strength, span });
+  }
+  const openers = new Map();
+  for (const [member, links] of featured) {
+    if (links.length < 7) continue;
+    // Prefer a strong crossing of open sky and a spread of landing windows.
+    const score = p => p.strength + p.span * (mobile ? 0.7 : 1.5);
+    const leads = links
+      .filter(p => p.span >= (mobile ? 0.23 : 0.13) && p.strength >= 0.25)
+      .sort((a, b) => score(b) - score(a));
+    if (
+      !leads.length ||
+      new Set(links.map(p => Math.floor((p.other[0] / W) * 20))).size < 4
+    )
+      continue;
+    openers.set(member, { links, leads, quality: score(leads[0]) });
+  }
+  return { pairs, openers };
+}
+
+// Keep the same selection and no-JS default on both prints. Reserve both
+// ends of each lead crossing so one popular window cannot dominate the tour.
+function selectOpeners(primary, alternate) {
+  const quality = i => primary.get(i).quality + alternate.get(i).quality;
+  const candidates = [...primary.keys()]
+    .filter(i => alternate.has(i))
+    .sort((a, b) => quality(b) - quality(a));
+  const seen = new Set(),
+    otherSeen = new Set(),
+    selected = [];
+  for (const source of candidates) {
+    if (seen.has(source) || otherSeen.has(source)) continue;
+    const { links, leads } = primary.get(source);
+    const lead = leads.find(p => !seen.has(p.target));
+    const other = alternate
+      .get(source)
+      .leads.find(p => !otherSeen.has(p.target));
+    if (!lead || !other) continue;
+    seen.add(source).add(lead.target);
+    otherSeen.add(source).add(other.target);
+    selected.push({ source, lead, links });
+    if (selected.length === 16) break;
+  }
+  if (!selected.length)
+    throw Error("No eligible harbour windows on both prints");
+  return selected;
+}
 
 export function harbour(data, mobile = false) {
   // Decode every pair, including staff, before filtering any visible arcs.
   const graph = decode(data);
-  const W = mobile ? 960 : 1600,
-    H = mobile ? 808 : 1000;
-  const shore = mobile ? 620 : 823,
-    peak = mobile ? 642 : 1230;
+  const print = layout(data, mobile);
+  const { W, H, shore, plots, points, visible } = print;
+  const peak = mobile ? 642 : 1230;
   const canvas = document.createElement("canvas");
   canvas.width = W * 1.6;
   canvas.height = H * 1.6;
@@ -114,54 +288,9 @@ export function harbour(data, mobile = false) {
       );
     }
   }
-  // Each cohort stands in its own tower. The smaller cohorts fill the old
-  // waterfront; the larger ones form two groups around a stepped spire.
-  const members = Array.from({ length: data.months }, () => []);
-  data.joined.forEach((m, i) => members[Math.max(0, m)].push(i));
-  const plots = [
-    [2, 0, 60, 84],
-    [8, 62, 52, 65],
-    [10, 120, 62, 61],
-    [6, 182, 63, 103],
-    [13, 250, 48, 78],
-    [9, 306, 37, 46],
-    [7, 352, 71, 85],
-    [12, 431, 50, 61],
-    [11, 490, 48, 97],
-    [15, 551, 37, 79],
-    [1, 593, 51, 110],
-    [3, 649, 34, 83],
-    [14, 688, 44, 126],
-    [16, 736, 55, 190],
-    [5, 797, 63, 248],
-    [18, 863, 51, 174],
-    [22, 917, 75, 363],
-    [0, 996, 58, 219],
-    [19, 1061, 67, 414],
-    [17, 1133, 41, 261],
-    [27, 1178, 91, 526],
-    [20, 1274, 69, 320],
-    [4, 1349, 58, 206],
-    [21, 1413, 57, 380],
-    [24, 1478, 68, 269],
-    [28, 1551, 55, 168],
-    [25, 873, 88, 165],
-    [26, 1114, 86, 231],
-    [23, 1321, 82, 143],
-  ].map(([index, left, width, height]) => [
-    index,
-    mobile ? left * 0.605 : left,
-    mobile ? width * 0.605 : width,
-    mobile ? height * 0.81 : height,
-  ]);
-  if (plots.length !== members.length)
-    throw Error("Provide a plot for every month in the snapshot");
-  const points = [],
-    crowns = [],
-    litWindows = [],
-    visible = new Set();
-  for (const [plot, [index, x, w, h]] of plots.entries()) {
-    const list = members[index];
+  const crowns = [],
+    litWindows = [];
+  for (const { index, x, w, h, list, floors, columns, dx, dy } of plots) {
     const top = shore - h,
       side = w * (0.24 + 0.17 * rand()),
       cx = x + w * 0.5;
@@ -170,10 +299,6 @@ export function harbour(data, mobile = false) {
     const lamp = large && index !== 20;
     const leftEdge = x > (mobile ? 1060 * 0.605 : 1060);
     const gold = leftEdge ? "#fbda8e" : "#b7f3d4";
-    const floors = Math.ceil(Math.sqrt((list.length * h) / (w * 1.2)));
-    const columns = Math.ceil(list.length / floors);
-    const dx = w / columns,
-      dy = h / floors;
     // The crown, its setbacks and the vertical lines of the curtain wall.
     const crown = (mx, y, mw, mh) => {
       rect("#0b2728", mx, y, mw, mh);
@@ -225,15 +350,8 @@ export function harbour(data, mobile = false) {
         Math.max(0.4, 0.17 * dy)
       );
     }
-    // A few towers sit in front of others. Do not animate hidden windows.
-    const foreground = plots.slice(plot + 1);
-    for (let k = 0; k < list.length; k++) {
-      const member = list[k];
-      const col = k % columns,
-        row = Math.floor(k / columns);
-      const px = x + (col + 0.5) * dx,
-        py = top + (0.55 + row) * dy;
-      points[member] = [px, py];
+    for (const member of list) {
+      const [px, py] = points[member];
       const degree = graph.degree[member];
       const colour = LAMPS[lampLevel(degree)];
       rect(colour, px - dx * 0.31, py - dy * 0.34, dx * 0.61, dy * 0.67);
@@ -243,16 +361,7 @@ export function harbour(data, mobile = false) {
         halo(px, py, r * 3.75, "#ffac3688");
         disc(colour, px, py, r);
       }
-      if (
-        py >= shore - 19 ||
-        px >= W - 4 ||
-        foreground.some(
-          ([, left, width, height]) =>
-            px >= left && px <= left + width && py > shore - height - 4
-        )
-      )
-        continue;
-      visible.add(member);
+      if (!visible.has(member)) continue;
       if (degree >= HOT && (mobile || px > W * 0.44))
         litWindows.push([Math.round(px), Math.round(py)]);
     }
@@ -325,63 +434,9 @@ export function harbour(data, mobile = false) {
     rect("#f8d071", x, shore + u * (H - shore), 0.7 + rand() * 6, 0.8);
   }
   g.globalAlpha = 1;
-  // Every arc, including the animated one, belongs to a recorded pair.
-  // Choose the foreground by its space in the print, not by member identity.
-  const pairs = [];
-  const { staff, pairA, pairB, pairComments } = graph;
-  for (let id = 0; id < graph.pairCount; id++) {
-    const from = pairA[id],
-      to = pairB[id];
-    if (
-      staff.has(from) ||
-      staff.has(to) ||
-      !visible.has(from) ||
-      !visible.has(to)
-    )
-      continue;
-    const [left, right] =
-      points[from][0] < points[to][0] ? [from, to] : [to, from];
-    const a = points[left],
-      b = points[right];
-    if (a[0] < W * (mobile ? 0.03 : 0.3) || b[0] - a[0] < W * 0.07) continue;
-    pairs.push({ id, left, right, a, b, level: levelOf(graph, id) });
-  }
-  // Normalised composition targets, not fabricated endpoints. Pick different
-  // real conversations in the open sky above the map link. No staff links.
-  const targets = mobile
-    ? [
-        [0.12, 0.67, 0.89, 0.43, 0.074],
-        [0.735, 0.315, 0.27, 0.59, 0.05],
-        [0.41, 0.575, 0.96, 0.545, 0.138],
-        [0.08, 0.64, 0.68, 0.5, 0.095],
-      ]
-    : [
-        [0.513, 0.75, 0.89, 0.49, 0.074],
-        [0.775, 0.345, 0.474, 0.655, 0.085],
-        [0.58, 0.526, 0.945, 0.6, 0.165],
-        [0.494, 0.66, 0.704, 0.455, 0.122],
-      ];
-  const seen = new Set();
-  const clear = ([x, y]) =>
-    mobile
-      ? x < W * 0.13 || x > W * 0.89 || y < H * 0.62
-      : x < W * 0.56 || x > W * 0.94 || y < H * 0.615;
-  const eligible = pairs.filter(
-    p =>
-      pairComments[p.id] >= 2 &&
-      graph.likes[p.id] &&
-      graph.pairFirst[p.id] >=
-        Math.max(data.joined[p.left], data.joined[p.right]) &&
-      data.names[p.left] &&
-      data.names[p.right] &&
-      data.linked[p.left] &&
-      data.linked[p.right] &&
-      p.a[0] > W * (mobile ? 0.055 : 0.47) &&
-      p.b[0] < 0.97 * W &&
-      p.b[0] - p.a[0] >= W * (mobile ? 0.375 : 0.205) &&
-      clear(p.a) &&
-      clear(p.b)
-  );
+  const { pairs, openers } = crossings(graph, print);
+  const alternate = crossings(graph, layout(data, !mobile)).openers;
+  const selected = selectOpeners(openers, alternate);
   const curve = (a, b, cy, skew = 0) => {
     const mid = (a[0] + b[0]) / 2 + (b[0] - a[0]) * skew;
     return [
@@ -394,83 +449,58 @@ export function harbour(data, mobile = false) {
     ].map(Math.round);
   };
   const used = new Set();
-  const scenes = targets.map(([x0, y0, x1, y1, lift]) => {
-    const reverse = x0 > x1;
-    const distance = (xy, x, y) =>
-      Math.abs(xy[0] / W - x) + 0.62 * Math.abs(xy[1] / H - y);
-    const score = ({ a, b, level }) =>
-      (level >= 3 ? 0 : 0.08) +
-      distance(reverse ? b : a, x0, y0) +
-      distance(reverse ? a : b, x1, y1);
-    const focus = eligible
-      .filter(p => !seen.has(p.left) && !seen.has(p.right))
-      .sort((a, b) => score(a) - score(b))[0];
-    if (!focus)
-      throw Error(
-        "Not enough public conversations in the clear part of the skyline"
-      );
-    seen.add(focus.left);
-    seen.add(focus.right);
-    used.add(focus.id);
-    const source = reverse ? focus.right : focus.left;
+  const scenes = selected.map(({ source, lead, links }) => {
     const origin = points[source];
-    const arc = curve(origin, reverse ? focus.a : focus.b, lift * H);
-    const neighbours = [];
-    for (const p of pairs) {
-      if (p === focus || (p.left !== source && p.right !== source)) continue;
-      const other = p.left === source ? p.b : p.a;
-      if ((!mobile && other[0] < 0.435 * W) || !clear(other)) continue;
-      neighbours.push({ p, other });
-    }
-    neighbours.sort(
-      (a, b) =>
-        b.p.level - a.p.level || pairComments[b.p.id] - pairComments[a.p.id]
-    );
-    // Prefer distinct landing windows spread over the waterfront.
-    const bins = new Set(),
+    const bin = p => Math.floor((p.other[0] / W) * 20);
+    const bins = new Set([bin(lead)]),
       first = [],
       rest = [];
-    for (const n of neighbours) {
-      const bin = Math.floor((n.other[0] / W) * 20);
-      (bins.has(bin) ? rest : first).push(n);
-      bins.add(bin);
+    links.sort((a, b) => b.strength - a.strength || b.span - a.span);
+    for (const p of links) {
+      if (p === lead) continue;
+      (bins.has(bin(p)) ? rest : first).push(p);
+      bins.add(bin(p));
     }
-    const branches = first
-      .concat(rest)
-      .slice(0, mobile ? 8 : 11)
-      .map(({ p, other }) => {
-        used.add(p.id);
-        const y = Math.max(
-          H * (lift + 0.07),
-          Math.min(origin[1], other[1]) -
-            Math.abs(origin[0] - other[0]) * (0.29 + 0.48 * rand())
-        );
-        return [p.level, ...curve(origin, other, y, (rand() - 0.5) * 0.24)];
-      });
-    const link = personHash(data.linked[source]);
-    if (!link) throw Error("Missing public link for a harbour scene");
-    return { level: focus.level, arc, branches, link };
-  });
-  // Distant conversations stay on the print. Foreground threads and glints
-  // are drawn at runtime. Both layers use the same measured window positions.
-  for (const level of [1, 2, 3, 4]) {
-    const pool = pairs.filter(p => p.level === level && !used.has(p.id));
-    const count = Math.min(pool.length, [0, 26, 28, 14, 2][level]);
-    for (let i = 0; i < count; i++) {
-      const { a, b } = pool[Math.floor((i * pool.length) / count)];
+    const branches = first.concat(rest).slice(0, mobile ? 8 : 11);
+    const lift = 0.045 + 0.095 * rand();
+    const arc = curve(origin, lead.other, lift * H);
+    used.add(lead.id);
+    const paths = branches.map(({ id, other, strength }) => {
+      used.add(id);
+      const span = Math.abs(origin[0] - other[0]);
       const y = Math.max(
-        H * (mobile ? 0.11 : 0.15),
-        Math.min(a[1], b[1]) - (b[0] - a[0]) * (0.35 + 0.45 * rand())
+        H * (lift + 0.08),
+        Math.min(origin[1], other[1]) - span * (0.3 + 0.52 * rand())
       );
-      const xy = curve(a, b, y, (rand() - 0.5) * 0.24);
-      g.beginPath();
-      g.moveTo(xy[0], xy[1]);
-      g.bezierCurveTo(...xy.slice(2));
-      g.strokeStyle =
-        "rgba(" + TINT[level] + "," + [0, 0.21, 0.28, 0.32, 0.34][level] + ")";
-      g.lineWidth = 0.48 + level * 0.09;
-      g.stroke();
-    }
+      return [strength, ...curve(origin, other, y, (rand() - 0.5) * 0.24)];
+    });
+    const link = personHash(data.linked[source]);
+    if (resolvePerson(graph, link) !== source)
+      throw Error("Ambiguous harbour scene");
+    return { strength: lead.strength, arc, branches: paths, link };
+  });
+  // Stratify the distant print by measured strength so one-off likes do
+  // not drown out rarer conversations. No printed arc duplicates a foreground arc.
+  const pool = pairs
+    .filter(p => !used.has(p.id))
+    .sort((a, b) => a.strength - b.strength);
+  const count = Math.min(70, pool.length);
+  for (let i = 0; i < count; i++) {
+    const rank = 1 - (1 - i / count) ** 2;
+    const { a, b, strength } =
+      pool[i + Math.floor(rank * (pool.length - count))];
+    const y = Math.max(
+      H * (mobile ? 0.11 : 0.15),
+      Math.min(a[1], b[1]) - Math.abs(b[0] - a[0]) * (0.35 + 0.45 * rand())
+    );
+    const xy = curve(a, b, y, (rand() - 0.5) * 0.24);
+    const light = beam(strength);
+    g.beginPath();
+    g.moveTo(xy[0], xy[1]);
+    g.bezierCurveTo(...xy.slice(2));
+    g.strokeStyle = "rgba(" + light.rgb + "," + light.alpha * 0.38 + ")";
+    g.lineWidth = light.width * 0.48;
+    g.stroke();
   }
   const lamps = [];
   const sampleCount = Math.min(litWindows.length, mobile ? 170 : 242);

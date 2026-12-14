@@ -20,11 +20,11 @@ button.city-key::before {
   width: 16px;
   height: 12px;
   background: linear-gradient(
-    #ffda83 0 2px,
-    transparent 2px 5px,
-    #fff2d7 5px 7px,
-    transparent 7px 10px,
-    #65efbc 10px 12px
+    #ffc956 0 3px,
+    transparent 3px 6px,
+    #ffdf9fb8 6px 8px,
+    transparent 8px 11px,
+    #ffeed286 11px 12px
   );
   clip-path: polygon(
     0 0,
@@ -91,28 +91,6 @@ dialog.network-key::backdrop {
   margin: 8px 0;
   color: #e4ece0;
 }
-.network-key .key-body ul {
-  list-style: none;
-  padding: 12px 0;
-  margin: 16px 0;
-  border-block: 1px solid #c7e2c533;
-}
-.network-key .key-body li {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  padding-block: 5px;
-}
-.network-key .key-body svg {
-  display: block;
-  width: 46px;
-  fill: currentColor;
-  flex: none;
-}
-.network-key .key-body li:first-child svg,
-.network-key .key-body li:last-child svg {
-  filter: drop-shadow(0 0 3px #d9fff630);
-}
 .network-key .key-body small {
   display: block;
   font-size: 13px;
@@ -129,13 +107,6 @@ dialog.network-key::backdrop {
   .network-key .key-body {
     font-size: 14px;
     padding-block: 10px 16px;
-  }
-  .network-key .key-body ul {
-    margin-block: 10px;
-    padding-block: 9px;
-  }
-  .network-key .key-body li {
-    padding-block: 3px;
   }
 }
 
@@ -177,4 +148,39 @@ body:has(dialog.network-key[open]) {
 }
 .network-key .key-body small {
   font-size: 14px;
+}
+
+.network-key .key-lamps {
+  padding: 10px 2px 0;
+  color: #f5e8cb;
+}
+.network-key .key-lines svg {
+  width: clamp(38px, 12vw, 52px);
+  height: 25px;
+}
+.network-key .key-markers {
+  display: flex;
+  gap: 10%;
+  font-size: 14px;
+  margin: 21px 0 14px;
+  padding: 12px 0;
+  border-block: 1px solid #f7f1e229;
+}
+.network-key .key-markers span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.network-key .key-markers span::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  display: block;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+.network-key .key-markers span + span::before {
+  border: none;
+  background: #8fffe0;
+  box-shadow: 0 0 7px #8fffe066;
 }

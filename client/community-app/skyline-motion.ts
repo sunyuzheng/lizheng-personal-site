@@ -1,5 +1,5 @@
 import { type Community, neighboursOf } from "./data";
-import { FOCUS, TINT, levelOf } from "./relationships";
+import { FOCUS, beam, strengthOf } from "./relationships";
 
 export type WindowPoint = [number, number];
 type WindowPosition = (member: number) => WindowPoint;
@@ -11,7 +11,7 @@ export interface Crossing {
 }
 
 // Keep the light in view even on a panned phone. A featured connection has a
-// comment or reply. Likes alone can appear in their own colour on side arcs.
+// comment or reply. Side arcs also include contacts with likes only.
 export function selectCrossing(
   c: Community,
   source: number,
@@ -60,7 +60,7 @@ export function selectCrossing(
       1 -
       Math.abs(0.54 - span) * 1.6 +
       (c.pairLast[pair] >= c.months - 2 ? 0.18 : 0) +
-      (c.tie[pair] === 3 ? 0.1 : 0) +
+      strengthOf(c, pair) * 0.38 +
       (c.pairComments[pair] >= 2 && c.likes[pair] > 0 ? 0.48 : 0);
     if (rank > score) {
       score = rank;
@@ -143,8 +143,8 @@ export function paintCrossing(
   const ceiling = (narrow ? 74 : 58) * dpr;
   const origin = position(shot.source);
   const target = position(shot.main.member);
-  const lead = levelOf(c, shot.main.pair);
-  const rgb = TINT[lead];
+  const lead = beam(strengthOf(c, shot.main.pair));
+  const { rgb } = lead;
   const peak = Math.max(
     ceiling,
     skyline * 0.115,
@@ -178,7 +178,7 @@ export function paintCrossing(
     g.fill();
   }
 
-  // One cascade, then a return glint while the name stays still to read.
+  // One cascade from the selected window.
   // Direction and speed are choreography, not counts or timestamps.
   shot.branches.forEach(({ member, pair }, i) => {
     const t = still ? 1 : sweep((age - 255 - i * 165) / 490);
@@ -190,24 +190,23 @@ export function paintCrossing(
       Math.min(origin[1], end[1]) - skyline * (0.13 + 0.72 * span)
     );
     const trail = skyArc(origin, end, high);
-    const tie = levelOf(c, pair);
-    stroke(
-      g,
-      trail,
-      0,
-      t,
-      TINT[tie],
-      (0.72 + 0.22 * tie) * unit,
-      0.36 + 0.094 * tie
-    );
+    const light = beam(strengthOf(c, pair));
+    stroke(g, trail, 0, t, light.rgb, light.width * unit, light.alpha);
     if (t < 1)
-      stroke(g, trail, Math.max(0, t - 0.18), t, TINT[tie], 2 * unit, 0.76);
-    spark(trail(t), TINT[tie], t < 1 ? 13 : 9, 0.9);
+      stroke(
+        g,
+        trail,
+        Math.max(0, t - 0.18),
+        t,
+        light.rgb,
+        (light.width + 1) * unit,
+        0.88
+      );
+    spark(trail(t), light.rgb, t < 1 ? 13 : 5 + light.width * 2.8, light.alpha);
   });
 
-  stroke(g, path, 0, out, rgb, 11 * unit, 0.105);
-  stroke(g, path, 0, out, rgb, 5 * unit, 0.23);
-  stroke(g, path, 0, out, rgb, (lead === 4 ? 2.15 : 1.42) * unit, 0.89);
+  stroke(g, path, 0, out, rgb, lead.width * 4 * unit, 0.09 * lead.alpha);
+  stroke(g, path, 0, out, rgb, lead.width * unit, lead.alpha);
   const head = out;
   if (head > 0 && head < 1) {
     for (let j = 1; j <= 7; j++)

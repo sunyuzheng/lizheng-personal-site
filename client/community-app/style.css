@@ -873,9 +873,6 @@ html[lang="en"] .date {
 }
 
 /* The mix of ties, as one thin bar. */
-.kind.k4 {
-  color: #ffc956;
-}
 .panel-body {
   flex: 1;
   overflow-y: auto;
@@ -947,18 +944,24 @@ html[lang="en"] .date {
   white-space: nowrap;
 }
 
-.kind.k1 {
-  color: #94c1d1;
+.people .kind {
+  display: grid;
+  gap: 5px;
+  justify-items: end;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
-
-.kind.k2 {
-  color: var(--ink-2);
+.people .kind::after {
+  content: "";
+  width: 38px;
+  height: 3px;
+  background: linear-gradient(
+    transparent calc(50% - var(--weight) / 2),
+    var(--beam) calc(50% - var(--weight) / 2),
+    var(--beam) calc(50% + var(--weight) / 2),
+    transparent calc(50% + var(--weight) / 2)
+  );
 }
-
-.kind.k3 {
-  color: var(--mint);
-}
-
 .more {
   margin: 6px 22px 10px;
 }

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { FOCUS, TINT } from "../../../community-app/relationships";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { FOCUS, beam } from "../../../community-app/relationships";
 import { mountHarbour } from "./harbour-motion";
 import threads from "./harbour-paths.json";
 import type { Lang } from "@/contexts/LanguageContext";
@@ -10,13 +10,20 @@ import { Arrow, SectionLink } from "./parts";
 // React 18 does not know the camelCase prop.
 const PRIORITY = { fetchpriority: "high" } as Record<string, string>;
 
-const path = (p: number[]) =>
-  "M" + p[0] + " " + p[1] + "C" + p.slice(2).join(" ");
+const useBeforePaint =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// Complete still for reduced motion, server rendering and non-Canvas browsers.
-function Crossings({ size }: { size: keyof typeof threads }) {
+// The first render must match the static HTML. After hydration, both sizes
+// follow the link of the current member, including while motion is disabled.
+function Crossings({
+  size,
+  index,
+}: {
+  size: keyof typeof threads;
+  index: number;
+}) {
   const { width, height, scenes } = threads[size];
-  const { arc, level, branches } = scenes[0];
+  const { arc, strength, branches } = scenes[index];
   const unit = size === "wide" ? 1 : 1.45;
   return (
     <svg
@@ -25,20 +32,20 @@ function Crossings({ size }: { size: keyof typeof threads }) {
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
       fill="none"
-      stroke={"rgb(" + TINT[level] + ")"}
-      strokeWidth={unit * (1.4 + 0.3 * level)}
     >
-      {branches.map(([tier, ...p], i) => (
-        <path
-          key={i}
-          stroke={"rgb(" + TINT[tier] + ")"}
-          opacity=".7"
-          strokeWidth={unit * (0.85 + 0.2 * tier)}
-          d={path(p)}
-        />
-      ))}
-      <path d={path(arc)} opacity=".16" strokeWidth="11" />
-      <path d={path(arc)} />
+      {[...branches, [strength, ...arc]].map(([s, ...p], i) => {
+        const light = beam(s);
+        return (
+          <path
+            key={i}
+            stroke={`rgb(${light.rgb})`}
+            opacity={light.alpha}
+            strokeWidth={light.width}
+            vectorEffect="non-scaling-stroke"
+            d={"M" + p[0] + " " + p[1] + "C" + p.slice(2).join(" ")}
+          />
+        );
+      })}
       <circle
         cx={arc[0]}
         cy={arc[1]}
@@ -61,9 +68,9 @@ export default function Hero({
   const en = lang === "en";
   const canvas = useRef<HTMLCanvasElement>(null);
   const motion = useRef<ReturnType<typeof mountHarbour>>(null);
-  const [crossing, setCrossing] = useState(threads.wide.scenes[0].link);
+  const [crossing, setCrossing] = useState(0);
   const [paused, setPaused] = useState(false);
-  useEffect(() => {
+  useBeforePaint(() => {
     motion.current = mountHarbour(canvas.current!, threads, setCrossing);
     return () => {
       motion.current?.destroy();
@@ -104,7 +111,10 @@ export default function Hero({
       </div>
       <a
         className="hero-city"
-        {...ext((en ? LINKS.connectionsEn : LINKS.connections) + crossing)}
+        {...ext(
+          (en ? LINKS.connectionsEn : LINKS.connections) +
+            threads.wide.scenes[crossing].link
+        )}
       >
         <picture>
           <source
@@ -119,8 +129,8 @@ export default function Hero({
             {...PRIORITY}
           />
         </picture>
-        <Crossings size="wide" />
-        <Crossings size="narrow" />
+        <Crossings size="wide" index={crossing} />
+        <Crossings size="narrow" index={crossing} />
         <canvas className="harbour-motion" ref={canvas} aria-hidden="true" />
         <span className="map-label">
           <span className="map-beacon" aria-hidden="true" />

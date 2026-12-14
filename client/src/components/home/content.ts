@@ -730,7 +730,7 @@ const zh = {
         `社区关系图：${count}位成员，${links}条连接。点一盏灯，看看是谁。`,
       skyline: {
         caption: (count: string) =>
-          `${count}扇窗，每一扇后面是一位真实成员。随便点一扇，看看是谁。`,
+          `${count} 位成员，一人一扇窗。线越亮，两人互动越多。`,
         more: (connections: string) =>
           `看他们之间的${connections}次留言和点赞`,
         // The year is not said here any more: the years are written along the waterline.
@@ -739,7 +739,7 @@ const zh = {
         zoom: { label: "放大或缩小这座城", larger: "放大", smaller: "缩小", all: "全景" },
         month: (year: number, month: number) => `${year}年${month}月`,
         label: (count: string, months: number) =>
-          `社区的天际线：${count}位成员，每人一扇窗，按加入的月份排成${months}栋楼，亮着的是最近来过或发过言的人。点一扇窗，看看是谁。`,
+          `社区的天际线：${count}位成员，每人一扇窗，按加入的月份排成${months}栋楼。窗越亮，往来的人越多。线越亮，两人互动越多。点窗查看。`,
       },
       // Opens city.lizheng.ai; 「进入这座城」 read like joining.
       enter: "打开完整地图",
@@ -1153,7 +1153,7 @@ const en: HomeCopy = {
         `Community map: ${count} members and ${links} connections. Click a light to see who it is.`,
       skyline: {
         caption: count =>
-          `${count} windows, each one a real member. Pick any of them and see who it is.`,
+          `${count} members, one window each. Brighter lines mean more interactions.`,
         // Short enough for one line on a phone ("See the … comments and likes between them"
         // ran 20px past the edge of one until 2026-12-01).
         more: connections => `See their ${connections} comments and likes`,
@@ -1167,7 +1167,7 @@ const en: HomeCopy = {
         },
         month: (year, month) => `${MONTHS[month - 1]} ${year}`,
         label: (count, months) =>
-          `The community's skyline: ${count} members, a window each, in ${months} buildings by the month they joined; the lit windows were here lately or have posted. Click a window to see who it is.`,
+          `The community's skyline: ${count} members, a window each, in ${months} buildings by the month they joined. Brighter windows mean more contacts. Brighter lines mean more interactions. Pick a window to explore.`,
       },
       enter: "Open the full map",
       linked: count => (count === 1 ? "person in touch" : "people in touch"),

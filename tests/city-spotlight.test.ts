@@ -26,12 +26,16 @@ const map = {
   winY: [92, 85, 76, 82, 80],
 } as unknown as SkylineLayout;
 describe("One person's connections", () => {
-  it("draws only real contacts of the selected window and no invented gold", () => {
+  it("draws only real contacts of the selected window with real interaction totals", () => {
     expect(fanFor(c, 1, map, 10).map(l => [l.member, l.level])).toEqual([
-      [0, 1],
+      [0, 4],
     ]);
     expect(fanFor(c, 4, map, 10)).toEqual([]);
-    expect(fanFor(c, 0, map, 1)[0]).toMatchObject({ member: 3, level: 4 });
+    expect(fanFor(c, 0, map, 1)[0]).toMatchObject({
+      member: 2,
+      level: 4,
+      count: 20,
+    });
     expect(
       fanFor(c, 0, map, 8)
         .map(l => l.member)

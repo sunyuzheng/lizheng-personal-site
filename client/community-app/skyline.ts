@@ -17,7 +17,9 @@
  */
 import {
   busyPairs,
-  TINT,
+  beam,
+  strengthOf,
+  interactions,
   FOCUS,
   LAMPS,
   lampLevel,
@@ -26,6 +28,8 @@ import {
   LINE_LIMIT,
   sampledFirst,
 } from "./relationships";
+import { activeMembers, drawOrder, rememberIntro } from "./discovery";
+import { personHash } from "./pair-link";
 import { selectCrossing, paintCrossing, type Crossing } from "./skyline-motion";
 import { atmosphere, facade, beacon, harbour } from "./nightscape";
 import { otherOf, type Community } from "./data";
@@ -478,10 +482,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   }
 
   // A sample of recent links in map coordinates, behind the buildings.
-  // Cache the two batches as geometry, independent of the window layer.
+  // Batch background strokes by brightness, independent of the window layer.
   let paths: Path2D[] = [];
   function buildRecent() {
-    paths = [new Path2D(), new Path2D(), new Path2D()];
+    paths = Array.from({ length: 9 }, () => new Path2D());
     const samples = Math.min(recent.length, 70);
     for (let j = 0; j < samples; j++) {
       const k = recent[Math.floor((j * recent.length) / samples)];
@@ -498,7 +502,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         Math.min(y1, y2) - ground * (0.04 + hash(k + 5) * 0.27)
       );
       const cy = 2 * peak - (y1 + y2) / 2;
-      const path = paths[levelOf(c, k) - 2];
+      const path = paths[Math.round(strengthOf(c, k) * 8)];
       path.moveTo(x1, y1);
       path.quadraticCurveTo((x1 + x2) / 2, cy, x2, y2);
     }
@@ -838,7 +842,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         : 0;
     const x1 = (x0 + x2) / 2 + bend;
     const y1 = Math.max(
-      (page && held ? 106 : 10) * dpr,
+      (page && held ? (height < 490 ? 106 : 156) : 10) * dpr,
       Math.min(y0, y2) - lift
     );
     return { x0, y0, x1, y1, x2, y2, bend };
@@ -881,96 +885,42 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   let guestSince = 0;
   let guestLevel = 0; // 0–1, how far the introduction has faded in
   let guestCount = 0;
-  let candidate = 0;
-  const lastGuests: number[] = [];
-  let lastGuestX = -1;
   let nextGuest = Infinity;
-  let lastMove = -Infinity; // when the mouse last really moved over the picture
-  let pool: number[] | null = null;
-  /**
-   * Who can be introduced: members with a name and a page of their own, whose window is lit
-   * because they have posted or commented, who are in touch with a few people (enough for
-   * lines, few enough to follow), and who are not the team.
-   */
-  const guests = () => {
-    if (pool) return pool;
-    pool = [];
-    for (let i = 0; i < c.count; i++)
-      if (
-        c.names[i] &&
-        c.linked[i] &&
-        c.heat[i] >= 3 &&
-        c.posts[i] + c.comments[i] > 0 &&
-        c.degree[i] >= 5 &&
-        c.degree[i] <= 90 &&
-        !c.staff.has(i) &&
-        c.adjacency
-          .subarray(c.offsets[i], c.offsets[i + 1])
-          .some(pair => !c.staff.has(otherOf(c, pair, i)))
-      )
-        pool.push(i);
-    // A shuffled deck lets us keep looking for a visible pair on a panned
-    // phone without drawing the same unseen candidates over and over.
-    for (let i = pool.length - 1; i > 0; i--) {
-      const other = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[other]] = [pool[other], pool[i]];
-    }
-    if (!pool.length) touring = false;
-    return pool;
-  };
+  let lastMove = -Infinity;
   const pickGuest = () => {
-    const all = guests();
-    if (!all.length) return null;
-    const side = canvas.width * (pannable ? 0.16 : 0.105);
-    const minY = (pannable ? 86 : 62) * dpr;
+    const side = canvas.width * (pannable ? 0.12 : 0.08);
+    const minY = (pannable ? 76 : 60) * dpr;
     const bottom = Math.min(canvas.height, shore());
-    let best: Crossing | null = null,
-      bestScore = -Infinity;
-    const limit = pannable ? 4 : 6;
-    let eligible = 0;
-    for (let tries = 0; tries < all.length && eligible < 8; tries++) {
-      const member = all[candidate++ % all.length];
+    const visible = activeMembers(c).filter(member => {
       const [x, y] = centre(member);
-      if (
-        x < side ||
-        x > canvas.width - side ||
-        y < minY ||
-        y > bottom - 56 * dpr ||
-        member === featured?.source
-      )
-        continue;
+      return (
+        x >= side &&
+        x <= canvas.width - side &&
+        y >= minY &&
+        y <= bottom - 42 * dpr
+      );
+    });
+    if (!visible.length) return null;
+    const key = (member: number) => personHash(c.linked[member]);
+    const order = drawOrder(visible, key, "window");
+    let fallback: Crossing | null = null;
+    for (const member of order) {
       const shot = selectCrossing(
         c,
         member,
         centre,
         canvas.width,
         minY,
-        bottom - 12 * dpr,
-        limit,
+        bottom - 10 * dpr,
+        pannable ? 6 : 9,
         dpr
       );
       if (!shot) continue;
-      const { pair } = shot.main;
-      const seen = lastGuests.includes(member);
-      if (!seen) eligible++;
-      const span = Math.abs(x - centre(shot.main.member)[0]) / canvas.width;
-      const move = guestCount
-        ? Math.min(Math.abs(x - lastGuestX) / canvas.width, 0.42)
-        : 0;
-      const score =
-        move +
-        Math.min(span, 0.55) +
-        (shot.branches.length / limit) * 0.36 +
-        (c.pairComments[pair] >= 2 && c.likes[pair] > 0 ? 0.38 : 0) +
-        (c.pairFirst[pair] !== c.pairLast[pair] ? 0.1 : 0) +
-        hash(member * 1.3) * 0.09 -
-        (seen ? 2 : 0);
-      if (score > bestScore) {
-        bestScore = score;
-        best = shot;
-      }
+      if (!fallback || shot.branches.length > fallback.branches.length)
+        fallback = shot;
+      if (shot.branches.length >= (pannable ? 2 : 4)) return shot;
     }
-    return best;
+    return fallback;
   };
   const introduce = (now: number) => {
     const shot = pickGuest();
@@ -981,12 +931,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     }
     featured = shot;
     const member = shot.source;
-    lastGuests.push(member);
-    if (lastGuests.length > 8) lastGuests.shift();
+    rememberIntro("window", personHash(c.linked[member]));
     guest = member;
     guestSince = now;
     guestCount++;
-    lastGuestX = centre(member)[0];
     hitArc = null;
     const point = (member: number) => {
       const [x, y] = centre(member);
@@ -1046,7 +994,12 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     ready: boolean;
   } | null = null;
   let level = 0; // 0–1, how far the highlight has faded in
-  let around: { member: number; weight: number; level: number }[] = [];
+  let around: {
+    member: number;
+    weight: number;
+    level: number;
+    light: ReturnType<typeof beam>;
+  }[] = [];
   let since = 0; // when the highlight last changed: its lines draw themselves from then
   let tieFilter = 0;
   const setHovered = (member: number, force = false) => {
@@ -1063,13 +1016,15 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       if (tieFilter && levelOf(c, pair) !== tieFilter) continue;
       around.push({
         member: otherOf(c, pair, member),
-        weight: c.likes[pair] + 3 * c.pairComments[pair],
+        weight: interactions(c, pair),
+        light: beam(strengthOf(c, pair)),
         level: levelOf(c, pair),
       });
     }
     around = sampledFirst(
       around.sort((p, q) => q.weight - p.weight),
-      LINE_LIMIT
+      LINE_LIMIT,
+      link => winX[link.member] / total
     );
   };
 
@@ -1092,8 +1047,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       g.translate(pan, panY);
       g.scale(zoom, scaleY());
       paths.forEach((path, i) => {
-        g.lineWidth = dpr * (i ? 0.8 : 0.5);
-        g.strokeStyle = "rgba(" + TINT[i + 2] + "," + (i ? 0.35 : 0.21) + ")";
+        const style = beam(i / 8);
+        g.lineWidth = dpr * style.width * 0.52;
+        g.strokeStyle = `rgba(${style.rgb},${style.alpha * 0.35})`;
         g.stroke(path);
       });
       g.restore();
@@ -1304,7 +1260,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
           near.push(k);
         const lit = clamp(reached(k) * 3 - 2);
         if (lit <= 0) continue;
-        g.fillStyle = `rgba(${TINT[other.level]}, ${lit * level * (other.level >= 3 ? 1 : other.level === 2 ? 0.82 : 0.6)})`;
+        g.fillStyle = `rgba(${other.light.rgb}, ${lit * level * (0.24 + 0.76 * other.light.alpha)})`;
         g.fillRect(
           at - grow,
           winY[other.member] * scaleY() + panY - grow,
@@ -1318,7 +1274,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       if (reveal >= 1 && (!page || held))
         for (const k of near) {
           const path = arc(hovered, around[k].member);
-          g.strokeStyle = `rgba(${TINT[around[k].level]}, ${0.2 * level})`;
+          g.strokeStyle = `rgba(${around[k].light.rgb}, ${0.5 * level * around[k].light.alpha})`;
+          g.lineWidth = around[k].light.width * dpr;
           g.beginPath();
           g.moveTo(path.x0, path.y0);
           g.quadraticCurveTo(path.x1, path.y1, path.x2, path.y2);
@@ -1333,9 +1290,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         const ay = path.y0 + (path.y1 - path.y0) * t;
         const bx = path.x1 + (path.x2 - path.x1) * t;
         const by = path.y1 + (path.y2 - path.y1) * t;
-        const tie = around[k].level;
-        g.lineWidth = Math.max(1, dpr * [0, 1.14, 1.32, 1.55, 2.15][tie]);
-        g.strokeStyle = `rgba(${TINT[tie]}, ${level * (tie === 4 ? 0.96 : 0.34 + 0.5 * (1 - k / shown))})`;
+        const light = around[k].light;
+        g.lineWidth = Math.max(1, dpr * light.width);
+        g.strokeStyle = `rgba(${light.rgb}, ${level * light.alpha})`;
         g.beginPath();
         g.moveTo(path.x0, path.y0);
         if (path.bend && held) {
@@ -1363,7 +1320,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
           );
         } else
           g.quadraticCurveTo(ax, ay, ax + (bx - ax) * t, ay + (by - ay) * t);
-        g.stroke();
+        if (light.alpha > 0.72) {
+          g.save();
+          g.shadowColor = `rgba(${light.rgb}, .64)`;
+          g.shadowBlur = 5 * dpr;
+          g.stroke();
+          g.restore();
+        } else g.stroke();
       }
       const [x, y] = centre(hovered);
       const side = Math.max(

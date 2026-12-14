@@ -34,11 +34,11 @@ import { attachSheet } from "./sheet";
 import { mountSkyline } from "./skyline";
 import { DATA_URL, loadCommunity } from "./source";
 import {
-  TINT,
+  beam,
+  strength,
+  FREQUENCY_BANDS,
   tally,
   LINE_LIMIT,
-  MIN_REPLIES,
-  MONTH_GAP,
   levelOf,
 } from "./relationships";
 import { mountSpotlight } from "./spotlight";
@@ -361,12 +361,10 @@ function start(c: Community) {
     title.textContent = zh ? name + " 的往来" : name + " · Connections";
     group.setAttribute(
       "aria-label",
-      zh ? "按互动类型筛选" : "Filter by interaction"
+      zh ? "按两人之间的互动次数筛选" : "Filter by interaction"
     );
     group.replaceChildren();
-    const labels = zh
-      ? ["全部", "只点赞", "有评论", "常来往", "长期往来"]
-      : ["All", "Likes", "Comments", "Regular", "Sustained"];
+    const labels = [zh ? "全部" : "All", ...t.ties];
     const staffCounts = [0, 0, 0, 0, 0];
     for (const { member: other, pair } of neighbours(member)) {
       if (!c.staff.has(other)) continue;
@@ -381,34 +379,39 @@ function start(c: Community) {
         );
       const staff = staffCounts[k];
       const parts: string[] = [];
-      if (k === 4)
-        parts.push(
-          zh
-            ? `双方有来往，合计至少 ${MIN_REPLIES} 条评论或回复，首末互动月份相差至少 ${MONTH_GAP} 个月。`
-            : `Regular, with ${MIN_REPLIES}+ comments or replies and first and last activity at least ${MONTH_GAP} calendar months apart. `
-        );
       if (staff)
-        parts.push(
-          zh ? `其中 ${staff} 位是团队成员。` : `Includes ${staff} staff. `
-        );
+        parts.push(zh ? `含 ${staff} 位团队成员` : `Includes ${staff} staff`);
       if (counts[k] > LINE_LIMIT)
-        parts.push(
-          zh
-            ? "图中只画部分连线，名单可查看全部。"
-            : "Totals include everyone. Only some lines are drawn."
-        );
-      note.textContent = parts.join("");
+        parts.push(zh ? "图中选画部分连线" : "Selected lines shown");
+      note.textContent = parts.join("　·　");
       note.hidden = !note.textContent;
     };
-    for (const k of [0, 4, 3, 2, 1]) {
+    for (const k of [0, 1, 2, 3, 4]) {
       if (!counts[k]) continue;
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.tie = String(k);
-      button.style.setProperty("--tint", k ? "rgb(" + TINT[k] + ")" : "white");
+      button.setAttribute(
+        "aria-label",
+        zh
+          ? `${k ? "互动" : ""}${labels[k]}，${counts[k]} 人`
+          : `${labels[k]}, ${counts[k]} ${counts[k] === 1 ? "person" : "people"}`
+      );
       const number = document.createElement("b");
       number.textContent = counts[k].toLocaleString("en-US");
-      button.append(labels[k], number);
+      if (zh) {
+        const suffix = document.createElement("small");
+        suffix.textContent = "人";
+        number.append(suffix);
+      }
+      const label = document.createElement("span");
+      label.textContent = labels[k];
+      if (k) {
+        const style = beam(strength(FREQUENCY_BANDS[k - 1]));
+        button.style.setProperty("--beam", `rgba(${style.rgb},${style.alpha})`);
+        button.style.setProperty("--thickness", String(style.width / 3));
+      }
+      button.append(label, number);
       button.onclick = () => {
         if (chosenTie === k) return;
         chosenTie = k;

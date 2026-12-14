@@ -5,7 +5,7 @@
  * their profile and a link to this view, the mix of their ties and the people
  * they know best. On phones the panel is a bottom sheet (sheet.ts).
  */
-import { levelOf } from "./relationships";
+import { levelOf, beam, strengthOf, interactions } from "./relationships";
 import { formatNumber, type Copy } from "./copy";
 import { calendar, type Community, type Neighbour } from "./data";
 import { pageKey, tagged } from "@shared/outbound";
@@ -172,17 +172,24 @@ export class PersonPanel {
     const rows = shown
       .map(({ member: other, pair }) => {
         const since = calendar(c, c.pairFirst[pair]);
+        const count = interactions(c, pair);
+        const style = beam(strengthOf(c, pair));
+        const total =
+          t.htmlLang === "en"
+            ? count + (count === 1 ? " interaction" : " interactions")
+            : count + " 次互动";
+
         const detail = [
           t.pairDetail(c.pairComments[pair], c.likes[pair]),
           t.since(since.year, since.month),
         ]
           .filter(Boolean)
           .join(" · ");
-        return `<li><button type="button" data-member="${other}">${this.faceHtml(other, 26)}<span><span class="who">${escapeHtml(this.name(other))}${c.staff.has(other) ? `<span class="badge">${t.staff}</span>` : ""}</span><span class="detail">${escapeHtml(detail)}</span></span><span class="kind k${levelOf(c, pair)}">${t.ties[levelOf(c, pair) - 1]}</span></button></li>`;
+        return `<li><button type="button" data-member="${other}">${this.faceHtml(other, 26)}<span><span class="who">${escapeHtml(this.name(other))}${c.staff.has(other) ? `<span class="badge">${t.staff}</span>` : ""}</span><span class="detail">${escapeHtml(detail)}</span></span><span class="kind" style="--beam:rgba(${style.rgb},${style.alpha});--weight:${style.width}px">${total}</span></button></li>`;
       })
       .join("");
     this.element.querySelector(".contacts")!.innerHTML = `
-        ${total ? `<h3>${this.tie ? t.ties[this.tie - 1] : t.closest}</h3><ul class="people">${rows}</ul>` : ""}
+        ${total ? `<h3>${this.tie ? (t.htmlLang === "en" ? "Interactions · " : "互动 ") + t.ties[this.tie - 1] : t.closest}</h3><ul class="people">${rows}</ul>` : ""}
         ${!this.showAll && total > shown.length ? `<button type="button" class="text-button more" data-more>${t.more(total - shown.length)}</button>` : ""}
 `;
   }

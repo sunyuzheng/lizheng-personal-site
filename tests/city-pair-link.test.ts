@@ -18,11 +18,10 @@ const graph = {
 const link = pairHash("aaaa", "bbbb");
 
 describe("Passing a connection to the city", () => {
-  it("opens the primary member of each printed scene", () => {
-    const links = [plans.wide, plans.narrow].flatMap(plan =>
-      plan.scenes.map(scene => scene.link)
-    );
-    expect(new Set(links).size).toBe(8);
+  it("keeps the same public member when the homepage changes width", () => {
+    const links = plans.wide.scenes.map(scene => scene.link);
+    expect(plans.narrow.scenes.map(scene => scene.link)).toEqual(links);
+    expect(new Set(links).size).toBe(links.length);
     for (const hash of links) expect(hash).toMatch(/^#person\/[a-z0-9]{1,7}$/);
   });
 

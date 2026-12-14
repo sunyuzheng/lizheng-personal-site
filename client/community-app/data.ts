@@ -281,8 +281,7 @@ export interface Neighbour {
 }
 
 /**
- * The people someone is linked with, closest first: by kind of tie (常来常往
- * first), then by how many comments and likes passed between them.
+ * Distinct contacts in descending order of total public interactions.
  */
 export function neighboursOf(community: Community, member: number) {
   const list: (Neighbour & { weight: number })[] = [];
@@ -295,10 +294,7 @@ export function neighboursOf(community: Community, member: number) {
     list.push({
       member: otherOf(community, pair, member),
       pair,
-      weight:
-        community.tie[pair] * 1000 +
-        community.likes[pair] +
-        3 * community.pairComments[pair],
+      weight: community.likes[pair] + community.pairComments[pair],
     });
   }
   return list.sort((p, q) => q.weight - p.weight) as Neighbour[];

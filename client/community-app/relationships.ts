@@ -1,36 +1,44 @@
 import { type Community } from "./data";
 
-// A ring means "selected". It is independent of window brightness and of
-// the colour of each relationship. Level 4 is a subset of graph level 3.
+// Selection is independent of reach (window) and frequency (link).
 export const FOCUS = "246, 255, 252";
 export const GOLD = "255, 201, 86";
-export const TINT = [
-  "",
-  "148, 193, 209",
-  "246, 238, 218",
-  "97, 236, 184",
-  GOLD,
-];
 export const HOT = 50;
-export const MIN_REPLIES = 4;
-export const MONTH_GAP = 2;
-export function lineLevel(
-  tie: number,
-  comments: number,
-  first: number,
-  last: number
-) {
-  return tie === 3 && comments >= MIN_REPLIES && last - first >= MONTH_GAP
-    ? 4
-    : tie;
+// One light scale across the whole city. Each doubling advances a quarter
+// of the range; 16 or more is the top 1% of public edges in December 2026.
+export const SATURATION = 16;
+export function interactions(c: Community, pair: number) {
+  return c.likes[pair] + c.pairComments[pair];
 }
+export function strength(count: number) {
+  return Math.min(1, Math.log2(Math.max(1, count)) / Math.log2(SATURATION));
+}
+export function strengthOf(c: Community, pair: number) {
+  return strength(interactions(c, pair));
+}
+const beamStyles = Array.from({ length: 257 }, (_, i) => {
+  const t = i / 256;
+  return {
+    rgb: `255, ${Math.round(238 - 37 * t)}, ${Math.round(210 - 124 * t)}`,
+    width: 0.9 + 1.65 * t,
+    alpha: 0.38 + 0.62 * t,
+  };
+});
+export function beam(s: number) {
+  return beamStyles[Math.round(Math.max(0, Math.min(1, s)) * 256)];
+}
+
+// Group exact counts in the controls; the line itself is continuous up to the cap.
+export const FREQUENCY_BANDS = [1, 2, 4, 8];
 export function levelOf(c: Community, pair: number) {
-  return lineLevel(
-    c.tie[pair],
-    c.pairComments[pair],
-    c.pairFirst[pair],
-    c.pairLast[pair]
-  );
+  const n = interactions(c, pair);
+  return n >= FREQUENCY_BANDS[3]
+    ? 4
+    : n >= FREQUENCY_BANDS[2]
+      ? 3
+      : n >= FREQUENCY_BANDS[1]
+        ? 2
+        : 1;
 }
 
 // One window per member. Unique neighbours include the team and count once
@@ -56,11 +64,11 @@ export function lampLevel(people: number) {
             ? 1
             : 0;
 }
-export function shaderColour(level: 1 | 2 | 3 | 4) {
+export function shaderColour(s: number) {
   return (
     "vec3(" +
-    TINT[level]
-      .split(",")
+    beam(s)
+      .rgb.split(",")
       .map(n => (Number(n) / 255).toFixed(4))
       .join(",") +
     ")"
@@ -91,17 +99,19 @@ export function tally(c: Community, member: number) {
 
 // Approximate the mix of the whole neighbourhood when only a sample fits.
 // Reserve one slot per non-empty category, then fill by largest deficit.
-// Order within each group is supplied by the caller (e.g. physical spread).
+// Callers supply strongest first. When given a horizontal position, keep
+// the strongest in each band and spread the rest across the skyline before
+// repeating a column. Never move endpoints or alter frequency counts.
 export function sampledFirst<T extends { level: number }>(
   links: T[],
-  limit: number
+  limit: number,
+  position?: (link: T) => number
 ) {
   if (links.length <= limit) return links;
   const groups = [4, 3, 2, 1]
     .map(level => links.filter(link => link.level === level))
     .filter(group => group.length);
-  const taken = groups.map(() => 0),
-    front: T[] = [];
+  const taken = groups.map(() => 0);
   for (let i = 0; i < limit; i++) {
     let best = -1,
       score = -Infinity;
@@ -116,9 +126,34 @@ export function sampledFirst<T extends { level: number }>(
         score = deficit;
       }
     });
-    front.push(groups[best][taken[best]++]);
+    taken[best]++;
   }
-  return front
-    .sort((a, b) => b.level - a.level)
-    .concat(...groups.map((group, k) => group.slice(taken[k])));
+
+  const front: T[] = [],
+    rest: T[] = [];
+  groups.forEach((group, k) => {
+    const quota = taken[k];
+    if (!position || quota <= 1 || quota === group.length) {
+      front.push(...group.slice(0, quota));
+      rest.push(...group.slice(quota));
+      return;
+    }
+
+    // Size sectors by this band's quota. If all 24 slots were used as
+    // sectors for a band with just four slots, early months would dominate.
+    const bins = new Set<number>();
+    const later: T[] = [];
+    for (const item of group) {
+      const bin = Math.min(quota - 1, Math.floor(position(item) * quota));
+      if (bins.has(bin)) later.push(item);
+      else {
+        bins.add(bin);
+        front.push(item);
+      }
+    }
+    const extra = quota - bins.size;
+    front.push(...later.slice(0, extra));
+    rest.push(...later.slice(extra));
+  });
+  return front.concat(rest);
 }

@@ -1,4 +1,5 @@
 @import "../../../community-app/map-key.css";
+@import "../../../community-app/member-tour.css";
 /*
  * Homepage (/ and /zh), ported from the approved 2026-09-30 prototype.
  * A person, then a city: deep-green bookends (hero, academy) hold an ivory
@@ -4042,9 +4043,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .lz-home .city-crossing button {
+    animation:city-guest-in .26s ease-out;
     transition: opacity 0.16s;
   }
 }
+
+@keyframes city-guest-in { from{opacity:0;translate:0 3px} to{opacity:1;translate:none} }
 
 /* A person's card in the window. CityWindow places it (left and top), so it
    needs no transform; open, it takes clicks and offers the ways on. */
@@ -4623,6 +4627,29 @@
 
 /* On a phone the skyline can be magnified. The buttons sit in the sky at the picture's top
    corner, where at the size it arrives in there are no windows under them. */
+.lz-home .city-tour:not([hidden]) {
+  position:absolute;
+  z-index:2;
+  left:var(--lz-gut);
+  top:8px;
+  display:flex;
+  align-items:center;
+  color:#ffefce;
+  border:1px solid #ffefce30;
+  border-radius:24px;
+  background:#04231dcc;
+}
+.lz-home .city-tour button:last-child {
+  min-height:40px;
+  padding:0 13px 0 1px;
+  border:0;
+  color:inherit;
+  background:none;
+  cursor:pointer;
+  font:inherit; font-weight:500; font-size:14px;
+}
+.lz-home .city-tour button:last-child:hover{color:#ffda87}
+.lz-home .city-tour button:focus-visible{outline:2px solid #ffda87;outline-offset:-2px}
 .lz-home .city-zoom {
   position: absolute;
   top: 8px;

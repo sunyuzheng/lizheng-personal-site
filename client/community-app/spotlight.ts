@@ -7,6 +7,7 @@ import {
   HOT,
   GOLD,
 } from "./relationships";
+import { attachTour, LINK_MS } from "./member-tour";
 import { activeMembers, drawOrder, rememberIntro } from "./discovery";
 import { personHash, resolvePair, resolvePerson } from "./pair-link";
 import { neighboursOf, type Community } from "./data";
@@ -60,7 +61,8 @@ export function mountSpotlight(
   c: Community,
   t: Copy,
   initial: SkylineLayout,
-  open: (member: number) => void
+  open: (member: number) => void,
+  reducedMotion: boolean
 ) {
   const city = document.getElementById("city")!;
   const host = document.getElementById("spotlight")!;
@@ -70,6 +72,23 @@ export function mountSpotlight(
   const idFor = (i: number) => personHash(c.linked[i]);
   const surface = "city";
   const candidates = featuredMembers(c, initial);
+  const control = document.querySelector<HTMLButtonElement>("#member-tour")!;
+  const tour = attachTour(control, t.htmlLang === "en", reducedMotion);
+  let linked = false;
+  const hover = window.matchMedia("(hover: hover)");
+  let pressing = false;
+  const release = () => {
+    pressing = false;
+  };
+  host.addEventListener("pointerdown", () => {
+    pressing = true;
+  });
+  window.addEventListener("pointerup", release, true);
+  window.addEventListener("pointercancel", release, true);
+  window.addEventListener("blur", release);
+  host.onanimationend = e => {
+    if (e.target === host) host.classList.remove("changing");
+  };
   // Bookmarks and navigation through the project wall must never be
   // treated as random draws. Defer creating that deck until it is used.
   let choices: number[] = [];
@@ -84,6 +103,8 @@ export function mountSpotlight(
     const pick = id >= 0 ? id : resolvePair(c, hash)?.a;
     if (pick === undefined) return false;
     member = pick;
+    linked = true;
+    tour.reset(LINK_MS);
     index = choices.indexOf(member);
     if (visible) draw();
     return true;
@@ -98,6 +119,8 @@ export function mountSpotlight(
         [choices[0], choices[1]] = [choices[1], choices[0]];
     }
     member = choices[++index];
+    linked = false;
+    tour.reset();
     rememberIntro(surface, idFor(member));
   }
   label.onclick = () => open(member);
@@ -180,13 +203,29 @@ export function mountSpotlight(
     },
     next() {
       advance();
-      if (visible) draw();
+      if (visible) {
+        draw();
+        if (!reducedMotion) host.classList.add("changing");
+      }
+    },
+    due(now: number, reading: boolean) {
+      if (!visible || candidates.length < 2) return false;
+      return tour.tick(
+        now,
+        reading ||
+          pressing ||
+          label.matches(":focus-visible") ||
+          (hover.matches && (label.matches(":hover") || svg.matches(":hover")))
+      );
     },
     show(on: boolean) {
       if (on && member < 0) advance();
       const show = on && member >= 0;
       if (show === visible) return;
       visible = show;
+      control.hidden = !show || candidates.length < 2;
+      if (show) tour.reset(linked ? LINK_MS : undefined);
+      else host.classList.remove("changing");
       host.hidden = !show;
       city.classList.toggle("featured", show);
       if (visible) draw();

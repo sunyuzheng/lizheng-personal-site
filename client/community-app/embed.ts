@@ -44,6 +44,12 @@ export interface CityWindowOptions {
   onGuest?(intro: SkylineGuest | null, quick?: boolean): void;
   /** Open the member whose name is displayed. */
   onCrossing?(): void;
+  /** An embedded tour follows the same clock and controls as standalone City. */
+  introductions?: {
+    toggle: HTMLButtonElement;
+    en: boolean;
+    reading: () => boolean;
+  };
   /** The skyline only: how to say that so many of the chosen member's people are past an edge. */
   beyond?(count: number): string;
   /** The skyline only: how to name a month (1–12), for the buildings in view while magnified. */
@@ -106,6 +112,7 @@ export interface CityWindow {
   locate(member: number): [number, number] | null;
   /** The skyline only: one step larger or smaller, and the whole skyline in view. */
   centreWindow?(member: number, y: number, scale: number): void;
+  nextGuest?(): void;
   zoomStep?(direction: 1 | -1): void;
   /** Zero shows all categories. */
   setTie?(level: number): void;

@@ -1,4 +1,5 @@
 @import "./map-key.css";
+@import "./member-tour.css";
 /* City, full screen. Keep the skyline, one story and the controls in
    separate layers, including while the graph or the face sheet loads. */
 :root {
@@ -755,13 +756,7 @@ dialog button {
     gap: 10px;
   }
 
-  html[lang="en"] #swap svg,
   html[lang="en"] #search-toggle svg {
-    display: none;
-  }
-}
-@media (max-width: 359px) {
-  #swap svg {
     display: none;
   }
 }
@@ -817,7 +812,7 @@ dialog button {
   font-weight: 600;
 }
 .city.skyline.filtering .arcs,
-.city.filtering #swap,
+.city.filtering #member-actions,
 .city.skyline.near #activity {
   display: none;
 }
@@ -893,7 +888,38 @@ dialog button {
 }
 
 #member-actions {
-  display: contents;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#member-actions .tour-toggle {
+  width: 36px;
+}
+@media (max-width: 410px) {
+  #member-actions {
+    gap: 0;
+  }
+  #member-actions .tour-toggle {
+    width: 33px;
+  }
+  #member-actions .tour-toggle svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+@media (max-width: 359px) {
+  #city .masthead #explore {
+    gap: 6px;
+  }
+  #city .masthead #home {
+    font-size: 14px;
+  }
+  #city .masthead #member-actions #swap {
+    font-size: 13px;
+  }
+  .masthead #member-actions #swap {
+    padding: 0 2px;
+  }
 }
 
 #activity-result {
@@ -970,13 +996,6 @@ dialog button {
     color: var(--ink);
     padding: 0 2px 0 5px;
   }
-  .masthead #swap svg {
-    display: block;
-    width: 15px;
-    height: 15px;
-    color: var(--gold);
-  }
-
   #activity-result {
     margin-top: clamp(12px, 2.3vh, 24px);
     max-width: none;
@@ -1072,6 +1091,17 @@ dialog button {
     display: block;
     stroke-dasharray: 0.037 0.963;
     animation: member-light 3.2s ease-in-out infinite;
+  }
+  #spotlight.changing {
+    animation: member-arrive 0.32s ease-out;
+  }
+  @keyframes member-arrive {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   @keyframes member-fan {
     from {

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { FOCUS, beam } from "../../../community-app/relationships";
 import { mountHarbour } from "./harbour-motion";
 import threads from "./harbour-paths.json";
@@ -71,7 +72,12 @@ export default function Hero({
   const [crossing, setCrossing] = useState(0);
   const [paused, setPaused] = useState(false);
   useBeforePaint(() => {
-    motion.current = mountHarbour(canvas.current!, threads, setCrossing);
+    motion.current = mountHarbour(canvas.current!, threads, index => {
+      // Mount already runs before paint. Later scene changes must update
+      // the link in the same frame as the newly drawn window.
+      if (motion.current) flushSync(() => setCrossing(index));
+      else setCrossing(index);
+    });
     return () => {
       motion.current?.destroy();
       motion.current = null;

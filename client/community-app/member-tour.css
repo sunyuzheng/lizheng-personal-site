@@ -1,0 +1,38 @@
+button.tour-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  min-height: 40px;
+  border: 0;
+  padding: 0;
+  color: #ffefce;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.tour-toggle svg {
+  width: 30px;
+  height: 30px;
+  fill: currentColor;
+  stroke: none;
+}
+button.tour-toggle circle {
+  stroke: currentColor;
+  stroke-width: 1.55;
+  fill: none;
+}
+button.tour-toggle .tour-time {
+  color: #ffd67c;
+}
+.tour-toggle[data-paused="true"] .tour-pause,
+.tour-toggle[data-paused="false"] .tour-play {
+  display: none;
+}
+button.tour-toggle:is(:focus-visible, :hover) {
+  color: #ffda87;
+}
+button.tour-toggle:focus-visible {
+  outline: 2px solid #ffda87;
+  outline-offset: -2px;
+  border-radius: 50%;
+}

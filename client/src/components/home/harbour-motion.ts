@@ -262,14 +262,29 @@ function painter(ctx: Context, plan: Plan) {
   };
 }
 
+// The city link covers half the screen. An idle cursor over the skyline
+// should only hold the current member when it rests on the map label.
+export function holdHarbourLink(
+  city: Pick<Element, "matches">,
+  label: Pick<Element, "matches">,
+  fineHover: boolean
+) {
+  return (
+    city.matches(":focus-visible, :active") ||
+    (fineHover && label.matches(":hover"))
+  );
+}
+
 export function mountHarbour(
   canvas: HTMLCanvasElement,
   data: typeof plans,
   onScene: (index: number) => void
 ) {
   const ctx = canvas.getContext("2d");
-  const city = canvas.closest(".hero-city")!;
+  const city = canvas.closest<HTMLAnchorElement>(".hero-city")!;
+  const label = city.querySelector(".map-label")!;
   const image = city.querySelector("img")!;
+  const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const narrow = window.matchMedia("(max-width: 860px)");
   const viewport = () => (narrow.matches ? data.narrow : data.wide);
@@ -294,6 +309,13 @@ export function mountHarbour(
   let draw: ReturnType<typeof painter> | undefined;
   let plan: Plan | undefined;
 
+  // Touch browsers may apply :active only after the finger lifts.
+  let touching = false;
+  const touchEvents = ["touchstart", "touchend", "touchcancel"] as const;
+  function onTouch(event: TouchEvent) {
+    touching = event.targetTouches.length > 0;
+  }
+
   function paint() {
     const index = order[Math.floor(elapsed / periodMs) % order.length];
     draw!(elapsed, index, scale);
@@ -311,7 +333,8 @@ export function mountHarbour(
       // Complete the current fan and hold its link for pointer, touch and
       // keyboard users. Only advance the clock when painting a frame.
       const holding =
-        phase + delta >= fadeMs && city.matches(":hover, :focus, :active");
+        phase + delta >= fadeMs &&
+        (touching || holdHarbourLink(city, label, fineHover.matches));
       elapsed += holding ? fadeMs - phase : delta;
       paint();
       lastDraw = now;
@@ -356,6 +379,8 @@ export function mountHarbour(
   const resize = new ResizeObserver(sync);
   visibility.observe(canvas);
   resize.observe(canvas);
+  for (const type of touchEvents)
+    city.addEventListener(type, onTouch, { passive: true });
   document.addEventListener("visibilitychange", sync);
   image.addEventListener("load", sync);
   reduced.addEventListener("change", sync);
@@ -369,6 +394,7 @@ export function mountHarbour(
       cancelAnimationFrame(frame);
       visibility.disconnect();
       resize.disconnect();
+      for (const type of touchEvents) city.removeEventListener(type, onTouch);
       document.removeEventListener("visibilitychange", sync);
       image.removeEventListener("load", sync);
       reduced.removeEventListener("change", sync);

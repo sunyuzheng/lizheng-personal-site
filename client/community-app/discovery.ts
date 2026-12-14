@@ -58,7 +58,8 @@ export function drawOrder<T>(
   items: readonly T[],
   key: (item: T) => string,
   surface: string,
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  prefer?: (item: T) => boolean
 ): T[] {
   const history = recent(surface);
   const fresh: T[] = [],
@@ -70,6 +71,9 @@ export function drawOrder<T>(
     [fresh[j], fresh[end]] = [fresh[end], fresh[j]];
   }
   previous.sort((a, b) => history.indexOf(key(b)) - history.indexOf(key(a)));
+  // Composition can reorder unseen candidates only. If an entire region
+  // was just shown, move on to another region before repeating people.
+  if (prefer) fresh.sort((a, b) => Number(prefer(b)) - Number(prefer(a)));
   return fresh.concat(previous);
 }
 

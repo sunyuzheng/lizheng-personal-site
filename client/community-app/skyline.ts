@@ -28,6 +28,7 @@ import {
   LINE_LIMIT,
   sampledFirst,
 } from "./relationships";
+import { attachTour } from "./member-tour";
 import { activeMembers, drawOrder, rememberIntro } from "./discovery";
 import { personHash } from "./pair-link";
 import { selectCrossing, paintCrossing, type Crossing } from "./skyline-motion";
@@ -307,8 +308,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         }
       }
     });
-    // Narrower than the picture, the skyline is centred; wider, it is dragged, and starts at
-    // the end that is being built.
+    // The mobile homepage starts among the early cohorts. Keep the panorama
+    // and the standalone map in their original coordinate systems.
     panMax = total <= canvas.width ? Math.round((canvas.width - total) / 2) : 0;
     panMin = total <= canvas.width ? panMax : canvas.width - total;
     if (pannable) insetRight = 0;
@@ -322,9 +323,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         : 1;
     zoom = clamp(zoom, zoomMin, zoomMax);
     if (!settled || (page && !moved)) {
-      zoom = page && !pannable ? zoomMin : 1;
-      pan = panMin;
-      panY = 0;
+      const early = pannable && options.introductions;
+      zoom = early ? Math.min(1.2, zoomMax) : page && !pannable ? zoomMin : 1;
+      pan = early ? panMax : panMin;
+      panY = early ? ground * (1 - zoom) : 0;
     }
     keepInside();
     base.width = lights.width = total;
@@ -875,16 +877,20 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   };
 
   // ---------- The city introduces its people ----------
-  // Keep the introduction in place until the visitor acts.
+  // Rotate only while the visitor is browsing the map.
   let authors: readonly number[] | null = null;
   let lensSince = -Infinity;
-  let touring = Boolean(options.onGuest) && !page;
+  const touring = Boolean(options.onGuest) && !page;
   let guest = -1; // the member being introduced
   let featured: Crossing | null = null; // also draws the outgoing introduction
   let hitArc: Path2D | null = null;
   let guestSince = 0;
   let guestLevel = 0; // 0–1, how far the introduction has faded in
-  let guestCount = 0;
+  let overGuest = false;
+  const controls = options.introductions;
+  const tour = controls
+    ? attachTour(controls.toggle, controls.en, reducedMotion, () => run())
+    : null;
   let nextGuest = Infinity;
   let lastMove = -Infinity;
   const pickGuest = () => {
@@ -892,19 +898,29 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const minY = (pannable ? 76 : 60) * dpr;
     const bottom = Math.min(canvas.height, shore());
     const visible = activeMembers(c).filter(member => {
+      if (member === guest) return false;
       const [x, y] = centre(member);
       return (
         x >= side &&
         x <= canvas.width - side &&
         y >= minY &&
-        y <= bottom - 42 * dpr
+        y <= bottom - 53 * dpr
       );
     });
     if (!visible.length) return null;
     const key = (member: number) => personHash(c.linked[member]);
-    const order = drawOrder(visible, key, "window");
+    // Start on the older, denser side, then vary the opening point
+    // without moving the map or repeating the previous member.
+    const from = guest < 0 ? null : centre(guest)[0];
+    const preferred = (member: number) => {
+      const x = centre(member)[0];
+      return from === null
+        ? x < canvas.width * 0.42
+        : Math.abs(x - from) > canvas.width * 0.2;
+    };
+    const sequence = drawOrder(visible, key, "window", Math.random, preferred);
     let fallback: Crossing | null = null;
-    for (const member of order) {
+    for (const member of sequence) {
       const shot = selectCrossing(
         c,
         member,
@@ -924,9 +940,11 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   };
   const introduce = (now: number) => {
     const shot = pickGuest();
+    tour?.reset();
+    if (!shot && guest >= 0) return;
     if (!shot) {
-      if (reducedMotion) touring = false;
-      nextGuest = now + 1500;
+      // Nothing suitable in the current viewport. Try again after a gesture.
+      nextGuest = reducedMotion ? Infinity : now + 1500;
       return;
     }
     featured = shot;
@@ -934,7 +952,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     rememberIntro("window", personHash(c.linked[member]));
     guest = member;
     guestSince = now;
-    guestCount++;
+    guestLevel = 0;
+    overGuest = false;
     hitArc = null;
     const point = (member: number) => {
       const [x, y] = centre(member);
@@ -969,15 +988,6 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     guest = -1;
     options.onGuest?.(null, quick);
   };
-  /** The visitor has opened someone themselves: they know. */
-  const endTour = () => {
-    touring = false;
-    guestLevel = 0;
-    if (guest < 0) return;
-    guest = -1;
-    options.onGuest?.(null, true);
-  };
-
   // ---------- Highlight ----------
   let hovered = -1;
   let held = false;
@@ -1505,6 +1515,15 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const edge = 15 * dpr;
     g.save();
     g.globalCompositeOperation = "destination-out";
+    // Focusing the early cohorts moves the brighter sky toward the top.
+    // Blend it back into the section behind the controls.
+    if (zoom > 1 && panY < 0) {
+      const top = g.createLinearGradient(0, 0, 0, 52 * dpr);
+      top.addColorStop(0, "#000");
+      top.addColorStop(1, "transparent");
+      g.fillStyle = top;
+      g.fillRect(0, 0, canvas.width, 52 * dpr);
+    }
     const side = limits(zoom);
     if (side.x0 === side.x1) {
       g.restore();
@@ -1709,6 +1728,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       lastMove = clock(performance.now());
     }
     const beside = !held && (guestAt(x, y) >= 0 || onStrand(x, y));
+    overGuest = beside;
     const member = beside ? -1 : memberAt(x, y);
     canvas.style.cursor =
       member >= 0 || beside
@@ -1735,6 +1755,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   let seenX = -1;
   let seenY = -1;
   const onLeave = () => {
+    overGuest = false;
     if (held) {
       if (page) options.onHover(-1, 0, 0);
       return;
@@ -1971,10 +1992,25 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         down?.dragging || pinch || aim || glide || travel !== null
       );
       if (guest >= 0) {
-        if (moving) dismissGuest(now, 1500, true);
+        if (moving) dismissGuest(now, reducedMotion ? 0 : 1500, true);
+        else if (
+          tour?.tick(
+            now,
+            Boolean(
+              down ||
+                fingers ||
+                hovered >= 0 ||
+                held ||
+                overGuest ||
+                controls?.reading()
+            )
+          )
+        )
+          introduce(now);
       } else if (
         now >= nextGuest &&
         !moving &&
+        !held &&
         !down &&
         !fingers &&
         hovered < 0 &&
@@ -2062,8 +2098,15 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       travel === null &&
       Math.abs(level - (hovered >= 0 ? 1 : 0)) < 0.01 &&
       Math.abs(guestLevel - (guest >= 0 ? 1 : 0)) < 0.01 &&
-      // (The one introduction there is with reduced motion has been made.)
-      !(touring && !authors && guestCount === 0);
+      // With reduced motion the visitor can still opt into timed, static changes.
+      !(
+        touring &&
+        !authors &&
+        !held &&
+        hovered < 0 &&
+        ((guest >= 0 && tour && !tour.paused) ||
+          (guest < 0 && nextGuest !== Infinity))
+      );
     if (!still) frame = requestAnimationFrame(loop);
   };
   const run = () => {
@@ -2181,10 +2224,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     highlight(member: number, hold = false) {
       setHovered(member);
       held = hold && member >= 0;
-      // Someone opened: the visitor knows. Someone found by name, not yet opened: the
-      // introduction makes way for them.
-      if (held) endTour();
-      else if (member >= 0) dismissGuest(clock(performance.now()), 6000, true);
+      // A selected card stays put. Resume introductions only after it closes.
+      if (member >= 0)
+        dismissGuest(clock(performance.now()), reducedMotion ? 0 : 800, true);
       // Someone found by name may be out of view on a narrow screen: bring their building in.
       // Under a docked card the view glides there; a floating card is placed at once, so the
       // view jumps.
@@ -2224,6 +2266,11 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       run();
     },
     locate,
+    nextGuest() {
+      if (guest < 0 || held || authors) return;
+      introduce(clock(performance.now()));
+      run();
+    },
     zoomStep(direction: 1 | -1) {
       // Around the chosen window if it is in view, else around the middle of the picture.
       const at = held && hovered >= 0 ? centre(hovered) : null;
@@ -2333,6 +2380,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       }
     },
     destroy() {
+      tour?.dispose();
       seen.disconnect();
       resize.disconnect();
       document.removeEventListener("visibilitychange", run);

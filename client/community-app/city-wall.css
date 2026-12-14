@@ -377,16 +377,10 @@
   html[lang="en"] #home {
     font-size: 14px;
   }
-  html[lang="en"] #swap svg {
-    display: none;
-  }
 }
 @media (max-width: 449px) {
   #explore {
     gap: 10px;
-  }
-  #swap svg {
-    display: none;
   }
   html[lang="en"] #home strong {
     font-size: 0;
@@ -630,8 +624,7 @@
   .masthead #explore {
     gap: 13px;
   }
-  .masthead #wall-launch svg,
-  .masthead #member-actions #swap svg {
+  .masthead #wall-launch svg {
     display: none;
   }
   .masthead #search-toggle,
@@ -648,7 +641,6 @@
   .masthead #explore {
     gap: clamp(6px, 2.6vw, 16px);
   }
-  .masthead #explore #swap svg,
   .masthead #explore #wall-launch svg {
     display: none;
   }

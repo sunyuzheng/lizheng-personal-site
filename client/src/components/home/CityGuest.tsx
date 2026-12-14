@@ -8,12 +8,14 @@ export function CityGuest({
   lang,
   data,
   button,
+  pressed,
   open,
 }: {
   intro: SkylineGuest & { leaving: boolean };
   lang: Lang;
   data: Community;
   button: RefObject<HTMLButtonElement | null>;
+  pressed: RefObject<boolean>;
   open: (member: number) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -48,6 +50,15 @@ export function CityGuest({
         ref={button}
         type="button"
         disabled={intro.leaving}
+        onTouchStart={() => {
+          pressed.current = true;
+        }}
+        onTouchEnd={() => {
+          pressed.current = false;
+        }}
+        onTouchCancel={() => {
+          pressed.current = false;
+        }}
         onClick={() => open(source.member)}
       >
         <b>{data.names[source.member]}</b>

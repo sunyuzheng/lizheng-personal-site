@@ -246,7 +246,13 @@ function start(c: Community) {
   let lastView = "";
   const initial = skyline.layout!();
   arcs?.setLayout(initial);
-  const spotlight = mountSpotlight(c, t, initial, member => focusOn(member));
+  const spotlight = mountSpotlight(
+    c,
+    t,
+    initial,
+    member => focusOn(member),
+    reducedMotion
+  );
   let featured = spotlight.available;
   const activity = mountActivity(c, lang, skyline, kind => showMembers(kind));
   const baseUrl = () => location.pathname + location.search;
@@ -683,7 +689,7 @@ function start(c: Community) {
     noteInteraction();
     featured = showMember && spotlight.available;
   };
-  $("swap").onclick = () => {
+  const nextIntroduction = () => {
     if (!city.classList.contains("featured")) overviewMode(true);
     spotlight.next();
     if (
@@ -692,6 +698,7 @@ function start(c: Community) {
     )
       history.replaceState(null, "", baseUrl());
   };
+  $("swap").onclick = nextIntroduction;
   overview.onclick = () => overviewMode(overview.textContent === t.person);
   $("return").onclick = () => {
     if (history.state?.from) clearFocus();
@@ -752,6 +759,7 @@ function start(c: Community) {
     const filtering = activity.lens !== "everyone";
     const featuring = featured && atHome && !filtering;
     spotlight.show(featuring && find.hidden && !introRunning && !playing);
+    if (spotlight.due(now, !tip.hidden || info.open)) nextIntroduction();
     const action =
       atHome && (!featured || filtering) && spotlight.available
         ? t.person

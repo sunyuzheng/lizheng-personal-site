@@ -167,7 +167,9 @@ export default function CityWindow({
   const [links, setLinks] = useState<Links | null>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [guest, setGuest] = useState<Guest | null>(null);
+  const tourButton = useRef<HTMLButtonElement>(null);
   const guestButton = useRef<HTMLButtonElement>(null);
+  const guestPressed = useRef(false);
   const guestTimer = useRef(0);
   const [query, setQuery] = useState("");
   const [listOpen, setListOpen] = useState(false);
@@ -314,6 +316,7 @@ export default function CityWindow({
     drawing
       .then(mount => {
         if (disposed) return;
+        const hover = window.matchMedia("(hover: hover)");
         handleRef.current = mount({
           canvas,
           data,
@@ -335,9 +338,28 @@ export default function CityWindow({
           },
           docked: () => dockedRef.current,
           onCrossing: () => guestButton.current?.click(),
+          introductions:
+            !embed && tourButton.current
+              ? {
+                  toggle: tourButton.current,
+                  en: lang === "en",
+                  reading: () =>
+                    Boolean(
+                      guestPressed.current ||
+                        guestButton.current?.matches(
+                          ":focus-visible,:active"
+                        ) ||
+                        (hover.matches &&
+                          guestButton.current?.matches(":hover")) ||
+                        keyRef.current?.open ||
+                        findRef.current?.contains(document.activeElement)
+                    ),
+                }
+              : undefined,
           onGuest: embed
             ? undefined
             : (intro, quick) => {
+                guestPressed.current = false;
                 window.clearTimeout(guestTimer.current);
                 if (intro) setGuest({ ...intro, leaving: false });
                 else if (quick) setGuest(null);
@@ -373,7 +395,7 @@ export default function CityWindow({
       handleRef.current?.destroy();
       handleRef.current = null;
     };
-  }, [data, embed, view, showCard, closeCard]);
+  }, [data, embed, view, lang, showCard, closeCard]);
 
   // A tapped window can be near the very bottom of a phone. Scroll only
   // far enough to reveal the work, keeping the lit window in view.
@@ -811,11 +833,33 @@ export default function CityWindow({
             />
           </>
         )}
+        {!embed && (
+          <div
+            className="city-tour"
+            hidden={
+              !!(highlighted || card || !guest || guest.leaving || showList)
+            }
+          >
+            <button
+              ref={tourButton}
+              className="tour-toggle"
+              type="button"
+              aria-label={en ? "Pause member slideshow" : "暂停成员轮播"}
+            />
+            <button
+              type="button"
+              onClick={() => handleRef.current?.nextGuest?.()}
+            >
+              {en ? "Next" : "换一位"}
+            </button>
+          </div>
+        )}
         {guest && data && !highlighted && !card && (
           <CityGuest
             key={guest.source.member}
             intro={guest}
             button={guestButton}
+            pressed={guestPressed}
             data={data}
             lang={lang}
             open={member => showCard(member, true)}

@@ -1,10 +1,11 @@
+import { VISIT_MS as periodMs } from "../../../community-app/member-tour";
 import { visitOrder } from "../../../community-app/discovery";
 import { FOCUS, GOLD, beam } from "../../../community-app/relationships";
 import type plans from "./harbour-paths.json";
 
 type Plan = typeof plans.wide;
 type Context = CanvasRenderingContext2D;
-const periodMs = 3000;
+
 const arrival = 1.1;
 const fadeMs = periodMs - 360;
 const branchMs = 800;

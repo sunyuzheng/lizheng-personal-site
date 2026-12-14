@@ -573,8 +573,7 @@ html[lang="en"] .date {
   color: var(--mint);
 }
 
-.hint,
-.status {
+.hint {
   position: absolute;
   left: 50%;
   z-index: 2;
@@ -595,24 +594,6 @@ html[lang="en"] .date {
 
 .hint.on {
   opacity: 1;
-}
-
-.status {
-  top: 50%;
-  font-family: var(--serif);
-  font-size: 15px;
-  animation: breathe 2.4s ease-in-out infinite;
-}
-
-.status.off {
-  opacity: 0;
-  animation: none;
-}
-
-@keyframes breathe {
-  50% {
-    opacity: 0.4;
-  }
 }
 
 /* ---------- Zoom (touch screens) ----------
@@ -1231,8 +1212,7 @@ html[lang="en"] .date {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hint,
-  .status {
+  .hint {
     transition: none;
     animation: none;
   }

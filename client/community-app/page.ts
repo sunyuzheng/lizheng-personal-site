@@ -71,7 +71,6 @@ const lines = $<HTMLCanvasElement>("arcs");
 const panelElement = $("panel");
 const tip = $("tip");
 const hint = $("hint");
-const statusLine = $("status");
 const findInput = $<HTMLInputElement>("find-input");
 const monthInput = $<HTMLInputElement>("month");
 const playButton = $<HTMLButtonElement>("play");
@@ -115,14 +114,7 @@ function applyCopy() {
 
 applyCopy();
 
-function fail(message: string) {
-  statusLine.textContent = message;
-  statusLine.classList.remove("off");
-  statusLine.style.animation = "none";
-}
-
 function start(c: Community) {
-  statusLine.classList.add("off");
   sky.setAttribute("aria-label", t.canvasLabel(c.count, c.linkCount));
   $("note-source").textContent = t.noteSource;
   const bar = document.querySelector<HTMLElement>(".bar")!;
@@ -871,10 +863,19 @@ function start(c: Community) {
   address();
   if (!inWall && current() < 0 && activity.lens === "everyone")
     spotlight.show(featured && !introRunning);
-  requestAnimationFrame(frame);
+  requestAnimationFrame(now => {
+    frame(now);
+    delete city.dataset.boot;
+  });
 }
 
-loadCommunity().then(community => {
-  if (community) start(community);
-  else fail(t.failed);
-});
+// Leave the real, non-interactive skyline on screen until the first frame.
+// Never silently strand the visitor if data is unavailable or setup throws.
+void loadCommunity()
+  .then(community => {
+    if (community) start(community);
+    else city.dataset.boot = "failed";
+  })
+  .catch(() => {
+    city.dataset.boot = "failed";
+  });

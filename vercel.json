@@ -90,6 +90,14 @@
       "headers": { "Cache-Control": "no-store" }
     },
     { "src": "^/api/ask-lizheng/answer-map$", "dest": "/api/ask-lizheng-answer-map" },
+    {
+      "src": "^/community/graph[.]json$",
+      "methods": ["GET", "HEAD"],
+      "has": [{ "type": "host", "value": "(?:(?:www|city)\\.)?lizheng\\.ai" }],
+      "dest": "https://kwicxc1px65aokwa.public.blob.vercel-storage.com/community/graph.json",
+      "respectOriginCacheControl": true,
+      "headers": { "X-Robots-Tag": "noindex" }
+    },
     { "src": "^/$", "has": [{ "type": "host", "value": "city\\.lizheng\\.ai" }], "dest": "/community-app" },
     { "src": "^/en/?$", "has": [{ "type": "host", "value": "city\\.lizheng\\.ai" }], "dest": "/community-app/en" },
     { "src": "^/window/?$", "has": [{ "type": "host", "value": "city\\.lizheng\\.ai" }], "dest": "/community-app/window" },

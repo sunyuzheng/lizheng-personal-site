@@ -1,36 +1,32 @@
 /** Time spent actually looking at the introductions. Both maps already
  * have frame loops; never advance from a wall clock or a background tab. */
-export const VISIT_MS = 5600;
-export const LINK_MS = 8500;
+export const VISIT_MS = 3000;
 
 export function tourClock(paused = false) {
   let previous: number | undefined;
-  let elapsed = 0,
-    duration = VISIT_MS;
+  let elapsed = 0;
   return {
     get paused() {
       return paused;
     },
     get progress() {
-      return elapsed / duration;
+      return elapsed / VISIT_MS;
     },
     setPaused(value: boolean) {
       paused = value;
       previous = undefined;
     },
-    reset(ms = VISIT_MS) {
+    reset() {
       previous = undefined;
       elapsed = 0;
-      duration = ms;
     },
     tick(now: number, reading: boolean) {
       const delta = previous === undefined ? 0 : now - previous;
       previous = paused || reading ? undefined : now;
       if (paused || reading || delta <= 0 || delta > 500) return false;
       elapsed += delta;
-      if (elapsed < duration) return false;
+      if (elapsed < VISIT_MS) return false;
       elapsed = 0;
-      duration = VISIT_MS;
       return true;
     },
   };
@@ -79,8 +75,8 @@ export function attachTour(
     get paused() {
       return clock.paused;
     },
-    reset(ms = VISIT_MS) {
-      clock.reset(ms);
+    reset() {
+      clock.reset();
       update();
     },
     tick(now: number, reading: boolean) {

@@ -1326,3 +1326,84 @@ dialog button {
     background: #ffffff0d;
   }
 }
+
+/* The first paint does not need JavaScript or the graph. Keep the layout
+   of the time bar and filters for the skyline's initial measurements. */
+.city-poster {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease-out,
+    visibility 0s 0.22s;
+  visibility: hidden;
+}
+.city-poster img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.city[data-boot] #explore > :not(#wall-launch) {
+  display: none;
+}
+.city[data-boot] .city-poster {
+  opacity: 1;
+  visibility: visible;
+}
+.city[data-boot]
+  :is(#sky, #arcs, #spotlight, #time, #zoom, #activity, #activity-result) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.city[data-boot] .intro > .lede:not(.preview),
+.city:not([data-boot]) :is(#status, .intro > .preview),
+.city[data-boot="pending"] #status :not([data-copy="loading"]),
+.city[data-boot="failed"] [data-copy="loading"] {
+  display: none;
+}
+#status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font: 500 15px/1.45 var(--sans);
+  color: var(--ink-2);
+  pointer-events: auto;
+}
+#status [data-copy="loading"]::before {
+  display: inline-block;
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.65em;
+  vertical-align: 0.08em;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px #ffce7099;
+  animation: boot-light 1.3s ease-in-out infinite alternate;
+}
+@keyframes boot-light {
+  to {
+    opacity: 0.36;
+  }
+}
+#try-again {
+  flex-shrink: 0;
+  min-height: 44px;
+  border: 0;
+  padding: 0 6px;
+  background: transparent;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-poster {
+    transition: none;
+  }
+  #status [data-copy="loading"]::before {
+    animation: none;
+  }
+}

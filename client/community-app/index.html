@@ -42,7 +42,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.jpg" />
   </head>
   <body>
-    <main class="city skyline" id="city">
+    <main class="city skyline" id="city" data-boot="pending">
+      <picture class="city-poster" aria-hidden="true">
+        <source media="(max-width: 760px) and (orientation: portrait)" srcset="./poster-mobile.webp" />
+        <img alt="" src="./poster.webp" />
+      </picture>
       <canvas
         class="sky"
         id="sky"
@@ -123,6 +127,12 @@
         <p class="lede" data-copy="lede">
           每月一栋楼，每人一扇窗。 点一扇窗，看谁和谁有过往来。
         </p>
+        <p class="lede preview" data-copy="preview">每月一栋楼，每人一扇窗。</p>
+        <div id="status" role="status">
+          <span data-copy="loading">正在加载互动地图</span>
+          <span data-copy="failed">互动地图暂时打不开</span>
+          <button type="button" id="try-again" data-copy="retry">重新加载</button>
+        </div>
         <div id="activity" role="group"></div>
         <div id="activity-result" hidden>
           <p class="lede" aria-live="polite"></p>
@@ -144,7 +154,6 @@
       <aside class="panel" id="panel" hidden></aside>
       <div class="tip" id="tip" hidden></div>
       <p class="hint" id="hint" data-copy="hint">点一扇窗，看TA和谁连着</p>
-      <p class="status" id="status" data-copy="loading">城里的灯正在亮起</p>
 
       <footer class="bar">
         <div class="find" id="find" role="search" hidden>
@@ -257,6 +266,16 @@
         <a href="https://www.superlinear.academy/">免费加入超线性学院</a>。
       </p>
     </noscript>
+    <script>
+      // This recovery path also works if the main module never arrives.
+      (() => {
+        const root = document.getElementById("city");
+        document.getElementById("try-again").onclick = () => location.reload();
+        setTimeout(() => {
+          if (root.dataset.boot === "pending") root.dataset.boot = "failed";
+        }, 12000);
+      })();
+    </script>
     <script type="module" src="./page.ts"></script>
   </body>
 </html>

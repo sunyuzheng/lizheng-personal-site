@@ -301,10 +301,8 @@ export interface WindowCopy {
   label: (count: string, links: string) => string;
   /** The same two for the homepage's skyline (the aerial window keeps the ones above). */
   skyline: {
-    /** What the picture is, and what to do with it. */
-    caption: (count: string) => [string, string];
-    /** The way to the full map, under the caption: what is there, in its own number. */
-    more: (connections: string) => string;
+    totals: (count: string, links: string) => [string, string];
+    caption: [string, string];
     /** On a phone the skyline is wider than the screen: said over the water until it is first dragged. */
     drag: (year: number) => string;
     /** With someone chosen: how many of the people they know are past an edge of the screen. */
@@ -729,10 +727,11 @@ const zh = {
       label: (count: string, links: string) =>
         `社区关系图：${count}位成员，${links}条连接。点一盏灯，看看是谁。`,
       skyline: {
-        caption: (count: string) =>
-          [`${count} 位成员，一人一扇窗。`, "线越亮，两人互动越多。"],
-        more: (connections: string) =>
-          `看他们之间的${connections}次留言和点赞`,
+        totals: (count: string, links: string) => [
+          `${count} 位成员`,
+          `${links} 次留言和点赞`,
+        ],
+        caption: ["一人一扇窗。", "线越亮，两人互动越多。"],
         // The year is not said here any more: the years are written along the waterline.
         drag: () => "左右拖动，双指放大",
         beyond: (count: string) => `还有${count}位`,
@@ -742,7 +741,7 @@ const zh = {
           `社区的天际线：${count}位成员，每人一扇窗，按加入的月份排成${months}栋楼。窗越亮，往来的人越多。线越亮，两人互动越多。点窗查看。`,
       },
       // Opens city.lizheng.ai; 「进入这座城」 read like joining.
-      enter: "打开完整地图",
+      enter: "打开社区地图",
       linked: () => "人有来往",
       hint: "点一下，看TA的主页和来往",
       profile: "打开TA的主页",
@@ -1152,11 +1151,11 @@ const en: HomeCopy = {
       label: (count, links) =>
         `Community map: ${count} members and ${links} connections. Click a light to see who it is.`,
       skyline: {
-        caption: count =>
-          [`${count} members, one window each.`, "Brighter lines mean more interactions."],
-        // Short enough for one line on a phone ("See the … comments and likes between them"
-        // ran 20px past the edge of one until 2026-12-01).
-        more: connections => `See their ${connections} comments and likes`,
+        totals: (count, links) => [
+          `${count} members`,
+          `${links} comments and likes`,
+        ],
+        caption: ["One window per member. ", "Brighter lines mean more interactions."],
         drag: () => "Drag sideways, pinch to zoom",
         beyond: count => `${count} more`,
         zoom: {
@@ -1169,7 +1168,7 @@ const en: HomeCopy = {
         label: (count, months) =>
           `The community's skyline: ${count} members, a window each, in ${months} buildings by the month they joined. Brighter windows mean more contacts. Brighter lines mean more interactions. Pick a window to explore.`,
       },
-      enter: "Open the full map",
+      enter: "Community map",
       linked: count => (count === 1 ? "person in touch" : "people in touch"),
       hint: "Click for their profile and connections",
       profile: "Open their profile",

@@ -37,7 +37,7 @@ import {
   type WallItem,
 } from "@shared/project-wall";
 import { LINKS, type CityCopy, type WindowCopy } from "./content";
-import { Arrow, Phrases } from "./parts";
+import { Arrow } from "./parts";
 import { ext, extNew } from "@/lib/outbound";
 
 /**
@@ -170,6 +170,7 @@ export default function CityWindow({
   const tourButton = useRef<HTMLButtonElement>(null);
   const guestButton = useRef<HTMLButtonElement>(null);
   const guestPressed = useRef(false);
+  const mapEntry = useRef<HTMLAnchorElement>(null);
   const guestTimer = useRef(0);
   const [query, setQuery] = useState("");
   const [listOpen, setListOpen] = useState(false);
@@ -346,6 +347,9 @@ export default function CityWindow({
                   reading: () =>
                     Boolean(
                       guestPressed.current ||
+                        mapEntry.current?.matches(":focus-visible,:active") ||
+                        (hover.matches &&
+                          mapEntry.current?.matches(":hover")) ||
                         guestButton.current?.matches(
                           ":focus-visible,:active"
                         ) ||
@@ -587,7 +591,7 @@ export default function CityWindow({
 
   const map = lang === "en" ? LINKS.connectionsEn : LINKS.connections;
 
-  if (mode === "fallback") {
+  if (mode === "fallback" && (embed || data)) {
     return (
       <CityField
         lang={lang}
@@ -645,9 +649,8 @@ export default function CityWindow({
   const connections = data ? data.linkCount.toLocaleString("en-US") : "";
   // The homepage shows the skyline; under it, what it is and what to do with it, then the way
   // to the full map. The window alone has no caption.
-  const [caption, explanation] = data
-    ? view.skyline.caption(count)
-    : [copy.fallbackCaption[0], null];
+  const [membersText, linksText] = view.skyline.totals(count, connections);
+  const [caption, explanation] = view.skyline.caption;
   const legend = data && onLens && (
     <button
       className="city-key"
@@ -659,13 +662,11 @@ export default function CityWindow({
       {en ? "Legend" : "图例"}
     </button>
   );
-  const more = data ? view.skyline.more(connections) : view.enter;
-  // While the data loads, the caption keeps the height of its longest
-  // version (drawn invisibly by CSS), so the sections below never move.
+  // Reserve the same two lines before the graph has arrived.
   const reserve = {
     "data-lines": [
-      view.skyline.caption("88,888").join(en ? " " : ""),
-      view.skyline.more("888,888"),
+      view.skyline.totals("88,888", "888,888").join(" · "),
+      view.skyline.caption.join(""),
     ].join("\n"),
   };
 
@@ -673,6 +674,7 @@ export default function CityWindow({
     <div className="city-map city-window">
       <div
         className={data ? "city-tools" : "city-tools idle"}
+        hidden={mode === "fallback"}
         aria-hidden={data ? undefined : true}
       >
         {!embed && (
@@ -718,12 +720,6 @@ export default function CityWindow({
                       </span>
                     )}
                   </div>
-                  {(selection || makers) && legend}
-                  <dialog
-                    ref={keyRef}
-                    className="network-key"
-                    id="city-key-info"
-                  />
                 </div>
               </>
             )}
@@ -808,10 +804,15 @@ export default function CityWindow({
         <canvas
           ref={canvasRef}
           className="dots"
+          data-poster={!embed && !data ? "" : undefined}
           role="img"
           aria-label={
             !data
-              ? copy.fallbackLabel
+              ? embed
+                ? copy.fallbackLabel
+                : en
+                  ? "Community skyline"
+                  : "社区天际线"
               : embed
                 ? view.label(count, connections)
                 : selection || view.skyline.label(count, data.months)
@@ -926,12 +927,11 @@ export default function CityWindow({
             </button>
           </div>
         )}
-        <a
-          className="city-enter"
-          {...(embed ? extNew(selectedMap) : ext(selectedMap))}
-        >
-          {view.enter} <span aria-hidden="true">→</span>
-        </a>
+        {embed && (
+          <a className="city-enter" {...extNew(selectedMap)}>
+            {view.enter} <span aria-hidden="true">→</span>
+          </a>
+        )}
       </div>
       {!embed && (
         <div className="city-caption">
@@ -960,36 +960,55 @@ export default function CityWindow({
               />
             ) : (
               <p>
-                {makers ? (
-                  <a className="lz-link" {...ext(map + "#projects")}>
-                    {en ? "Open the project wall" : "打开项目墙"} <Arrow />
-                  </a>
-                ) : !selection ? (
+                {data ? (
                   <>
-                    <Phrases text={caption} />
-                    {explanation && (
-                      <>
-                        {en && " "}
-                        <span className="city-explanation">
-                          {explanation}
-                          {legend}
-                        </span>
-                      </>
+                    {makers ? (
+                      <a className="lz-link" {...ext(map + "#projects")}>
+                        {en ? "Open the project wall" : "打开项目墙"} <Arrow />
+                      </a>
+                    ) : (
+                      <span className="city-totals">
+                        <span>{membersText}</span>
+                        <span>{linksText}</span>
+                      </span>
                     )}
+                    <span className="city-guide">
+                      <span>{caption}</span>
+                      <span className="city-explanation">
+                        {explanation}
+                        {legend}
+                      </span>
+                    </span>
                   </>
-                ) : null}
-                <a className="lz-link city-more" {...ext(selectedMap)}>
-                  {selection
-                    ? en
-                      ? "See these members in the city"
-                      : "在城里看这些成员"
-                    : more}{" "}
-                  <Arrow />
-                </a>
+                ) : (
+                  copy.fallbackCaption[0]
+                )}
               </p>
             )}
           </div>
-          <div className="city-actions">{join}</div>
+          <div className="city-actions">
+            <a
+              className="lz-link city-map-entry"
+              ref={mapEntry}
+              {...ext(selectedMap)}
+            >
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m1.75 4 5.5-2 5.5 2 5.5-2v14l-5.5 2-5.5-2-5.5 2zM7.25 2v14m5.5-12v14" />
+              </svg>
+              {view.enter} <Arrow />
+            </a>
+            {join}
+          </div>
+          <dialog ref={keyRef} className="network-key" id="city-key-info" />
         </div>
       )}
     </div>

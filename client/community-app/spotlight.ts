@@ -7,7 +7,7 @@ import {
   HOT,
   GOLD,
 } from "./relationships";
-import { attachTour, LINK_MS } from "./member-tour";
+import { attachTour } from "./member-tour";
 import { activeMembers, drawOrder, rememberIntro } from "./discovery";
 import { personHash, resolvePair, resolvePerson } from "./pair-link";
 import { neighboursOf, type Community } from "./data";
@@ -74,7 +74,6 @@ export function mountSpotlight(
   const candidates = featuredMembers(c, initial);
   const control = document.querySelector<HTMLButtonElement>("#member-tour")!;
   const tour = attachTour(control, t.htmlLang === "en", reducedMotion);
-  let linked = false;
   const hover = window.matchMedia("(hover: hover)");
   let pressing = false;
   const release = () => {
@@ -103,8 +102,7 @@ export function mountSpotlight(
     const pick = id >= 0 ? id : resolvePair(c, hash)?.a;
     if (pick === undefined) return false;
     member = pick;
-    linked = true;
-    tour.reset(LINK_MS);
+    tour.reset();
     index = choices.indexOf(member);
     if (visible) draw();
     return true;
@@ -115,11 +113,12 @@ export function mountSpotlight(
     if (index + 1 >= choices.length) {
       choices = shuffle();
       index = -1;
-      if (choices.length > 1 && member === choices[0])
-        [choices[0], choices[1]] = [choices[1], choices[0]];
+      // A visitor who arrived via a member link has already seen that
+      // person. Put them last without storing the link in the history.
+      const seen = choices.indexOf(member);
+      if (seen >= 0) choices.push(...choices.splice(seen, 1));
     }
     member = choices[++index];
-    linked = false;
     tour.reset();
     rememberIntro(surface, idFor(member));
   }
@@ -224,7 +223,7 @@ export function mountSpotlight(
       if (show === visible) return;
       visible = show;
       control.hidden = !show || candidates.length < 2;
-      if (show) tour.reset(linked ? LINK_MS : undefined);
+      if (show) tour.reset();
       else host.classList.remove("changing");
       host.hidden = !show;
       city.classList.toggle("featured", show);

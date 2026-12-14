@@ -86,8 +86,10 @@ export interface Copy {
   staff: string;
   noName: string;
   canvasLabel: (members: number, links: number) => string;
+  preview: string;
   loading: string;
   failed: string;
+  retry: string;
 }
 
 const zh: Copy = {
@@ -158,8 +160,10 @@ const zh: Copy = {
   noName: "一位成员",
   canvasLabel: (members, links) =>
     `超线性学院的天际线：${fmt(members)}位成员，每人一扇窗，按加入的月份排成一栋栋楼；天上的线是他们之间的${fmt(links)}次留言和点赞。`,
-  loading: "城里的灯正在亮起",
-  failed: "数据没有加载出来，刷新一下试试。",
+  preview: "每月一栋楼，每人一扇窗。",
+  loading: "正在加载互动地图",
+  failed: "互动地图暂时打不开",
+  retry: "重新加载",
 };
 
 const en: Copy = {
@@ -237,8 +241,10 @@ const en: Copy = {
   noName: "A member",
   canvasLabel: (members, links) =>
     `The skyline of Superlinear Academy: ${fmt(members)} members, a window each, in a building for each month they joined; the lines in the sky are the ${fmt(links)} comments and likes between them.`,
-  loading: "The city's lights are coming on",
-  failed: "The data didn't load. Try refreshing.",
+  preview: "A building per month. A window per person.",
+  loading: "Loading the interactive map",
+  failed: "The interactive map is unavailable.",
+  retry: "Try again",
 };
 
 export const COPY: Record<Lang, Copy> = { zh, en };

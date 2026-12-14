@@ -1,9 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import {
-  tourClock,
-  LINK_MS,
-  VISIT_MS,
-} from "../client/community-app/member-tour";
+import { tourClock, VISIT_MS } from "../client/community-app/member-tour";
 import { drawOrder } from "../client/community-app/discovery";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -15,21 +11,23 @@ it("counts only active viewing time, never catches up on several members", () =>
     for (let i = 0; i <= ms; i += 100)
       if (t.tick(start + i, reading)) changes.push(start + i);
   }
-  view(0, 3000);
-  view(3000, 8000, true);
-  expect(t.progress).toBeCloseTo(3000 / VISIT_MS);
+  view(0, 1100);
+  view(1100, 9900, true);
+  expect(t.progress).toBeCloseTo(1100 / VISIT_MS);
   view(11000, 1200);
-  view(77000, 1400);
-  expect(changes).toEqual([78400]);
+  view(77000, 700);
+  expect(changes).toEqual([77700]);
   expect(t.progress).toBe(0);
 });
-it("gives an incoming link extra time for the first member only", () => {
+it("introduces a new person every three seconds, including after a deep link", () => {
   const t = tourClock();
-  t.reset(LINK_MS);
+  t.tick(0, false);
+  t.tick(200, false);
+  t.reset();
   const changes = [];
-  for (let i = 0; i <= LINK_MS + VISIT_MS; i += 100)
-    if (t.tick(i, false)) changes.push(i);
-  expect(changes).toEqual([LINK_MS, LINK_MS + VISIT_MS]);
+  for (let i = 0; i <= 9000; i += 100)
+    if (t.tick(i + 200, false)) changes.push(i);
+  expect(changes).toEqual([3000, 6000, 9000]);
 });
 it("allows manual next while paused and waits for play with reduced motion", () => {
   const t = tourClock(true);

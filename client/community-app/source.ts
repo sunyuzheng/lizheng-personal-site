@@ -4,7 +4,8 @@
  * (docs/community-graph.md); the dev server reads the local file written by
  * `pnpm community:graph`.
  */
-import { decode, isGraphFile, type Community } from "./data";
+import type { Community } from "./data";
+import { cachedGraph, downloadGraph } from "./graph-cache";
 
 const GRAPH_URL =
   "https://kwicxc1px65aokwa.public.blob.vercel-storage.com/community/graph.json";
@@ -27,12 +28,6 @@ export const profileUrl = (uid: string) =>
   `https://www.superlinear.academy/u/${uid}`;
 
 export async function loadCommunity(): Promise<Community | null> {
-  try {
-    const response = await fetch(DATA_URL);
-    if (!response.ok) return null;
-    const json = await response.json();
-    return isGraphFile(json) ? decode(json) : null;
-  } catch {
-    return null;
-  }
+  if (DEV) return (await downloadGraph(DATA_URL))?.community ?? null;
+  return cachedGraph(DATA_URL);
 }

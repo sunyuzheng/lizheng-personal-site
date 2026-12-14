@@ -3771,23 +3771,93 @@
   color: var(--lz-on-forest-3);
 }
 
-/* The way to the full map: the caption's next line, so it reads as the next thing to do. */
-.lz-home .city-caption .city-more {
+.lz-home .city-totals {
   display: flex;
-  width: fit-content;
-  margin-top: 6px;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--lz-on-forest);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
 }
-
-/* A link longer than a phone is wide breaks, evenly, instead of widening the page. */
-@media (max-width: 560px) {
-  .lz-home .city-caption .city-more {
-    max-width: 100%;
-    white-space: normal;
-    text-wrap: balance;
+.lz-home .city-totals span + span::before {
+  content: "·";
+  color: var(--lz-on-forest-3);
+  margin-right: 12px;
+}
+.lz-home .city-guide {
+  display: block;
+}
+.lz-home .city .city-map-entry {
+  min-height: 44px;
+  gap: 9px;
+  color: #ffdf99;
+  font-weight: 600;
+}
+.lz-home .city-map-entry:hover {
+  color: #fff2d3;
+}
+@media (max-width: 860px) {
+  .lz-home .city .city-map-entry {
+    gap: 6px;
+    font-size: 15px;
+  }
+  .lz-home .city-caption .city-join {
+    font-size: 14px;
+    padding-inline: 15px;
+    min-height: 44px;
+  }
+  .lz-home .city-totals {
+    gap: 0 7px;
+  }
+  .lz-home .city-totals span + span::before {
+    margin-right: 7px;
+  }
+  .lz-home .city-guide {
+    font-size: 14px;
+  }
+}
+@media (max-width: 374px) {
+  .lz-home .city .city-map-entry > svg,
+  .lz-home .city-guide > span:first-child {
+    display: none;
+  }
+  .lz-home .city-caption .city-join {
+    padding-inline: 10px;
+  }
+  .lz-home .city-totals {
+    font-size: 14px;
+  }
+}
+@media (max-width: 470px) {
+  .lz-home.l-en .city-caption .city-map-entry {
+    font-size: 14px;
+  }
+  .lz-home.l-en .city-caption .city-map-entry > svg {
+    display: none;
+  }
+  .lz-home.l-en .city-caption .city-join {
+    padding-inline: 10px;
+  }
+  .lz-home.l-en .city-totals {
+    font-size: 14px;
+    display: block;
+  }
+  .lz-home.l-en .city-totals span + span::before {
+    content: " · ";
+    margin-right: 0;
+  }
+}
+@media (max-width: 359px) {
+  .lz-home.l-en .city-caption .city-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lz-home.l-en .city-caption .city-map-entry {
+    justify-content: center;
   }
 }
 
-/* Map controls sit on their own row above the map, on the same left and
+/* Map controls sit/* Map controls sit on their own row above the map, on the same left and
    right edges as the heading, the map and the call to action. */
 .lz-home .city-tools {
   position: relative;
@@ -3980,6 +4050,18 @@
   transition:
     opacity 0.3s,
     transform 0.3s;
+}
+
+.lz-home .city-stage .field canvas[data-poster] {
+  background: url("../../../community-app/poster.webp") center 86% / 100% 185% no-repeat;
+  mask-image: linear-gradient(transparent, black 27% 83%, transparent);
+  cursor: default;
+}
+@media (max-width: 699px) {
+  .lz-home .city-stage .field canvas[data-poster] {
+    background-position: left 82%;
+    background-size: 245% 180%;
+  }
 }
 
 .lz-home .city-window .field:hover .city-enter,
@@ -4520,11 +4602,6 @@
   height: clamp(400px, 33vw, 540px);
 }
 
-/* The way to the full map is beside the caption, under the city; no second one in its corner. */
-.lz-home .city-stage .city-window .city-enter {
-  display: none;
-}
-
 /* The caption and the way in sit under the city's lower corners, where its rim has curved away. */
 .lz-home .city-stage .city-caption {
   position: relative;
@@ -4587,7 +4664,7 @@
     order: 3;
     max-width: none;
     /* The caption and a member's card are about as tall as each other: nothing below moves. */
-    min-height: 112px;
+    min-height: 76px;
     margin-top: 14px;
     padding-inline: var(--lz-gut);
   }
@@ -4611,8 +4688,10 @@
   }
 
   .lz-home .city-stage .city-actions {
-    order: 6;
-    margin-top: 24px;
+    justify-content: space-between;
+    gap: 6px 14px;
+    order: 4;
+    margin-top: 4px;
     padding-inline: var(--lz-gut);
   }
 

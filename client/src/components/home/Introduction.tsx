@@ -1,32 +1,97 @@
+import ProfileDetails from "./ProfileDetails";
 import type { Lang } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { ext } from "@/lib/outbound";
+import { scrollToSection } from "@/lib/scroll";
+import { guestsFigure, guestsZh } from "@shared/guest-facts";
+import { track } from "@vercel/analytics";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "wouter";
 import { LINKS } from "./content";
 import { Arrow } from "./parts";
 
 export default function Introduction({ lang }: { lang: Lang }) {
   const en = lang === "en";
-  const highlights = en
+  const current = en
     ? [
+        [
+          "Interviews",
+          `${guestsFigure()} guests`,
+          "400K+ followers across platforms",
+        ],
+        ["AI Engineer", "Shanghai co-organizer"],
         ["AI Builders", "Co-instructor", "3,000+ paying students"],
-        ["Statsig", "Early team member", "Company later acquired by OpenAI"],
+      ]
+    : [
+        ["课代表立正", `对话${guestsZh()}嘉宾`, "40万+粉丝"],
+        ["AI Engineer", "上海站联合主办人", "中国首届"],
+        ["AI Builders", "联合主讲", "3,000+付费学员"],
+      ];
+  const career = en
+    ? [
+        [
+          "Statsig",
+          "Principal Data Scientist",
+          "Company later acquired by OpenAI",
+        ],
         ["Tencent", "Vice Director, Data & AI", "Led a team of 30"],
         ["Meta", "Data Scientist"],
         ["Amazon", "Economist"],
       ]
     : [
-        ["AI Builders", "课程联合主讲", "3,000+付费学员"],
         ["Statsig", "早期成员", "公司后被OpenAI收购"],
         ["腾讯", "数据与AI副总监", "带领30人团队"],
         ["Meta", "数据科学家"],
         ["Amazon", "经济学家"],
       ];
-  const links = [
-    ["/about", en ? "My story" : "完整经历"],
-    ["/decks", en ? "Slides" : "演讲资料"],
-    ["/about#endorsements", en ? "Kind words" : "朋友的评价"],
-  ] as const;
+  const toggle = useRef<HTMLButtonElement>(null);
+  const originalTop = useRef<number | null>(null);
+  const [open, setOpen] = useState(false);
+
+  // RouteScroll restores a pixel position on Back. Keep that position in the
+  // same chapter without adding a history entry for a disclosure.
+  useEffect(() => {
+    setOpen(history.state?.introOpen === true);
+  }, []);
+
+  function expand(next: boolean) {
+    const button = toggle.current;
+    if (!button) return;
+    if (next) originalTop.current = button.getBoundingClientRect().top;
+    flushSync(() => setOpen(next));
+    try {
+      history.replaceState({ ...history.state, introOpen: next }, "");
+    } catch {
+      // The disclosure also works when history changes are unavailable.
+    }
+    if (next) {
+      try {
+        track("Home Fold", { part: "intro", lang });
+      } catch {}
+      scrollToSection("intro-reading");
+    } else {
+      // Both close controls return to the same line of the short biography.
+      const top = originalTop.current;
+      button.focus({ preventScroll: true });
+      if (
+        top !== null &&
+        top >= 74 &&
+        top + button.offsetHeight <= innerHeight
+      ) {
+        window.scrollBy({
+          top: button.getBoundingClientRect().top - top,
+          behavior: "instant",
+        });
+      } else {
+        button
+          .closest("section")
+          ?.scrollIntoView({ block: "center", behavior: "instant" });
+        button.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
+    }
+  }
 
   return (
     <section className="home-intro" aria-labelledby="intro-title">
@@ -41,8 +106,11 @@ export default function Introduction({ lang }: { lang: Lang }) {
         <span>{en ? "PhD in Economics, Cornell" : "康奈尔经济学博士"}</span>
       </p>
       <dl className="bio-highlights">
-        {highlights.map(([title, role, detail]) => (
-          <div key={title}>
+        {[...current, ...career].map(([title, role, detail], i) => (
+          <div
+            key={title}
+            className={i === current.length ? "career-start" : undefined}
+          >
             <dt>{title}</dt>
             <dd>
               {role}
@@ -51,7 +119,7 @@ export default function Introduction({ lang }: { lang: Lang }) {
           </div>
         ))}
       </dl>
-      <figure>
+      <figure className="bio-lead">
         <div className="bio-photo">
           <img
             src="/home/doordash-seattle.jpg"
@@ -70,31 +138,68 @@ export default function Introduction({ lang }: { lang: Lang }) {
         <figcaption>
           <span>
             <b>DoorDash</b>
-            <span className="bio-event">
-              {en ? " AI workshop" : "数据分析团队AI培训"}
-            </span>
-            <span className="bio-venue">{en ? " · Seattle" : " · 西雅图"}</span>
+            {en ? " · Analytics AI workshop" : " 数据分析团队AI培训"}
           </span>
-          <a {...ext(LINKS.openTrainings)}>
-            {en ? "Free workshops" : "免费看内训录像"} <Arrow />
-          </a>
+          <span>{en ? "Seattle" : "西雅图"}</span>
+          <span className="bio-training">
+            {en
+              ? "I’ve also taught AI workshops for R&D leaders at Tencent, teams at Meituan and non-engineers at Xiaohongshu."
+              : "我还给腾讯的研发负责人、美团的技术和业务团队、小红书非技术岗位的员工讲过AI。"}
+          </span>
         </figcaption>
       </figure>
-      <div className="bio-links">
-        {links.map(([href, label]) => (
-          <Link key={href} href={withLanguage(href, lang)}>
-            {label}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <path d="M3 17 17 3M4 3h13v13" />
-            </svg>
+      <div
+        id="intro-reading"
+        className={open ? "bio-switch reading" : "bio-switch"}
+      >
+        {open && (
+          <p id="intro-preface">
+            <strong>{en ? "Yuzheng Sun" : "孙煜征"}</strong>
+            <span>{en ? "Seattle" : "课代表立正"}</span>
+          </p>
+        )}
+        <button
+          type="button"
+          id="intro-toggle"
+          className="bio-toggle"
+          ref={toggle}
+          aria-expanded={open}
+          aria-describedby={open ? "intro-preface" : undefined}
+          aria-controls="intro-details"
+          onClick={() => expand(!open)}
+        >
+          {open
+            ? en
+              ? "Show less"
+              : "收起介绍"
+            : en
+              ? "More about me"
+              : "展开个人介绍"}
+          <ChevronDown aria-hidden="true" size={20} />
+        </button>
+        {!open && (
+          <span className="bio-preview">
+            {en ? "Guests, courses & reviews" : "访谈嘉宾、课程与评价"}
+          </span>
+        )}
+      </div>
+      <div id="intro-details" hidden={!open}>
+        <ProfileDetails lang={lang} open={open} />
+        <div className="bio-sources">
+          <Link href={withLanguage("/about", lang)}>
+            {en ? "Profile" : "完整履历"} <Arrow />
           </Link>
-        ))}
+          <Link href={withLanguage("/decks", lang)}>
+            {en ? "Slides" : "演讲资料"} <Arrow />
+          </Link>
+          <a {...ext(LINKS.openTrainings)}>
+            {en ? "Workshops" : "免费内训录像"} <Arrow />
+          </a>
+          <button type="button" onClick={() => expand(false)}>
+            {en ? "Show less" : "收起介绍"}
+            <ChevronUp size={18} aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </section>
   );

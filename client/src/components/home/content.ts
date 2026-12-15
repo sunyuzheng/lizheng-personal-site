@@ -185,7 +185,7 @@ const GUESTS = {
 
 type GuestKey = keyof typeof GUESTS;
 
-function guestsFor(lang: Lang, keys: GuestKey[]): Guest[] {
+export function guestsFor(lang: Lang, keys: GuestKey[]): Guest[] {
   return keys.map(key => {
     const guest = GUESTS[key];
     const [name, role] = guest[lang];

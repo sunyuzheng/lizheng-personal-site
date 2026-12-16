@@ -56,11 +56,12 @@ describe("deck web versions", () => {
     }
   });
 
-  it("keeps both strategy demos in the reader with all 13 parts of the talk", () => {
+  it("pairs each of the 30 strategy slides with the notes in its player", () => {
     const html = read("/decks/strategy-analysis");
-    expect(html.match(/class="script-label"/g)).toHaveLength(13);
-    expect(html.match(/class="inline-demo"/g)).toHaveLength(2);
-    for (const n of [11, 13]) expect(html).toContain(`data-src="/decks/strategy-analysis/slides?embed=${n}"`);
+    expect(html.match(/class="script-label"/g)).toHaveLength(30);
+    expect(html).toContain('id="slide-30"');
+    expect(html).toContain("Jacobian Lens");
+    expect(html).toContain("买量ROI");
     expect(html).not.toMatch(/\/Users\/|内训|企业内部|客户专用/i);
   });
 
@@ -77,7 +78,10 @@ describe("deck web versions", () => {
         expect(route).toBeUndefined();
         const file = path.join(ROOT, "client/public", slides, "index.html");
         const player = fs.readFileSync(file, "utf8");
-        expect(player.match(/<section class="slide/g)).toHaveLength(13);
+        const data = player.match(/<script type="application\/json" id="lesson">([\s\S]*?)<\/script>/);
+        const pages = JSON.parse(fs.readFileSync(path.join(ROOT, "content/decks/pages/strategy-analysis.json"), "utf8"));
+        expect(JSON.parse(data![1])).toEqual(pages.slides);
+        expect(pages.slides).toHaveLength(30);
         expect(player).not.toMatch(/内训|企业内部|客户专用|\/Users\//i);
       } else expect(route?.dest).toMatch(/^https:\/\//);
     }

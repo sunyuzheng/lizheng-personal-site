@@ -1,534 +1,65 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>战略分析的三个形态｜课代表立正</title>
 <link rel="canonical" href="https://www.lizheng.ai/decks/strategy-analysis">
 <meta property="og:image" content="https://www.lizheng.ai/deck-slides/strategy-analysis/og.jpg">
-<meta property="og:title" content="战略分析的三个形态">
-<title>战略分析的三个形态｜课代表立正（孙煜征）</title>
-<style>:root{--sans:Arial,"PingFang SC","Microsoft YaHei",sans-serif;--ink:#1e293b;--paper:#f8fafc;--accent:#08766c;--rule:#d4dfe9;font-family:var(--sans);color:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%}
-*{margin:0;box-sizing:border-box}
-body{background:#090e18;display:grid;place-items:center;min-height:100vh;min-height:100dvh}
-main{position:relative;width:min(100vw,177.777778vh);width:min(100vw,177.777778dvh);touch-action:pan-y pinch-zoom;container-type:inline-size}
-.stage{container-type:inline-size}
-@media screen{
- main{aspect-ratio:16/9}
- .stage{position:absolute;top:0;left:0;width:1280px;transform-origin:top left;transform:scale(var(--scale,1))}
- html:not(.inline) body{overflow:hidden}
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px "PingFang SC","Microsoft YaHei",sans-serif;background:#071b24;color:#e6f4f3}
+main{display:flex;height:100dvh;overflow:hidden}#stage{width:100%;min-width:0;display:grid;place-items:center;touch-action:pan-y pinch-zoom;position:relative}
+#folio{width:min(100%,177.777778dvh);position:relative;aspect-ratio:16/9;overflow:hidden}
+#folio img{display:block;width:100%;height:100%;position:absolute;cursor:pointer;user-select:none}#veil{position:absolute;inset:0;pointer-events:none;background:#f9faf8;clip-path:inset(0 0 0 100%);transition:clip-path .38s ease}
+nav{position:absolute;display:flex;align-items:center;gap:4px;left:50%;transform:translateX(-50%);bottom:1.5%;color:white;background:#09242cee;padding:4px 7px;border-radius:9px;opacity:.04;transition:opacity .18s;white-space:nowrap}
+nav:hover,nav:focus-within,.awake nav{opacity:1}
+button,select{font:inherit;font-size:14px;border:0;background:none;color:inherit;border-radius:6px;padding:8px 11px;cursor:pointer}
+button:disabled{opacity:.44}button:hover,select:hover,button[aria-pressed=true]{background:#28505b}
+select{width:78px;appearance:none;text-align:center;padding:7px 2px}option{color:#142c38;background:#fff}
+#notes{flex:0 0 min(41vw,530px);background:#fcfcfa;color:#233b44;padding:36px 32px;overflow:auto;line-height:1.9;font-size:17px}
+aside h1{font-size:24px;line-height:1.5;margin:12px 0 20px}aside b,a{color:#006b62}aside p{margin:0 0 1em}
+aside small{font-size:14px;color:#087567}
+@media(max-aspect-ratio:1/1){main{flex-direction:column}#notes{flex:1;padding:22px}#stage{flex:auto;min-height:calc(56.25vw + 54px);padding-bottom:52px}nav{bottom:6px;opacity:1}nav button{padding:9px}main:has(aside:not([hidden])) #stage{flex:none}aside h1{font-size:20px;margin:6px 0 14px}}
+@media(pointer:coarse){nav{opacity:1;bottom:0;padding-block:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><main><div id="stage" class="awake"><div id="folio"><img id="picture" alt="" draggable="false"><div id="veil"></div></div>
+<nav aria-label="幻灯片"><button id="prev" aria-label="上一页">←</button><select id="jump" aria-label="跳转到页"></select><button id="next" aria-label="下一页">→</button><button id="play" title="逐步展开截图与案例">分步</button><button id="read" title="按S切换笔记">笔记</button><button id="full" title="按F切换全屏">全屏</button></nav></div>
+<aside id="notes" hidden><small id="number"></small><h1 id="topic"></h1><article id="content"></article></aside></main>
+<script type="application/json" id="lesson">[{"n":1,"image":"01.webp","blocks":[{"text":"战略分析的三个形态","tag":"h2","fs":54,"fw":700,"li":false},{"text":"Judgment Engineering","tag":"p","fs":44,"fw":700,"li":false},{"text":"AI Native战略汇报 · 用AI放大战略判断力","tag":"p","fs":28,"fw":700,"li":false},{"text":"课代表立正 · 孙煜征","tag":"p","fs":18,"fw":400,"li":false}],"title":"战略分析的三个形态","chapter":"先让AI到60分","links":[],"notes":["老板给你一个命题，让你做一份战略分析。今天你可以让AI帮你做调研、访谈整理、数据分析，最后连PPT都给你做好。","那我想问你一个问题。你怎么知道它做得好不好？"]},{"n":2,"image":"02.webp","blocks":[{"text":"讲师介绍：判断和工程两条线合在一起","tag":"h2","fs":36,"fw":700,"li":false},{"text":"今天的课同时处理两个问题：战略判断怎么变强，AI-native工作方式怎么落地。","tag":"p","fs":19,"fw":400,"li":false},{"text":"课代表立正 · 孙煜征","tag":"p","fs":25,"fw":700,"li":false},{"text":"Superlinear Academy / AI-Builders.com创始人","tag":"p","fs":16,"fw":400,"li":false},{"text":"康奈尔经济学博士。曾任Amazon经济学家、Meta数据科学家、游戏业务数据与AI副总监、Statsig唯一布道师。 · 2020年起主理「课代表立正」，对话200+中美科技领袖与顶级AI研究员。 · 3,000+付费学员，Maven 4.9/5.0。企业培训客户含Amazon、美团、小红书、DoorDash等。","tag":"p","fs":17,"fw":400,"li":false},{"text":"鸭哥 · 王言","tag":"p","fs":25,"fw":700,"li":false},{"text":"Agentic AI与AI-native工程实践","tag":"p","fs":16,"fw":400,"li":false},{"text":"Columbia University电气工程博士。 · 近40篇AI论文发表于CVPR、NeurIPS、KDD等顶会；累计引用3000+，h-index 22。 · 关注context怎么组织、工具怎么调用、结果怎么评估、系统出错后怎么debug，以及如何沉淀为可复用的AI-native工作方式。","tag":"p","fs":17,"fw":400,"li":false},{"text":"这门课的底层组合：战略判断 + context infra +可执行系统。","tag":"p","fs":17,"fw":700,"li":false}],"title":"讲师介绍：判断和工程两条线合在一起","chapter":"先让AI到60分","links":[],"notes":["这门课我跟鸭哥一起讲。我以前在Amazon做经济学家，在Meta做数据科学家，后来在游戏业务做数据和AI。我会拿自己给老板做过的几次汇报，讲什么样的分析能让老板改变判断。","鸭哥做的是另外一件事。一个人拿到材料以后怎么做研究，碰到什么问题会去查，拿什么标准判断结果可不可以用，这些东西，怎么让AI也用得上？这两件事得放在一起讲。你自己都不知道什么叫一份好的战略报告，怎么教AI做？"]},{"n":3,"image":"03.webp","blocks":[{"text":"今天的路线：先让AI到60，再一起冲90","tag":"h2","fs":35,"fw":700,"li":false},{"text":"学会context infra，AI可以稳定产出60+底稿；90分要靠人把判断链条推深。","tag":"p","fs":23,"fw":700,"li":false},{"text":"前半段","tag":"p","fs":21,"fw":700,"li":false},{"text":"60分底稿 · 微信截图证据 · 五个gap怎么补","tag":"p","fs":22,"fw":400,"li":false},{"text":"后半段","tag":"p","fs":21,"fw":700,"li":false},{"text":"90分报告三特点 · 案例复原 · AI如何放大","tag":"p","fs":22,"fw":400,"li":false},{"text":"60分靠系统化context，90分靠判断链条。","tag":"p","fs":21,"fw":700,"li":false}],"title":"今天的路线：先让AI到60，再一起冲90","chapter":"先让AI到60分","links":[],"notes":["我把这件事分成两段。","第一段，先让AI到60分。我们先看一份AI自己写出来的材料，专业做这件事的人看完是什么反应。然后再拆，为什么同样用AI，有人要来回改五六轮，有人可以直接拿它的产出往下做。","第二段，从60分到90分。该调研的都调研了，该validate的都validate了，怎么再往前走一步，让老板听完这次汇报，记住你？"]},{"n":4,"image":"04.webp","blocks":[{"text":"先证明60分可达，再讨论90分上限","tag":"h2","fs":42,"fw":700,"li":false},{"text":"60分：可靠调研底座","tag":"p","fs":21,"fw":700,"li":false},{"text":"鸭哥的context infra证明：AI不只会写材料，也能产出专家愿意讨论的底稿。","tag":"p","fs":20,"fw":400,"li":false},{"text":"90分：高质量战略判断","tag":"p","fs":21,"fw":700,"li":false},{"text":"在这个底座上，人把报告推进到反判断、解释链和行动设计。","tag":"p","fs":20,"fw":400,"li":false}],"title":"先证明60分可达，再讨论90分上限","chapter":"先让AI到60分","links":[],"notes":["左边这个60分，我给的标准其实不低。比如，你让AI做一个你不懂的领域的调研，你看着写得挺好。你把它交给一个研究了这个问题十几年的人，他觉得这篇东西值得读吗？","鸭哥一直在做context infrastructure。把平时读过的材料、做过的研究、判断一件事的标准组织好，让AI做下一次研究的时候，知道该去哪里找、找到以后怎么看。先看这样做出来的东西能到什么程度。"]},{"n":5,"image":"05.webp","blocks":[{"text":"证据先看：context infra已经能产出60+报告","tag":"h2","fs":32,"fw":700,"li":false},{"text":"腾讯研究院组织的「AI&Society 100问」专家群里，大家在讨论一篇关于AI与意识的研究。","tag":"p","fs":16,"fw":400,"li":false},{"text":"从脑科学、哲学角度怎么看？","tag":"p","fs":20,"fw":400,"li":false},{"text":"清华一位研究脑科学的讲席教授区分了工作记忆和全局工作空间。","tag":"p","fs":20,"fw":400,"li":false},{"text":"同一位教授转来鸭哥的文章，写道“鸭哥的AI自动生成文章是超一流的，我现在还在认真学习中。”","tag":"p","fs":20,"fw":400,"li":false},{"text":"微信原图节选 · 已隐去姓名与头像","tag":"p","fs":12,"fw":400,"li":false}],"title":"证据先看：context infra已经能产出60+报告","chapter":"先让AI到60分","links":[{"text":"鸭哥的文章《用Jacobian Lens读取大模型想说但没说出口的思考》","href":"https://yage.ai/share/anthropic-jacobian-lens-workspace-20260708.html"}],"notes":["这是腾讯研究院组织的「AI&Society 100问」专家群。大家在讨论Anthropic的一篇新研究。左边有人转了一篇解读，把这件事跟AI意识联系起来，接着分别请教做脑科学和做哲学的学者怎么看。","中间这段话，出自清华大学一位研究认知神经科学的讲席教授。他认可这个工作在研究工具上的突破，但他把两个概念分得非常清楚。他认为实验反映的是大模型的working memory，也就是工作记忆。你要讲Global Workspace，全局工作空间，他认为这里还有一个最关键的环节，实验根本没有涉及。","你再往右看。后来把鸭哥那篇讲Jacobian Lens的文章转到群里的，恰恰是中间做了这段分析的同一位教授。他自己说，“鸭哥的AI自动生成文章是超一流的，我现在还在认真学习中。”","这个领域里能把论文的贡献和边界讲到这个程度的人，会主动把一篇AI生成的文章拿来学习。这就是我为什么先给大家看这三张图。"]},{"n":6,"image":"06.webp","blocks":[{"text":"60分报告先解决一件事：材料值得信任","tag":"h2","fs":35,"fw":700,"li":false},{"text":"信息完整","tag":"p","fs":21,"fw":700,"li":false},{"text":"公域资料、私域材料、专家访谈和内部知识都被纳入。","tag":"p","fs":18,"fw":400,"li":false},{"text":"事实可靠","tag":"p","fs":21,"fw":700,"li":false},{"text":"关键claim有来源，关键数据被validate。","tag":"p","fs":18,"fw":400,"li":false},{"text":"关系清楚","tag":"p","fs":21,"fw":700,"li":false},{"text":"事实之间的因果、时间、组织和利益关系被梳理。","tag":"p","fs":18,"fw":400,"li":false},{"text":"结构可读","tag":"p","fs":21,"fw":700,"li":false},{"text":"输出按战略分析的条理组织，能浮现候选观点。","tag":"p","fs":18,"fw":400,"li":false},{"text":"60分不是终点，它是继续做判断的地基。","tag":"p","fs":21,"fw":700,"li":false}],"title":"60分报告先解决一件事：材料值得信任","chapter":"五个gap","links":[],"notes":["回过头来看一份战略报告。信息完整、事实可靠、关系清楚、结构可读。这四件事，缺哪一件，你都不敢在这个材料的基础上做判断。","还拿刚才那篇论文来说。作者做了什么实验，论文里怎么说的，转这篇文章的人怎么解读的，做脑科学的人为什么不同意其中一个推论。这几件事得分得开，也得连得起来。只写一句“专家对AI有没有意识存在分歧”，这份调研对你有多大用处？"]},{"n":7,"image":"07.webp","blocks":[{"text":"学好AI的三步：从一次提效走向复利","tag":"h2","fs":35,"fw":700,"li":false},{"text":"这不是prompt技巧，而是把工作方式换成agent、skill和context的组合。","tag":"p","fs":19,"fw":400,"li":false},{"text":"01","tag":"p","fs":18,"fw":700,"li":false},{"text":"停止使用ChatGPT","tag":"p","fs":25,"fw":700,"li":false},{"text":"开始使用agent","tag":"p","fs":22,"fw":700,"li":false},{"text":"从开环问答，切到能执行、检查、修正的闭环。","tag":"p","fs":19,"fw":400,"li":false},{"text":"02","tag":"p","fs":18,"fw":700,"li":false},{"text":"先写skill","tag":"p","fs":25,"fw":700,"li":false},{"text":"再让AI执行","tag":"p","fs":22,"fw":700,"li":false},{"text":"把任务拆法、验收标准、常见坑写成可复用能力。","tag":"p","fs":19,"fw":400,"li":false},{"text":"03","tag":"p","fs":18,"fw":700,"li":false},{"text":"积累context","tag":"p","fs":25,"fw":700,"li":false},{"text":"持续提炼","tag":"p","fs":22,"fw":700,"li":false},{"text":"工作记录、判断原则、案例都留下来；AI越用越懂你。","tag":"p","fs":19,"fw":400,"li":false},{"text":"60分会先出现；真正的差距来自context的长期复利。","tag":"p","fs":22,"fw":700,"li":false},{"text":"Sources: stop-using-chatgpt.md · ai-mastery.md · context-infrastructure.md","tag":"p","fs":11,"fw":400,"li":false}],"title":"学好AI的三步：从一次提效走向复利","chapter":"五个gap","links":[],"notes":["那你要怎么学AI？我通常讲三步。","第一步，停止使用ChatGPT，开始使用agent。你在聊天框里问一句，它答一句。答案里的来源谁去打开？数据不对谁去查？改完了谁再检查一遍？只要这些事还得你自己来，你就得一直坐在旁边。先让agent把这一圈跑完。","第二步，先写skill，再让AI执行。你怎么做这类研究，哪些地方最容易错，交给你之前它自己要查哪几项，写下来。","第三步，积累context，持续提炼。上次到底在哪儿判断错了，后来发生了什么，让你知道自己错了？把这个也留下来。下一次做类似的事，AI手里就比上一次多了一个你花了很大代价才学到的东西。"]},{"n":8,"image":"08.webp","blocks":[{"text":"五个gap：普通使用者到builder的分界","tag":"h2","fs":35,"fw":700,"li":false},{"text":"五个gap · 普通使用者 · Builder做法","tag":"p","fs":17,"fw":700,"li":false},{"text":"Gap 1：产出可用 · 来回改五六轮，最后自己动手 · 让AI产出直接可用，越用越准","tag":"p","fs":16,"fw":400,"li":false},{"text":"Gap 2：判断质量 · 凭感觉看，出问题换prompt · 有验收标准，能定位根因","tag":"p","fs":16,"fw":400,"li":false},{"text":"Gap 3：完整delegate · 每步都盯着，人在旁边空转 · 一段话delegate一个完整目标","tag":"p","fs":16,"fw":400,"li":false},{"text":"Gap 4：经验复利 · 经验锁在个人聊天记录里 · 把问题变成规则、skill和context","tag":"p","fs":16,"fw":400,"li":false},{"text":"Gap 5：以前做不到 · AI只加速已有工作流 · 从执行工具变成思考伙伴","tag":"p","fs":16,"fw":400,"li":false}],"title":"五个gap：普通使用者到builder的分界","chapter":"五个gap","links":[],"notes":["这张表可以从中间那一列往下看。你用AI的时候，有没有碰到过这几件事？","第一，来回改五六轮，最后还是自己动手。第二，觉得它做得不好，又说不清到底哪儿出了问题。第三，每一步都得你盯着。第四，好不容易调好一次，换一个对话，又得从头来。第五，以前做的事情快了一点，以前做不到的事情还是做不到。","这五个gap，我们一个一个看。"]},{"n":9,"image":"09.webp","blocks":[{"text":"Gap 1：AI产出能不能直接用","tag":"h2","fs":35,"fw":700,"li":false},{"text":"差距：来回改五六轮；改法：先定义可用标准。","tag":"p","fs":23,"fw":700,"li":false},{"text":"✓","tag":"p","fs":17,"fw":700,"li":false},{"text":"主结论清楚","tag":"p","fs":22,"fw":700,"li":false},{"text":"✓","tag":"p","fs":17,"fw":700,"li":false},{"text":"事实清单完整","tag":"p","fs":22,"fw":700,"li":false},{"text":"✓","tag":"p","fs":17,"fw":700,"li":false},{"text":"来源可回查","tag":"p","fs":22,"fw":700,"li":false},{"text":"✓","tag":"p","fs":17,"fw":700,"li":false},{"text":"事实 / 观点分开","tag":"p","fs":22,"fw":700,"li":false},{"text":"✓","tag":"p","fs":17,"fw":700,"li":false},{"text":"可进入下一步讨论","tag":"p","fs":22,"fw":700,"li":false},{"text":"✓","tag":"p","fs":17,"fw":700,"li":false},{"text":"减少返工","tag":"p","fs":22,"fw":700,"li":false}],"title":"Gap 1：AI产出能不能直接用","chapter":"五个gap","links":[],"notes":["第一个，产出能不能直接用。比如老板让你研究一下字节跳动在消费级AI硬件上的布局。你跟AI说，帮我深度调研一下。它给了你一份很长的报告。你说，还不够深。那什么叫够深？","我宁愿一开始就把验收标准写出来。老板三分钟能不能看完你的主结论？支持这个结论的关键事实有没有漏掉？我随手点开一个来源，能不能找到你写的这个数？哪些话是那家公司自己说的，哪些是你推断的？读完能不能直接讨论我们下一步怎么做？"]},{"n":10,"image":"10.webp","blocks":[{"text":"Gap 2：能不能判断质量和诊断问题","tag":"h2","fs":35,"fw":700,"li":false},{"text":"AI #1","tag":"p","fs":21,"fw":700,"li":false},{"text":"写初稿","tag":"p","fs":18,"fw":400,"li":false},{"text":"AI #2","tag":"p","fs":21,"fw":700,"li":false},{"text":"抽claim","tag":"p","fs":18,"fw":400,"li":false},{"text":"AI #2","tag":"p","fs":21,"fw":700,"li":false},{"text":"标注通过 / 存疑 / 错误","tag":"p","fs":18,"fw":400,"li":false},{"text":"回炉","tag":"p","fs":21,"fw":700,"li":false},{"text":"补来源 / 重写","tag":"p","fs":18,"fw":400,"li":false},{"text":"重复","tag":"p","fs":21,"fw":700,"li":false},{"text":"跑到达标","tag":"p","fs":18,"fw":400,"li":false},{"text":"挑错比一次写对更容易。","tag":"p","fs":20,"fw":400,"li":false},{"text":"写和挑刺分开，偏误更少。","tag":"p","fs":20,"fw":400,"li":false},{"text":"定义通过标准，让AI跑到达标。","tag":"p","fs":20,"fw":400,"li":false}],"title":"Gap 2：能不能判断质量和诊断问题","chapter":"五个gap","links":[],"notes":["第二个，怎么判断质量，出了问题怎么诊断。","顺着图从左往右走。让第一个AI写初稿。再让第二个AI把里面每一条可以查证的说法单独抽出来，回到原始材料，逐条标通过、存疑或者错误。存疑的补来源，错的重写，改完再跑一遍。","写一篇每句话都对的报告很难。给你一句话，给你它引用的那一段原文，问这段原文到底能不能支持这句话，就容易多了。所以写和挑刺要分开。"]},{"n":11,"image":"11.webp","blocks":[{"text":"Gap 3：能不能把完整任务delegate给AI","tag":"h2","fs":35,"fw":700,"li":false},{"text":"差距：人盯每一步；改法：给AI完整目标、边界、标准和材料。","tag":"p","fs":23,"fw":700,"li":false},{"text":"A","tag":"p","fs":22,"fw":700,"li":false},{"text":"桌面研究","tag":"p","fs":20,"fw":700,"li":false},{"text":"B","tag":"p","fs":22,"fw":700,"li":false},{"text":"体验测试","tag":"p","fs":20,"fw":700,"li":false},{"text":"C","tag":"p","fs":22,"fw":700,"li":false},{"text":"反方观点","tag":"p","fs":20,"fw":700,"li":false},{"text":"D","tag":"p","fs":22,"fw":700,"li":false},{"text":"访谈问题","tag":"p","fs":20,"fw":700,"li":false},{"text":"E","tag":"p","fs":22,"fw":700,"li":false},{"text":"汇总校验","tag":"p","fs":20,"fw":700,"li":false},{"text":"原则：AI扩大搜索半径，人收敛证据权重。","tag":"p","fs":21,"fw":700,"li":false}],"title":"Gap 3：能不能把完整任务delegate给AI","chapter":"五个gap","links":[],"notes":["第三个，能不能把一个完整的任务delegate给AI。","还是字节做硬件这件事。桌面研究查它做了哪些产品，体验测试去看产品实际怎么用。专门找一组反方观点，再看哪些问题公开资料里根本没有答案，需要找谁聊、问什么。前面四件事可以分头做，最后汇总校验。","你把要支持的决策、能用的材料、边界和验收标准一次讲清楚。等结果回来了，有两条证据打架，该信哪一条，为什么？这才是最值得你花时间的地方。"]},{"n":12,"image":"12.webp","blocks":[{"text":"Gap 4：AI使用经验能不能积累复利","tag":"h2","fs":35,"fw":700,"li":false},{"text":"事实材料","tag":"p","fs":21,"fw":700,"li":false},{"text":"新闻 · 财报 · 投融资 · 公开访谈 · 产品信息 · 行业报告","tag":"p","fs":18,"fw":400,"li":false},{"text":"业务上下文","tag":"p","fs":21,"fw":700,"li":false},{"text":"专家访谈 · 内部wiki · 过往判断 · 真实数据 · 老板偏好 · 一线反馈","tag":"p","fs":18,"fw":400,"li":false},{"text":"判断资产","tag":"p","fs":21,"fw":700,"li":false},{"text":"验收标准 · 证据口径 · 老板偏好 · 失败案例 · 决策记录","tag":"p","fs":18,"fw":400,"li":false}],"title":"Gap 4：AI使用经验能不能积累复利","chapter":"五个gap","links":[],"notes":["第四个，你上一次用AI的经验，下一次还在不在？","左边的新闻、财报、公开访谈，别人也查得到。中间这一列，你访谈过的人讲了什么，你们自己试过什么，拿到什么数据，只有做过这件事的人知道。","最右边这一列更有意思。同样的材料，你当时为什么做了那个判断？后来哪件事证明你看错了？这次如果再来一遍，你会先查哪个数？这些东西如果只留在个人的聊天记录里，下一份报告就用不上了。"]},{"n":13,"image":"13.webp","blocks":[{"text":"Gap 5：AI能不能帮你做到原来做不到的事","tag":"h2","fs":35,"fw":700,"li":false},{"text":"方法先于工具","tag":"p","fs":21,"fw":700,"li":false},{"text":"先问这份分析支持什么决策","tag":"p","fs":20,"fw":400,"li":false},{"text":"习惯沉淀","tag":"p","fs":21,"fw":700,"li":false},{"text":"headline + detail，结论置顶，支撑附后","tag":"p","fs":20,"fw":400,"li":false},{"text":"系统复用","tag":"p","fs":21,"fw":700,"li":false},{"text":"同一套标准可被不同模型和agent读取","tag":"p","fs":20,"fw":400,"li":false},{"text":"mindset转变","tag":"p","fs":21,"fw":700,"li":false},{"text":"从亲自执行，转向定义结果和验收","tag":"p","fs":20,"fw":400,"li":false},{"text":"工具会换，判断链条和验收标准会留下。","tag":"p","fs":21,"fw":700,"li":false}],"title":"Gap 5：AI能不能帮你做到原来做不到的事","chapter":"五个gap","links":[],"notes":["第五个，用AI以后，有没有一件你以前做不到的事，现在能做了？","比如这个星期五就要汇报。你自己把一条思路查清楚已经来不及了。现在你可以同时把支持它的材料、反对它的材料、该找人验证的问题都摆到桌面上。老板先看一句结论，追问哪一条，就接着展开哪一条的证据。","先想这份分析要支持什么决策，再把你习惯的headline加detail、结论置顶、支撑附后这些要求写下来。换个模型，换个agent，这套做法照样可以用。"]},{"n":14,"image":"14.webp","blocks":[{"text":"进入90分：AI放大判断，但不能替代判断","tag":"h2","fs":42,"fw":700,"li":false},{"text":"不要追名词","tag":"p","fs":21,"fw":700,"li":false},{"text":"名词解释 · 不会自动提高 · 判断质量","tag":"p","fs":22,"fw":400,"li":false},{"text":"不要追工具","tag":"p","fs":21,"fw":700,"li":false},{"text":"工具切换 · 不能替你 · 定义好问题","tag":"p","fs":22,"fw":400,"li":false},{"text":"回到主线","tag":"p","fs":21,"fw":700,"li":false},{"text":"AI扩大可能性 · 人确定证据权重 · 和行动取舍","tag":"p","fs":22,"fw":400,"li":false}],"title":"进入90分：AI放大判断，但不能替代判断","chapter":"从60分到90分","links":[],"notes":["前面这五件事都做到了。资料很全，事实查过了，结构也很好，老板看完以后说，嗯，跟我想的一样。","那这份报告到底帮了他多大的忙？","接下来我想讲的是，AI帮你把这么多可能性都展开了，你把哪一个判断拿去跟老板讲？你凭什么敢这么讲？"]},{"n":15,"image":"15.webp","blocks":[{"text":"90分报告的三个特点","tag":"h2","fs":46,"fw":700,"li":false},{"text":"01","tag":"p","fs":15,"fw":700,"li":false},{"text":"颠覆老板：AI加速homework，人负责反判断。","tag":"p","fs":28,"fw":700,"li":false},{"text":"02","tag":"p","fs":15,"fw":700,"li":false},{"text":"讲清混乱：AI整理解释链，人负责概念边界。","tag":"p","fs":28,"fw":700,"li":false},{"text":"03","tag":"p","fs":15,"fw":700,"li":false},{"text":"推动行动：AI做出demo，人负责下注取舍。","tag":"p","fs":28,"fw":700,"li":false}],"title":"90分报告的三个特点","chapter":"从60分到90分","links":[],"notes":["我觉得好的战略分析有三个形态。","第一，颠覆老板原来的想法。老板以为是A，你证明其实是B。","第二，把一件很重要、很混乱的事情讲清楚。这件事可能在公司里已经讨论了很多年，之前一直没人讲明白，你讲明白了。","第三，把判断推到行动。基于你前面讲的这些东西，老板现在知道应该怎么下注了。"]},{"n":16,"image":"16.webp","blocks":[{"text":"三个特点，对应三种AI放大方式","tag":"h2","fs":35,"fw":700,"li":false},{"text":"颠覆老板","tag":"p","fs":25,"fw":700,"li":false},{"text":"更快做homework","tag":"p","fs":20,"fw":700,"li":false},{"text":"扩大搜索半径 · 找到反证分歧 · 人负责反判断","tag":"p","fs":20,"fw":400,"li":false},{"text":"讲清混乱","tag":"p","fs":25,"fw":700,"li":false},{"text":"结构化复杂材料","tag":"p","fs":20,"fw":700,"li":false},{"text":"拆概念边界 · 整理解释链 · 形成共同事实","tag":"p","fs":20,"fw":400,"li":false},{"text":"推动行动","tag":"p","fs":25,"fw":700,"li":false},{"text":"把建议具象化","tag":"p","fs":20,"fw":700,"li":false},{"text":"做demo / 原型 · 暴露代价边界 · 推动下一步验证","tag":"p","fs":20,"fw":400,"li":false},{"text":"AI的价值不是多列功能，而是压缩进入判断状态的时间。","tag":"p","fs":21,"fw":700,"li":false}],"title":"三个特点，对应三种AI放大方式","chapter":"从60分到90分","links":[],"notes":["这三件事，用AI的方式完全不一样。","第一列，你要颠覆老板原来的想法，前面要做大量的homework。AI能帮你把搜索半径扩大，找到最有分量的反证。","第二列，几拨人各讲各的，概念没对齐，拿到的数据也不一样。AI能帮你把每个人的解释拆开，看到底从哪一步开始大家说的就不是同一件事了。","第三列，原来你只能用嘴跟老板讲，照我的建议做会怎么样。今天你可以做个demo给他看，他改一个条件，马上看到他的做法和你的做法差在哪儿。"]},{"n":17,"image":"17.webp","blocks":[{"text":"好战略分析要颠覆老板原来的想法","tag":"h2","fs":35,"fw":700,"li":false},{"text":"颠覆来自足够homework之后的笃定。","tag":"p","fs":30,"fw":700,"li":false},{"text":"01","tag":"p","fs":15,"fw":700,"li":false},{"text":"原始判断","tag":"p","fs":22,"fw":700,"li":false},{"text":"老板为什么相信A？","tag":"p","fs":18,"fw":400,"li":false},{"text":"02","tag":"p","fs":15,"fw":700,"li":false},{"text":"隐含假设","tag":"p","fs":22,"fw":700,"li":false},{"text":"这个判断靠哪些前提支撑？","tag":"p","fs":18,"fw":400,"li":false},{"text":"03","tag":"p","fs":15,"fw":700,"li":false},{"text":"反判断","tag":"p","fs":22,"fw":700,"li":false},{"text":"哪些事实说明B更接近真相？","tag":"p","fs":18,"fw":400,"li":false},{"text":"04","tag":"p","fs":15,"fw":700,"li":false},{"text":"重定义","tag":"p","fs":22,"fw":700,"li":false},{"text":"问题边界如何被改写？","tag":"p","fs":18,"fw":400,"li":false},{"text":"AI的作用：更快补齐研究，帮助你找到B。","tag":"p","fs":21,"fw":700,"li":false}],"title":"好战略分析要颠覆老板原来的想法","chapter":"颠覆老板原来的想法","links":[],"notes":["先讲第一件事。老板在这个行业做了这么多年，他为什么会相信A？你得先把他这么想的道理弄明白。再往下追，他这个判断依赖哪几个假设？你发现了什么，让你有把握说B更接近事实？","我刚到一家游戏公司的时候，就给负责游戏业务的高管做过一次关于归因的汇报。我们有很多种做增长的方式，最后来了这么多用户，每一种方式分别贡献了多少？"]},{"n":18,"image":"18.webp","blocks":[{"text":"归因案例：没有counterfactual，就没有因果归因","tag":"h2","fs":35,"fw":700,"li":false},{"text":"原始想法","tag":"p","fs":21,"fw":700,"li":false},{"text":"更全数据 +更强模型 = 更准归因","tag":"p","fs":19,"fw":400,"li":false},{"text":"核心反判断","tag":"p","fs":21,"fw":700,"li":false},{"text":"我敢这样说，是因为理解反事实和因果归因的专业边界","tag":"p","fs":19,"fw":400,"li":false},{"text":"判断来自homework，不来自金句。","tag":"p","fs":21,"fw":400,"li":false},{"text":"验证权重是否合理，必须有实验和counterfactual。","tag":"p","fs":21,"fw":400,"li":false},{"text":"AI加速资料、论文、反例和专家分歧；人负责证据权重。","tag":"p","fs":21,"fw":400,"li":false}],"title":"归因案例：没有counterfactual，就没有因果归因","chapter":"颠覆老板原来的想法","links":[],"notes":["左边是他当时的直觉。我们把数据收得最全，再找最聪明的人来做模型，应该就能把这个问题搞清楚。","我当时讲，所有归因模型，本质上都是一种权重分配。这个权重怎么分，背后代表的是人对业务机制的判断。","比如一个人看了广告，后来下载了游戏。你把过去发生的事情记录得再全，有一件事这条记录没有告诉你。假如当时没给他看这条广告，他还会不会来？这就是counterfactual，反事实。要验证分给广告的权重合不合理，就得做实验，想办法知道这个差别。","这样一来，整个项目要回答的问题就变了。原来的问题是，能不能用更复杂的模型把归因算准。现在要先讨论，在没有实验和反事实的情况下，归因模型到底能回答什么问题、不能回答什么问题。","我觉得他听懂了，也接受了。后面整个项目就做得比较顺，我们也掌握了更多话语权。"]},{"n":19,"image":"19.webp","blocks":[{"text":"AI的作用：让你更快成为半个领域专家","tag":"h2","fs":35,"fw":700,"li":false},{"text":"补齐homework","tag":"p","fs":22,"fw":700,"li":false},{"text":"扩大搜索半径","tag":"p","fs":22,"fw":700,"li":false},{"text":"找到反证分歧","tag":"p","fs":22,"fw":700,"li":false},{"text":"逼问专业边界","tag":"p","fs":22,"fw":700,"li":false},{"text":"形成可defend的判断","tag":"p","fs":22,"fw":700,"li":false},{"text":"把注意力放回判断","tag":"p","fs":22,"fw":700,"li":false},{"text":"老板买的是你的脑力、注意力和判断力；AI让这三件事用得更深。","tag":"p","fs":21,"fw":700,"li":false}],"title":"AI的作用：让你更快成为半个领域专家","chapter":"颠覆老板原来的想法","links":[],"notes":["我为什么敢刚去就跟他讲这个？因为我知道反事实和因果归因的专业边界在哪里。","换一个你不熟悉的领域，你怎么在很短的时间里把自己变成半个领域专家？你可以让AI去找最好的论文、最强的反例、这个领域最聪明的几个人在哪儿意见不一致。再往下追，哪一个分歧靠读论文就能解决，哪一个你一定得找人聊？","老板买的是你的脑力、注意力和判断力。你能在这个具体问题上花比他多得多的注意力，把homework做到这个程度，最后才有那个笃定。"]},{"n":20,"image":"20.webp","blocks":[{"text":"好战略分析要把混乱事情讲清楚","tag":"h2","fs":35,"fw":700,"li":false},{"text":"AI把争论整理成可检查的解释链。","tag":"p","fs":23,"fw":700,"li":false},{"text":"论文 · 概念 · 争论 · 流程 · 边界","tag":"p","fs":20,"fw":700,"li":false},{"text":"讲清混乱，就是把大家各说各话的问题变成共同可检查的结构。","tag":"p","fs":21,"fw":700,"li":false}],"title":"好战略分析要把混乱事情讲清楚","chapter":"把混乱事情讲清楚","links":[],"notes":["第二件事，老板原来的想法完全可以是对的。","一个很大的公司里，有些事情大家都知道很重要，可是一直没人能把它讲清楚。你去问每个部门，他负责的那一段，他都能给你讲得很明白。你把这几段接起来，发现对不上。","这时候，你得把大家用的概念、实际发生的流程、每个规则管到哪里，一件一件地拆开。"]},{"n":21,"image":"21.webp","blocks":[{"text":"分账案例：自研游戏每赚100块，最后到底怎么分？","tag":"h2","fs":35,"fw":700,"li":false},{"text":"玩家支付 · 100","tag":"p","fs":18,"fw":700,"li":false},{"text":"渠道/支付 · 扣除","tag":"p","fs":18,"fw":700,"li":false},{"text":"其他业务 · 分账","tag":"p","fs":18,"fw":700,"li":false},{"text":"来源认定 · 归因","tag":"p","fs":18,"fw":700,"li":false},{"text":"自研团队 · 剩余激励","tag":"p","fs":18,"fw":700,"li":false},{"text":"把收入链路拆开，把分账口径核清楚。","tag":"p","fs":21,"fw":400,"li":false},{"text":"把支付和推广归因分别拆出来。消息发出和用户点开，按哪一步算？","tag":"p","fs":21,"fw":400,"li":false},{"text":"汇报后的反馈：之前没人真正把这件事讲清楚。","tag":"p","fs":21,"fw":400,"li":false}],"title":"分账案例：自研游戏每赚100块，最后到底怎么分？","chapter":"把混乱事情讲清楚","links":[],"notes":["我在中台工作的时候，曾经跟中台的老板一起做过一次汇报。题目很简单。公司自己研发的游戏，每赚100块钱，最后分别是怎么分的？","从左边这100块钱往右看。玩家付了一笔钱，经过什么渠道，用谁的支付服务，各自要扣多少？再往下，这个玩家算哪个业务带来的，又要分一笔。支付跟推广归因，是两件要分开查的事。","比如，给这个玩家发了一条消息。消息发出去了，跟他自己点开了，差别很大。那结算的时候，到底哪一步就算这个用户是你带来的？你不能凭自己对这句话的理解去算。我们当时在这些数据上较了很多真，去问定义、查数据、验证规则。有一个口径错了，最后算出来的结果就可能全错了。","你再看最右边。把这100块钱走完一遍，你才知道，做游戏的人最后能分到多少，这套机制到底在鼓励各个团队做什么。","汇报完对方给我们的反馈是，在我们之前没有人真正把这件事讲清楚。"]},{"n":22,"image":"22.webp","blocks":[{"text":"AI落地补充：把混乱材料变成解释链","tag":"h2","fs":35,"fw":700,"li":false},{"text":"分账案例说明原则本质","tag":"p","fs":22,"fw":700,"li":false},{"text":"把收入链路、分账口径、归因规则和组织激励放在同一张图里。","tag":"p","fs":20,"fw":400,"li":false},{"text":"鸭哥文章说明AI怎么补","tag":"p","fs":22,"fw":700,"li":false},{"text":"把论文、概念和争论整理成可检查结构。","tag":"p","fs":20,"fw":400,"li":false},{"text":"video production skill的启发","tag":"p","fs":22,"fw":700,"li":false},{"text":"把经验写成流程、验收和校准规则。","tag":"p","fs":20,"fw":400,"li":false},{"text":"AI的落点：把expertise写成可执行context。","tag":"p","fs":21,"fw":700,"li":false}],"title":"AI落地补充：把混乱材料变成解释链","chapter":"把混乱事情讲清楚","links":[{"text":"鸭哥的文章《用Jacobian Lens读取大模型想说但没说出口的思考》","href":"https://yage.ai/share/anthropic-jacobian-lens-workspace-20260708.html"}],"notes":["回到第5页那三张图。你要是让AI分别总结论文、总结几位专家的观点，最后你可能还是不知道他们在争什么。你得把实验到底测到了什么，从这个结果能推到哪一步，再往前推还缺什么，连起来看。","跟刚才分100块钱是一样的道理。钱走到哪一步，适用哪条规则，按哪一种定义算，最后影响谁的利益。你把这一整条解释接起来，别人就能指出他具体不同意哪一步。","我自己做视频也有一个video production skill。拿到一段录制，先判断是单口还是访谈。原始资料、工作文件、交付成品分开。转写、精校、断句、挑高光，每一步做到什么样才算过，做错了怎么校准。把这些经验写下来，下一条视频AI就可以照着做了。"]},{"n":23,"image":"23.webp","blocks":[{"text":"好战略分析要把判断推到行动","tag":"h2","fs":35,"fw":700,"li":false},{"text":"战略建议可以做成demo，让老板看见运行方式。","tag":"p","fs":24,"fw":700,"li":false},{"text":"判断是什么","tag":"p","fs":22,"fw":700,"li":false},{"text":"用户怎么用","tag":"p","fs":22,"fw":700,"li":false},{"text":"数据怎么流","tag":"p","fs":22,"fw":700,"li":false},{"text":"组织怎么配合","tag":"p","fs":22,"fw":700,"li":false},{"text":"失败怎么止损","tag":"p","fs":22,"fw":700,"li":false},{"text":"下一步怎么试","tag":"p","fs":22,"fw":700,"li":false}],"title":"好战略分析要把判断推到行动","chapter":"把判断推到行动","links":[],"notes":["第三件事，把判断推到行动。","假设我已经把归因这件事讲得很清楚，你也完全接受我的判断。明天负责投广告的人来找你要预算，你给不给？","这一页有六个问题。你主张怎么做，具体谁用，数据怎么走，哪些团队要配合，做错了怎么止损，下一步怎么试。你讲到“建议加大投入”就停下来，这六件事还是得老板自己想。"]},{"n":24,"image":"24.webp","blocks":[{"text":"行动案例：安卓渠道last touch归因把买量ROI算没了","tag":"h2","fs":35,"fw":700,"li":false},{"text":"发现的问题","tag":"p","fs":21,"fw":700,"li":false},{"text":"很多安卓用户被last touch直接归到最后的下载渠道。","tag":"p","fs":19,"fw":400,"li":false},{"text":"业务后果","tag":"p","fs":21,"fw":700,"li":false},{"text":"买量贡献被算成0，ROI失真，预算被错配。","tag":"p","fs":19,"fw":400,"li":false},{"text":"行动建议","tag":"p","fs":21,"fw":700,"li":false},{"text":"用iOS或保守基准重估贡献，把预算分回高质量安卓买量用户。","tag":"p","fs":19,"fw":400,"li":false},{"text":"价值：同样的钱，花到更可能带来增量的位置。","tag":"p","fs":21,"fw":700,"li":false}],"title":"行动案例：安卓渠道last touch归因把买量ROI算没了","chapter":"把判断推到行动","links":[],"notes":["我们当时发现，安卓上很多用户，最后一步是从某个渠道下载游戏。按last touch，也就是最后一次接触来归因，这批用户的贡献就100%算给了最后的下载渠道。","可这个人为什么想起来要下这款游戏？他可能是看了前面投的广告才来的，也可能是通过别的方式知道的。只要最后走的是这条路，前面那些方式一个都分不到。","你看中间这个0。花钱投广告去获得用户，游戏行业叫买量。钱一分不少地花了，算这批用户的买量ROI时，给买量记的贡献是0。那买量的账怎么可能算得过来？"]},{"n":25,"image":"25.webp","blocks":[{"text":"把行动讲清楚：从归因口径到预算重分配","tag":"h2","fs":35,"fw":700,"li":false},{"text":"口径重算","tag":"p","fs":21,"fw":700,"li":false},{"text":"last touch不能直接当因果贡献","tag":"p","fs":18,"fw":400,"li":false},{"text":"贡献估计","tag":"p","fs":21,"fw":700,"li":false},{"text":"参考iOS或更保守基准估买量贡献","tag":"p","fs":18,"fw":400,"li":false},{"text":"预算动作","tag":"p","fs":21,"fw":700,"li":false},{"text":"给安卓高质量买量用户重新分配预算","tag":"p","fs":18,"fw":400,"li":false},{"text":"验证闭环","tag":"p","fs":21,"fw":700,"li":false},{"text":"看新增用户质量、ROI、渠道边际回报","tag":"p","fs":18,"fw":400,"li":false},{"text":"策略建议要改口径、改预算、改验证方式。","tag":"p","fs":21,"fw":400,"li":false},{"text":"老板听完要知道：谁改、怎么改、用什么指标验收。","tag":"p","fs":21,"fw":400,"li":false}],"title":"把行动讲清楚：从归因口径到预算重分配","chapter":"把判断推到行动","links":[],"notes":["所以我们当时提了一个很具体的建议。","先把按last touch记到最后那个渠道的用户拿出来，重新估计买量的贡献。怎么估？可以参考iOS上估算买量贡献的方式。如果觉得这两个平台差别很大，也可以用一个更保守的基准。","这批安卓用户里面，有一部分质量非常好。我们的建议是，把一部分预算重新分配回来，去获得这些高质量的用户。同样的钱，就有机会带来更多用户。","再看图上最后一步。预算挪过来以后，新增用户的质量怎么样，ROI怎么样？下一块钱花在这里，和继续花在原来的地方比，哪边多带来的回报更大？这个才是接下来要验证的。"]},{"n":26,"image":"26.webp","blocks":[{"text":"AI落地补充：把行动建议做成demo","tag":"h2","fs":35,"fw":700,"li":false},{"text":"原案例说明原则","tag":"p","fs":22,"fw":700,"li":false},{"text":"last touch不能当因果贡献；预算要按真实增量重新估。","tag":"p","fs":20,"fw":400,"li":false},{"text":"AI可以补什么","tag":"p","fs":22,"fw":700,"li":false},{"text":"快速搭一个重算demo：渠道、触点、用户质量、成本进来，预算变化出去。","tag":"p","fs":20,"fw":400,"li":false},{"text":"老板看到什么","tag":"p","fs":22,"fw":700,"li":false},{"text":"不同口径下的upside、downside、failure mode和验证动作。","tag":"p","fs":20,"fw":400,"li":false},{"text":"demo让组织围绕可见对象讨论取舍。","tag":"p","fs":22,"fw":700,"li":false}],"title":"AI落地补充：把行动建议做成demo","chapter":"把判断推到行动","links":[],"notes":["今天再做这份汇报，你可以直接把上一页做成一个demo。","把渠道、用户接触过哪些推广、用户质量、成本放进去。先按last touch算一遍，再参考iOS的方式算一遍。老板说，你这个估计太乐观了。可以，把他觉得合理的那个更保守的数放进去。预算的建议还变不变？","如果你们俩把这个数调了半天，最后预算都应该往同一个方向调，那这件事就可以往前推了。如果稍微动一点点，你们的建议就完全反过来，那你现在知道应该先花钱验证哪一个假设了。"]},{"n":27,"image":"27.webp","blocks":[{"text":"冲90分之一：用AI施压老板命题里的隐含假设","tag":"h2","fs":35,"fw":700,"li":false},{"text":"做战略分析时提问","tag":"p","fs":21,"fw":700,"li":false},{"text":"老板现在相信什么？ · 这个判断依赖哪些假设？ · 哪些事实成立会推翻它？ · 应该找谁访谈验证？","tag":"p","fs":20,"fw":400,"li":false},{"text":"AI把盲点摆上桌","tag":"p","fs":21,"fw":700,"li":false},{"text":"最强反证 · 替代解释 · 证据缺口 · 需要人拍板的分歧","tag":"p","fs":20,"fw":400,"li":false},{"text":"目标产出：一个更难被老板原判断吞掉的反判断。","tag":"p","fs":21,"fw":700,"li":false}],"title":"冲90分之一：用AI施压老板命题里的隐含假设","chapter":"怎么冲90分","links":[],"notes":["这三种分析，你回去怎么用AI做？先从老板的命题开始。","把原来的判断给AI，再让它把这个判断成立需要的假设列出来。你要它找最有力的反证，给出另外一种同样能解释现象的说法，再告诉你，现在缺哪一条证据，应该去找谁访谈。","比如第18页，数据收全了就能算准。这里藏着一个假设，过去发生的事只要记得足够细，你就能知道当时没做这件事会怎么样。这个假设一旦拿出来讨论，整个项目的边界就变了。"]},{"n":28,"image":"28.webp","blocks":[{"text":"冲90分之二：用AI把混乱问题拆成可检查结构","tag":"h2","fs":35,"fw":700,"li":false},{"text":"核心判断","tag":"p","fs":21,"fw":700,"li":false},{"text":"这份分析到底在赌什么","tag":"p","fs":19,"fw":400,"li":false},{"text":"证据账本","tag":"p","fs":21,"fw":700,"li":false},{"text":"每个判断被什么事实支撑","tag":"p","fs":19,"fw":400,"li":false},{"text":"关键假设","tag":"p","fs":21,"fw":700,"li":false},{"text":"哪个前提错了，结论就倒","tag":"p","fs":19,"fw":400,"li":false},{"text":"反方视角","tag":"p","fs":21,"fw":700,"li":false},{"text":"最聪明的反对者会怎么打","tag":"p","fs":19,"fw":400,"li":false},{"text":"AI的用处：把模糊争论改写成可检查的判断链。","tag":"p","fs":21,"fw":700,"li":false}],"title":"冲90分之二：用AI把混乱问题拆成可检查结构","chapter":"怎么冲90分","links":[],"notes":["第二个，让AI把混乱的事情拆成四块。你到底在做什么判断？支持它的证据放在哪里？哪一个前提错了，整个结论就得重算？一个最聪明的反对者会从哪儿挑错？","拿第21页那100块钱来讲。你说自研团队最后剩这么多，别人说不对。你把每一笔钱对应的规则、原始数据、计算过程都放在一起，对方就可以直接指出来，这笔你按点开消息算，我们结账的时候用的是另外一个口径。","这时候你知道去查哪条规则、调哪笔数据，争论才有办法结束。"]},{"n":29,"image":"29.webp","blocks":[{"text":"冲90分之三：用AI把建议变成可下注选项","tag":"h2","fs":35,"fw":700,"li":false},{"text":"进攻下注","tag":"p","fs":21,"fw":700,"li":false},{"text":"高upside · 高资源投入 · 高失败风险","tag":"p","fs":19,"fw":400,"li":false},{"text":"小步验证","tag":"p","fs":21,"fw":700,"li":false},{"text":"有限投入 · 先验证关键假设 · 可逆性更强","tag":"p","fs":19,"fw":400,"li":false},{"text":"防守保底","tag":"p","fs":21,"fw":700,"li":false},{"text":"不追硬件 · 控制入口和生态 · 保留选择权","tag":"p","fs":19,"fw":400,"li":false},{"text":"90分建议讲清代价、时机、可逆性和failure mode。","tag":"p","fs":20,"fw":400,"li":false},{"text":"AI展开选项；人判断取舍。","tag":"p","fs":20,"fw":400,"li":false}],"title":"冲90分之三：用AI把建议变成可下注选项","chapter":"怎么冲90分","links":[],"notes":["第三个，把建议变成可以下注的几个选项。回到前面那个AI硬件的题目。调研完别人在做什么，我们自己怎么选？","左边，自己下场做硬件。做成了，可能拿到一个很重要的入口。要投的资源多，做错了损失也大。中间，先用有限的投入，验证自己最没把握的那个假设，给自己留回头的余地。右边，硬件可以先不追，但入口和生态怎么守？","让AI把每个选项的代价、时机、可逆性和最容易失败的地方展开。最后你愿意押哪一个，押多大，什么情况下撤，这个取舍你得自己做。"]},{"n":30,"image":"30.webp","blocks":[{"text":"这门课最后带走的是一套组织能力","tag":"h2","fs":44,"fw":700,"li":false},{"text":"带走的是一套判断生产方式。","tag":"p","fs":25,"fw":700,"li":false},{"text":"定义：先写清什么判断值得老板看","tag":"p","fs":22,"fw":400,"li":false},{"text":"拆解：把大问题拆成可核查的子判断","tag":"p","fs":22,"fw":400,"li":false},{"text":"施压：用反证和替代解释挑战默认答案","tag":"p","fs":22,"fw":400,"li":false},{"text":"沉淀：把标准、证据、假设和复盘留给下一次","tag":"p","fs":22,"fw":400,"li":false},{"text":"收敛：人负责权重、取舍和行动建议","tag":"p","fs":22,"fw":700,"li":false}],"title":"这门课最后带走的是一套组织能力","chapter":"怎么冲90分","links":[],"notes":["回到最开始那个问题。什么样的判断，值得老板花时间看？","你想颠覆他原来的想法，哪一个假设出了问题，你有什么证据？你想把一件一直没人讲明白的事情讲清楚，哪一个口径最值得去较真？你想把判断推到行动，同样一笔钱，你准备从哪儿挪到哪儿？","做完这一次，把当时的标准、证据、假设，还有后来到底发生了什么都留下来。下一次团队里另外一个人接到类似的问题，能不能从你这次已经搞清楚的地方接着往下做？这就是我说的组织能力。"]}]</script>
+<script>
+const slides=JSON.parse(document.getElementById('lesson').textContent),q=id=>document.getElementById(id);
+const cuts={5:[25.6,84.6,35.2,65.8],18:[24,54,46],21:[30,53,23.3,41.8,60,78.4],24:[24,70,35,65],25:[28,62,26,49.2,72.3]};
+let slide=1,step=0,guide=false,timeout,down;
+const img=q('picture');
+function wake(){q('stage').classList.add('awake');clearTimeout(timeout);timeout=setTimeout(()=>q('stage').classList.remove('awake'),2300)}
+function paint(){const c=cuts[slide],v=q('veil');v.style.clipPath=guide&&c&&step<c.length-2?'inset('+c[0]+'% 0 '+(100-c[1])+'% '+c[step+2]+'%)':'inset(0 0 0 100%)';
+ q('play').setAttribute('aria-pressed',String(guide));q('read').setAttribute('aria-pressed',String(!q('notes').hidden))}
+function go(k,end=false){
+ slide=Math.max(1,Math.min(slides.length,k));const p=slides[slide-1],nn=String(slide).padStart(2,'0');
+ step=(end&&cuts[slide])?cuts[slide].length-2:0;
+ img.src=p.src||'/deck-slides/strategy-analysis/'+p.image;img.alt=p.title;
+ q('jump').value=slide;q('jump').selectedOptions[0].textContent=nn+' / 30';
+ q('number').textContent=nn+' / 30　·　'+p.chapter;q('topic').textContent=p.title;
+ q('content').replaceChildren(...p.notes.map(t=>{let d=document.createElement('p');d.textContent=t;return d}));
+ for(const link of p.links){let a=document.createElement('a');a.href=link.href;a.target='_blank';a.rel='noopener';a.textContent=link.text+' ↗';q('content').append(a)}
+ q('notes').scrollTop=0;q('prev').disabled=slide===1;q('next').disabled=slide===30;
+ q('veil').style.transition='none';paint();void q('veil').offsetWidth;q('veil').style.transition='';
+ if(location.protocol!=='file:')history.replaceState(null,'','#slide-'+slide);
+ if(slide<slides.length){let next=new Image();next.src=slides[slide].src||'/deck-slides/strategy-analysis/'+slides[slide].image}
 }
-.slide{display:none;aspect-ratio:16/9;position:relative;background:var(--paper);line-height:1.26;cursor:pointer}
-.slide.active{display:block}
-.slide.dark{background:#111827}
-.slide>*{position:absolute;text-wrap:pretty}
-.slide a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:#0d9488;color:inherit}
-.slide a:hover{color:#08766c}
-button{color:inherit;font:inherit;border:0;background:none;cursor:pointer}
-button:disabled{opacity:.38;cursor:default}
-nav{position:absolute;bottom:.92cqw;display:flex;gap:.35cqw;align-items:center;left:50%;transform:translateX(-50%);color:#596982}
-main:has(.dark.active) nav{color:#c1cede}
-nav button{font-size:1.32cqw;padding:.5cqw 1cqw;border-radius:.32cqw;line-height:1.2}
-nav button:hover:enabled,nav button:focus-visible{background:#788b9e33}
-dialog{margin:auto}
-dialog{border:none;border-radius:14px;background:var(--paper);width:min(760px,94vw);height:min(80dvh,800px);max-height:94dvh;max-width:94vw;padding:0;color:var(--ink);font:500 18px/1.55 var(--sans);overscroll-behavior:contain}
-dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#11291fbe}
-.head,.turn{padding:16px 6%;display:flex;align-items:center;justify-content:space-between;gap:1em;border-bottom:1px solid var(--rule);flex-shrink:0}
-.turn{border:0;border-top:1px solid var(--rule);font-size:.88em}.head button,.turn button{white-space:nowrap;padding:.5em .2em;font-size:.94em;color:var(--accent)}
-.turn button:disabled{opacity:.42}#text{overflow-y:auto;padding:1em 6%;flex:auto;font-size:1.17em}
-#text p{line-height:1.85;margin-bottom:1em}#text p:last-child{margin-bottom:0}
-@media(max-aspect-ratio:6/5){
- nav{bottom:auto;top:calc(100% + 14px);color:#dbe6f4;gap:8px}nav button{font-size:17px;padding:12px 16px}
- dialog{font-size:16px}.turn,.head{padding:10px 5%}
-}
-@media (pointer:coarse) and (min-aspect-ratio:6/5) and (max-width:1024px){
- nav button{font-size:1.7cqw;padding:.66cqw 2cqw}nav{bottom:.65cqw}
-}
-html.inline body{background:var(--paper);min-height:0;display:block}
-.inline main{display:none}
-.exercise{padding:20px;line-height:1.65;font-size:clamp(15px,2.7vw,18px);font-variant-numeric:tabular-nums}
-.switcher{display:flex;gap:8px;margin:16px 0}
-.switcher button{flex:1;padding:10px 2px;font-size:clamp(13px,2.5vw,17px);border-radius:6px;border:1px solid var(--accent);color:var(--accent)}
-.switcher button[aria-pressed=true]{background:var(--accent);color:white}
-.tally{display:grid;padding:16px 0;margin:0 0 16px;grid-template-columns:1fr 1.32fr 1fr;border-block:1px solid var(--rule)}
-.tally>div{display:flex;flex-direction:column;gap:4px}
-.tally small,.delta small{font-size:clamp(12px,2.4vw,16px)}
-.tally b,.delta b{font-size:clamp(28px,7vw,50px);color:var(--accent);line-height:1.15}
-.tally>div:last-child{padding-left:2.5vw;border-left:1px solid var(--rule)}
-.tally>div:last-child b{color:var(--ink)}
-.experiment{margin:8px 0 16px}
-.bar{display:grid;align-items:center;grid-template-columns:4.5em 1fr 2.2em;font-size:16px;gap:8px;margin:12px 0}
-.bar i{display:block;background:var(--accent);width:90.909%;height:20px}
-.bar #bar{width:81.818%;background:#74849a}
-.knob{font-size:14px;display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
-.knob input{min-width:100px;height:32px;accent-color:var(--accent);flex:1}
-.delta{display:flex;align-items:center;border-top:1px solid var(--rule);padding:14px 0 0;justify-content:space-between}
-@media(max-width:360px){.exercise{padding:14px}.knob{gap:0}.knob input{flex-basis:100%}}
-@page{size:16in 9in;margin:0}
-@media print{
- *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- body{display:block;background:white}main{width:16in}
- .slide{display:block;break-inside:avoid;break-after:page;height:9in}.slide:last-of-type{break-after:auto}
- nav,dialog[open],.exercise{display:none!important}
-}
-</style>
-</head>
-<body>
-<main id="deck">
-<div class="stage">
-<section class="slide cover active dark" data-title="战略分析的三个形态" data-chapter="90分报告" aria-label="第1页：战略分析的三个形态">
-<h1 style="left:5.85938cqw;top:7.1875cqw;width:73.4375cqw;--box:5.46875cqw;color:#FFFFFF;font-size:4.6875cqw;font-weight:700">战略分析的三个形态</h1>
-<div style="left:5.9375cqw;top:13.4375cqw;width:70.3125cqw;--box:4.6875cqw;color:#5EEAD4;font-size:3.4375cqw;font-weight:700">Judgment Engineering</div>
-<i aria-hidden="true" style="left:5.9375cqw;top:20.4688cqw;width:48.4375cqw;height:0.15625cqw;background:#5EEAD4"></i>
-<div style="left:5.9375cqw;top:23.4375cqw;width:70.3125cqw;--box:3.28125cqw;color:#E2E8F0;font-size:2.1875cqw;font-weight:700">用AI放大战略判断力</div>
-<div style="left:5.9375cqw;top:45.9375cqw;width:32.8125cqw;--box:2.03125cqw;color:#CBD5E1;font-size:1.64062cqw;line-height:1.39">课代表立正 · 孙煜征</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#374151"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#AAB9CF;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#AAB9CF;font-size:1.01562cqw;text-align:right">01 / 13</div>
-</section>
-<section class="slide dark" data-title="90分报告的三个特点" data-chapter="90分报告" aria-label="第2页：90分报告的三个特点">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#5EEAD4;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">90-POINT STANDARD</div>
-<h2 style="left:5cqw;top:9.21875cqw;width:59.375cqw;--box:5.46875cqw;color:#FFFFFF;font-size:3.59375cqw;font-weight:700">90分报告的三个特点</h2>
-<i aria-hidden="true" style="left:8.59375cqw;top:19.9219cqw;width:3.28125cqw;height:3.28125cqw;background:#0F172A;border-radius:0.46876cqw"></i>
-<div style="left:9.14062cqw;top:20.7031cqw;width:2.1875cqw;--box:1.5625cqw;color:#5EEAD4;font-size:1.17188cqw;font-weight:700;text-align:center;line-height:1.39;letter-spacing:.03em">01</div>
-<div style="left:13.6719cqw;top:20.1562cqw;width:65.625cqw;--box:3.28125cqw;color:#5EEAD4;font-size:2.1875cqw;font-weight:700">颠覆老板：AI加速homework，人负责反判断。</div>
-<i aria-hidden="true" style="left:8.59375cqw;top:27.8906cqw;width:3.28125cqw;height:3.28125cqw;background:#0F172A;border-radius:0.46876cqw"></i>
-<div style="left:9.14062cqw;top:28.6719cqw;width:2.1875cqw;--box:1.5625cqw;color:#5EEAD4;font-size:1.17188cqw;font-weight:700;text-align:center;line-height:1.39;letter-spacing:.03em">02</div>
-<div style="left:13.6719cqw;top:28.125cqw;width:65.625cqw;--box:3.28125cqw;color:#FFFFFF;font-size:2.1875cqw;font-weight:700">讲清混乱：AI整理解释链，人负责概念边界。</div>
-<i aria-hidden="true" style="left:8.59375cqw;top:35.8594cqw;width:3.28125cqw;height:3.28125cqw;background:#0F172A;border-radius:0.46876cqw"></i>
-<div style="left:9.14062cqw;top:36.6406cqw;width:2.1875cqw;--box:1.5625cqw;color:#5EEAD4;font-size:1.17188cqw;font-weight:700;text-align:center;line-height:1.39;letter-spacing:.03em">03</div>
-<div style="left:13.6719cqw;top:36.0938cqw;width:65.625cqw;--box:3.28125cqw;color:#FFFFFF;font-size:2.1875cqw;font-weight:700">推动行动：AI做出demo，人负责下注取舍。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#374151"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#AAB9CF;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#AAB9CF;font-size:1.01562cqw;text-align:right">02 / 13</div>
-</section>
-<section class="slide" data-title="三个特点，对应三种AI放大方式" data-chapter="90分报告" aria-label="第3页：三个特点，对应三种AI放大方式">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">VALUE MAP</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">三个特点，对应三种AI放大方式</h2>
-<i aria-hidden="true" style="left:7.03125cqw;top:17.1875cqw;width:23.4375cqw;height:21.0938cqw;background:#F0FDFA;border:max(1px,.08cqw) solid #0D9488;border-radius:0.4687cqw"></i>
-<div style="left:8.90625cqw;top:19.2188cqw;width:19.6875cqw;--box:2.65625cqw;color:#1E293B;font-size:1.95312cqw;font-weight:700">颠覆老板</div>
-<div style="left:8.90625cqw;top:23.125cqw;width:19.6875cqw;--box:2.1875cqw;color:#087B73;font-size:1.5625cqw;font-weight:700;line-height:1.39">更快做homework</div>
-<div data-list style="left:8.90625cqw;top:27.3438cqw;width:19.6875cqw;--box:7.03125cqw;color:#475569;font-size:1.5625cqw;line-height:1.39">扩大搜索半径<br>找到反证分歧<br>人负责反判断</div>
-<i aria-hidden="true" style="left:35.9375cqw;top:17.1875cqw;width:23.4375cqw;height:21.0938cqw;background:#EFF6FF;border:max(1px,.08cqw) solid #2563EB;border-radius:0.4687cqw"></i>
-<div style="left:37.8125cqw;top:19.2188cqw;width:19.6875cqw;--box:2.65625cqw;color:#1E293B;font-size:1.95312cqw;font-weight:700">讲清混乱</div>
-<div style="left:37.8125cqw;top:23.125cqw;width:19.6875cqw;--box:2.1875cqw;color:#2563EB;font-size:1.5625cqw;font-weight:700;line-height:1.39">结构化复杂材料</div>
-<div data-list style="left:37.8125cqw;top:27.3438cqw;width:19.6875cqw;--box:7.03125cqw;color:#475569;font-size:1.5625cqw;line-height:1.39">拆概念边界<br>整理解释链<br>形成共同事实</div>
-<i aria-hidden="true" style="left:64.8438cqw;top:17.1875cqw;width:23.4375cqw;height:21.0938cqw;background:#FFFBEB;border:max(1px,.08cqw) solid #F59E0B;border-radius:0.4687cqw"></i>
-<div style="left:66.7188cqw;top:19.2188cqw;width:19.6875cqw;--box:2.65625cqw;color:#1E293B;font-size:1.95312cqw;font-weight:700">推动行动</div>
-<div style="left:66.7188cqw;top:23.125cqw;width:19.6875cqw;--box:2.1875cqw;color:#A14B08;font-size:1.5625cqw;font-weight:700;line-height:1.39">把建议具象化</div>
-<div data-list style="left:66.7188cqw;top:27.3438cqw;width:19.6875cqw;--box:7.03125cqw;color:#475569;font-size:1.5625cqw;line-height:1.39">做demo / 原型<br>暴露代价边界<br>推动下一步验证</div>
-<i aria-hidden="true" style="left:17.5781cqw;top:43.3594cqw;width:64.8438cqw;height:4.84375cqw;background:#1E293B;border-radius:0.31252cqw"></i>
-<div style="left:19.2969cqw;top:44.6094cqw;width:61.4062cqw;--box:2.65625cqw;color:#FFFFFF;font-size:1.64062cqw;font-weight:700;line-height:1.39">AI的价值不是多列功能，而是压缩进入判断状态的时间。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#E2E8F0"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">03 / 13</div>
-</section>
-<section class="slide" data-title="好战略分析要颠覆老板原来的想法" data-chapter="颠覆老板原来的想法" aria-label="第4页：好战略分析要颠覆老板原来的想法">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">STANDARD 01</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">好战略分析要颠覆老板原来的想法</h2>
-<div style="left:6.71875cqw;top:15.625cqw;width:78.125cqw;--box:3.28125cqw;color:#1E293B;font-size:2.34375cqw;font-weight:700">颠覆来自足够homework之后的笃定。</div>
-<i aria-hidden="true" style="left:7.8125cqw;top:25cqw;width:3.28125cqw;height:3.28125cqw;background:#F0FDFA;border-radius:0.46876cqw"></i>
-<div style="left:8.35938cqw;top:25.7812cqw;width:2.1875cqw;--box:1.5625cqw;color:#0F766E;font-size:1.17188cqw;font-weight:700;text-align:center;line-height:1.39">01</div>
-<div style="left:7.8125cqw;top:29.375cqw;width:16.4062cqw;--box:2.34375cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;line-height:1.39">原始判断</div>
-<div style="left:7.8125cqw;top:32.6562cqw;width:17.1875cqw;--box:5cqw;color:#475569;font-size:1.40625cqw;line-height:1.39">老板为什么相信A？</div>
-<i aria-hidden="true" style="left:28.9062cqw;top:25cqw;width:3.28125cqw;height:3.28125cqw;background:#F0FDFA;border-radius:0.46876cqw"></i>
-<div style="left:29.4531cqw;top:25.7812cqw;width:2.1875cqw;--box:1.5625cqw;color:#0F766E;font-size:1.17188cqw;font-weight:700;text-align:center;line-height:1.39">02</div>
-<div style="left:28.9062cqw;top:29.375cqw;width:16.4062cqw;--box:2.34375cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;line-height:1.39">隐含假设</div>
-<div style="left:28.9062cqw;top:32.6562cqw;width:17.1875cqw;--box:5cqw;color:#475569;font-size:1.40625cqw;line-height:1.39">这个判断靠哪些前提支撑？</div>
-<i aria-hidden="true" style="left:50cqw;top:25cqw;width:3.28125cqw;height:3.28125cqw;background:#F0FDFA;border-radius:0.46876cqw"></i>
-<div style="left:50.5469cqw;top:25.7812cqw;width:2.1875cqw;--box:1.5625cqw;color:#0F766E;font-size:1.17188cqw;font-weight:700;text-align:center;line-height:1.39">03</div>
-<div style="left:50cqw;top:29.375cqw;width:16.4062cqw;--box:2.34375cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;line-height:1.39">反判断</div>
-<div style="left:50cqw;top:32.6562cqw;width:17.1875cqw;--box:5cqw;color:#475569;font-size:1.40625cqw;line-height:1.39">哪些事实说明B更接近真相？</div>
-<i aria-hidden="true" style="left:71.0938cqw;top:25cqw;width:3.28125cqw;height:3.28125cqw;background:#F0FDFA;border-radius:0.46876cqw"></i>
-<div style="left:71.6406cqw;top:25.7812cqw;width:2.1875cqw;--box:1.5625cqw;color:#0F766E;font-size:1.17188cqw;font-weight:700;text-align:center;line-height:1.39">04</div>
-<div style="left:71.0938cqw;top:29.375cqw;width:16.4062cqw;--box:2.34375cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;line-height:1.39">重定义</div>
-<div style="left:71.0938cqw;top:32.6562cqw;width:17.1875cqw;--box:5cqw;color:#475569;font-size:1.40625cqw;line-height:1.39">问题边界如何被改写？</div>
-<i aria-hidden="true" style="left:20.3125cqw;top:43.3594cqw;width:58.5938cqw;height:4.84375cqw;background:#1E293B;border-radius:0.31252cqw"></i>
-<div style="left:22.0312cqw;top:44.6094cqw;width:55.1562cqw;--box:2.65625cqw;color:#FFFFFF;font-size:1.64062cqw;font-weight:700;line-height:1.39">AI的作用：更快补齐研究，帮助你找到B。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#E2E8F0"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">04 / 13</div>
-</section>
-<section class="slide" data-title="没有counterfactual，就没有因果归因" data-chapter="颠覆老板原来的想法" aria-label="第5页：没有counterfactual，就没有因果归因">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">CASE · ATTRIBUTION</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">没有counterfactual，就没有因果归因</h2>
-<i aria-hidden="true" style="left:6.25cqw;top:17.1875cqw;width:33.5938cqw;height:11.3281cqw;background:#EFF6FF;border:max(1px,.08cqw) solid #BFDBFE;border-radius:0.46876cqw"></i>
-<i aria-hidden="true" style="left:6.25cqw;top:17.1875cqw;width:0.39062cqw;height:11.3281cqw;background:#2563EB"></i>
-<div style="left:7.8125cqw;top:18.5938cqw;width:30.4688cqw;--box:2.65625cqw;color:#1E293B;font-size:1.64062cqw;font-weight:700;line-height:1.39">原始想法</div>
-<div style="left:7.8125cqw;top:21.7188cqw;width:30.4688cqw;--box:5.54688cqw;color:#475569;font-size:1.48438cqw;line-height:1.39">更全数据 + 更强模型 = 更准归因</div>
-<i aria-hidden="true" style="left:46.0938cqw;top:17.1875cqw;width:40.625cqw;height:11.3281cqw;background:#F0FDFA;border:max(1px,.08cqw) solid #99F6E4;border-radius:0.46876cqw"></i>
-<i aria-hidden="true" style="left:46.0938cqw;top:17.1875cqw;width:0.39062cqw;height:11.3281cqw;background:#0D9488"></i>
-<div style="left:47.6562cqw;top:18.5938cqw;width:37.5cqw;--box:2.65625cqw;color:#1E293B;font-size:1.64062cqw;font-weight:700;line-height:1.39">核心反判断</div>
-<div style="left:47.6562cqw;top:21.7188cqw;width:37.5cqw;--box:5.54688cqw;color:#475569;font-size:1.48438cqw;line-height:1.39">我敢这样说，是因为理解反事实和因果归因的专业边界</div>
-<i aria-hidden="true" style="left:7.96875cqw;top:34.2188cqw;width:0.54688cqw;height:0.54688cqw;background:#F59E0B;border-radius:0.23437cqw"></i>
-<div style="left:9.53125cqw;top:33.5938cqw;width:75cqw;--box:3.4375cqw;color:#475569;font-size:1.64062cqw;line-height:1.39">判断来自homework，不来自金句。</div>
-<i aria-hidden="true" style="left:7.96875cqw;top:37.6562cqw;width:0.54688cqw;height:0.54688cqw;background:#F59E0B;border-radius:0.23437cqw"></i>
-<div style="left:9.53125cqw;top:37.0312cqw;width:75cqw;--box:3.4375cqw;color:#475569;font-size:1.64062cqw;line-height:1.39">验证权重是否合理，必须有实验和counterfactual。</div>
-<i aria-hidden="true" style="left:7.96875cqw;top:41.0938cqw;width:0.54688cqw;height:0.54688cqw;background:#F59E0B;border-radius:0.23437cqw"></i>
-<div style="left:9.53125cqw;top:40.4688cqw;width:75cqw;--box:3.4375cqw;color:#475569;font-size:1.64062cqw;line-height:1.39">AI加速资料、论文、反例和专家分歧；人负责证据权重。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#E2E8F0"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">05 / 13</div>
-</section>
-<section class="slide" data-title="AI的作用：让你更快成为半个领域专家" data-chapter="颠覆老板原来的想法" aria-label="第6页：AI的作用：让你更快成为半个领域专家">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">AI AMPLIFIER 01</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">AI的作用：让你更快成为半个领域专家</h2>
-<i aria-hidden="true" style="left:7.03125cqw;top:17.9688cqw;width:23.4375cqw;height:6.40625cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46875cqw"></i>
-<div style="left:8.59375cqw;top:20.0781cqw;width:20.3125cqw;--box:2.1875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">补齐homework</div>
-<i aria-hidden="true" style="left:35.9375cqw;top:17.9688cqw;width:23.4375cqw;height:6.40625cqw;background:#FFFBEB;border:max(1px,.08cqw) solid #FDE68A;border-radius:0.46875cqw"></i>
-<div style="left:37.5cqw;top:20.0781cqw;width:20.3125cqw;--box:2.1875cqw;color:#92400E;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">扩大搜索半径</div>
-<i aria-hidden="true" style="left:64.8438cqw;top:17.9688cqw;width:23.4375cqw;height:6.40625cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46875cqw"></i>
-<div style="left:66.4062cqw;top:20.0781cqw;width:20.3125cqw;--box:2.1875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">找到反证分歧</div>
-<i aria-hidden="true" style="left:7.03125cqw;top:28.125cqw;width:23.4375cqw;height:6.40625cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46875cqw"></i>
-<div style="left:8.59375cqw;top:30.2344cqw;width:20.3125cqw;--box:2.1875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">逼问专业边界</div>
-<i aria-hidden="true" style="left:35.9375cqw;top:28.125cqw;width:23.4375cqw;height:6.40625cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46875cqw"></i>
-<div style="left:37.5cqw;top:30.2344cqw;width:20.3125cqw;--box:2.1875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">形成可defend的判断</div>
-<i aria-hidden="true" style="left:64.8438cqw;top:28.125cqw;width:23.4375cqw;height:6.40625cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46875cqw"></i>
-<div style="left:66.4062cqw;top:30.2344cqw;width:20.3125cqw;--box:2.1875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">把注意力放回判断</div>
-<i aria-hidden="true" style="left:16.0156cqw;top:43.3594cqw;width:67.9688cqw;height:4.84375cqw;background:#1E293B;border-radius:0.31252cqw"></i>
-<div style="left:17.7344cqw;top:44.6094cqw;width:64.5312cqw;--box:2.65625cqw;color:#FFFFFF;font-size:1.64062cqw;font-weight:700;line-height:1.39">老板买的是你的脑力、注意力和判断力；AI让这三件事用得更深。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#E2E8F0"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">06 / 13</div>
-</section>
-<section class="slide" data-title="好战略分析要把混乱事情讲清楚" data-chapter="把混乱事情讲清楚" aria-label="第7页：好战略分析要把混乱事情讲清楚">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">STANDARD 02</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">好战略分析要把混乱事情讲清楚</h2>
-<div style="left:6.71875cqw;top:15.625cqw;width:76.5625cqw;--box:2.96875cqw;color:#1E293B;font-size:1.79688cqw;font-weight:700">AI把争论整理成可检查的解释链。</div>
-<i aria-hidden="true" style="left:13.2812cqw;top:25.7812cqw;width:10.1562cqw;height:5cqw;background:#F0FDFA;border:max(1px,.08cqw) solid #99F6E4;border-radius:2.5cqw"></i>
-<div style="left:14.2188cqw;top:27.3438cqw;width:8.28125cqw;--box:1.875cqw;color:#0F766E;font-size:1.5625cqw;font-weight:700;text-align:center;line-height:1.39">论文</div>
-<i aria-hidden="true" style="left:28.125cqw;top:21.4844cqw;width:10.1562cqw;height:5cqw;background:#F0FDFA;border:max(1px,.08cqw) solid #99F6E4;border-radius:2.5cqw"></i>
-<div data-continue style="left:29.0625cqw;top:23.0469cqw;width:8.28125cqw;--box:1.875cqw;color:#0F766E;font-size:1.5625cqw;font-weight:700;text-align:center;line-height:1.39">概念</div>
-<i aria-hidden="true" style="left:42.9688cqw;top:26.5625cqw;width:10.1562cqw;height:5cqw;background:#F0FDFA;border:max(1px,.08cqw) solid #99F6E4;border-radius:2.5cqw"></i>
-<div data-continue style="left:43.9062cqw;top:28.125cqw;width:8.28125cqw;--box:1.875cqw;color:#0F766E;font-size:1.5625cqw;font-weight:700;text-align:center;line-height:1.39">争论</div>
-<i aria-hidden="true" style="left:57.8125cqw;top:21.4844cqw;width:10.1562cqw;height:5cqw;background:#F0FDFA;border:max(1px,.08cqw) solid #99F6E4;border-radius:2.5cqw"></i>
-<div data-continue style="left:58.75cqw;top:23.0469cqw;width:8.28125cqw;--box:1.875cqw;color:#0F766E;font-size:1.5625cqw;font-weight:700;text-align:center;line-height:1.39">流程</div>
-<i aria-hidden="true" style="left:72.6562cqw;top:25.7812cqw;width:10.1562cqw;height:5cqw;background:#FFFBEB;border:max(1px,.08cqw) solid #FDE68A;border-radius:2.5cqw"></i>
-<div data-continue style="left:73.5938cqw;top:27.3438cqw;width:8.28125cqw;--box:1.875cqw;color:#92400E;font-size:1.5625cqw;font-weight:700;text-align:center;line-height:1.39">边界</div>
-<i aria-hidden="true" style="left:14.0625cqw;top:41.7969cqw;width:71.875cqw;height:5.3125cqw;background:#1E293B;border-radius:0.31248cqw"></i>
-<div style="left:15.7812cqw;top:43.0469cqw;width:68.4375cqw;--box:3.125cqw;color:#FFFFFF;font-size:1.64062cqw;font-weight:700;line-height:1.39">讲清混乱，就是把大家各说各话的问题变成共同可检查的结构。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#E2E8F0"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">07 / 13</div>
-</section>
-<section class="slide" data-title="自研游戏每赚100块，最后到底怎么分？" data-chapter="把混乱事情讲清楚" aria-label="第8页：自研游戏每赚100块，最后到底怎么分？">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">CASE · REVENUE SHARING</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">自研游戏每赚100块，最后到底怎么分？</h2>
-<i aria-hidden="true" style="left:5.46875cqw;top:19.5312cqw;width:12.5cqw;height:8.125cqw;background:#1E293B;border-radius:0.46873cqw"></i>
-<div style="left:6.71875cqw;top:21.0938cqw;width:10cqw;--box:2.03125cqw;color:#FFFFFF;font-size:1.40625cqw;font-weight:700;text-align:center;line-height:1.39">玩家支付</div>
-<div data-continue style="left:6.71875cqw;top:23.8281cqw;width:10cqw;--box:2.1875cqw;color:#5EEAD4;font-size:1.64062cqw;font-weight:700;text-align:center;line-height:1.39">100</div>
-<i aria-hidden="true" style="left:18.4375cqw;top:23.4375cqw;width:3.90625cqw;height:0.15625cqw;background:#0D9488"></i>
-<i aria-hidden="true" style="left:21.7969cqw;top:23.0469cqw;width:0.78125cqw;height:0.78125cqw;background:#0D9488;border-radius:0.15625cqw"></i>
-<i aria-hidden="true" style="left:23.0469cqw;top:19.5312cqw;width:12.5cqw;height:8.125cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46873cqw"></i>
-<div style="left:24.2969cqw;top:21.0938cqw;width:10cqw;--box:2.03125cqw;color:#1E293B;font-size:1.40625cqw;font-weight:700;text-align:center;line-height:1.39">渠道/支付</div>
-<div data-continue style="left:24.2969cqw;top:23.8281cqw;width:10cqw;--box:2.1875cqw;color:#0F766E;font-size:1.64062cqw;font-weight:700;text-align:center;line-height:1.39">扣除</div>
-<i aria-hidden="true" style="left:36.0156cqw;top:23.4375cqw;width:3.90625cqw;height:0.15625cqw;background:#0D9488"></i>
-<i aria-hidden="true" style="left:39.375cqw;top:23.0469cqw;width:0.78125cqw;height:0.78125cqw;background:#0D9488;border-radius:0.15625cqw"></i>
-<i aria-hidden="true" style="left:40.625cqw;top:19.5312cqw;width:12.5cqw;height:8.125cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46873cqw"></i>
-<div style="left:41.875cqw;top:21.0938cqw;width:10cqw;--box:2.03125cqw;color:#1E293B;font-size:1.40625cqw;font-weight:700;text-align:center;line-height:1.39">其他业务</div>
-<div data-continue style="left:41.875cqw;top:23.8281cqw;width:10cqw;--box:2.1875cqw;color:#0F766E;font-size:1.64062cqw;font-weight:700;text-align:center;line-height:1.39">分账</div>
-<i aria-hidden="true" style="left:53.5938cqw;top:23.4375cqw;width:3.90625cqw;height:0.15625cqw;background:#0D9488"></i>
-<i aria-hidden="true" style="left:56.9531cqw;top:23.0469cqw;width:0.78125cqw;height:0.78125cqw;background:#0D9488;border-radius:0.15625cqw"></i>
-<i aria-hidden="true" style="left:58.2031cqw;top:19.5312cqw;width:12.5cqw;height:8.125cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46873cqw"></i>
-<div style="left:59.4531cqw;top:21.0938cqw;width:10cqw;--box:2.03125cqw;color:#1E293B;font-size:1.40625cqw;font-weight:700;text-align:center;line-height:1.39">用户来源</div>
-<div data-continue style="left:59.4531cqw;top:23.8281cqw;width:10cqw;--box:2.1875cqw;color:#0F766E;font-size:1.64062cqw;font-weight:700;text-align:center;line-height:1.39">归因</div>
-<i aria-hidden="true" style="left:71.1719cqw;top:23.4375cqw;width:3.90625cqw;height:0.15625cqw;background:#0D9488"></i>
-<i aria-hidden="true" style="left:74.5312cqw;top:23.0469cqw;width:0.78125cqw;height:0.78125cqw;background:#0D9488;border-radius:0.15625cqw"></i>
-<i aria-hidden="true" style="left:75.7812cqw;top:19.5312cqw;width:12.5cqw;height:8.125cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46873cqw"></i>
-<div style="left:77.0312cqw;top:21.0938cqw;width:10cqw;--box:2.03125cqw;color:#1E293B;font-size:1.40625cqw;font-weight:700;text-align:center;line-height:1.39">自研团队</div>
-<div data-continue style="left:77.0312cqw;top:23.8281cqw;width:10cqw;--box:2.1875cqw;color:#0F766E;font-size:1.64062cqw;font-weight:700;text-align:center;line-height:1.39">剩余激励</div>
-<i aria-hidden="true" style="left:8.59375cqw;top:34.2188cqw;width:0.54688cqw;height:0.54688cqw;background:#F59E0B;border-radius:0.23437cqw"></i>
-<div style="left:10.1562cqw;top:33.5938cqw;width:75cqw;--box:3.4375cqw;color:#475569;font-size:1.64062cqw;line-height:1.39">把收入链路拆开，把分账口径核清楚。</div>
-<i aria-hidden="true" style="left:8.59375cqw;top:37.6562cqw;width:0.54688cqw;height:0.54688cqw;background:#F59E0B;border-radius:0.23437cqw"></i>
-<div style="left:10.1562cqw;top:37.0312cqw;width:75cqw;--box:3.4375cqw;color:#475569;font-size:1.64062cqw;line-height:1.39">把支付和推广归因分别拆出来，逐项核对分账规则。</div>
-<i aria-hidden="true" style="left:8.59375cqw;top:41.0938cqw;width:0.54688cqw;height:0.54688cqw;background:#F59E0B;border-radius:0.23437cqw"></i>
-<div style="left:10.1562cqw;top:40.4688cqw;width:75cqw;--box:3.4375cqw;color:#475569;font-size:1.64062cqw;line-height:1.39">汇报后的反馈：之前没人真正把这件事讲清楚。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#E2E8F0"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">08 / 13</div>
-</section>
-<section class="slide" data-title="AI落地补充：把混乱材料变成解释链" data-chapter="把混乱事情讲清楚" aria-label="第9页：AI落地补充：把混乱材料变成解释链">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">AI LANDING · CLARITY</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">AI落地补充：把混乱材料变成解释链</h2>
-<i aria-hidden="true" style="left:6.40625cqw;top:18.3594cqw;width:26.9531cqw;height:19.1406cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #CBD5E1;border-radius:0.62494cqw"></i>
-<div style="left:8.28125cqw;top:20.5469cqw;width:23.2031cqw;--box:2.96875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;line-height:1.39">分账案例说明原则本质</div>
-<div style="left:8.28125cqw;top:25.3906cqw;width:23.2031cqw;--box:8.20312cqw;color:#475569;font-size:1.5625cqw;line-height:1.39">把收入链路、分账口径、归因规则和组织激励放在同一张图里。</div>
-<i aria-hidden="true" style="left:36.5625cqw;top:18.3594cqw;width:26.9531cqw;height:19.1406cqw;background:#F0FDFA;border:max(1px,.08cqw) solid #5EEAD4;border-radius:0.62494cqw"></i>
-<div style="left:38.4375cqw;top:20.5469cqw;width:23.2031cqw;--box:2.96875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;line-height:1.39"><a href="https://yage.ai/share/anthropic-jacobian-lens-workspace-20260708.html" target="_blank" rel="noopener">鸭哥文章说明AI怎么补</a></div>
-<div style="left:38.4375cqw;top:25.3906cqw;width:23.2031cqw;--box:8.20312cqw;color:#475569;font-size:1.5625cqw;line-height:1.39">把论文、概念和争论整理成可检查结构。</div>
-<i aria-hidden="true" style="left:66.7188cqw;top:18.3594cqw;width:26.9531cqw;height:19.1406cqw;background:#FFFBEB;border:max(1px,.08cqw) solid #FCD34D;border-radius:0.62494cqw"></i>
-<div style="left:68.5938cqw;top:20.5469cqw;width:23.2031cqw;--box:2.96875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;line-height:1.39">video production skill的启发</div>
-<div style="left:68.5938cqw;top:25.3906cqw;width:23.2031cqw;--box:8.20312cqw;color:#475569;font-size:1.5625cqw;line-height:1.39">把经验写成流程、验收和校准规则。</div>
-<i aria-hidden="true" style="left:16.4062cqw;top:42.5781cqw;width:67.1875cqw;height:4.84375cqw;background:#1E293B;border-radius:0.31252cqw"></i>
-<div style="left:18.125cqw;top:43.8281cqw;width:63.75cqw;--box:2.65625cqw;color:#FFFFFF;font-size:1.64062cqw;font-weight:700;line-height:1.39">AI的落点：把expertise写成可执行context。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#CBD5E1"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">09 / 13</div>
-</section>
-<section class="slide" data-title="好战略分析要把判断推到行动" data-chapter="把判断推到行动" aria-label="第10页：好战略分析要把判断推到行动">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">STANDARD 03</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">好战略分析要把判断推到行动</h2>
-<div style="left:6.5625cqw;top:16.0156cqw;width:76.5625cqw;--box:2.96875cqw;color:#1E293B;font-size:1.875cqw;font-weight:700">战略建议可以做成demo，让老板看见运行方式。</div>
-<i aria-hidden="true" style="left:8.20312cqw;top:23.4375cqw;width:21.875cqw;height:5.625cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46873cqw"></i>
-<div style="left:9.76562cqw;top:25.1562cqw;width:18.75cqw;--box:2.1875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">判断是什么</div>
-<i aria-hidden="true" style="left:35.5469cqw;top:23.4375cqw;width:21.875cqw;height:5.625cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46873cqw"></i>
-<div style="left:37.1094cqw;top:25.1562cqw;width:18.75cqw;--box:2.1875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">用户怎么用</div>
-<i aria-hidden="true" style="left:62.8906cqw;top:23.4375cqw;width:21.875cqw;height:5.625cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46873cqw"></i>
-<div style="left:64.4531cqw;top:25.1562cqw;width:18.75cqw;--box:2.1875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">数据怎么流</div>
-<i aria-hidden="true" style="left:8.20312cqw;top:31.6406cqw;width:21.875cqw;height:5.625cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46873cqw"></i>
-<div style="left:9.76562cqw;top:33.3594cqw;width:18.75cqw;--box:2.1875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">组织怎么配合</div>
-<i aria-hidden="true" style="left:35.5469cqw;top:31.6406cqw;width:21.875cqw;height:5.625cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.46873cqw"></i>
-<div style="left:37.1094cqw;top:33.3594cqw;width:18.75cqw;--box:2.1875cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">失败怎么止损</div>
-<i aria-hidden="true" style="left:62.8906cqw;top:31.6406cqw;width:21.875cqw;height:5.625cqw;background:#FFFBEB;border:max(1px,.08cqw) solid #FDE68A;border-radius:0.46873cqw"></i>
-<div style="left:64.4531cqw;top:33.3594cqw;width:18.75cqw;--box:2.1875cqw;color:#92400E;font-size:1.71875cqw;font-weight:700;text-align:center;line-height:1.39">下一步怎么试</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#E2E8F0"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">10 / 13</div>
-</section>
-<section class="slide" data-title="行动案例：last touch归因把买量ROI算没了" data-chapter="把判断推到行动" aria-label="第11页：行动案例：last touch归因把买量ROI算没了">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">CASE · ATTRIBUTION TO ACTION</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">行动案例：last touch归因把买量ROI算没了</h2>
-<i aria-hidden="true" style="left:5.78125cqw;top:17.1875cqw;width:27.3438cqw;height:17.1875cqw;background:#FEF2F2;border:max(1px,.08cqw) solid #FECACA;border-radius:0.4687cqw"></i>
-<i aria-hidden="true" style="left:5.78125cqw;top:17.1875cqw;width:0.39062cqw;height:17.1875cqw;background:#DC2626"></i>
-<div style="left:7.34375cqw;top:18.5938cqw;width:24.2188cqw;--box:2.65625cqw;color:#1E293B;font-size:1.64062cqw;font-weight:700;line-height:1.39">发现的问题</div>
-<div style="left:7.34375cqw;top:21.7188cqw;width:24.2188cqw;--box:11.4062cqw;color:#475569;font-size:1.48438cqw;line-height:1.39">玩家看过广告，最后从应用商店下载，功劳全算给了最后一步。</div>
-<i aria-hidden="true" style="left:36.3281cqw;top:17.1875cqw;width:27.3438cqw;height:17.1875cqw;background:#FFFBEB;border:max(1px,.08cqw) solid #FDE68A;border-radius:0.4687cqw"></i>
-<i aria-hidden="true" style="left:36.3281cqw;top:17.1875cqw;width:0.39062cqw;height:17.1875cqw;background:#F59E0B"></i>
-<div style="left:37.8906cqw;top:18.5938cqw;width:24.2188cqw;--box:2.65625cqw;color:#1E293B;font-size:1.64062cqw;font-weight:700;line-height:1.39">业务后果</div>
-<div style="left:37.8906cqw;top:21.7188cqw;width:24.2188cqw;--box:11.4062cqw;color:#475569;font-size:1.48438cqw;line-height:1.39">买量贡献被算成0，ROI失真，预算被错配。</div>
-<i aria-hidden="true" style="left:66.875cqw;top:17.1875cqw;width:27.3438cqw;height:17.1875cqw;background:#F0FDFA;border:max(1px,.08cqw) solid #99F6E4;border-radius:0.4687cqw"></i>
-<i aria-hidden="true" style="left:66.875cqw;top:17.1875cqw;width:0.39062cqw;height:17.1875cqw;background:#0D9488"></i>
-<div style="left:68.4375cqw;top:18.5938cqw;width:24.2188cqw;--box:2.65625cqw;color:#1E293B;font-size:1.64062cqw;font-weight:700;line-height:1.39">行动建议</div>
-<div style="left:68.4375cqw;top:21.7188cqw;width:24.2188cqw;--box:11.4062cqw;color:#475569;font-size:1.48438cqw;line-height:1.39">用保守基准重估贡献，把预算分回高质量买量用户。</div>
-<i aria-hidden="true" style="left:15.625cqw;top:42.5781cqw;width:68.75cqw;height:5.15625cqw;background:#1E293B;border-radius:0.31252cqw"></i>
-<div style="left:17.3438cqw;top:43.8281cqw;width:65.3125cqw;--box:2.96875cqw;color:#FFFFFF;font-size:1.64062cqw;font-weight:700;line-height:1.39">价值：同样的钱，花到更可能带来增量的位置。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#E2E8F0"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">11 / 13</div>
-</section>
-<section class="slide" data-title="把行动讲清楚：从归因口径到预算重分配" data-chapter="把判断推到行动" aria-label="第12页：把行动讲清楚：从归因口径到预算重分配">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">ACTION DESIGN</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">把行动讲清楚：从归因口径到预算重分配</h2>
-<i aria-hidden="true" style="left:6.875cqw;top:19.9219cqw;width:17.9688cqw;height:12.8906cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.4687cqw"></i>
-<i aria-hidden="true" style="left:6.875cqw;top:19.9219cqw;width:0.39062cqw;height:12.8906cqw;background:#2563EB"></i>
-<div style="left:8.4375cqw;top:21.3281cqw;width:14.8438cqw;--box:2.65625cqw;color:#1E293B;font-size:1.64062cqw;font-weight:700;line-height:1.39">口径重算</div>
-<div style="left:8.4375cqw;top:24.4531cqw;width:14.8438cqw;--box:7.10938cqw;color:#475569;font-size:1.40625cqw;line-height:1.39">last touch不能直接当因果贡献</div>
-<i aria-hidden="true" style="left:25.4688cqw;top:26.1719cqw;width:3.125cqw;height:0.15625cqw;background:#0D9488"></i>
-<i aria-hidden="true" style="left:28.0469cqw;top:25.7812cqw;width:0.78125cqw;height:0.78125cqw;background:#0D9488;border-radius:0.15625cqw"></i>
-<i aria-hidden="true" style="left:29.5312cqw;top:19.9219cqw;width:17.9688cqw;height:12.8906cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.4687cqw"></i>
-<i aria-hidden="true" style="left:29.5312cqw;top:19.9219cqw;width:0.39062cqw;height:12.8906cqw;background:#2563EB"></i>
-<div style="left:31.0938cqw;top:21.3281cqw;width:14.8438cqw;--box:2.65625cqw;color:#1E293B;font-size:1.64062cqw;font-weight:700;line-height:1.39">贡献估计</div>
-<div style="left:31.0938cqw;top:24.4531cqw;width:14.8438cqw;--box:7.10938cqw;color:#475569;font-size:1.40625cqw;line-height:1.39">参考可比渠道或更保守的基准估买量贡献</div>
-<i aria-hidden="true" style="left:48.125cqw;top:26.1719cqw;width:3.125cqw;height:0.15625cqw;background:#0D9488"></i>
-<i aria-hidden="true" style="left:50.7031cqw;top:25.7812cqw;width:0.78125cqw;height:0.78125cqw;background:#0D9488;border-radius:0.15625cqw"></i>
-<i aria-hidden="true" style="left:52.1875cqw;top:19.9219cqw;width:17.9688cqw;height:12.8906cqw;background:#F0FDFA;border:max(1px,.08cqw) solid #99F6E4;border-radius:0.4687cqw"></i>
-<i aria-hidden="true" style="left:52.1875cqw;top:19.9219cqw;width:0.39062cqw;height:12.8906cqw;background:#0D9488"></i>
-<div style="left:53.75cqw;top:21.3281cqw;width:14.8438cqw;--box:2.65625cqw;color:#1E293B;font-size:1.64062cqw;font-weight:700;line-height:1.39">预算动作</div>
-<div style="left:53.75cqw;top:24.4531cqw;width:14.8438cqw;--box:7.10938cqw;color:#475569;font-size:1.40625cqw;line-height:1.39">给高质量买量用户重新分配预算</div>
-<i aria-hidden="true" style="left:70.7812cqw;top:26.1719cqw;width:3.125cqw;height:0.15625cqw;background:#0D9488"></i>
-<i aria-hidden="true" style="left:73.3594cqw;top:25.7812cqw;width:0.78125cqw;height:0.78125cqw;background:#0D9488;border-radius:0.15625cqw"></i>
-<i aria-hidden="true" style="left:74.8438cqw;top:19.9219cqw;width:17.9688cqw;height:12.8906cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #E2E8F0;border-radius:0.4687cqw"></i>
-<i aria-hidden="true" style="left:74.8438cqw;top:19.9219cqw;width:0.39062cqw;height:12.8906cqw;background:#2563EB"></i>
-<div style="left:76.4062cqw;top:21.3281cqw;width:14.8438cqw;--box:2.65625cqw;color:#1E293B;font-size:1.64062cqw;font-weight:700;line-height:1.39">验证闭环</div>
-<div style="left:76.4062cqw;top:24.4531cqw;width:14.8438cqw;--box:7.10938cqw;color:#475569;font-size:1.40625cqw;line-height:1.39">看新增用户质量、ROI、渠道边际回报</div>
-<i aria-hidden="true" style="left:10.625cqw;top:39.6875cqw;width:0.54688cqw;height:0.54688cqw;background:#F59E0B;border-radius:0.23437cqw"></i>
-<div style="left:12.1875cqw;top:39.0625cqw;width:75cqw;--box:3.28125cqw;color:#475569;font-size:1.64062cqw;line-height:1.39">策略建议要改口径、改预算、改验证方式。</div>
-<i aria-hidden="true" style="left:10.625cqw;top:42.9688cqw;width:0.54688cqw;height:0.54688cqw;background:#F59E0B;border-radius:0.23437cqw"></i>
-<div style="left:12.1875cqw;top:42.3438cqw;width:75cqw;--box:3.28125cqw;color:#475569;font-size:1.64062cqw;line-height:1.39">老板听完要知道：谁改、怎么改、用什么指标验收。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#E2E8F0"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">12 / 13</div>
-</section>
-<section class="slide" data-title="AI落地补充：把行动建议做成demo" data-chapter="把判断推到行动" aria-label="第13页：AI落地补充：把行动建议做成demo">
-<i aria-hidden="true" style="left:5cqw;top:4.0625cqw;width:2.5cqw;height:0.23438cqw;background:#0D9488"></i>
-<div style="left:8.4375cqw;top:3.51562cqw;width:50cqw;--box:1.71875cqw;color:#0F766E;font-size:1.09375cqw;font-weight:700;line-height:1.39;letter-spacing:.075em">AI LANDING · ACTION</div>
-<h2 style="left:5cqw;top:6.875cqw;width:81.25cqw;--box:7.1875cqw;color:#1E293B;font-size:2.73438cqw;font-weight:700">AI落地补充：把行动建议做成demo</h2>
-<i aria-hidden="true" style="left:6.875cqw;top:19.1406cqw;width:25cqw;height:17.5781cqw;background:#FFFFFF;border:max(1px,.08cqw) solid #CBD5E1;border-radius:0.62508cqw"></i>
-<i aria-hidden="true" style="left:6.875cqw;top:19.1406cqw;width:0.46875cqw;height:17.5781cqw;background:#2563EB"></i>
-<div style="left:8.75cqw;top:21.4844cqw;width:21.0938cqw;--box:2.65625cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;line-height:1.39">原案例说明原则</div>
-<div style="left:8.75cqw;top:26.1719cqw;width:21.0938cqw;--box:7.8125cqw;color:#475569;font-size:1.5625cqw;line-height:1.39">last touch不能当因果贡献；预算要按真实增量重新估。</div>
-<i aria-hidden="true" style="left:35.7812cqw;top:19.1406cqw;width:25cqw;height:17.5781cqw;background:#FFFBEB;border:max(1px,.08cqw) solid #CBD5E1;border-radius:0.62508cqw"></i>
-<i aria-hidden="true" style="left:35.7812cqw;top:19.1406cqw;width:0.46875cqw;height:17.5781cqw;background:#F59E0B"></i>
-<div style="left:37.6562cqw;top:21.4844cqw;width:21.0938cqw;--box:2.65625cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;line-height:1.39">AI可以补什么</div>
-<div style="left:37.6562cqw;top:26.1719cqw;width:21.0938cqw;--box:7.8125cqw;color:#475569;font-size:1.5625cqw;line-height:1.39">快速搭一个重算demo：渠道、触点、用户质量、成本进来，预算变化出去。</div>
-<i aria-hidden="true" style="left:64.6875cqw;top:19.1406cqw;width:25cqw;height:17.5781cqw;background:#F0FDFA;border:max(1px,.08cqw) solid #CBD5E1;border-radius:0.62508cqw"></i>
-<i aria-hidden="true" style="left:64.6875cqw;top:19.1406cqw;width:0.46875cqw;height:17.5781cqw;background:#0D9488"></i>
-<div style="left:66.5625cqw;top:21.4844cqw;width:21.0938cqw;--box:2.65625cqw;color:#1E293B;font-size:1.71875cqw;font-weight:700;line-height:1.39">老板看到什么</div>
-<div style="left:66.5625cqw;top:26.1719cqw;width:21.0938cqw;--box:7.8125cqw;color:#475569;font-size:1.5625cqw;line-height:1.39">不同口径下的upside、downside、failure mode和验证动作。</div>
-<i aria-hidden="true" style="left:17.1875cqw;top:42.5781cqw;width:65.625cqw;height:4.84375cqw;background:#1E293B;border-radius:0.31252cqw"></i>
-<div style="left:18.9062cqw;top:43.8281cqw;width:62.1875cqw;--box:2.65625cqw;color:#FFFFFF;font-size:1.71875cqw;font-weight:700;line-height:1.39">demo让组织围绕可见对象讨论取舍。</div>
-<i aria-hidden="true" style="left:5cqw;top:51.7188cqw;width:81.25cqw;height:0.09375cqw;background:#CBD5E1"></i>
-<div aria-hidden="true" style="left:5cqw;top:52.8125cqw;width:40.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw">Superlinear Academy</div>
-<div aria-hidden="true" style="left:89.0625cqw;top:52.8125cqw;width:5.625cqw;--box:1.5625cqw;color:#56667C;font-size:1.01562cqw;text-align:right">13 / 13</div>
-</section>
-</div>
-<nav aria-label="翻页"><button id="prev" aria-label="上一页" title="上一页（←）">←</button><button id="read" title="打开或关闭本页讲稿（S）" aria-haspopup="dialog">讲稿</button><button id="next" aria-label="下一页" title="下一页（→）">→</button></nav>
-</main>
-<dialog id="reader" aria-labelledby="topic">
- <div class="head"><b id="topic"></b><button id="done" aria-label="关闭讲稿">关闭</button></div>
- <article id="text"></article>
- <div class="turn"><button id="back">← 上一页</button><span id="count"></span><button id="forward">下一页 →</button></div>
-</dialog>
-<template id="spoken"><article data-title="01 战略分析的三个形态">
-<p>假设我给老板做了一个战略报告，该调研的都调研了，该validate的都validate了。信息很全面，事实也很准确，逻辑自洽，结构清楚。</p>
-<p>你觉得这个报告能打多少分？</p>
-<p>我觉得能打60分。那什么样的报告能打90分，让老板记住你？我讲三个我自己做游戏数据分析时的故事。</p>
-</article>
-<article data-title="02 90分报告的三个特点">
-<p>第一，颠覆老板原来的想法。老板以为是A，你证明其实是B。</p>
-<p>第二，把一件很重要、很混乱的事情讲清楚。这件事可能已经在公司里讨论了好多年，之前一直没人讲明白，你讲明白了。</p>
-<p>第三，把判断推到行动。老板听完以后知道怎么下注，投什么，不投什么，投多少，什么情况下撤。</p>
-<p>这三件事，你能做到其中一件，我觉得这份报告就很有价值了。</p>
-</article>
-<article data-title="03 三个特点，对应三种AI放大方式">
-<p>你跟AI说，帮我把这份报告做得更好一点。它可以再帮你搜一些资料，改一改结构，语言更顺一点。改完以后可能还是60分。</p>
-<p>比如你想颠覆老板原来的想法，最有用的可能是让AI去找，什么证据能证明老板是对的？你把这些证据看完了，还敢不敢说他是错的？</p>
-</article>
-<article data-title="04 好战略分析要颠覆老板原来的想法">
-<p>一个老板在这个行业做了这么多年，他为什么会相信A？你要把他这么想的道理弄明白。</p>
-<p>我刚到一家游戏公司，就给公司高管做过一次关于归因的汇报。游戏要增长，有很多种办法。这么多办法都用了，最后来了这么多用户，每种办法分别贡献了多少？</p>
-<p>他的直觉是，我们把数据收得最全，再找最聪明的人来做模型，这个问题应该就能搞清楚了。</p>
-</article>
-<article data-title="05 没有counterfactual，就没有因果归因">
-<p>我当时讲，所有归因模型，本质上都是一种权重分配。权重怎么分，背后代表的是你对业务机制的判断。</p>
-<p>举个例子，一个人看了广告，晚上下载了游戏。你把他白天看了几次广告、几点看的、看了多少秒，全都记下来了。有没有可能他头一天就跟朋友约好了，今天晚上一起玩？</p>
-<p>如果今天不给他看广告，他还会不会来？这就是counterfactual，反事实。你要验证分给广告的权重合不合理，就得想办法做实验，看到这个差别。</p>
-<p>这样一来，整个项目要回答的问题都变了。没有实验、没有反事实的情况下，归因模型到底能回答什么问题，不能回答什么问题？</p>
-<p>我觉得他听懂了，也接受了。后面整个项目就做得比较顺，我们也掌握了更多话语权。</p>
-</article>
-<article data-title="06 AI的作用：让你更快成为半个领域专家">
-<p>我敢这么讲，是因为我知道这个专业的边界在哪里。换一个我不熟悉的领域，我得先做大量的homework。</p>
-<p>比如，让AI帮你找最好的归因模型。再去看，作者怎么证明这个模型好？他是拿过去的记录，预测谁最有可能下载，还是他真的把一部分广告停掉，去看少了多少人？这两个问题差别就很大了。</p>
-<p>老板买的是你的脑力、注意力和判断力。今天AI能让你很快成为半个领域专家，你就有更多时间去判断，哪一条证据到底有多大的分量。</p>
-</article>
-<article data-title="07 好战略分析要把混乱事情讲清楚">
-<p>第二件事，我没有去颠覆谁的想法。</p>
-<p>在一个很大的公司里，每个部门对自己负责的那一段都非常清楚。你从头到尾问一遍，你会发现，同样一个词，走到下一个部门，意思可能就变了。</p>
-</article>
-<article data-title="08 自研游戏每赚100块，最后到底怎么分？">
-<p>我在中台工作的时候，跟我的老板一起去做过一次汇报，讲公司自己研发的游戏，每赚100块钱，最后分别是怎么分的。</p>
-<p>你可能会觉得，这件事问一下财务不就知道了吗？</p>
-<p>比如，玩家付了100块钱。帮你把这笔钱收进来，要分一笔。这个玩家算谁带来的，又涉及一笔。这两笔要分开查。再往下问，怎么算你带来的？举个例子，给他发了一条推广消息，他点开了，他进游戏了，这是三件不同的事。你得去看，结账的时候到底按哪一步算。</p>
-<p>我们当时在这些数据上较了很多真。去问定义，去查数据，去验证规则。一个口径错了，最后算出来自研团队还剩多少，可能全错了。</p>
-<p>把这100块钱从头到尾走一遍，你就看得出来，这套机制到底在鼓励各个团队做什么。汇报完以后，对方给我们的反馈是，在我们之前，没有人真正把这件事讲清楚。</p>
-</article>
-<article data-title="09 AI落地补充：把混乱材料变成解释链">
-<p>今天你把这些材料交给AI，可以让它拿同一笔钱，按不同部门给的定义各算一遍。从哪一步开始，两边算出来的数不一样了？你就知道下一步找谁，拿哪条记录去核对。</p>
-<p>鸭哥那篇讲Jacobian Lens的文章也可以看一看。一篇论文里讲了什么，大家在争什么，争到哪儿已经超出了这个实验能回答的范围。把这几件事理清楚，你才看得懂专家为什么会有分歧。</p>
-<p>我自己做视频也一样。跟AI说，把这段剪好一点。什么叫好？哪一段可以剪，哪一段剪掉了观众就听不懂了？把这些判断和验收的办法写进skill，AI才有可能把你的经验用到下一条视频上。</p>
-</article>
-<article data-title="10 好战略分析要把判断推到行动">
-<p>第三件事，又回到归因。</p>
-<p>假设我已经说服了你，报表上给广告算的贡献有问题。你也完全同意。明天投广告的人来问你要预算，你给不给？</p>
-</article>
-<article data-title="11 行动案例：last touch归因把买量ROI算没了">
-<p>在游戏行业，花钱投广告去获得用户，叫买量。我们当时发现，有一批用户，最后一步是从某个渠道下载游戏，按last touch，贡献就100%算给了最后这个渠道。</p>
-<p>这些人很可能是因为看了广告，或者因为别的原因才来的。但只要走了这条路，前面花的钱一分不少，算买量的投资回报率，也就是ROI的时候，分到的贡献是零。</p>
-<p>那买量的账怎么可能算得过来？</p>
-</article>
-<article data-title="12 把行动讲清楚：从归因口径到预算重分配">
-<p>前面我花了那么长时间讲，没有反事实，你不知道广告的因果贡献。现在怎么又敢建议给买量分预算呢？</p>
-<p>你想一下，你今天照着报表去分预算，其实也做了一个假设。把广告全停了，这批人一个都不会少。这个假设凭什么就更可靠呢？</p>
-<p>我们当时提的建议是，参考其他可比的情况，或者用一个更保守的基准，重新估算买量的贡献。尤其是那些质量很好的用户，应该把一部分预算重新分配回来。</p>
-<p>同样一笔钱，换个花法，能不能带来更多高质量的用户？接下来就看多花的这笔钱带来了多少人，这些人的质量怎么样，跟这笔钱花在别的地方比，回报怎么样。</p>
-</article>
-<article data-title="13 AI落地补充：把行动建议做成demo">
-<p>今天你可以让AI把这个建议做成一个demo。老板觉得你估高了，没关系，把数字调到他相信的位置，看预算还应不应该这么分。</p>
-<p>举个例子，假设随机分两组，每组1,000人。投了广告的这组，花了1,000块钱，100个人付费。一个付费用户多少钱？10块。</p>
-<p>再给你一个数。没投广告那组，90个人付费。两组差10个人。按这个差额算，多一个付费用户要花100块。</p>
-<p>如果多一个付费用户只能赚回50块，按10块算你会投，按100块算你就得停下来想一想。这个差额到底有多可靠？值得再花多少钱把它弄清楚？</p>
-<p>你可以反过来问老板，没投广告那组得有多少人付费，你才会觉得这1,000块钱花得不值？</p>
-</article></template>
-<div id="exercise11" class="exercise" hidden>
- <p class="sub">假设有100个人，先看到广告，最后都从应用商店下载。</p>
- <div class="switcher onlyscreen" role="group" aria-label="选择记功规则">
-  <button id="last" aria-pressed="true">全算给最后一步</button><button id="first" aria-pressed="false">全算给第一步</button>
- </div>
- <div class="tally onlyscreen" aria-live="polite">
-  <div><small>算给广告</small><b id="ad">0</b></div>
-  <div><small>算给应用商店</small><b id="store">100</b></div>
-  <div><small>实际下载</small><b>100</b></div>
- </div>
- <p class="lead">记在广告名下的人变了，下载游戏的人一个没多。</p>
-</div><div id="exercise13" class="exercise" hidden>
- <p class="sub">模拟实验　·　随机分两组，每组1,000人，比较一个月内付费的人数。</p>
- <div class="experiment">
-  <div class="bars">
-   <div class="bar"><span>投广告</span><div><i></i></div><b>100</b></div>
-   <div class="bar control"><span>不投广告</span><div><i id="bar"></i></div><b id="base">90</b></div>
-   <label class="onlyscreen knob" for="baseline">调整没投广告那组的人数<input id="baseline" aria-label="不投广告时的付费人数" type="range" min="70" max="110" value="90" step="1"></label>
-  </div>
-  <div class="delta" aria-live="polite"><small>两组相差</small><b id="difference">+10</b><span id="equation">100 − 90 = 10</span></div>
- </div>
- <p class="lead" id="takeaway">假设广告费1,000元。按100人算，每人10元。按多出的10人算，每人100元。</p>
-</div><script>const all=[...document.querySelectorAll('section')],q=id=>document.getElementById(id);
-const embed=Number(new URLSearchParams(location.search).get('embed'));
-const inline=window.top!==window&&[11,13].includes(embed);
-if(inline){
- document.documentElement.classList.add('inline');
- q('exercise'+embed).hidden=false;
-}
-if(!inline){
- const player=q('deck');
- const fit=()=>player.style.setProperty('--scale',String(player.getBoundingClientRect().width/1280));
- fit();
- new ResizeObserver(fit).observe(player);
-}
-let n=0,drag;
-function go(to){
- n=Math.max(0,Math.min(all.length-1,to));
- all.forEach((s,i)=>{s.classList.toggle('active',i===n)});
- q('prev').disabled=n===0;q('next').disabled=n===all.length-1;
- window.scrollTo(0,0);if(q('reader').open)showText();
-}
-q('prev').onclick=()=>go(n-1);q('next').onclick=()=>go(n+1);
+const fill=()=>{q('jump').replaceChildren(...slides.map(p=>new Option(p.n+'　'+p.title,p.n)));q('jump').value=slide};
+fill();q('jump').onpointerdown=fill;q('jump').onchange=e=>go(+e.target.value);q('jump').onblur=()=>{q('jump').selectedOptions[0].textContent=String(slide).padStart(2,'0')+' / 30'};
+function move(dir){const cut=cuts[slide];if(guide&&cut&&step+dir>=0&&step+dir<=cut.length-2){step+=dir;paint()}else go(slide+dir,dir<0)}
+q('play').onclick=()=>{guide=!guide;step=0;paint()};
+q('prev').onclick=()=>move(-1);q('next').onclick=()=>move(1);
+q('read').onclick=()=>{q('notes').hidden=!q('notes').hidden;paint();wake()};
+q('full').hidden=!document.fullscreenEnabled;
+q('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 addEventListener('keydown',e=>{
- if(inline||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input'))return;
- if(e.key.toLowerCase()==='s'){toggleReader();return}
- if(q('reader').open&&e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
- if(e.target.matches('button')&&[' ','Enter'].includes(e.key))return;
- const keys={ArrowRight:n+1,ArrowLeft:n-1,PageDown:n+1,PageUp:n-1,' ':n+1,Home:0,End:all.length-1};
- if(Object.hasOwn(keys,e.key)){e.preventDefault();go(keys[e.key])}
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('select')||e.target.matches('button')&&e.key===' ')return;
+ const k=e.key.toLowerCase();
+ if(['arrowleft','pageup'].includes(k))move(-1);else if(['arrowright','pagedown',' '].includes(k))move(1);else if(k==='s')q('read').click();else if(k==='f')q('full').click();else if(k==='home')go(1);else if(k==='end')go(30);else return;e.preventDefault()
 });
-
-const controls='a,button,input,nav';
-q('deck').addEventListener('pointerdown',e=>{drag=e.target.closest(controls)?null:[e.clientX,e.clientY]});
-q('deck').addEventListener('pointercancel',()=>{drag=null});
-q('deck').addEventListener('pointerup',e=>{
- if(!drag||e.button!==0||e.target.closest(controls))return;
- const [x,y]=drag;drag=null;const dx=e.clientX-x,dy=e.clientY-y;
- if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6&&e.pointerType!=='mouse')go(n+(dx<0?1:-1));
- else if(Math.abs(dx)+Math.abs(dy)<8&&getSelection().isCollapsed&&e.pointerType==='mouse')go(n+(x<innerWidth*.32?-1:1))
-});
-function credit(first){
- q('first').setAttribute('aria-pressed',String(first));q('last').setAttribute('aria-pressed',String(!first));
- q('ad').textContent=first?100:0;q('store').textContent=first?0:100;
-}
-q('first').onclick=()=>credit(true);q('last').onclick=()=>credit(false);
-function compare(b){
- const d=100-b;q('base').textContent=b;q('bar').style.width=(b/110*100)+'%';
- q('difference').textContent=(d>0?'+':'')+d;q('equation').textContent='100 − '+b+' = '+d;
- q('takeaway').textContent=d>0?'假设广告费1,000元，每多一个付费用户能赚回50元。按两组相差的'+d+'人算，多一个付费用户要花'+(1000/d).toLocaleString('zh-CN',{maximumFractionDigits:2})+'元。'+(d===20?'正好打平。':d>20?'按这次的差额，收入能覆盖广告费。':'按这次的差额，收入还不够付广告费。')+'还要看这个差额有多可靠。':d===0?'两组付费人数一样多。这次看不出广告多带来了付费用户。':'投广告这组少了'+(-d)+'人。先查清差异有多可靠，再决定下一笔钱。'
-}
-q('baseline').oninput=e=>compare(Number(e.target.value));
-function showText(){
- const note=q('spoken').content.children[n];q('topic').textContent=note.dataset.title;
- q('text').replaceChildren(...[...note.children].map(p=>p.cloneNode(true)));q('text').scrollTop=0;
- q('back').disabled=n===0;q('forward').disabled=n===all.length-1;q('count').textContent=(n+1)+' / '+all.length
-}
-function toggleReader(){if(q('reader').open){q('reader').close()}else{showText();q('reader').showModal()}}
-q('read').onclick=q('done').onclick=toggleReader;
-q('reader').onclick=e=>{if(e.target===q('reader'))q('reader').close()};
-q('back').onclick=()=>go(n-1);q('forward').onclick=()=>go(n+1);
-q('baseline').value=90;compare(90);go(0);
+img.onpointerdown=e=>down=e.clientX;img.onpointercancel=()=>down=null;
+img.onpointerup=e=>{if(down===null)return;const dx=e.clientX-down;down=null;if(Math.abs(dx)>45)move(dx>0?-1:1);else if(Math.abs(dx)<10)move(e.offsetX<img.clientWidth*.3?-1:1)};
+addEventListener('pointermove',wake);wake();
+go(Number(location.hash.match(/\d+/)?.[0])||1);
 </script></body></html>

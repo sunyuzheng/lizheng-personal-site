@@ -14,7 +14,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SOURCES = path.join(ROOT, "content", "decks", "sources.json");
@@ -76,15 +76,10 @@ function extractSlide({ selector, skip }) {
     }
     const cs = getComputedStyle(el);
     const text = inlineText(el).replace(/[ \t\r\f\v ]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{2,}/g, "\n").trim();
-    // A single label and its value can occupy two separate text boxes.
-    if (text && el.hasAttribute("data-continue") && blocks.length) {
-      blocks.at(-1).text += " · " + text;
-      return;
-    }
     if (text) {
       const r = el.getBoundingClientRect();
       blocks.push({
-        text: el.hasAttribute("data-list") ? text.replaceAll("\n", " · ") : text,
+        text,
         tag: el.tagName.toLowerCase(),
         fs: parseFloat(cs.fontSize),
         fw: Number(cs.fontWeight) || 400,
@@ -179,17 +174,29 @@ function cleanNotes(text) {
 async function capture(browser, source) {
   const file = fileName(source.page);
   const imageDir = path.join(IMAGES, file);
+  // A native player already contains all slide text and notes. Its high-resolution
+  // images are the originals used during playback. Never overwrite them with screenshots.
+  if (source.fromPlayer) {
+    const player = path.join(ROOT, "client/public", source.slides, "index.html");
+    const raw = fs.readFileSync(player, "utf8").match(/<script type="application\/json" id="lesson">([\s\S]*?)<\/script>/);
+    if (!raw) throw new Error(`${file}: missing player data`);
+    const slides = JSON.parse(raw[1]);
+    if (slides.length !== source.count || !slides.every((s, i) =>
+      s.n === i + 1 && s.title && s.notes.length && fs.existsSync(path.join(imageDir, s.image))
+    )) throw new Error(`${file}: incomplete player or images`);
+    const out = { page: source.page, deck: source.deck, language: source.language,
+      capturedFrom: source.capture, capturedAt: new Date().toISOString().slice(0, 10), slides };
+    fs.mkdirSync(PAGES, { recursive: true });
+    fs.writeFileSync(path.join(PAGES, `${file}.json`), JSON.stringify(out, null, 1) + "\n");
+    return;
+  }
   fs.rmSync(imageDir, { recursive: true, force: true });
   fs.mkdirSync(imageDir, { recursive: true });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `deck-${file}-`));
 
   const [width, height] = source.viewport || [WIDTH, HEIGHT];
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
-  // For a first-party static player, capture the exact file shipped in this same release.
-  const player = source.local
-    ? pathToFileURL(path.join(ROOT, "client/public", source.slides, "index.html")).href
-    : source.capture;
-  await page.goto(player, { waitUntil: "networkidle", timeout: 90000 });
+  await page.goto(source.capture, { waitUntil: "networkidle", timeout: 90000 });
   await settle(page, 1500);
 
   // Show every build step at once and hide the deck's own controls, so each picture is the finished slide.

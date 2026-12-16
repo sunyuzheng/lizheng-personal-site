@@ -36,8 +36,6 @@ export interface DeckEntry {
    * content/decks/pages/. Cards open it first; the page links back to `href` to play the slides.
    */
   page?: string;
-  /** Selected slides on this site support an interactive ?embed=N view inside the reader. */
-  inlineSlides?: number[];
   alternateEdition?: {
     title: string;
     language: DeckLanguage;
@@ -117,12 +115,11 @@ export const DECK_LIBRARY: DeckEntry[] = [
       zh: "做业务分析、提建议或决定预算怎么花的人",
     },
     takeaway: {
-      en: "What takes a strategy report from 60 to 90? Three stories from my work in games show how to change a leader’s mind, explain who gets what out of every 100 yuan, and turn an analysis into a budget proposal.",
-      zh: "该调研的都调研了，事实准确，逻辑自洽，结构清楚。这样的战略报告，我觉得能打60分。怎么做到90分？我讲三个自己的故事，怎么颠覆老板原来的想法，怎么把混乱事情讲清楚，怎么把判断推到行动。",
+      en: "What makes an AI research brief worth an expert’s time? The first half covers five gaps in how we work with AI. The second follows three decisions from my work in games, from the limits of attribution to a proposal for reallocating an ad budget.",
+      zh: "先让AI到60分，再一起冲90分。前半段看一位研究脑科学的教授怎么读AI写的文章，再讲五个gap怎么补。后半段讲我自己做过的三次分析，怎么颠覆老板原来的想法，怎么把混乱事情讲清楚，怎么把判断推到行动。",
     },
     href: "https://www.lizheng.ai/decks/strategy-analysis/slides",
     page: "/decks/strategy-analysis",
-    inlineSlides: [11, 13],
     linkKind: "deck",
     accent: "#08766c",
     keywords: [

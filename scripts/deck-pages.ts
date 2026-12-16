@@ -468,32 +468,6 @@ const links=[...document.querySelectorAll(".chapters a")];if(links.length&&"Inte
 const d=document.querySelector(".toc details");if(d){d.addEventListener("click",e=>{if(e.target.closest("ol a"))d.open=false});document.addEventListener("click",e=>{if(d.open&&!d.contains(e.target))d.open=false})}
 document.querySelectorAll("figure.live").forEach(f=>{const box=f.querySelector(".live-frame"),open=f.querySelector(".live-open"),close=f.querySelector(".live-close");let frame=null,timer=0;const show=()=>{if(!frame)return;clearTimeout(timer);open.removeAttribute("aria-busy");f.classList.add("on");close.hidden=false};open.addEventListener("click",()=>{if(frame)return;frame=document.createElement("iframe");frame.title=f.dataset.title||"";frame.src=f.dataset.src;open.setAttribute("aria-busy","true");box.append(frame);timer=setTimeout(show,10000)});close.addEventListener("click",()=>{clearTimeout(timer);if(frame)frame.remove();frame=null;f.classList.remove("on");close.hidden=true;open.removeAttribute("aria-busy");open.focus()});addEventListener("message",e=>{if(frame&&e.source===frame.contentWindow&&e.data&&e.data.source==="lizheng-city"&&e.data.type==="ready")show()})})})();`;
 
-// Only first-party players opting into ?embed=N get an interactive view. Keep the
-// captured slide for print, slow connections, failed loads and readers without JS.
-const INLINE_STYLE = `
-.inline-demo{position:relative}
-.inline-demo iframe{width:100%;border:0;border-radius:10px;box-shadow:0 0 0 1px var(--rule);display:block}
-.inline-demo:not(.ready) iframe{position:absolute;inset:0;visibility:hidden}
-.inline-demo.ready{margin-top:1.5rem}
-@media print{.inline-demo{display:none}}
-`;
-
-const INLINE_SCRIPT = `
-document.querySelectorAll(".inline-demo iframe").forEach(frame => {
-  frame.addEventListener("load", () => {
-    const body = frame.contentDocument?.querySelector("html.inline body");
-    if (!body) return;
-    const resize = () => {
-      frame.style.height = Math.ceil(body.getBoundingClientRect().height) + "px";
-    };
-    resize();
-    new ResizeObserver(resize).observe(body);
-    frame.parentElement.classList.add("ready");
-  });
-  frame.src = frame.dataset.src;
-});
-`;
-
 function slidesHref(card: DeckEntry): string | undefined {
   if (!card.href) return undefined;
   return card.href.replace(SITE_URL, "");
@@ -535,9 +509,6 @@ function renderSlide(page: DeckPage, slide: Slide): string {
   // A slide that stands for a live page (the community map) opens it in place of its picture, on request.
   const live = slide.live;
   const liveSrc = live && (page.lang === "en" ? `${live.src}${live.src.includes("?") ? "&" : "?"}lang=en` : live.src);
-  const demo = page.card.inlineSlides?.includes(slide.n)
-    ? `<div class="inline-demo"><iframe title="${escapeHtml(slide.title)}" data-src="${escapeHtml(page.path)}/slides?embed=${slide.n}"></iframe></div>`
-    : "";
   const figure = live
     ? `<figure class="live" data-src="${escapeHtml(liveSrc!)}" data-title="${escapeHtml(live.label)}"><div class="live-frame">${shot}<button type="button" class="live-open">${t.liveOpen}</button></div><figcaption class="live-note"><span>${t.liveNote} · <a href="${escapeHtml(live.href)}" rel="noopener" target="_blank">${t.liveNewTab} ↗</a></span><button type="button" class="live-close" hidden>✕ ${t.liveClose}</button></figcaption></figure>`
     : `<figure>${shot}</figure>`;
@@ -546,7 +517,7 @@ function renderSlide(page: DeckPage, slide: Slide): string {
     ? `<p class="links"><span>${t.links}</span>${slide.links.map(link => `<a href="${escapeHtml(link.href)}" rel="noopener" target="_blank">${escapeHtml(link.text || link.href)} ↗</a>`).join("")}</p>`
     : "";
   const text = hasScript
-    ? `<div class="script"><p class="script-label">${t.script}</p>\n${slide.notes.map(p => `<p>${escapeHtml(p)}</p>`).join("\n")}${demo}${lines ? `\n<details class="text"><summary>${t.slideText}</summary>\n${lines}\n</details>` : ""}${links}</div>`
+    ? `<div class="script"><p class="script-label">${t.script}</p>\n${slide.notes.map(p => `<p>${escapeHtml(p)}</p>`).join("\n")}${lines ? `\n<details class="text"><summary>${t.slideText}</summary>\n${lines}\n</details>` : ""}${links}</div>`
     : `<div>${lines}${links}</div>`;
   const kicker = [slide.kicker].filter(Boolean).map(k => ` · ${escapeHtml(k)}`).join("");
   return `<section class="slide ${hasScript ? "with-script" : "no-script"}" id="slide-${slide.n}"${slide.chapter ? ` data-chapter="${escapeHtml(slide.chapter)}"` : ""}>
@@ -740,7 +711,7 @@ ${hreflang}
 <link rel="preload" as="image" href="/deck-slides/${page.file}/01.webp" fetchpriority="high">
 <link rel="preload" as="style" href="/fonts/serif.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="/fonts/serif.css"></noscript>
-<style>${STYLE.trim()}${card.inlineSlides?.length ? INLINE_STYLE : ""}</style>
+<style>${STYLE.trim()}</style>
 <script type="application/ld+json">${JSON.stringify(jsonLd(page, pages)).replace(/</g, "\\u003c")}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -771,7 +742,7 @@ ${renderRelated(page, pages)}
 </div>
 </main>
 <footer><div class="wrap"><span>${t.footer} · ${page.lang === "en" ? "Yuzheng Sun" : "孙煜征"}</span><nav aria-label="${t.allDecks}"><a href="${decks}">${t.more}</a><a href="${aboutHref}">${t.about}</a><a href="${page.lang === "en" ? "/en" : "/"}">lizheng.ai</a></nav></div></footer>
-<script>${SCRIPT}${card.inlineSlides?.length ? INLINE_SCRIPT : ""}</script>
+<script>${SCRIPT}</script>
 </body>
 </html>
 `;

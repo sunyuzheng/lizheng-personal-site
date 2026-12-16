@@ -56,6 +56,14 @@ describe("deck web versions", () => {
     }
   });
 
+  it("keeps both strategy demos in the reader with all 13 parts of the talk", () => {
+    const html = read("/decks/strategy-analysis");
+    expect(html.match(/class="script-label"/g)).toHaveLength(13);
+    expect(html.match(/class="inline-demo"/g)).toHaveLength(2);
+    for (const n of [11, 13]) expect(html).toContain(`data-src="/decks/strategy-analysis/slides?embed=${n}"`);
+    expect(html).not.toMatch(/\/Users\/|内训|企业内部|客户专用/i);
+  });
+
   it("slides that moved under /slides still reach their deck", () => {
     const onSite = DECK_LIBRARY.flatMap(deck => [deck.href, deck.alternateEdition?.href])
       .filter((href): href is string => !!href && href.startsWith("https://www.lizheng.ai/decks/") && href.endsWith("/slides"))
@@ -63,9 +71,15 @@ describe("deck web versions", () => {
     expect(onSite.length).toBeGreaterThan(0);
     for (const slides of onSite) {
       const route = wwwRoutes.find(r => r.src && r.dest && matches(r.src, slides));
-      // The AIE slides are a page of this site (no proxy); the rest go to their deck project.
+      // The AIE slides are a React page. Static players must be present in public/.
       if (slides === "/decks/aie-shanghai-2026/slides") expect(route).toBeUndefined();
-      else expect(route?.dest).toMatch(/^https:\/\//);
+      else if (slides === "/decks/strategy-analysis/slides") {
+        expect(route).toBeUndefined();
+        const file = path.join(ROOT, "client/public", slides, "index.html");
+        const player = fs.readFileSync(file, "utf8");
+        expect(player.match(/<section class="slide/g)).toHaveLength(13);
+        expect(player).not.toMatch(/内训|企业内部|客户专用|\/Users\//i);
+      } else expect(route?.dest).toMatch(/^https:\/\//);
     }
   });
 });

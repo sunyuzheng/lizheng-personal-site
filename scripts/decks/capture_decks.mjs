@@ -14,7 +14,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SOURCES = path.join(ROOT, "content", "decks", "sources.json");
@@ -76,10 +76,15 @@ function extractSlide({ selector, skip }) {
     }
     const cs = getComputedStyle(el);
     const text = inlineText(el).replace(/[ \t\r\f\v ]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{2,}/g, "\n").trim();
+    // A single label and its value can occupy two separate text boxes.
+    if (text && el.hasAttribute("data-continue") && blocks.length) {
+      blocks.at(-1).text += " · " + text;
+      return;
+    }
     if (text) {
       const r = el.getBoundingClientRect();
       blocks.push({
-        text,
+        text: el.hasAttribute("data-list") ? text.replaceAll("\n", " · ") : text,
         tag: el.tagName.toLowerCase(),
         fs: parseFloat(cs.fontSize),
         fw: Number(cs.fontWeight) || 400,
@@ -180,7 +185,11 @@ async function capture(browser, source) {
 
   const [width, height] = source.viewport || [WIDTH, HEIGHT];
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
-  await page.goto(source.capture, { waitUntil: "networkidle", timeout: 90000 });
+  // For a first-party static player, capture the exact file shipped in this same release.
+  const player = source.local
+    ? pathToFileURL(path.join(ROOT, "client/public", source.slides, "index.html")).href
+    : source.capture;
+  await page.goto(player, { waitUntil: "networkidle", timeout: 90000 });
   await settle(page, 1500);
 
   // Show every build step at once and hide the deck's own controls, so each picture is the finished slide.

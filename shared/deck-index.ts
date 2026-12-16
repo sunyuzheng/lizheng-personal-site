@@ -36,6 +36,8 @@ export interface DeckEntry {
    * content/decks/pages/. Cards open it first; the page links back to `href` to play the slides.
    */
   page?: string;
+  /** Selected slides on this site support an interactive ?embed=N view inside the reader. */
+  inlineSlides?: number[];
   alternateEdition?: {
     title: string;
     language: DeckLanguage;
@@ -102,6 +104,32 @@ export const DECK_CATEGORIES: DeckCategoryDefinition[] = [
 ];
 
 export const DECK_LIBRARY: DeckEntry[] = [
+  {
+    id: "strategy-analysis",
+    collection: "public",
+    category: "data-decision",
+    organization: "超线性学院",
+    title: "战略分析的三个形态",
+    date: "2026-12-16",
+    language: "zh",
+    audience: {
+      en: "People who analyze a business, recommend a course of action or decide how to spend a budget",
+      zh: "做业务分析、提建议或决定预算怎么花的人",
+    },
+    takeaway: {
+      en: "What takes a strategy report from 60 to 90? Three stories from my work in games show how to change a leader’s mind, explain who gets what out of every 100 yuan, and turn an analysis into a budget proposal.",
+      zh: "该调研的都调研了，事实准确，逻辑自洽，结构清楚。这样的战略报告，我觉得能打60分。怎么做到90分？我讲三个自己的故事，怎么颠覆老板原来的想法，怎么把混乱事情讲清楚，怎么把判断推到行动。",
+    },
+    href: "https://www.lizheng.ai/decks/strategy-analysis/slides",
+    page: "/decks/strategy-analysis",
+    inlineSlides: [11, 13],
+    linkKind: "deck",
+    accent: "#08766c",
+    keywords: [
+      "战略分析", "数据分析", "广告归因", "反事实", "分账", "预算", "增量", "战略汇报",
+      "strategy", "attribution", "experiments", "incrementality",
+    ],
+  },
   {
     id: "zimeiti-shouyi-2026",
     collection: "public",

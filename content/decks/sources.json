@@ -2,6 +2,25 @@
   "note": "Which decks get a web version at /decks/<slug>, and how scripts/decks/capture_decks.mjs reads each one. See README.md in this folder.",
   "decks": [
     {
+      "page": "/decks/strategy-analysis",
+      "deck": "strategy-analysis",
+      "language": "zh",
+      "capture": "https://www.lizheng.ai/decks/strategy-analysis/slides",
+      "slides": "/decks/strategy-analysis/slides",
+      "local": true,
+      "nav": "keys",
+      "active": ".slide.active",
+      "count": 13,
+      "wait": 100,
+      "notes": {
+        "from": "global",
+        "expr": "Array.from(document.getElementById('spoken').content.children[i].children, p => p.textContent).join('\\n\\n')"
+      },
+      "hide": [
+        "nav"
+      ]
+    },
+    {
       "page": "/decks/zimeiti",
       "deck": "zimeiti-shouyi-2026",
       "language": "zh",

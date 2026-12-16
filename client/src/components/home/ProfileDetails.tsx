@@ -152,8 +152,8 @@ function Teaching({ lang, open }: Props) {
             </div>
           ))}
           <div>
-            <dt>{en ? "published capstones" : "公开毕业项目"}</dt>
-            <dd>55</dd>
+            <dt>{en ? "community projects" : "社区项目"}</dt>
+            <dd>{PROJECTS_FIGURE}</dd>
           </div>
         </dl>
       </div>

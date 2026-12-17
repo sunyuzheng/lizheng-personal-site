@@ -774,7 +774,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
             y >= 36 * dpr &&
             y < shore() - 22 * dpr
           ) {
-            const shot = selectCrossing(
+            const frame = [
               c,
               member,
               centre,
@@ -782,8 +782,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
               36 * dpr,
               shore() - 6 * dpr,
               pannable ? 3 : 4,
-              dpr
-            );
+              dpr,
+            ] as const;
+            const shot =
+              selectCrossing(...frame) ?? selectCrossing(...frame, "handoff");
             if (shot) return shot;
           }
         }

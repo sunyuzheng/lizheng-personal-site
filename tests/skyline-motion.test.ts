@@ -53,6 +53,27 @@ describe("Interactive homepage skyline", () => {
     moved[1] = [310, 256];
     expect(shot(c, moved)).toBeNull();
   });
+  it("keeps the opening member when the next canvas has less headroom", () => {
+    const low = { ...c, staff: new Set([4, 5, 6]) };
+    const compact = coordinates.slice();
+    compact[1] = [310, 194];
+    const arrive = (data: Community) =>
+      selectCrossing(data, 0, i => compact[i], 390, 86, 233, 4, 1, "handoff");
+    expect(
+      selectCrossing(low, 0, i => compact[i], 390, 86, 233, 4, 1)
+    ).toBeNull();
+    expect(arrive(low)).toMatchObject({
+      source: 0,
+      main: { member: 1, pair: 0 },
+    });
+    compact[1] = [376, 150];
+    expect(arrive(low)?.main.member).toBe(1);
+    compact[1] = [382, 150];
+    expect(arrive(low)).toBeNull();
+    compact[1] = [310, 194];
+    expect(arrive({ ...low, pairComments: new Uint32Array(8) })).toBeNull();
+    expect(arrive({ ...low, staff: new Set([1, 4, 5, 6]) })).toBeNull();
+  });
   it("leaves sparse connections sparse", () => {
     const result = shot({ ...c, staff: new Set([4, 5, 6, 8]) })!;
     expect(result.main.member).toBe(1);

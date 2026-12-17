@@ -20,13 +20,15 @@ export function selectCrossing(
   top: number,
   bottom: number,
   limit: number,
-  dpr: number
+  dpr: number,
+  mode: "tour" | "handoff" = "tour"
 ) {
   const [x, y] = position(source);
   if (c.staff.has(source)) return null;
   const contacts = neighboursOf(c, source);
   const visible: Link[] = [];
   let main: Link | undefined;
+  const inset = mode === "handoff" ? 12 * dpr : width * 0.04;
   let score = -Infinity;
   for (const contact of contacts) {
     const { member, pair } = contact;
@@ -34,8 +36,8 @@ export function selectCrossing(
     const [u, v] = position(member);
     const span = Math.abs(u - x) / width;
     if (
-      u < width * 0.04 ||
-      u > width * 0.96 ||
+      u < inset ||
+      u > width - inset ||
       v < top ||
       v > bottom ||
       // Leave the nameplate under the source clear, including its tap target.
@@ -46,16 +48,21 @@ export function selectCrossing(
     visible.push(contact);
     if (
       !c.pairComments[pair] ||
-      span < 0.32 ||
       !c.names[member] ||
       !c.linked[member] ||
       c.names[member] === c.names[source] ||
-      v > bottom - 44 * dpr ||
       c.pairFirst[pair] < Math.max(c.joined[member], c.joined[source])
     )
       continue;
-    // On a small screen, send the main light up and away from the name.
-    if (width < 700 * dpr && v > y + 7 * dpr) continue;
+    // A short screen may put a real conversation closer to the shore.
+    // Relax only the framing on a second pass, never the data checks.
+    if (
+      mode === "tour" &&
+      (span < 0.32 ||
+        v > bottom - 44 * dpr ||
+        (width < 700 * dpr && v > y + 7 * dpr))
+    )
+      continue;
     const rank =
       1 -
       Math.abs(0.54 - span) * 1.6 +

@@ -68,6 +68,17 @@ jobs:
           CIRCLE_DATA_API: ${{ secrets.CIRCLE_DATA_API }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
 
+      # Snapshot for the next site build. Print in a separate step without credentials.
+      - name: Render the two home projections and both fallback images
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.part != 'wall' }}
+        run: pnpm community:prints --pack
+
+      - name: Publish the matched images and paths together
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.part != 'wall' }}
+        run: pnpm exec tsx scripts/harbour-snapshot.ts --publish
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+
       # The project wall. It runs even when the map above failed: both jobs share
       # the run. The map supplies optional verified project authors. Its list of posts carries over between days in
       # a cache of its own (titles, authors' display names and picture

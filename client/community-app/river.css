@@ -1,0 +1,37 @@
+/* The river is scenery. The map's canvas alone owns coordinates and input. */
+.arno-reflection {
+  position: absolute;
+  pointer-events: none;
+  inset-inline: 0;
+  top: 62.5%;
+  height: min(36%, 13.5vw);
+  background: url("/home/florence.webp") 71% top / auto 100% no-repeat;
+  opacity: 0.72;
+  transition: opacity 0.3s ease;
+}
+@media (max-width: 699px) {
+  .arno-reflection {
+    top: 61%;
+    height: min(31%, 27vw);
+    background-image: url("/home/florence-mobile.webp");
+  }
+}
+.city:is(.focused, .near, .show-wall, .past, .filtering) .arno-reflection,
+.arno-reflection[data-quiet] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-city .arno-reflection {
+    animation: arno-appear 1.12s ease-out both;
+  }
+  @keyframes arno-appear {
+    from {
+      opacity: 0.22;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arno-reflection {
+    transition: none;
+  }
+}

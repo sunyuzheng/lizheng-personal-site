@@ -27,7 +27,7 @@ export function atmosphere(
   g: Brush,
   ground: number,
   scale: number,
-  close: boolean
+  _close: boolean
 ) {
   const w = g.canvas.width;
   g.save();
@@ -38,66 +38,18 @@ export function atmosphere(
     const size = scale * (k % 41 ? 0.48 : 0.96);
     g.fillRect(x, y, size, size);
   }
-  // The harbour print on the homepage and the live city share the
-  // same light. Keep the distant ridges behind the measured buildings.
-  if (close) {
-    const sky = g.createLinearGradient(0, 0, 0, ground);
-    sky.addColorStop(0, "#21866b00");
-    sky.addColorStop(0.34, "#34876a8c");
-    sky.addColorStop(0.68, "#b7b168ac");
-    sky.addColorStop(1, "#d18c33");
-    g.fillStyle = sky;
-    g.fillRect(0, 0, w, ground);
-    halo(g, w * 0.82, ground * 0.72, ground * 0.66, "#ffdf889e");
-    halo(g, w * 0.23, ground * 0.87, ground * 0.81, "#fcdf8f84");
-  }
-  const air = g.createRadialGradient(
-    w * 0.6,
-    ground * 0.88,
-    0,
-    w * 0.6,
-    ground * 0.88,
-    Math.min(w * 0.73, ground * 0.82)
-  );
-  air.addColorStop(0, "#edd48388");
-  air.addColorStop(0.42, "#52b8994f");
-  air.addColorStop(1, "#39977b00");
+  const air = g.createLinearGradient(0, 0, 0, ground);
+  air.addColorStop(0, "#2c987600");
+  air.addColorStop(0.42, "#23604921");
+  air.addColorStop(1, "#46746068");
   g.fillStyle = air;
   g.fillRect(0, 0, w, ground);
-  for (let layer = 0; layer < 3; layer++) {
-    g.beginPath();
-    g.moveTo(0, ground);
-    let drift = 0;
-    for (let x = 0; x <= w + 2; x += 2) {
-      const u = x / w;
-      drift = 0.974 * drift + (noise(x + 96 * layer) - 0.5) * 0.009;
-      const h =
-        (close ? 0.46 - 0.085 * layer : 0.275 - 0.054 * layer) +
-        0.055 * Math.sin(u * 16 + layer * 3.1) +
-        0.023 * Math.sin(u * 42 + layer) +
-        drift;
-      g.lineTo(x, ground * (1 - h));
-    }
-    g.lineTo(w, ground);
-    g.closePath();
-    g.fillStyle = close
-      ? ["#0c4c455f", "#0a403f80", "#0b3338b8"][layer]
-      : ["#0c4c4544", "#0a403f66", "#0b333894"][layer];
-    g.fill();
-  }
-  g.scale(1, 0.64);
-  for (const [x, r, a] of [
-    [0.09, 0.33, 0.3],
-    [0.43, 0.52, 0.43],
-    [0.95, 0.42, 0.17],
+  for (const [x, spread] of [
+    [0.14, 0.66],
+    [0.53, 0.88],
+    [0.88, 0.92],
   ]) {
-    halo(
-      g,
-      x * w,
-      ground / 0.64,
-      r * Math.min(w * 1.65, ground * 1.16),
-      `rgba(255,186,98,${a})`
-    );
+    halo(g, w * x, ground, Math.min(ground * spread, w * 0.43), "#e5ad5225");
   }
   g.restore();
 }
@@ -124,12 +76,12 @@ export function facade(
   gradient.addColorStop(1, "#26483a");
   g.fillStyle = gradient;
   g.fillRect(left, y, w, h);
-  g.fillStyle = "#030e17a3";
+  g.fillStyle = "#0214139e";
   if (t.month % 3 === 1) g.fillRect(left, y, shade - left, h);
   else g.fillRect(shade, y, left + w - shade, h);
   g.fillStyle = "#ffe6a45c";
   g.fillRect(shade, y, dpr * 0.34, h);
-  g.fillStyle = "#dec7853a";
+  g.fillStyle = "#dec78579";
   g.fillRect(left, y, dpr * 0.58, h);
   // Catch the harbour light on selected ribs and the edge of each setback.
   if (w > 10 * dpr) {
@@ -161,8 +113,8 @@ export function facade(
 }
 
 export function beacon(g: Brush, x: number, y: number, scale: number) {
-  halo(g, x, y, scale * 11, "#b6dff685", "#b6dff600");
-  halo(g, x, y, scale * 3, "#ecfaffce", "#ecfaff00");
+  halo(g, x, y, scale * 11, "#ffc77085", "#ffc77000");
+  halo(g, x, y, scale * 3, "#fff7bace", "#fff7ba00");
   g.fillStyle = "#f4ffff8a";
   g.fillRect(x - scale * 4, y, scale * 8, scale * 0.4);
   g.fillRect(x, y - scale * 6, scale * 0.36, scale * 9);
@@ -181,9 +133,9 @@ export function harbour(
   const w = g.canvas.width,
     height = g.canvas.height - ground;
   const water = g.createLinearGradient(0, ground, 0, ground + height);
-  water.addColorStop(0, "#1c4239");
-  water.addColorStop(0.43, "#0c302b");
-  water.addColorStop(1, "#051e1b");
+  water.addColorStop(0, "#103631");
+  water.addColorStop(0.43, "#062822");
+  water.addColorStop(1, "#05251f");
   g.fillStyle = water;
   g.fillRect(0, ground, w, height);
   g.save();
@@ -191,7 +143,7 @@ export function harbour(
   g.globalCompositeOperation = "lighter";
   for (let i = 0; i < height * 0.72; i++) {
     const u = i / (height * 0.72);
-    g.globalAlpha = (0.23 + 0.48 * noise(9 * i + 3)) * Math.pow(1 - u, 2);
+    g.globalAlpha = (0.14 + 0.29 * noise(9 * i + 3)) * Math.pow(1 - u, 2);
     const src =
       ground -
       1 -
@@ -223,7 +175,7 @@ export function harbour(
   quay.addColorStop(1, "#ffb65600");
   g.fillStyle = quay;
   g.fillRect(0, ground - dpr * 4, w, dpr * 8);
-  g.fillStyle = "#ffdea266";
+  g.fillStyle = "#ffdf98bf";
   g.fillRect(0, ground - 0.6 * dpr, w, 0.58 * dpr);
   g.restore();
 }

@@ -1,3 +1,4 @@
+import { placeLabel } from "./place-label";
 import {
   levelOf,
   sampledFirst,
@@ -7,6 +8,7 @@ import {
   HOT,
   GOLD,
 } from "./relationships";
+import { flightPath, selectCrossing, type WindowPoint } from "./skyline-motion";
 import { attachTour } from "./member-tour";
 import { activeMembers, drawOrder, rememberIntro } from "./discovery";
 import { personHash, resolvePair, resolvePerson } from "./pair-link";
@@ -61,7 +63,7 @@ export function mountSpotlight(
   c: Community,
   t: Copy,
   initial: SkylineLayout,
-  open: (member: number) => void,
+  open: (member: number, contact?: number) => void,
   reducedMotion: boolean
 ) {
   const city = document.getElementById("city")!;
@@ -71,7 +73,7 @@ export function mountSpotlight(
   const activity = document.getElementById("activity")!;
   const idFor = (i: number) => personHash(c.linked[i]);
   const surface = "city";
-  const candidates = featuredMembers(c, initial);
+  let candidates = featuredMembers(c, initial);
   const control = document.querySelector<HTMLButtonElement>("#member-tour")!;
   const tour = attachTour(control, t.htmlLang === "en", reducedMotion);
   const hover = window.matchMedia("(hover: hover)");
@@ -85,13 +87,46 @@ export function mountSpotlight(
   window.addEventListener("pointerup", release, true);
   window.addEventListener("pointercancel", release, true);
   window.addEventListener("blur", release);
-  host.onanimationend = e => {
-    if (e.target === host) host.classList.remove("changing");
-  };
   // Bookmarks and navigation through the project wall must never be
   // treated as random draws. Defer creating that deck until it is used.
   let choices: number[] = [];
-  const shuffle = () => drawOrder(candidates, idFor, surface);
+  // Rank the actual fan, since some strong contacts can be staff members
+  // or too close together to be distinct on the current screen. Recently
+  // seen people stay at the back even when their composition is good.
+  function shuffle() {
+    const { width, ground, skyTop, winX, winY, dpr } = map;
+    const limit = width / dpr <= 760 ? 3 : 4;
+    const visible = candidates.filter(
+      i => winX[i] > width * 0.04 && winX[i] < width * 0.96
+    );
+    const preferred = new Set(
+      visible.filter(source => {
+        const shot = selectCrossing(
+          c,
+          source,
+          i => [winX[i], winY[i]],
+          width,
+          skyTop,
+          ground - 6 * dpr,
+          limit,
+          dpr
+        );
+        if (!shot || shot.branches.length < 2) return false;
+        return [shot.main, ...shot.branches].some(
+          link =>
+            interactions(c, link.pair) >= 6 &&
+            Math.abs(winX[link.member] - winX[source]) > 0.32 * width
+        );
+      })
+    );
+    return drawOrder(
+      visible.length ? visible : candidates,
+      idFor,
+      surface,
+      Math.random,
+      i => preferred.has(i)
+    );
+  }
 
   let map = initial,
     visible = false,
@@ -102,12 +137,12 @@ export function mountSpotlight(
     const pick = id >= 0 ? id : resolvePair(c, hash)?.a;
     if (pick === undefined) return false;
     member = pick;
+    if (hash.endsWith("?paused=1")) tour.setPaused(true);
     tour.reset();
     index = choices.indexOf(member);
     if (visible) draw();
     return true;
   }
-  restore(location.hash);
   function advance() {
     if (!candidates.length) return;
     if (index + 1 >= choices.length) {
@@ -123,99 +158,133 @@ export function mountSpotlight(
     rememberIntro(surface, idFor(member));
   }
   label.onclick = () => open(member);
-  // A tap on the actual ring or strand has the same target as its label.
-  // The empty space around it stays transparent to window gestures.
-  svg.onclick = () => open(member);
+  // An individual strand also identifies the other end in the panel.
+  // Empty space remains transparent to window gestures.
+  svg.onclick = event => {
+    const pair = (event.target as Element).closest<SVGGElement>(
+      "[data-contact]"
+    );
+    open(member, pair ? Number(pair.dataset.contact) : undefined);
+  };
   function draw() {
     const { winX, winY, dpr, width, ground } = map;
-    const w = width / dpr,
-      x = winX[member] / dpr,
-      y = winY[member] / dpr;
+    const w = width / dpr;
+    const shore = ground / dpr;
     const compact = w <= 760;
-    label.querySelector("b")!.textContent = c.names[member];
-    label.querySelector("span")!.textContent =
-      (t.htmlLang === "en"
-        ? c.degree[member] + (c.degree[member] === 1 ? " person" : " people")
-        : t.connected(c.degree[member])) + "  →";
-    const half = label.offsetWidth / 2;
-    const mid = Math.min(w - half - 12, Math.max(half + 12, x));
-    const above = activity.getBoundingClientRect();
+    const point = (i: number): WindowPoint => [winX[i] / dpr, winY[i] / dpr];
+    const [x, y] = point(member);
     const top = Math.max(
-      above.right > mid - half - 12 ? above.bottom + 12 : 78,
-      Math.min(y - 130, (ground / dpr) * 0.34)
+      66,
+      map.skyTop / dpr,
+      activity.getBoundingClientRect().bottom + 12
     );
-    label.style.left = mid + "px";
-    label.style.top = top + "px";
-    const start = top + label.offsetHeight;
-    // Text uses textContent. Only numeric values and palette constants enter the SVG.
-    const paths = fanFor(c, member, map, compact ? 10 : 16)
-      .reverse()
-      .map(({ member: to, count, pair }, i) => {
-        const a = winX[to] / dpr,
-          b = winY[to] / dpr;
-        const room = Math.min(y, b) - start - 8;
-        const rise = Math.min(
-          Math.max(12, room),
-          Math.abs(x - a) * 0.35 +
-            (compact ? 42 : 70) +
-            (pair % 53) +
-            room * (compact ? 0.19 : 0.1)
-        );
-        const peak = Math.min(y, b) - rise;
-        const offset =
-          Math.abs(x - a) < 44
-            ? (x < w * 0.5 ? 1 : -1) * (35 + (pair % 45))
-            : 0;
-        const path = `M${x} ${y} C${x + (a - x) * 0.16} ${peak},${a + (x - a) * 0.16 + offset} ${peak},${a} ${b}`;
-        const s = strengthOf(c, pair);
-        const { rgb, width: weight, alpha } = beam(s);
-        const glow =
-          s > 0.55
-            ? `<path d="${path}" stroke-width="${weight * 3.4}" opacity="${0.09 * s}"/>`
-            : "";
-        return `<g style="color:rgb(${rgb})" data-count="${count}">
-        <path class="strand-target" d="${path}" stroke-width="9" opacity="0"/>
-        <g opacity="${alpha}">${glow}<path class="strand" d="${path}" stroke-width="${weight}" pathLength="1"/>
-        ${i % 3 === 0 ? `<path class="glint" style="animation-delay:${(i / 3) * -0.74}s" d="${path}" stroke-width="${weight + 1}" pathLength="1"/>` : ""}
-        <circle cx="${a}" cy="${b}" r="${1.65 + 1.6 * s}" fill="currentColor"/></g></g>`;
-      });
+    const limit = compact ? 3 : 4;
+    const crossing = selectCrossing(
+      c,
+      member,
+      point,
+      w,
+      top,
+      shore - 6,
+      limit,
+      1
+    );
+    const links = crossing
+      ? [crossing.main, ...crossing.branches]
+      : fanFor(c, member, map, limit + 1);
+    const curves = links.map(({ member: to }, i) =>
+      flightPath(x, y, ...point(to), top + i * 13)
+    );
+
+    const name = label.querySelector("b")!;
+    const detail = label.querySelector("span")!;
+    name.textContent = c.names[member];
+    const en = t.htmlLang === "en";
+    const total = c.degree[member];
+    detail.textContent =
+      (en
+        ? total + (total === 1 ? " person" : " people")
+        : t.connected(total)) + " →";
+    label.setAttribute(
+      "aria-label",
+      c.names[member] + " · " + t.connected(total)
+    );
+    if (name.scrollWidth > name.clientWidth)
+      detail.textContent = total + (en ? "" : "人") + " →";
+    const at = placeLabel(
+      x,
+      y,
+      w,
+      top,
+      shore,
+      label.offsetWidth,
+      label.offsetHeight,
+      curves
+    );
+    label.style.left = at.left + "px";
+    label.style.top = at.top + "px";
+    // Text uses textContent. Only geometry, counts and palette constants enter SVG.
+    const paths = links.map(({ pair, member: contact }, i) => {
+      const curve = curves[i];
+      const [a, b] = curve.slice(6);
+      const d = `M${x} ${y} C${curve.slice(2).join(" ")}`;
+      const light = beam(strengthOf(c, pair));
+      const weight = light.width * (compact ? 0.86 : 1);
+      const glow =
+        light.alpha > 0.65
+          ? `<path class="strand" d="${d}" stroke-width="${weight * 3.4}" opacity=".14" pathLength="1"/>`
+          : "";
+      return `<g style="color:rgb(${light.rgb});--delay:${180 + 65 * i}ms" data-contact="${contact}" data-count="${interactions(c, pair)}">
+        <path class="strand-target" d="${d}" stroke-width="9" opacity="0"/>
+        <g opacity="${light.alpha}">
+          ${glow}<path class="strand" d="${d}" stroke-width="${weight}" pathLength="1"/>
+          <rect class="destination" x="${a - weight - 1}" y="${b - weight - 1}" width="${2 + 2 * weight}" height="${2 + 2 * weight}" fill="currentColor"/>
+        </g></g>`;
+    });
+    const r = compact ? 9 : 12;
     svg.innerHTML =
-      paths.join("") +
-      `<path d="M${mid} ${start} L${x} ${y}" stroke-dasharray="2 4" opacity=".44"/>
-    <circle cx="${x}" cy="${y}" r="17" fill="#08292288"/>
-    <circle cx="${x}" cy="${y}" r="11" fill="none" stroke="white" stroke-width="2"/>
-    <circle cx="${x}" cy="${y}" r="4" fill="${c.degree[member] >= HOT ? "rgb(" + GOLD + ")" : "white"}"/>
-    <circle class="origin-target" cx="${x}" cy="${y}" r="20" fill="transparent"/>`;
+      paths.reverse().join("") +
+      `<circle class="window-ring" cx="${x}" cy="${y}" r="${r}" fill="#08292255" stroke="white" stroke-width="2"/>
+    <rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" fill="${total >= HOT ? "rgb(" + GOLD + ")" : "white"}"/>
+    <circle class="origin-target" cx="${x}" cy="${y}" r="18" fill="transparent"/>`;
   }
-  const observer = new ResizeObserver(() => {
+  // Reposition only on geometry changes, never once per frame. Replacing
+  // SVG nodes on every resize notification would restart the entrance.
+  document.fonts?.ready.then(() => {
     if (visible) draw();
   });
-  observer.observe(activity);
-  observer.observe(label);
   return {
     available: member >= 0 || candidates.length > 0,
     canSwap: candidates.length > 1,
     restore,
     resize(next: SkylineLayout) {
+      const changed = map.total > map.width !== next.total > next.width;
       map = next;
+      if (changed) {
+        candidates = featuredMembers(c, next);
+        choices = [];
+        index = -1;
+        if (next.winX[member] > next.width) advance();
+      }
       if (visible) draw();
     },
     next() {
       advance();
-      if (visible) {
-        draw();
-        if (!reducedMotion) host.classList.add("changing");
-      }
+      if (visible) draw();
     },
     due(now: number, reading: boolean) {
       if (!visible || candidates.length < 2) return false;
-      return tour.tick(
-        now,
+      const held =
         reading ||
-          pressing ||
-          label.matches(":focus-visible") ||
-          (hover.matches && (label.matches(":hover") || svg.matches(":hover")))
-      );
+        pressing ||
+        label.matches(":focus-visible") ||
+        (hover.matches && (label.matches(":hover") || svg.matches(":hover")));
+      const change = tour.tick(now, held);
+      const retiring =
+        !held && !reducedMotion && !tour.paused && tour.progress > 0.9;
+      const opacity = retiring ? String(10 * (1 - tour.progress)) : "";
+      if (svg.style.opacity !== opacity) svg.style.opacity = opacity;
+      return change;
     },
     show(on: boolean) {
       if (on && member < 0) advance();
@@ -224,7 +293,7 @@ export function mountSpotlight(
       visible = show;
       control.hidden = !show || candidates.length < 2;
       if (show) tour.reset();
-      else host.classList.remove("changing");
+      else svg.style.opacity = "";
       host.hidden = !show;
       city.classList.toggle("featured", show);
       if (visible) draw();

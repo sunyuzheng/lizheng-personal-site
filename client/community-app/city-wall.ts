@@ -28,7 +28,8 @@ export function mountProjectBrowser(
   c: Community,
   lang: Lang,
   map: CityWindow,
-  index: Map<string, number>
+  index: Map<string, number>,
+  showMember: (member: number) => void
 ) {
   const zh = lang === "zh";
   const feed = el("wall-feed"),
@@ -65,6 +66,18 @@ export function mountProjectBrowser(
     owner = -1,
     hovered = -1,
     revision = 0;
+  // A topic, a search and an author's shelf can each have their own
+  // position. Keep pagination and offsets in this tab only.
+  const positions = new Map<string, { top: number; count: number }>();
+  let displayed = "";
+  function remember() {
+    if (!displayed) return;
+    positions.set(displayed, {
+      top: feed.scrollTop,
+      count: grid.childElementCount,
+    });
+    displayed = "";
+  }
   let active = false;
   let available = new Map<number, WallItem[]>();
   const byline = (i: number) => c.names[i] || (zh ? "社区成员" : "Member");
@@ -75,9 +88,9 @@ export function mountProjectBrowser(
     (kind === "makers" && i < 0 ? "" : "/" + kind) +
     (i < 0 ? "" : "/" + c.linked[i]);
 
-  function filteredRoute(kind: Lens) {
+  function filteredRoute(kind: Lens, i = -1) {
     return (
-      route(kind) +
+      route(kind, i) +
       (search.value ? "?q=" + encodeURIComponent(search.value) : "")
     );
   }
@@ -122,12 +135,25 @@ export function mountProjectBrowser(
   }
 
   function pick(i: number) {
-    if (available.has(i)) location.hash = route(lens, i);
+    if (available.has(i)) location.hash = filteredRoute(lens, i);
   }
 
-  function append() {
+  visit.onclick = event => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey ||
+      owner < 0
+    )
+      return;
+    event.preventDefault();
+    showMember(owner);
+  };
+
+  function append(amount = batch) {
     const start = grid.childElementCount;
-    for (const item of rows.slice(start, start + batch)) {
+    for (const item of rows.slice(start, start + amount)) {
       const i = memberOf(item);
       const art = document.createElement("article");
       const a = document.createElement("a");
@@ -161,7 +187,7 @@ export function mountProjectBrowser(
         );
         if (owner === i) {
           author.onclick = () => {
-            location.hash = c.linked[i];
+            showMember(i);
           };
           author.setAttribute("aria-label", visit.textContent!);
         } else author.onclick = () => pick(i);
@@ -259,8 +285,10 @@ export function mountProjectBrowser(
     notice.textContent = zh
       ? "没有找到匹配的作品，试试其他关键词或分类。"
       : "No matches. Try another search or category.";
-    feed.scrollTop = 0;
-    append();
+    displayed = filteredRoute(lens, owner);
+    const previous = positions.get(displayed);
+    append(Math.max(batch, previous?.count ?? 0));
+    feed.scrollTop = previous?.top ?? 0;
     preview(-1);
   }
 
@@ -277,7 +305,7 @@ export function mountProjectBrowser(
     tabs.append(b);
   }
   reset.onclick = () => {
-    location.hash = route(lens);
+    location.hash = filteredRoute(lens);
   };
   more.onclick = () => {
     const next = grid.childElementCount;
@@ -285,7 +313,9 @@ export function mountProjectBrowser(
     grid.children[next]?.querySelector("a")?.focus();
   };
   function searchChanged() {
+    displayed = "";
     owner = -1;
+    positions.delete(filteredRoute(lens));
     history.replaceState(null, "", filteredRoute(lens));
     update();
   }
@@ -293,6 +323,7 @@ export function mountProjectBrowser(
 
   async function open(hash: string) {
     const rev = ++revision;
+    remember();
     active = true;
     const [path, query] = hash.split("?");
     const [, kind, uid] = path.split("/");
@@ -319,7 +350,6 @@ export function mountProjectBrowser(
       file = ready.items;
     }
     if (owner >= 0 && !file.some(i => memberOf(i) === owner)) owner = -1;
-    if (owner >= 0) search.value = "";
     update();
     if (owner >= 0) reset.focus({ preventScroll: true });
     else if (document.activeElement === document.body)
@@ -328,6 +358,7 @@ export function mountProjectBrowser(
 
   function close() {
     revision++;
+    remember();
     active = false;
     name.hidden = true;
     hovered = owner = -1;
@@ -338,11 +369,11 @@ export function mountProjectBrowser(
 
   function key(event: KeyboardEvent) {
     if (event.key === "Escape") {
-      if (search.value) {
+      if (owner >= 0) reset.click();
+      else if (search.value) {
         search.value = "";
         searchChanged();
-      } else if (owner >= 0) reset.click();
-      else el("wall-close").click();
+      } else el("wall-close").click();
     } else if (event.key === "/" && event.target !== search) {
       event.preventDefault();
       search.focus();

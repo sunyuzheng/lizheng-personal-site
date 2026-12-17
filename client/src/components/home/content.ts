@@ -660,15 +660,10 @@ const zh = {
     // The principle behind the title, as Yuzheng put it (2026-12-01): the Renaissance and Florence
     // made each other. Why is the essay's to answer.
     why: [
-      "文艺复兴和佛罗伦萨是互相成就的。没有这样一座城，可能就不会出现那么多大师，而大师也只出现在这样的城里。",
-      { link: "为什么会这样？", href: LINKS.florence },
+      "你需要有人让你看见，事情还能做到什么程度。和这样的人待久了，你对自己的要求也会变。",
+      { link: "为什么是佛罗伦萨 ↗", href: LINKS.florence },
     ] as Inline[],
-    // What the academy is and who is in it, in the words the community's own homepage and the
-    // intro film use (the team's standard description). What people do here is the four items
-    // under the city.
-    intro: [
-      "我们在建的这一座，叫超线性学院：全球一线AI从业者的中文社区，免费加入。成员来自一线AI公司，也来自各行各业。",
-    ] as Inline[],
+    intro: ["全球一线AI从业者的中文社区"] as Inline[],
     insideLabel: "超线性学院里有什么",
     inside: [
       {
@@ -1087,14 +1082,10 @@ const en: HomeCopy = {
     // is three lines beside the title on a laptop, so the chapter still fits one screen.
     title: ["AI will bring a second Renaissance.", "We need a Florence of our own."],
     why: [
-      "The Renaissance and Florence made each other. Without such a city there might not have been so many masters, and masters only appear in such a city. ",
-      { link: "Why is that? (in Chinese)", href: LINKS.florence },
+      "You need people around you who show you how good the work can be. Spend enough time with them and you start expecting more of yourself. ",
+      { link: "Why Florence? (in Chinese) ↗", href: LINKS.florence },
     ],
-    // English readers are told what language the community speaks, as everywhere else on this page.
-    intro: [
-      // (The word joiner after the hyphen keeps "Chinese-language" on one line.)
-      "We’re building one: Superlinear Academy, a free Chinese-\u2060language community of people at the front of AI worldwide. Members come from leading AI companies and every other field.",
-    ],
+    intro: ["A Chinese-language community for AI practitioners worldwide"],
     insideLabel: "What’s inside Superlinear Academy",
     inside: [
       {

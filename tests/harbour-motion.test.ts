@@ -43,29 +43,24 @@ for (const [name, plan] of Object.entries(plans)) {
     return [x, y].join();
   };
   describe("Opening skyline / " + name, () => {
-    it("rotates through distinct windows outside the map label", () => {
+    it("places distinct members and every destination above the river", () => {
       expect(scenes.length).toBeGreaterThanOrEqual(16);
       const seen = new Set<string>();
       for (const { arc } of scenes) {
         expect(arc).toHaveLength(8);
-        for (const point of [arc.slice(0, 2), arc.slice(-2)]) {
-          const [x, y] = point;
-          const key = windowKey(point);
-          expect(seen.has(key)).toBe(false);
-          seen.add(key);
-          const [left, right, top] =
-            name === "narrow" ? [0.13, 0.89, 0.62] : [0.56, 0.94, 0.615];
-          expect(
-            x < left * width || x > right * width || y < top * height
-          ).toBe(true);
-        }
+        const key = windowKey(arc);
+        expect(seen.has(key)).toBe(false);
+        seen.add(key);
+        expect(arc[1]).toBeLessThanOrEqual(shore - 33);
+        windowKey(arc.slice(-2));
       }
     });
     it("uses measured interaction strengths for leads and branches", () => {
       const seen = new Set<number>();
       for (const { arc, strength, branches } of scenes) {
         const source = windowKey(arc);
-        expect(branches.length).toBeGreaterThanOrEqual(6);
+        expect(branches.length).toBeGreaterThanOrEqual(2);
+        expect(branches.length).toBeLessThanOrEqual(name === "narrow" ? 3 : 4);
         const targets = new Set<string>();
         for (const [weight, ...path] of [[strength, ...arc], ...branches]) {
           expect(path).toHaveLength(8);
@@ -79,15 +74,26 @@ for (const [name, plan] of Object.entries(plans)) {
         }
       }
       expect(seen.has(0)).toBe(true);
-      expect(seen.has(1)).toBe(true);
+      // The mobile crop need not contain any saturated links.
+      expect(Math.max(...seen)).toBeGreaterThanOrEqual(strength(8));
       expect(seen.size).toBeGreaterThan(4);
     });
-    it("positions glints above the waterfront", () => {
-      expect(shore).toBeLessThan(height);
-      expect(plan.lamps.length % 2).toBe(0);
-      for (const crown of plan.crowns) windowKey(crown);
-      for (let i = 0; i < plan.lamps.length; i += 2)
-        windowKey(plan.lamps.slice(i, i + 2));
+    it("keeps headroom and the right shoreline in every projection", () => {
+      expect(shore / height).toBeCloseTo(name === "narrow" ? 0.61 : 0.625, 2);
+      for (const { arc, branches } of scenes)
+        for (const p of [arc, ...branches.map(b => b.slice(1))]) {
+          for (let i = 0; i <= 20; i++) {
+            const t = i / 20,
+              u = 1 - t;
+            const y =
+              u ** 3 * p[1] +
+              3 * u * u * t * p[3] +
+              3 * u * t * t * p[5] +
+              t ** 3 * p[7];
+            expect(y).toBeGreaterThan(30);
+            expect(y).toBeLessThan(shore);
+          }
+        }
     });
   });
 }

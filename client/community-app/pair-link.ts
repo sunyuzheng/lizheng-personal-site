@@ -16,6 +16,7 @@ export function personHash(id: string) {
   return id ? "#person/" + fingerprint(id).toString(36) : "";
 }
 export function resolvePerson(c: Community, hash: string) {
+  hash = hash.replace(/\?paused=1$/, "");
   if (!/^#person\/[a-z0-9]{1,7}$/.test(hash)) return -1;
   const key = parseInt(hash.slice(8), 36);
   let match = -1;

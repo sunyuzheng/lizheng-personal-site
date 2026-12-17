@@ -1,14 +1,14 @@
 import { VISIT_MS as periodMs } from "../../../community-app/member-tour";
 import { visitOrder } from "../../../community-app/discovery";
-import { FOCUS, GOLD, beam } from "../../../community-app/relationships";
+import { FOCUS, beam } from "../../../community-app/relationships";
 import type plans from "./harbour-paths.json";
 
 type Plan = typeof plans.wide;
 type Context = CanvasRenderingContext2D;
 
-const arrival = 1.1;
-const fadeMs = periodMs - 360;
-const branchMs = 800;
+const arrival = 0.92;
+const fadeMs = periodMs - 300;
+const branchMs = 540;
 
 function ramp(t: number, start: number, end: number) {
   const x = Math.min(1, Math.max(0, (t - start) / (end - start)));
@@ -74,8 +74,8 @@ function glowSprite(rgb: string) {
 }
 
 function painter(ctx: Context, plan: Plan) {
-  const { width, height, shore, scenes, lamps, crowns } = plan;
-  const unit = width < 1000 ? 1.38 : 1;
+  const { width, height, shore, scenes } = plan;
+  const unit = width < 1000 ? 0.78 : 1;
   const sprites = new Map<string, HTMLCanvasElement>();
   function light(rgb: string) {
     if (!sprites.has(rgb)) sprites.set(rgb, glowSprite(rgb));
@@ -85,16 +85,14 @@ function painter(ctx: Context, plan: Plan) {
     const { rgb, width, alpha } = beam(s);
     return { ...light(rgb), width, alpha };
   }
-  const white = light(FOCUS),
-    gold = light(GOLD);
+  const white = light(FOCUS);
   const shots = scenes.map(({ arc, strength, branches }) => ({
     arc,
     lead: streak(strength),
     branches: branches.map(([s, ...path], i) => ({
       edge: streak(s),
       path,
-      // Even a full fan finishes at least 400 ms before the fade.
-      start: 0.32 + i * Math.min(0.14, 1.12 / Math.max(1, branches.length - 1)),
+      start: 0.2 + i * 0.07,
     })),
   }));
   function glow(
@@ -127,15 +125,20 @@ function painter(ctx: Context, plan: Plan) {
   // The white ring is the sole selection marker. The window at its
   // centre keeps its own light, regardless of the outgoing line colours.
   function focus(x: number, y: number, a: number, age: number) {
-    const pulse = 1 - ramp(age, 0, 1.05);
+    const pulse = 1 - ramp(age, 0, 0.23);
     glow(x, y, unit * 42, a * (0.4 + 0.35 * pulse), white);
     if (pulse > 0) glint(x, y, unit * 89, unit * 3, a * pulse, white);
     ctx.globalAlpha = a;
     ctx.strokeStyle = white.colour;
+    ctx.save();
+    const { a: sx, d: sy } = ctx.getTransform();
+    ctx.translate(x, y);
+    ctx.scale(Math.sqrt(sy / sx), Math.sqrt(sx / sy));
     ctx.lineWidth = unit * 2.2;
     ctx.beginPath();
-    ctx.arc(x, y, unit * (12 + 3 * pulse), 0, Math.PI * 2);
+    ctx.arc(0, 0, unit * (12 + 3 * pulse), 0, Math.PI * 2);
     ctx.stroke();
+    ctx.restore();
   }
 
   // Broken reflections grow wider towards the viewer.
@@ -180,37 +183,14 @@ function painter(ctx: Context, plan: Plan) {
     );
     ctx.clearRect(0, 0, width, height);
     ctx.lineCap = "round";
-    // A wave of light through existing lit windows, never a second set of
-    // member positions. The skyline itself does not move.
-    ctx.fillStyle = gold.colour;
-    for (let i = 0; i < lamps.length; i += 2) {
-      const lx = lamps[i],
-        ly = lamps[i + 1];
-      const wave = Math.max(0, 1 - Math.abs(lx - x) / 190) * alpha;
-      const a =
-        (0.24 + wave * 0.76) *
-        (0.5 + 0.5 * Math.sin(time * 2.5 + i * 31.3 + ly * 0.02));
-      if (a < 0.12) continue;
-      if (a > 0.45) glow(lx, ly, 11 * unit, a * 0.85, gold);
-      ctx.globalAlpha = a;
-      ctx.fillRect(lx - 1.25, ly - 1.6, 2.5, 3.2);
-    }
-    ctx.fillStyle = white.colour;
-    for (const [cx, cy] of crowns) {
-      const shine = (0.5 + 0.5 * Math.cos(cx * 0.046 - time * 2.1)) ** 4;
-      glow(cx, cy, 36 * unit, shine * 0.74, white);
-      ctx.globalAlpha = shine * 0.88;
-      ctx.fillRect(cx - 0.65, cy - 14, 1.3, 28);
-      ctx.fillRect(cx - 10, cy - 0.65, 20, 1.3);
-    }
     const intensity = alpha * lead.alpha;
     if (out > 0 && out < 1) {
       const sweep = Math.sin(out * Math.PI) * intensity;
       glint(x, shore + 8, 168, 34, 0.29 * sweep, lead);
       reflection(x, 0.62 * sweep, time, lead);
     }
-    reflection(arc[0], alpha, time, white);
-    reflection(arc[6], intensity * out * 0.64, time, lead);
+    reflection(arc[0], alpha * 0.32, time, white);
+    reflection(arc[6], intensity * out * 0.18, time, lead);
     for (const { path, edge, start: delay } of shot.branches) {
       const progress = ramp(t, delay, delay + branchMs / 1000);
       if (!progress) continue;
@@ -289,7 +269,7 @@ export function mountHarbour(
   const image = city.querySelector("img")!;
   const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const narrow = window.matchMedia("(max-width: 860px)");
+  const narrow = window.matchMedia("(max-width: 699px)");
   const viewport = () => (narrow.matches ? data.narrow : data.wide);
   // The two prints have the same members in the same order. Pick once per
   // visit, before choosing a renderer, even without Canvas or animation.
@@ -321,7 +301,11 @@ export function mountHarbour(
 
   function paint() {
     const index = order[Math.floor(elapsed / periodMs) % order.length];
-    draw!(elapsed, index, scale);
+    draw!(
+      paused ? Math.floor(elapsed / periodMs) * periodMs + 1500 : elapsed,
+      index,
+      scale
+    );
     if (index !== current) {
       current = index;
       onScene(index);
@@ -375,10 +359,13 @@ export function mountHarbour(
     city.classList.add("motion-ready");
     if (!paused) frame = requestAnimationFrame(tickHarbour);
   }
-  const visibility = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    sync();
-  });
+  const visibility = new IntersectionObserver(
+    ([entry]) => {
+      inView = entry.isIntersecting && entry.intersectionRatio >= 0.16;
+      sync();
+    },
+    { threshold: [0, 0.16] }
+  );
   const resize = new ResizeObserver(sync);
   visibility.observe(canvas);
   resize.observe(canvas);
@@ -390,6 +377,8 @@ export function mountHarbour(
   narrow.addEventListener("change", sync);
   return {
     setPaused(value: boolean) {
+      if (!value && paused)
+        elapsed = Math.floor(elapsed / periodMs) * periodMs + 1100;
       paused = value;
       sync();
     },

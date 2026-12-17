@@ -83,6 +83,36 @@ export function selectCrossing(
   return { source, main, branches };
 }
 
+// The same parabola in device, print and SVG coordinates. The lifted
+// fraction preserves headroom on a short screen without clipping the arc.
+function apex(x: number, y: number, a: number, b: number, ceiling: number) {
+  const room = Math.max(0, Math.min(y, b) - ceiling);
+  const span = Math.abs(x - a);
+  return (
+    Math.min(y, b) - room * (1 - Math.exp((-1.85 * span) / Math.max(1, room)))
+  );
+}
+export function flightPath(
+  x: number,
+  y: number,
+  a: number,
+  b: number,
+  ceiling: number
+) {
+  const top = apex(x, y, a, b, ceiling);
+  const cy = top - Math.sqrt(Math.max(0, (y - top) * (b - top)));
+  return [
+    x,
+    y,
+    (2 * x + a) / 3,
+    (y + 2 * cy) / 3,
+    (x + 2 * a) / 3,
+    (b + 2 * cy) / 3,
+    a,
+    b,
+  ];
+}
+
 // Quadratic curve with an exact apex, even when the two windows are at
 // very different heights. The control point may be outside the viewport.
 export function skyArc([x, y]: WindowPoint, [u, v]: WindowPoint, apex: number) {
@@ -145,12 +175,7 @@ export function paintCrossing(
   const target = position(shot.main.member);
   const lead = beam(strengthOf(c, shot.main.pair));
   const { rgb } = lead;
-  const peak = Math.max(
-    ceiling,
-    skyline * 0.115,
-    Math.min(origin[1], target[1]) -
-      Math.abs(origin[0] - target[0]) * (narrow ? 0.92 : 0.55)
-  );
+  const peak = apex(...origin, ...target, ceiling);
   const path = skyArc(origin, target, peak);
   const duration = narrow ? 700 : 830;
   const out = still ? 1 : sweep(age / duration);
@@ -181,14 +206,10 @@ export function paintCrossing(
   // One cascade from the selected window.
   // Direction and speed are choreography, not counts or timestamps.
   shot.branches.forEach(({ member, pair }, i) => {
-    const t = still ? 1 : sweep((age - 255 - i * 165) / 490);
+    const t = still ? 1 : sweep((age - 160 - i * 94) / 490);
     if (!t) return;
     const end = position(member);
-    const span = Math.abs(end[0] - origin[0]) / w;
-    const high = Math.max(
-      peak + 18 * dpr,
-      Math.min(origin[1], end[1]) - skyline * (0.13 + 0.72 * span)
-    );
+    const high = apex(...origin, ...end, ceiling + (i + 1) * 13 * dpr);
     const trail = skyArc(origin, end, high);
     const light = beam(strengthOf(c, pair));
     stroke(g, trail, 0, t, light.rgb, light.width * unit, light.alpha);

@@ -15,10 +15,10 @@ import { watchUsage, type UsageMark } from "@/lib/ask-usage";
 import { linkTarget } from "@/lib/link-target";
 import { track } from "@vercel/analytics";
 import { applyPageSeo } from "@/lib/seo";
-import { MAP_MEMBERS } from "@shared/community-facts";
+import type { CityVisit } from "@/components/home/city-visit";
 import { HOME_PAGE_META, languageAlternates } from "@shared/page-meta";
 import { buildHomeStructuredData } from "@shared/structured-data";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 // The chapters whose arrival on screen the owner's usage stats count (lib/ask-usage), in page
 // order; the Ask section counts itself (h_seen). c_works keeps its name for the books chapter.
@@ -57,7 +57,7 @@ function useHomeCounts(rootRef: RefObject<HTMLElement | null>, lang: Lang) {
 
 export default function Home() {
   const { lang } = useLanguage();
-  const [members, setMembers] = useState(MAP_MEMBERS);
+  const visit: CityVisit = useRef(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -84,9 +84,9 @@ export default function Home() {
     >
       <SiteHeader variant="overlay" />
       <main>
-        <Hero lang={lang} members={members} />
+        <Hero lang={lang} visit={visit} />
         <Introduction lang={lang} />
-        <City lang={lang} onCount={setMembers} />
+        <City lang={lang} visit={visit} />
         <Ask lang={lang} />
         <Talks lang={lang} />
         <Works lang={lang} />

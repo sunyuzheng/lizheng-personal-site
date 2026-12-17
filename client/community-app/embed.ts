@@ -16,10 +16,14 @@ import { Renderer } from "./renderer";
 import { buildScene, Grid, highlightAround } from "./scene";
 
 export interface SkylineGuest {
+  curves: number[][];
+  shore: number;
   source: { member: number; x: number; y: number };
 }
 
 export interface CityWindowOptions {
+  /** Print the base synchronously for the first-paint artwork. */
+  print?: boolean;
   canvas: HTMLCanvasElement;
   data: Community;
   reducedMotion: boolean;
@@ -49,6 +53,8 @@ export interface CityWindowOptions {
     toggle: HTMLButtonElement;
     en: boolean;
     reading: () => boolean;
+    welcome?: () => { link: string; paused: boolean } | null;
+    onPause?: (paused: boolean) => void;
   };
   /** The skyline only: how to say that so many of the chosen member's people are past an edge. */
   beyond?(count: number): string;
@@ -68,6 +74,8 @@ export interface CityWindowOptions {
   page?: {
     /** CSS pixels at the foot of the picture that the page's bar lies over: the water is that deep. */
     foot(): number;
+    head?(): number;
+    arrival?(): number;
   };
 }
 
@@ -113,6 +121,7 @@ export interface CityWindow {
   /** The skyline only: one step larger or smaller, and the whole skyline in view. */
   centreWindow?(member: number, y: number, scale: number): void;
   nextGuest?(): void;
+  restoreView?(view: SkylineView): void;
   zoomStep?(direction: 1 | -1): void;
   /** Zero shows all categories. */
   setTie?(level: number): void;

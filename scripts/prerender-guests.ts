@@ -120,8 +120,8 @@ function imagePreloadTags(images: string[] = []) {
     .map(
       href =>
         href === "/home/harbour.webp"
-          ? `<link rel="preload" as="image" href="/home/harbour-mobile.webp" type="image/webp" media="(max-width: 860px)" fetchpriority="high" />
-  <link rel="preload" as="image" href="/home/harbour.webp" type="image/webp" media="not all and (max-width: 860px)" fetchpriority="high" />`
+          ? `<link rel="preload" as="image" href="/home/harbour-mobile.webp" type="image/webp" media="(max-width: 699px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="/home/harbour.webp" type="image/webp" media="not all and (max-width: 699px)" fetchpriority="high" />`
           : `<link rel="preload" as="image" href="${escapeHtml(href)}" type="image/webp" fetchpriority="high" />`
     )
     .join("\n  ");

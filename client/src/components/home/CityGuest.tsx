@@ -1,3 +1,4 @@
+import { placeLabel } from "../../../community-app/place-label";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { type Community } from "../../../community-app/data";
 import { COPY, type Lang } from "../../../community-app/copy";
@@ -25,22 +26,30 @@ export function CityGuest({
     const el = host.current!,
       label = button.current!;
     const position = () => {
-      const left = Math.max(
-        8,
-        Math.min(
-          el.clientWidth - label.offsetWidth - 8,
-          source.x - label.offsetWidth / 2
-        )
+      const { left, top } = placeLabel(
+        source.x,
+        source.y,
+        el.clientWidth,
+        el.clientWidth < 700 ? 56 : 6,
+        intro.shore,
+        label.offsetWidth,
+        label.offsetHeight,
+        intro.curves
       );
       label.style.left = left + "px";
-      label.style.top = source.y + 16 + "px";
+      label.style.top = top + "px";
+      label.toggleAttribute("data-above", top < source.y);
+      label.toggleAttribute(
+        "data-side",
+        source.x < left || source.x > left + label.offsetWidth
+      );
       label.style.setProperty("--stem", source.x - left + "px");
     };
     position();
     const observer = new ResizeObserver(position);
     observer.observe(label);
     return () => observer.disconnect();
-  }, [source, button]);
+  }, [intro, source, button]);
   return (
     <div
       ref={host}
@@ -50,6 +59,11 @@ export function CityGuest({
         ref={button}
         type="button"
         disabled={intro.leaving}
+        aria-label={
+          data.names[source.member] +
+          " · " +
+          COPY[lang].connected(data.degree[source.member])
+        }
         onTouchStart={() => {
           pressed.current = true;
         }}
@@ -62,7 +76,12 @@ export function CityGuest({
         onClick={() => open(source.member)}
       >
         <b>{data.names[source.member]}</b>
-        <span>{COPY[lang].connected(data.degree[source.member])} →</span>
+        <span>
+          {lang === "en"
+            ? data.degree[source.member] + " people"
+            : COPY[lang].connected(data.degree[source.member])}{" "}
+          →
+        </span>
       </button>
     </div>
   );

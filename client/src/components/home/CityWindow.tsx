@@ -1,3 +1,4 @@
+import type { CityVisit } from "./city-visit";
 import { personHash } from "../../../community-app/pair-link";
 import { showMapKey } from "../../../community-app/map-key";
 import type { Lang } from "@/contexts/LanguageContext";
@@ -41,21 +42,9 @@ import { Arrow } from "./parts";
 import { ext, extNew } from "@/lib/outbound";
 
 /**
- * The community section's window onto city.lizheng.ai: the city of
- * connections itself, seen at an angle and turning slowly, so the homepage
- * shows what is behind the door instead of describing it. Pointing at a light
- * lights up that person's lines and shows their card: when they joined, their
- * posts and comments, and how many people they are in touch with. A click or
- * tap keeps the card open, with their profile and the way into the full page,
- * focused on them. The search box also meets someone at random (while it is
- * empty, at its right end, or Enter); both open cards the same way. A
- * sideways drag turns the city (embed.ts). Where
- * the browser cannot draw it (no WebGL2) or the data does not load, the
- * section falls back to the dot map (CityField).
- *
- * The name, its arc and the full map link all refer to the same member.
- *
- * The drawing code and data load on idle or as the section comes into view.
+ * The homepage loads the interactive map as it approaches. Its original
+ * skyline stays visible through slow loads, and a failed request can be retried.
+ * The name, arcs and map link all refer to the same member.
  *
  * `embed` is the same window alone, for city.lizheng.ai/window (which other
  * pages embed): no caption or calls to action, and its links open in a new
@@ -106,12 +95,12 @@ function supportsWebGL2() {
 }
 
 export default function CityWindow({
+  visit,
   lang,
   copy,
   view,
   join,
   embed = false,
-  onCount,
   onReady,
   lens = "everyone",
   onLens,
@@ -127,8 +116,7 @@ export default function CityWindow({
   embed?: boolean;
   /** The city is drawn (or the dot map shown in its place). */
   onReady?: () => void;
-  /** Share the loaded graph count with the homepage skyline. */
-  onCount?: (count: number) => void;
+  visit?: CityVisit;
   lens?: MemberLens;
   onLens?: (value: MemberLens) => void;
   onProjects?: (available: boolean) => void;
@@ -139,6 +127,7 @@ export default function CityWindow({
   const cardRef = useRef<HTMLDivElement>(null);
   const findRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<WindowHandle | null>(null);
+  const [attempt, retry] = useState(0);
   const [mode, setMode] = useState<"window" | "fallback">("window");
   const [data, setData] = useState<Community | null>(null);
   const [items, setItems] = useState<WallItem[] | null>(null);
@@ -166,6 +155,7 @@ export default function CityWindow({
   highlightedRef.current = highlighted;
   const [links, setLinks] = useState<Links | null>(null);
   const [card, setCard] = useState<Card | null>(null);
+  const [paused, setPaused] = useState(false);
   const [guest, setGuest] = useState<Guest | null>(null);
   const tourButton = useRef<HTMLButtonElement>(null);
   const guestButton = useRef<HTMLButtonElement>(null);
@@ -232,10 +222,7 @@ export default function CityWindow({
     setCard(null);
   }, [highlighted]);
 
-  // Fetch the data and the drawing code once the page has settled, long before the section is
-  // seen. Fetched only when the section came near, the city appeared about 1.2 seconds after
-  // someone scrolled down to it on a phone (the data takes a second to arrive), which is long
-  // enough to have scrolled on past it (Yuzheng, 2026-12-01).
+  // Prepare the map one short scroll ahead. No graph request for a hero-only visit.
   useEffect(() => {
     // The skyline is drawn on a 2D canvas; only the aerial window needs WebGL2.
     if (embed && !supportsWebGL2()) {
@@ -269,7 +256,6 @@ export default function CityWindow({
       }
       setLinks({ page: source.pageUrl, profile: source.profileUrl });
       setData(community);
-      onCount?.(community.count);
     };
     let started = false;
     const start = () => {
@@ -283,27 +269,14 @@ export default function CityWindow({
       ([entry]) => {
         if (entry?.isIntersecting) start();
       },
-      { rootMargin: "1200px 0px" }
+      { rootMargin: "550px 0px" }
     );
     observer.observe(wrap);
-    // Someone who has asked their browser to save data fetches it only by coming near.
-    const saving = (
-      navigator as Navigator & { connection?: { saveData?: boolean } }
-    ).connection?.saveData;
-    let idle = 0;
-    let timer = 0;
-    if (!saving) {
-      if (typeof window.requestIdleCallback === "function")
-        idle = window.requestIdleCallback(start, { timeout: 2500 });
-      else timer = window.setTimeout(start, 1200);
-    }
     return () => {
       cancelled = true;
       observer.disconnect();
-      if (idle) window.cancelIdleCallback?.(idle);
-      if (timer) window.clearTimeout(timer);
     };
-  }, [embed, onCount]);
+  }, [embed, attempt]);
 
   // Draw the city once the data is here.
   useEffect(() => {
@@ -343,6 +316,8 @@ export default function CityWindow({
             !embed && tourButton.current
               ? {
                   toggle: tourButton.current,
+                  welcome: () => visit?.current ?? null,
+                  onPause: setPaused,
                   en: lang === "en",
                   reading: () =>
                     Boolean(
@@ -375,7 +350,7 @@ export default function CityWindow({
                   );
                 }
               },
-          hint: embed ? undefined : view.skyline.drag(data.startYear),
+
           beyond: count => view.skyline.beyond(count.toLocaleString("en-US")),
           onZoom: setZooming,
           month: view.skyline.month,
@@ -638,7 +613,8 @@ export default function CityWindow({
       : "";
   const crossing =
     lens === "everyone" && guest && !guest.leaving && !card && data
-      ? personHash(data.linked[guest.source.member])
+      ? personHash(data.linked[guest.source.member]) +
+        (paused ? "?paused=1" : "")
       : "";
   const selectedMap =
     map +
@@ -649,7 +625,7 @@ export default function CityWindow({
   const connections = data ? data.linkCount.toLocaleString("en-US") : "";
   // The homepage shows the skyline; under it, what it is and what to do with it, then the way
   // to the full map. The window alone has no caption.
-  const [membersText, linksText] = view.skyline.totals(count, connections);
+
   const [caption, explanation] = view.skyline.caption;
   const legend = data && onLens && (
     <button
@@ -662,14 +638,7 @@ export default function CityWindow({
       {en ? "Legend" : "图例"}
     </button>
   );
-  // Reserve the same two lines before the graph has arrived.
-  const reserve = {
-    "data-lines": [
-      view.skyline.totals("88,888", "888,888").join(" · "),
-      view.skyline.caption.join(""),
-    ].join("\n"),
-  };
-
+  const reserve = { "data-lines": view.skyline.caption.join("") };
   return (
     <div className="city-map city-window">
       <div
@@ -712,17 +681,30 @@ export default function CityWindow({
                           <span>{activityHint(lang, lens)}</span>
                         )}
                       </>
-                    ) : (
-                      <span>
-                        {en
-                          ? "Pick a window to see who’s connected."
-                          : "点一扇窗，看谁和谁有往来。"}
-                      </span>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </>
             )}
+          </div>
+        )}
+        {!embed && (
+          <div
+            className="city-tour"
+            hidden={!!(highlighted || card || !guest || showList)}
+          >
+            <button
+              ref={tourButton}
+              className="tour-toggle"
+              type="button"
+              aria-label={en ? "Pause member slideshow" : "暂停成员轮播"}
+            />
+            <button
+              type="button"
+              onClick={() => handleRef.current?.nextGuest?.()}
+            >
+              {en ? "Next" : "换一位"}
+            </button>
           </div>
         )}
         <div ref={findRef} className="city-find">
@@ -765,7 +747,7 @@ export default function CityWindow({
             onBlur={() => setListOpen(false)}
             onKeyDown={onFindKey}
           />
-          {!query && (
+          {!query && (embed || !!highlighted) && (
             <button
               type="button"
               className="city-random"
@@ -818,6 +800,7 @@ export default function CityWindow({
                 : selection || view.skyline.label(count, data.months)
           }
         />
+        {!embed && <div className="arno-reflection" aria-hidden="true" />}
         {card && data && links && !docked && (
           <>
             <span
@@ -838,27 +821,6 @@ export default function CityWindow({
               onClose={closeCard}
             />
           </>
-        )}
-        {!embed && (
-          <div
-            className="city-tour"
-            hidden={
-              !!(highlighted || card || !guest || guest.leaving || showList)
-            }
-          >
-            <button
-              ref={tourButton}
-              className="tour-toggle"
-              type="button"
-              aria-label={en ? "Pause member slideshow" : "暂停成员轮播"}
-            />
-            <button
-              type="button"
-              onClick={() => handleRef.current?.nextGuest?.()}
-            >
-              {en ? "Next" : "换一位"}
-            </button>
-          </div>
         )}
         {guest && data && !highlighted && !card && (
           <CityGuest
@@ -962,26 +924,55 @@ export default function CityWindow({
               <p>
                 {data ? (
                   <>
-                    {makers ? (
+                    {makers && (
                       <a className="lz-link" {...ext(map + "#projects")}>
                         {en ? "Open the project wall" : "打开项目墙"} <Arrow />
                       </a>
-                    ) : (
-                      <span className="city-totals">
-                        <span>{membersText}</span>
-                        <span>{linksText}</span>
-                      </span>
                     )}
-                    <span className="city-guide">
-                      <span>{caption}</span>
-                      <span className="city-explanation">
-                        {explanation}
-                        {legend}
-                      </span>
+                    <span
+                      className="city-guide"
+                      data-projects={makers || undefined}
+                    >
+                      {highlighted ? (
+                        <>
+                          {!makers && (
+                            <span>
+                              {en
+                                ? "Highlighted windows match your filter."
+                                : "亮起的窗是符合筛选的成员。"}
+                            </span>
+                          )}
+                          {legend}
+                        </>
+                      ) : (
+                        <>
+                          <span>{caption}</span>
+                          <span className="city-explanation">
+                            {explanation}
+                            {legend}
+                          </span>
+                        </>
+                      )}
                     </span>
                   </>
+                ) : mode === "fallback" ? (
+                  <>
+                    {en
+                      ? "Member data unavailable. "
+                      : "成员数据暂时无法加载。"}
+                    <button
+                      type="button"
+                      className="city-retry"
+                      onClick={() => {
+                        setMode("window");
+                        retry(n => n + 1);
+                      }}
+                    >
+                      {en ? "Retry" : "重试"}
+                    </button>
+                  </>
                 ) : (
-                  copy.fallbackCaption[0]
+                  view.skyline.caption.join("")
                 )}
               </p>
             )}

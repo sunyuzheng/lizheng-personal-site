@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CityVisit } from "./city-visit";
 import { flushSync } from "react-dom";
 import { FOCUS, beam } from "../../../community-app/relationships";
 import { mountHarbour } from "./harbour-motion";
@@ -25,7 +26,7 @@ function Crossings({
 }) {
   const { width, height, scenes } = threads[size];
   const { arc, strength, branches } = scenes[index];
-  const unit = size === "wide" ? 1 : 1.45;
+  const unit = size === "wide" ? 1 : 0.8;
   return (
     <svg
       className={size}
@@ -60,10 +61,10 @@ function Crossings({
 
 export default function Hero({
   lang,
-  members,
+  visit,
 }: {
   lang: Lang;
-  members: number;
+  visit: CityVisit;
 }) {
   const t = HOME_COPY[lang].hero;
   const en = lang === "en";
@@ -71,6 +72,10 @@ export default function Hero({
   const motion = useRef<ReturnType<typeof mountHarbour>>(null);
   const [crossing, setCrossing] = useState(0);
   const [paused, setPaused] = useState(false);
+  const link = threads.wide.scenes[crossing].link;
+  useBeforePaint(() => {
+    visit.current = { link, paused };
+  }, [visit, link, paused]);
   useBeforePaint(() => {
     motion.current = mountHarbour(canvas.current!, threads, index => {
       // Mount already runs before paint. Later scene changes must update
@@ -119,36 +124,32 @@ export default function Hero({
         className="hero-city"
         {...ext(
           (en ? LINKS.connectionsEn : LINKS.connections) +
-            threads.wide.scenes[crossing].link
+            link +
+            (paused ? "?paused=1" : "")
         )}
       >
         <picture>
           <source
-            media="(max-width: 860px)"
+            media="(max-width: 699px)"
             srcSet="/home/harbour-mobile.webp"
           />
           <img
             src="/home/harbour.webp"
             alt=""
-            width={2560}
-            height={1600}
+            width={2880}
+            height={1080}
             {...PRIORITY}
           />
         </picture>
         <Crossings size="wide" index={crossing} />
         <Crossings size="narrow" index={crossing} />
         <canvas className="harbour-motion" ref={canvas} aria-hidden="true" />
+        <span className="arno-reflection" aria-hidden="true" />
         <span className="map-label">
-          <span className="map-beacon" aria-hidden="true" />
-          <span>
-            <strong>
-              {en ? "Open the city map" : "打开社区地图"} <Arrow />
-            </strong>
-            <span>
-              <b>{members.toLocaleString("en-US")}</b>
-              {en ? " members, one window each" : "位成员，一人一扇窗"}
-            </span>
-          </span>
+          <span>{en ? "One window per member" : "一人一扇窗"}</span>
+          <strong>
+            {en ? "Open the city map" : "打开社区地图"} <Arrow />
+          </strong>
         </span>
       </a>
       <button

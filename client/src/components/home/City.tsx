@@ -1,3 +1,4 @@
+import type { CityVisit } from "./city-visit";
 import { Fragment, useState } from "react";
 import type { Lang } from "@/contexts/LanguageContext";
 import type { MemberLens } from "@shared/member-lenses";
@@ -18,10 +19,10 @@ import { ext } from "@/lib/outbound";
  */
 export default function City({
   lang,
-  onCount,
+  visit,
 }: {
   lang: Lang;
-  onCount: (count: number) => void;
+  visit: CityVisit;
 }) {
   const t = HOME_COPY[lang].city;
   const [lens, setLens] = useState<MemberLens>("everyone");
@@ -32,7 +33,12 @@ export default function City({
       <div className="wrap">
         <div className="head">
           <div>
-            <div className="eyebrow">{t.eyebrow}</div>
+            <div className="eyebrow">
+              {t.eyebrow}
+              <span className="city-description">
+                <RichText value={t.intro} />
+              </span>
+            </div>
             {/* Each line of the title is a line of its own; where an English line is too long
                 for a phone, it breaks evenly inside itself. */}
             <h2>
@@ -50,15 +56,12 @@ export default function City({
                 <RichText value={t.why} phrases />
               </p>
             )}
-            <p>
-              <RichText value={t.intro} phrases />
-            </p>
           </div>
         </div>
       </div>
       {/* The city itself, outside the text column: it runs the full width of the window. */}
       <CityWindow
-        onCount={onCount}
+        visit={visit}
         lens={lens}
         onLens={setLens}
         onProjects={setHasMakers}

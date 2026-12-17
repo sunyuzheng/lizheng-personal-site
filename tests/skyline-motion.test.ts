@@ -42,8 +42,9 @@ describe("Interactive homepage skyline", () => {
     const result = shot(c)!;
     expect(result.main.member).toBe(1);
     expect(result.main.pair).toBe(0);
-    expect(result.branches.map(b => b.member)).toEqual([5, 8]);
-    expect(result.branches.map(b => c.tie[b.pair])).toEqual([3, 1]);
+    // The 40 likes outrank ten interactions. Tie bands do not set the order.
+    expect(result.branches.map(b => b.member)).toEqual([8, 5]);
+    expect(result.branches.map(b => c.tie[b.pair])).toEqual([1, 3]);
   });
   it("does not promote a like, an obscured contact or a staff connection", () => {
     expect(shot({ ...c, pairComments: new Uint32Array(8) })).toBeNull();

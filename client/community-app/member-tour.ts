@@ -65,13 +65,18 @@ export function attachTour(
     button.title = label;
     update();
   }
-  button.onclick = () => {
-    clock.setPaused(!clock.paused);
+  function setPaused(value: boolean) {
+    clock.setPaused(value);
     render();
     wake?.();
-  };
+  }
+  button.onclick = () => setPaused(!clock.paused);
   render();
   return {
+    setPaused,
+    get progress() {
+      return clock.progress;
+    },
     get paused() {
       return clock.paused;
     },

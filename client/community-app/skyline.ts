@@ -30,8 +30,13 @@ import {
 } from "./relationships";
 import { attachTour } from "./member-tour";
 import { activeMembers, drawOrder, rememberIntro } from "./discovery";
-import { personHash } from "./pair-link";
-import { selectCrossing, paintCrossing, type Crossing } from "./skyline-motion";
+import { personHash, resolvePerson } from "./pair-link";
+import {
+  selectCrossing,
+  flightPath,
+  paintCrossing,
+  type Crossing,
+} from "./skyline-motion";
 import { atmosphere, facade, beacon, harbour } from "./nightscape";
 import { otherOf, type Community } from "./data";
 import type {
@@ -41,27 +46,14 @@ import type {
   SkylineView,
 } from "./embed";
 
-/** One month's building. */
-export interface Tower {
-  month: number;
-  /** The first member of the month, and how many joined in it. */
-  first: number;
-  count: number;
-  /** How many members its ground plan is laid out for: more than `count` while it is being built. */
-  plot: number;
-  /** Windows across at the widest floor, and floors. */
-  cols: number;
-  rows: number;
-  /** The top `steps` × `stepRows` floors narrow by one window each side per step. */
-  steps: number;
-  stepRows: number;
-  /** What stands on the roof: nothing, a plant room, or a plant room and a mast. */
-  roof: 0 | 1 | 2;
-  /** Members before each floor (floor 0 is the ground floor), with the total at the end. */
-  floorStart: Uint32Array;
-  /** Left edge, in device pixels from the skyline's left end. */
-  x: number;
-}
+import {
+  inset,
+  addressBook,
+  projectBuildings,
+  hash,
+  type Tower,
+} from "./elevation";
+export { shape, inset, type Tower } from "./elevation";
 
 /** How strongly the water gives the city's light back. */
 const SHINE = 2.6;
@@ -76,88 +68,13 @@ const NIGHT = "5, 35, 30";
 const clamp = (value: number, low = 0, high = 1) =>
   Math.min(high, Math.max(low, value));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
-/** A small deterministic hash, for variety that stays the same from day to day. */
-function hash(i: number) {
-  const n = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
-  return n - Math.floor(n);
-}
-
-/** How many columns in from the edge a floor is, counted from the top of its building. */
-export function inset(tower: Tower, row: number) {
-  const fromTop = tower.rows - 1 - row;
-  const step = Math.floor(fromTop / tower.stepRows);
-  return step < tower.steps ? tower.steps - step : 0;
-}
-
-/**
- * Shapes one month's building so that it holds exactly its members. The month that is still
- * running is a building site: its ground plan is laid out for `plot` members (a month like the
- * last one), and it has only as many floors as its members fill so far.
- */
-export function shape(
-  month: number,
-  first: number,
-  count: number,
-  aspect: number,
-  plot = count
-): Tower {
-  // No two months are built to the same proportions: some slimmer, some broader. Which is
-  // fixed by the month, not by chance, so the skyline is the same tomorrow.
-  const lean = 0.8 + 0.45 * hash(month * 3.1 + 2);
-  const cols = Math.max(
-    5,
-    Math.round(aspect * lean * Math.sqrt(Math.max(count, plot)))
-  );
-  const plain = Math.ceil(count / cols);
-  // Taller buildings step in towards the top, each in its own way.
-  const kind = hash(month * 5.7 + 9);
-  const steps =
-    plain > 60 ? (kind > 0.3 ? 3 : 2) : plain > 26 ? (kind > 0.5 ? 2 : 1) : 0;
-  const stepRows = Math.max(
-    2,
-    Math.round(plain * (0.03 + 0.035 * hash(month + 4)))
-  );
-  const tower: Tower = {
-    month,
-    first,
-    count,
-    plot: Math.max(count, plot),
-    cols,
-    rows: plain,
-    steps: cols > 10 ? steps : cols > 7 ? Math.min(1, steps) : 0,
-    stepRows,
-    roof: plain > 44 && kind > 0.42 ? 2 : plain > 18 && kind > 0.2 ? 1 : 0,
-    floorStart: new Uint32Array(0),
-    x: 0,
-  };
-  // The narrower top holds fewer people, so the building gains floors until everyone fits. If
-  // that leaves the top floor with nobody on it, the crown loses a step and the count starts
-  // again: a plain building always comes out exact.
-  for (;;) {
-    let room = 0;
-    for (let row = 0; row < tower.rows; row++)
-      room += cols - 2 * inset(tower, row);
-    if (room < count) {
-      tower.rows++;
-      continue;
-    }
-    const top = cols - 2 * inset(tower, tower.rows - 1);
-    if (room - top < count || !tower.steps) break;
-    tower.steps--;
-    tower.rows = plain;
-  }
-  tower.floorStart = new Uint32Array(tower.rows + 1);
-  for (let row = 0; row < tower.rows; row++)
-    tower.floorStart[row + 1] =
-      tower.floorStart[row] + cols - 2 * inset(tower, row);
-  return tower;
-}
-
 export function mountSkyline(options: CityWindowOptions): CityWindow {
   const { canvas, data: c, reducedMotion, coarse } = options;
   // As a page of its own (city.lizheng.ai) the skyline fills the window, is built month by month
   // as the page's timeline says, and can be magnified and dragged on any screen.
   const page = options.page;
+  const river =
+    canvas.parentElement?.querySelector<HTMLElement>(".arno-reflection");
   const ctx = canvas.getContext("2d")!;
   const base = document.createElement("canvas");
   const baseCtx = base.getContext("2d")!;
@@ -172,31 +89,20 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   const shine = document.createElement("canvas");
   const shineCtx = shine.getContext("2d")!;
 
-  // Members are in joining order, so each month is one run of them.
-  const runs: { month: number; first: number; count: number; plot: number }[] =
-    [];
-  for (let i = 0; i < c.count; i++) {
-    const month = c.joined[i];
-    const last = runs[runs.length - 1];
-    if (last && last.month === month) last.count++;
-    else runs.push({ month, first: i, count: 1, plot: 0 });
-  }
-  // The month that is still running is laid out for as many people as the month before it.
-  if (runs.length > 1 && runs[runs.length - 1].month === c.months - 1)
-    runs[runs.length - 1].plot = runs[runs.length - 2].count;
-
+  const runs = addressBook(c);
   // ---------- Geometry (device pixels) ----------
   let dpr = 1;
   let width = 1; // CSS pixels
   let height = 1;
   let towers: Tower[] = [];
+  let tallestRoof = 0;
   let pitchX = 4;
   let pitchY = 5;
   let winW = 2;
   let winH = 3;
   let ground = 0;
   let total = 0; // the skyline's whole width
-  let margin = 0;
+
   let gap = 0;
   let pannable = false;
   let pan = 0; // device pixels the skyline is shifted by
@@ -212,7 +118,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   /** Each member's window: left and top in device pixels (before the pan), tower and floor. */
   const winX = new Float32Array(c.count);
   const winY = new Float32Array(c.count);
-  const towerOf = new Uint8Array(c.count);
+  const towerOf = new Uint16Array(c.count);
   const floorOf = new Uint16Array(c.count);
   /** The roof straight above each member's window, and the highest a line between two may rise. */
   const roofY = new Float32Array(c.count);
@@ -229,85 +135,69 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     family = getComputedStyle(canvas).fontFamily || family;
+    const changedCamera = pannable !== (!page && width < 700);
     pannable = !page && width < 700;
-    margin = Math.round(
-      (page ? width * 0.026 : pannable ? 14 : Math.max(20, width * 0.022)) * dpr
-    );
-
-    // The water takes the bottom of the picture; the tallest building most of the rest. As a
-    // page, the page's bar lies over the water, and the city keeps to the lower part of the
-    // window: the sky above it is where the lines between people run.
-    const water = Math.round(
-      (page
-        ? Math.max(
-            clamp(height * 0.19, 58, 110),
-            // (Wider than the screen, there is a line of advice on the water above the bar.)
-            page.foot() +
-              (height < 600
-                ? 22
-                : width <= 760
-                  ? 40
-                  : Math.min(88, height * 0.09))
-          )
-        : clamp(height * 0.19, 58, 110)) * dpr
-    );
+    let margin = (pannable ? 10 : width * 0.016) * dpr;
+    // Reserve actual room for the toolbar; the submerged drawing never
+    // competes with the timeline or intrudes into the buildings.
+    const foot = page?.foot() ?? 0;
+    const available = Math.max(0, height - foot);
+    const phone = width < 700;
+    const inspecting =
+      page && canvas.parentElement?.matches(".show-wall,.focused");
+    const depth = inspecting
+      ? Math.min(available * 0.08, 32)
+      : page
+        ? Math.min(available * 0.31, width * (phone ? 0.32 : 0.131))
+        : height * (pannable ? 0.39 : 0.375);
+    const water = Math.round((foot + depth) * dpr);
     ground = canvas.height - water;
-    // The skyline fits as a whole. On narrow screens each window has the
-    // same address as on desktop, with a tighter horizontal pitch.
-    skyTop = page ? Math.round(ground * (width <= 760 ? 0.28 : 0.25)) : 0;
-    // Compute both pitches in continuous canvas coordinates. Rounding the
-    // pitch down a fraction of a pixel used to cost a hundred-storey tower
-    // close to half its height on some phones. Snap only when drawing.
+    if (river) {
+      river.style.top = ground / dpr + "px";
+      river.style.height =
+        Math.min(depth * 0.96, width * (phone ? 0.27 : 0.135)) + "px";
+    }
+    const head = (page?.head?.() ?? 0) * dpr;
+    skyTop = page ? Math.min(ground * 0.72, Math.max(head, ground * 0.21)) : 0;
+    const arrival = phone && !inspecting ? (page?.arrival?.() ?? -1) : -1;
     const tallest = page
-      ? Math.max(24 * dpr, Math.min(ground * 0.39, canvas.width * 0.62))
-      : Math.max(24 * dpr, ground - (pannable ? 93 : 72) * dpr);
+      ? Math.max(
+          24 * dpr,
+          Math.min(
+            ground * 0.57,
+            ground - head - 24 * dpr,
+            canvas.width * (arrival >= 0 ? 0.8 : 0.61)
+          )
+        )
+      : Math.max(24 * dpr, ground * (pannable ? 0.79 : 0.855));
     total = pannable
-      ? Math.round(Math.min(width * 2.15, 1080) * dpr)
+      ? Math.round(Math.min(width * 1.72, 1050) * dpr)
       : canvas.width;
-    const room = total - 2 * margin;
-    towers = runs.map(r =>
-      shape(
-        r.month,
-        r.first,
-        r.count,
-        (0.53 / (0.89 + 0.23 * hash(r.month * 3.1 + 2))) *
-          [1.06, 1.2, 0.79, 1.19, 0.93][r.month % 5],
-        r.plot
-      )
-    );
-    const highest = Math.max(1, ...towers.map(t => t.rows));
-    for (const t of towers) if (t.rows === highest) t.roof = 2;
-    gap = Math.max(2, Math.round(room * 0.005));
-    const columns = towers.reduce((n, tower) => n + tower.cols, 0);
-    pitchX = (room - (towers.length - 1) * gap) / Math.max(1, columns);
-    pitchY = tallest / highest;
-    winW = Math.max(0.55, pitchX * 0.65);
-    winH = Math.max(0.65, pitchY * 0.64);
-    let x = margin;
-    towers.forEach((tower, index) => {
-      tower.x = x;
-      x += tower.cols * pitchX + gap;
-      const side = (pitchX - winW) / 2;
-      for (let row = 0; row < tower.rows; row++) {
-        const start = tower.floorStart[row];
-        const end = Math.min(tower.count, tower.floorStart[row + 1]);
-        const left = tower.x + inset(tower, row) * pitchX + side;
-        const top = ground - (row + 1) * pitchY + (pitchY - winH);
-        for (let k = start; k < end; k++) {
-          const member = tower.first + k;
-          winX[member] = left + (k - start) * pitchX;
-          winY[member] = top;
-          towerOf[member] = index;
-          floorOf[member] = row;
-          // The roof above this column: where the building steps in, the lower roof beside the crown.
-          const column = inset(tower, row) + (k - start);
-          const fromEdge = Math.min(column, tower.cols - 1 - column);
-          const floors =
-            tower.rows - Math.max(0, tower.steps - fromEdge) * tower.stepRows;
-          roofY[member] = ground - Math.max(row + 1, floors) * pitchY;
-        }
+    // A mobile arrival may retain the early streets without magnifying
+    // the vertical axis into the controls. Reproject the full city if
+    // today's address is no longer inside the homepage crop.
+    const project = () => {
+      ({ towers, pitchX, pitchY, gap, winW, winH } = projectBuildings(
+        runs,
+        total,
+        margin,
+        ground,
+        tallest,
+        { winX, winY, roofY, towerOf, floorOf }
+      ));
+    };
+    if (arrival >= 0) {
+      total = Math.round(Math.min(width * 1.72, 1050) * 1.2 * dpr);
+      margin = 12 * dpr;
+      project();
+      if (winX[arrival] < 10 * dpr || winX[arrival] > canvas.width - 10 * dpr) {
+        total = canvas.width;
+        margin = width * 0.016 * dpr;
+        project();
       }
-    });
+    } else project();
+    tallestRoof = Math.max(1, ...towers.map(t => t.rows));
+    const street = !!page && total > canvas.width;
     // The mobile homepage starts among the early cohorts. Keep the panorama
     // and the standalone map in their original coordinate systems.
     panMax = total <= canvas.width ? Math.round((canvas.width - total) / 2) : 0;
@@ -322,10 +212,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         ? Math.max(1, (18 * dpr) / pitchX)
         : 1;
     zoom = clamp(zoom, zoomMin, zoomMax);
-    if (!settled || (page && !moved)) {
-      const early = pannable && options.introductions;
-      zoom = early ? Math.min(1.2, zoomMax) : page && !pannable ? zoomMin : 1;
-      pan = early ? panMax : panMin;
+    if (!settled || changedCamera || (page && !moved)) {
+      const early = pannable && (options.introductions || options.print);
+      zoom = early ? Math.min(1.2, zoomMax) : street ? 1 : page ? zoomMin : 1;
+      pan = early || street ? panMax : panMin;
       panY = early ? ground * (1 - zoom) : 0;
     }
     keepInside();
@@ -386,11 +276,11 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     members: number[],
     magnified = false
   ) {
-    const r = Math.max(1.3 * dpr, Math.min(2.2 * dpr, winW * 0.72));
+    const r = Math.min(1.56 * dpr, Math.max(0.55 * dpr, winW * 0.64));
     g.save();
     g.fillStyle = "#ffc24d";
     g.shadowColor = "#ffab29";
-    g.shadowBlur = 4.6 * dpr;
+    g.shadowBlur = r * 1.5;
     g.beginPath();
     for (const i of members) {
       const [x, y] = magnified
@@ -440,7 +330,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       const wide = full - 2 * inside * pitchX + 2;
       facade(g, tower, left, from, wide, to - from, pitchX, pitchY, dpr);
       if (up >= end) {
-        g.fillStyle = `rgba(${INK}, 0.16)`;
+        g.fillStyle = "#efd39189";
         g.fillRect(left, from, wide, line);
       }
       row = end;
@@ -458,7 +348,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     g.fillRect(boxLeft, top - boxTall, box, boxTall);
     g.fillStyle = `rgba(${INK}, 0.16)`;
     g.fillRect(boxLeft, top - boxTall, box, line);
-    if (tower.roof === 2) {
+    if (tower.roof === 2 && tower.rows >= 0.89 * tallestRoof) {
       const mast = Math.round(pitchY * (6 + 7 * hash(tower.month + 31)));
       // Lanterns, then a narrow spire, above the occupied floors.
       for (let step = 0; step < 3; step++) {
@@ -472,7 +362,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         g.fillRect(left, y, 0.5 * dpr, mast * 0.16);
         g.fillRect(left + w, y, 0.5 * dpr, mast * 0.16);
       }
-      beacon(g, boxLeft + box / 2, top - boxTall - mast, dpr);
+      if (tower.rows === tallestRoof)
+        beacon(g, boxLeft + box / 2, top - boxTall - mast, dpr);
       g.fillStyle = `rgba(${INK}, 0.34)`;
       g.fillRect(
         boxLeft + Math.round(box / 2),
@@ -483,35 +374,6 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     }
   }
 
-  // A sample of recent links in map coordinates, behind the buildings.
-  // Batch background strokes by brightness, independent of the window layer.
-  let paths: Path2D[] = [];
-  function buildRecent() {
-    paths = Array.from({ length: 9 }, () => new Path2D());
-    const samples = Math.min(recent.length, 70);
-    for (let j = 0; j < samples; j++) {
-      const k = recent[Math.floor((j * recent.length) / samples)];
-      const a = c.pairA[k],
-        b = c.pairB[k];
-      const x1 = winX[a],
-        x2 = winX[b],
-        span = Math.abs(x2 - x1);
-      if (span < total * 0.08 || span > total * 0.68) continue;
-      const y1 = roofY[a],
-        y2 = roofY[b];
-      const peak = Math.max(
-        ground * (0.07 + 0.16 * hash(k + 12)),
-        Math.min(y1, y2) - ground * (0.04 + hash(k + 5) * 0.27)
-      );
-      const cy = 2 * peak - (y1 + y2) / 2;
-      const path = paths[Math.round(strengthOf(c, k) * 8)];
-      path.moveTo(x1, y1);
-      path.quadraticCurveTo((x1 + x2) / 2, cy, x2, y2);
-    }
-  }
-
-  // Paint the hills once for the short reveal so the sky doesn't flash into
-  // existence on the frame the final tower is finished.
   let risingSky: HTMLCanvasElement | null = null;
   function paintBase(built: number) {
     const g = baseCtx;
@@ -522,13 +384,12 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     crane = null;
 
     // The glow a city puts into the air above it, which is what its buildings stand against.
-    const tallest =
-      towers.reduce((most, tower) => Math.max(most, tower.rows), 1) * pitchY;
+    const tallest = tallestRoof * pitchY;
     const haze = g.createLinearGradient(0, ground - tallest * 0.9, 0, ground);
     haze.addColorStop(0, "rgba(40, 122, 78, 0)");
     haze.addColorStop(
       1,
-      `rgba(40, 122, 78, ${0.26 * (page ? clamp(month / 3) : Math.min(1, built * 1.4))})`
+      `rgba(40, 122, 78, ${0.08 * (page ? clamp(month / 3) : Math.min(1, built * 1.4))})`
     );
     g.fillStyle = haze;
     g.fillRect(0, ground - tallest, base.width, tallest);
@@ -550,7 +411,6 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     } else if (whole) {
       risingSky = null;
       atmosphere(g, ground, dpr, !page);
-      if (!page) buildRecent();
     }
     // Buildings: darker than the lit air behind them, with a roof line that catches the light.
     towers.forEach((tower, index) => paintBody(g, tower, index, floors[index]));
@@ -654,7 +514,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     if (y > canvas.height) return;
     g.fillStyle = `rgba(${INK}, 0.2)`;
     g.fillRect(0, y, canvas.width, line);
-    if (page && month >= c.months - 0.001) return;
+    if (options.print || (page && month >= c.months - 0.001)) return;
     g.font = `500 ${Math.round(11.5 * dpr)}px ${family}`;
     g.textAlign = "left";
     g.textBaseline = "top";
@@ -799,6 +659,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   // ---------- What moves ----------
   let crane: { x: number; y: number } | null = null;
   let baseBuilt = -1;
+  const recent =
+    page || options.introductions || options.print ? [] : busyPairs(c);
   let settled = false;
   let built = 0; // 0 before the city is first seen, 1 once it stands
   let introStart = -1;
@@ -817,7 +679,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   }
 
   // Lights travel between members who were in touch in the last two months.
-  const recent = page ? [] : busyPairs(c);
+
   let ambient: { shot: Crossing; start: number } | null = null;
   let nextFlight = 0;
   let flightSeed = 1;
@@ -889,13 +751,46 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   let overGuest = false;
   const controls = options.introductions;
   const tour = controls
-    ? attachTour(controls.toggle, controls.en, reducedMotion, () => run())
+    ? attachTour(controls.toggle, controls.en, reducedMotion, () => {
+        controls.onPause?.(controls.toggle.dataset.paused === "true");
+        run();
+      })
     : null;
   let nextGuest = Infinity;
   let lastMove = -Infinity;
+  let firstVisit = true;
   const pickGuest = () => {
+    if (firstVisit && controls) {
+      firstVisit = false;
+      const visitor = controls.welcome?.();
+      if (visitor) {
+        if (visitor.paused) tour?.setPaused(true);
+        const member = resolvePerson(c, visitor.link);
+        if (member != null && member >= 0) {
+          const [x, y] = centre(member);
+          if (
+            x >= 12 * dpr &&
+            x <= canvas.width - 12 * dpr &&
+            y >= 36 * dpr &&
+            y < shore() - 22 * dpr
+          ) {
+            const shot = selectCrossing(
+              c,
+              member,
+              centre,
+              canvas.width,
+              36 * dpr,
+              shore() - 6 * dpr,
+              pannable ? 3 : 4,
+              dpr
+            );
+            if (shot) return shot;
+          }
+        }
+      }
+    }
     const side = canvas.width * (pannable ? 0.12 : 0.08);
-    const minY = (pannable ? 76 : 60) * dpr;
+    const minY = (pannable ? 58 : 40) * dpr;
     const bottom = Math.min(canvas.height, shore());
     const visible = activeMembers(c).filter(member => {
       if (member === guest) return false;
@@ -928,15 +823,29 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         canvas.width,
         minY,
         bottom - 10 * dpr,
-        pannable ? 6 : 9,
+        pannable ? 3 : 4,
         dpr
       );
       if (!shot) continue;
       if (!fallback || shot.branches.length > fallback.branches.length)
         fallback = shot;
-      if (shot.branches.length >= (pannable ? 2 : 4)) return shot;
+      if (shot.branches.length >= (pannable ? 2 : 3)) return shot;
     }
     return fallback;
+  };
+  const guestPosition = (shot: Crossing) => {
+    const point = (i: number): [number, number] => {
+      const [x, y] = centre(i);
+      return [x / dpr, y / dpr];
+    };
+    const [x, y] = point(shot.source);
+    return {
+      source: { member: shot.source, x, y },
+      shore: shore() / dpr,
+      curves: [shot.main, ...shot.branches].map(({ member }, i) =>
+        flightPath(x, y, ...point(member), (pannable ? 74 : 58) + i * 13)
+      ),
+    };
   };
   const introduce = (now: number) => {
     const shot = pickGuest();
@@ -955,13 +864,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     guestLevel = 0;
     overGuest = false;
     hitArc = null;
-    const point = (member: number) => {
-      const [x, y] = centre(member);
-      return { member, x: x / dpr, y: y / dpr };
-    };
-    options.onGuest?.({
-      source: point(member),
-    });
+    options.onGuest?.(guestPosition(shot));
   };
   // A generous hit area around the one subject. Other windows retain their usual targets.
   const guestAt = (sx: number, sy: number) => {
@@ -1045,25 +948,23 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     if (built <= 0) return;
     if (baseBuilt !== (page ? month : built)) paintBase(built);
     const waterline = shore();
+    if (river) {
+      const obscured =
+        !!authors ||
+        held ||
+        !!down ||
+        !!pinch ||
+        Math.abs(waterline - ground) > dpr * 2 ||
+        zoom > (pannable ? 1.21 : 1.01) ||
+        month < c.months;
+      if (obscured !== river.hasAttribute("data-quiet"))
+        river.toggleAttribute("data-quiet", obscured);
+    }
     if (page && zoom < 1) {
       g.fillStyle = "#092923";
       g.fillRect(0, waterline, canvas.width, canvas.height - waterline);
     }
     g.imageSmoothingEnabled = true;
-    // A filter shows matching windows, not a claim that the people
-    // collaborated. The standalone City has its own network renderer.
-    if (!page && !authors && built >= 1 && !held) {
-      g.save();
-      g.translate(pan, panY);
-      g.scale(zoom, scaleY());
-      paths.forEach((path, i) => {
-        const style = beam(i / 8);
-        g.lineWidth = dpr * style.width * 0.52;
-        g.strokeStyle = `rgba(${style.rgb},${style.alpha * 0.35})`;
-        g.stroke(path);
-      });
-      g.restore();
-    }
     g.drawImage(base, pan, panY, base.width * zoom, base.height * scaleY());
     if (zoom >= SHARP && built >= 1) {
       paintMagnified(g);
@@ -1075,12 +976,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     g.rect(0, 0, canvas.width, waterline);
     g.clip();
     g.globalCompositeOperation = "lighter";
-    g.globalAlpha = page ? 0.46 : zoom >= SHARP ? 0.6 : 0.85;
+    g.globalAlpha = Math.min(0.41, (0.23 * pitchX) / dpr);
     g.drawImage(soft, pan, panY, base.width * zoom, base.height * scaleY());
     g.restore();
     paintShore(g, built);
     // While the city is going up (or the timeline is somewhere in its past), nothing else moves.
-    if (built < 1 || (page && month < c.months - 0.001)) return;
+    if (options.print || built < 1 || (page && month < c.months - 0.001))
+      return;
     const seconds = now / 1000;
 
     if (crane && !reducedMotion) {
@@ -1192,7 +1094,11 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     ) {
       if (featured && guestLevel > 0.01) {
         ambient = null;
-        const strength = guestLevel * (1 - level);
+        const exit =
+          !tour || tour.paused || reducedMotion || controls?.reading()
+            ? 1
+            : clamp(10 * (1 - tour.progress));
+        const strength = guestLevel * (1 - level) * exit;
         g.fillStyle = `rgba(${NIGHT}, ${0.13 * strength})`;
         g.fillRect(0, 0, canvas.width, waterline);
         hitArc = paintCrossing(
@@ -1721,7 +1627,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         return;
       }
     }
-    if (event.pointerType !== "mouse") return;
+    // WebKit can replay the last touch as a mouse move after scrolling,
+    // even with no finger down. Do not replace the featured member with it.
+    if (
+      event.pointerType !== "mouse" ||
+      (coarse && !window.matchMedia("(any-hover: hover)").matches)
+    )
+      return;
     if (Math.hypot(event.clientX - seenX, event.clientY - seenY) > 2) {
       seenX = event.clientX;
       seenY = event.clientY;
@@ -2107,7 +2019,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         ((guest >= 0 && tour && !tour.paused) ||
           (guest < 0 && nextGuest !== Infinity))
       );
-    if (!still) frame = requestAnimationFrame(loop);
+    if (!still && !frame) frame = requestAnimationFrame(loop);
   };
   const run = () => {
     // Something changed: the next frame is drawn, whatever the idle rhythm was. (It used to be
@@ -2126,7 +2038,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       import.meta.env?.DEV &&
       (window as unknown as { __cityTune?: { skipIntro?: boolean } }).__cityTune
         ?.skipIntro;
-    if (reducedMotion || skip || page) {
+    if (reducedMotion || skip || page || controls || options.print) {
       built = 1;
       settled = true;
       introStart = 0;
@@ -2136,11 +2048,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   };
   const seen = new IntersectionObserver(
     ([entry]) => {
-      visible = Boolean(entry?.isIntersecting);
+      visible =
+        !!entry?.isIntersecting &&
+        (!controls || entry.intersectionRatio >= 0.32);
       if (entry && entry.intersectionRatio >= 0.12) startIntro();
       run();
     },
-    { threshold: [0, 0.12] }
+    { threshold: [0, 0.12, 0.32] }
   );
   seen.observe(canvas);
   document.addEventListener("visibilitychange", run);
@@ -2150,10 +2064,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       const [x, y] = centre(guest);
       if (x < 0 || x > canvas.width || y < 0 || y > shore())
         dismissGuest(clock(performance.now()), 0, true);
-      else
-        options.onGuest?.({
-          source: { member: guest, x: x / dpr, y: y / dpr },
-        });
+      else if (featured) options.onGuest?.(guestPosition(featured));
     }
     announce();
     run();
@@ -2163,7 +2074,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   if (layout()) announce();
   // A profile URL can need its window coordinates before the first
   // IntersectionObserver callback. The page controls its own timeline.
-  if (page) startIntro();
+  if (page || options.print) startIntro();
+  if (options.print) draw(0);
 
   return {
     setAuthors(next) {
@@ -2282,6 +2194,18 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         at[1] < canvas.height;
       if (inView && at) step(direction, at[0], at[1]);
       else step(direction, canvas.width / 2, canvas.height * 0.52);
+    },
+    restoreView(view: SkylineView) {
+      glide = 0;
+      travel = null;
+      aim = null;
+      zoom = clamp(view.zoom, zoomMin, zoomMax);
+      pan = view.pan;
+      panY = view.panY;
+      moved = zoom > zoomMin * 1.001;
+      keepInside();
+      announce();
+      run();
     },
     centreWindow(member: number, y: number, scale: number) {
       if (!page || member < 0 || member >= c.count) return;

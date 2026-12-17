@@ -178,7 +178,7 @@ const en: Copy = {
   overview: "City",
   back: "Back to city　×",
   person: "Member",
-  heading: "We're building a city",
+  heading: "We’re building a city.",
   lede: "A building per month. A window per person.\nPick a window to see who’s connected.",
   stats: {
     members: "members",

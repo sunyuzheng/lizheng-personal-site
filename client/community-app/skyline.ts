@@ -260,6 +260,12 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   }
   /** Where the waterline is on the screen. */
   const shore = () => ground * scaleY() + panY;
+  /**
+   * Whether the picture can be moved up and down. Not as it opens: the shore then lies on the
+   * river, with Florence in the water, and that has to hold however the skyline is walked along
+   * or a window in it is found. A phone's home page opens a little magnified (1.2).
+   */
+  const lifts = () => zoom > (pannable ? 1.21 : 1);
 
   // ---------- Colours ----------
   const styles = LAMPS;
@@ -933,7 +939,6 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       const obscured =
         !!authors ||
         held ||
-        !!down ||
         !!pinch ||
         Math.abs(waterline - ground) > dpr * 2 ||
         zoom > (pannable ? 1.21 : 1.01) ||
@@ -1600,7 +1605,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         const edge = limits(zoom);
         const move = (x - down.lastX) * dpr;
         pan = clamp(pan + move, edge.x0, edge.x1);
-        if (zoom > 1)
+        if (lifts())
           panY = clamp(panY + (y - down.lastY) * dpr, edge.y0, edge.y1);
         const dt = Math.max(1, event.timeStamp - down.lastTime);
         down.speed = 0.8 * (move / dt) + 0.2 * down.speed;
@@ -1842,6 +1847,11 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     else if (zoom < zoomMin * 1.1) magnify(zoomMin, canvas.width / 2, shore());
     else if (zoom > zoomMax * 0.94)
       magnify(zoomMax, canvas.width / 2, canvas.height / 2);
+    else if (zoom > 1 && !lifts()) {
+      // Left about as it opens, with the shore wherever the fingers put it: back on the river.
+      travel = { x: pan, y: ground * (1 - zoom) };
+      run();
+    }
   };
   // Safari's own two-finger gesture, which would zoom the page.
   const onGesture = (event: Event) => {
@@ -2143,11 +2153,12 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
             edge.x0,
             edge.x1
           );
-          panY = clamp(
-            canvas.height / 2 - (winY[member] + winH / 2) * scaleY(),
-            edge.y0,
-            edge.y1
-          );
+          if (lifts())
+            panY = clamp(
+              canvas.height / 2 - (winY[member] + winH / 2) * scaleY(),
+              edge.y0,
+              edge.y1
+            );
         }
       }
       setHovered(-1);
@@ -2177,7 +2188,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         const outside =
           x < near ||
           x > canvas.width - near ||
-          (zoom > 1 && (y < 40 * dpr || y > canvas.height - 40 * dpr));
+          (lifts() && (y < 40 * dpr || y > canvas.height - 40 * dpr));
         if (outside) {
           aim = null;
           const edge = limits(zoom);
@@ -2187,14 +2198,13 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
               edge.x0,
               edge.x1
             ),
-            y:
-              zoom > 1
-                ? clamp(
-                    canvas.height / 2 - (winY[member] + winH / 2) * scaleY(),
-                    edge.y0,
-                    edge.y1
-                  )
-                : panY,
+            y: lifts()
+              ? clamp(
+                  canvas.height / 2 - (winY[member] + winH / 2) * scaleY(),
+                  edge.y0,
+                  edge.y1
+                )
+              : panY,
           };
           if (docked && !reducedMotion) travel = to;
           else {

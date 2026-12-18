@@ -285,9 +285,6 @@
   max-width: none;
   padding-inline: var(--hero-gutter);
 }
-.lz-home .lz-header.hero-join-shown .bar .lz-join {
-  display: none;
-}
 /* Mobile WebKit can skip backdrop blur over the skyline. Once the
    opening is past, keep the fixed navigation independent of the text below. */
 @media (max-width: 860px) {
@@ -296,9 +293,6 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-}
-.lz-home .lz-header.hero-join-shown .lz-nav {
-  gap: clamp(18px, 2.35vw, 40px);
 }
 .lz-home .lz-header.is-overlay .lz-nav {
   white-space: nowrap;
@@ -315,242 +309,236 @@
   :is(.lz-nav > a, .lz-more > button, .lz-lang):hover {
   color: #f8d08a;
 }
+/* Keep one signature above the fold. The full masthead returns with the paper section. */
+.lz-home .lz-header.is-overlay:not(.solid) .bar .lz-join,
+.lz-home .lz-header.is-overlay:not(.solid) .lz-brand :is(svg,b) {
+  display: none;
+}
+.lz-home .lz-header.is-overlay:not(.solid) .lz-brand small {
+  display: block;
+  font: 700 clamp(19px, 1.58vw, 27px)/1.5 var(--lz-serif-zh);
+  letter-spacing: .035em;
+  color: var(--ivory);
+  opacity: .86;
+}
+.lz-home .lz-header.is-overlay:not(.solid) .lz-nav {
+  gap: clamp(18px, 2.35vw, 40px);
+}
 @media (min-width: 1024px) {
-  .lz-home .lz-header.hero-join-shown:not(.tinted) .bar {
+  .lz-home .lz-header.is-overlay:not(.solid,.tinted) .bar {
     height: clamp(72px, 10svh, 112px);
-  }
-  .lz-home .lz-header.hero-join-shown .lz-brand svg {
-    width: 61px;
-  }
-  .lz-home .lz-header.hero-join-shown .lz-brand b {
-    font-size: 18px;
-  }
-  .lz-home .lz-header.hero-join-shown .lz-brand small {
-    letter-spacing: 0.16em;
-    font-size: 12px;
   }
 }
 
-/* The heading and the tall buildings share the sky. Only the text and
-   its links sit above the map link. The whole waterfront can be opened. */
+/* One quiet shoreline. The interactive scene belongs to the academy chapter. */
 .lz-home .hero {
   position: relative;
   isolation: isolate;
   display: grid;
-  align-items: center;
-  --panorama: clamp(356px,60svh,min(52vw,716px));
-  min-height: clamp(630px, 100svh, 1190px);
-  padding: clamp(88px, 10svh, 126px) var(--hero-gutter) var(--panorama);
+  place-items: center;
+  --portrait: clamp(160px, min(16.1vw, 26svh), 273px);
+  --panorama: clamp(230px, 47svh, min(36vw, 708px));
+  min-height: min(100svh, 1220px);
+  padding: max(91px, min(10svh, 125px)) var(--hero-gutter) clamp(140px, 28svh, 345px);
+  background: radial-gradient(ellipse at 60% 36%, #10332a65, transparent 65%), #05251f;
   color: var(--ivory);
-  background: #05251f;
-  line-height: 1.55;
   -webkit-font-smoothing: auto;
 }
-.lz-home .hero-copy {
-  display:grid;
-  grid-template-columns:56% minmax(0,1fr);
-  align-items:center;
-  row-gap:clamp(15px,2.75svh,36px);
+.lz-home .hero-person {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(34px, 4vw, 67px);
 }
-.lz-home .hero h1 {
-  grid-row:1/3;
-  font-size: min(6.55vw, 11.1svh, 121px);
-  line-height: 1.18;
-  letter-spacing: 0.004em;
-  margin-left: -0.035em;
+.lz-home .hero-portrait {
+  flex: none;
+  width: var(--portrait);
+  height: auto;
+  border-radius: 50%;
+  margin-top: .9svh;
+  box-shadow: 0 0 0 1px #edf6d32b;
+}
+.lz-home .hero #hero-name {
+  display: flex;
+  align-items: flex-end;
+  font-size: clamp(40px, min(4vw, 6svh), 76px);
+  gap: clamp(22px, 2vw, 45px);
+  line-height: 1.21;
   white-space: nowrap;
 }
-.lz-home .hero h1 span {
-  display: block;
-}
-.lz-home.l-en .hero h1 {
-  font-family: var(--num);
-  font-size: min(5.9vw, 10.6svh, 112px);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-}
-.lz-home .hero-author {
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 1.34vw, 24px);
-  align-self:end;
-}
-.lz-home .hero-author img {
-  border-radius: 50%;
-  width: clamp(70px, 6.35vw, 104px);
+.lz-home #hero-name svg {
+  width: clamp(150px, min(15.2vw, 23.5svh), 250px);
   height: auto;
-  box-shadow: 0 0 0 1px #fff1bd52;
 }
-.lz-home .hero .lede {
-  font-size: clamp(16px, 1.32vw, 22px);
-  line-height: 1.74;
-  text-wrap: pretty;
+.lz-home .hero-alias {
+  font: 500 .48em/1.3 var(--lz-serif-en);
+  color: #c3d7cb;
+  margin-bottom: .08em;
 }
-.lz-home .hero .lede p {
-  font-weight: 550;
-  font-size: 1.12em;
+.lz-home.l-en .hero-alias {
+  font-family: var(--lz-serif-zh);
 }
-.lz-home .hero .lede a {
-  color: #d2e4d7;
+.lz-home .hero-roles {
+  margin-top: clamp(16px, 2.85svh, 33px);
+  color: #d7e2da;
+  font: 450 clamp(18px, min(1.65vw, 2.65svh), 30px)/1.55 var(--sans);
 }
-.lz-home .hero i {
-  font-style: normal;
+.lz-home .hero-roles span { display: inline-block }
+.lz-home .hero-roles span + span::before {
+  content: "·";
+  margin-inline: .31em .5em;
+  color: #91b29b;
+}
+.lz-home .hero-motto {
+  font: 700 clamp(30px, min(3.14vw, 5.1svh), 57px)/1.4 var(--serif);
+  margin-top: clamp(15px, 2.4svh, 32px);
+  letter-spacing: .005em;
 }
 .lz-home .hero-actions {
   display: flex;
+  gap: clamp(23px, 2.2vw, 40px);
   align-items: center;
-  gap: clamp(20px, 2.15vw, 36px);
-  align-self:start;
-  font-size: clamp(16px, 1.24vw, 19px);
+  margin-top: clamp(27px, 4.25svh, 51px);
+  font: 550 clamp(17px, min(1.35vw, 2.4svh), 24px)/1.4 var(--sans);
 }
-.lz-home .hero-actions a {
-  display: flex;
+.lz-home .hero-actions a, .lz-home .map-label {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 9px;
+  gap: 10px;
   min-height: 44px;
-  text-wrap: balance;
+  color: #f6dca4;
 }
-.lz-home .hero-actions [data-hero-join] {
-  background: var(--ivory);
-  color: #103324;
-  padding: 12px 23px;
+.lz-home .hero i { font-style: normal; font-weight: 400 }
+.lz-home .hero-actions a:first-child {
+  background: #f9f1dc;
+  color: #0a3326;
   border-radius: 7px;
-  font-weight: 600;
+  padding: .73em 1.2em;
+  font-weight: 650;
 }
-.lz-home .hero-actions [data-hero-join]:hover {
-  background: #ffe9bd;
-}
-.lz-home .hero-actions a + a:hover,
-.lz-home .hero .lede a:hover {
-  color: #ffd999;
-}
-.lz-home .hero a:focus-visible {
-  outline-color: #ffc875;
-}
+.lz-home .hero-actions a:first-child:hover { background: #fffaf0 }
+.lz-home .hero-actions a + a:hover, .lz-home .map-label:hover { color: #fff4d9 }
+.lz-home .hero a:focus-visible { outline: 2px solid #ffda88; outline-offset: 5px }
 .lz-home .hero-city {
   position: absolute;
   inset: auto 0 0;
-  height:var(--panorama);
+  height: var(--panorama);
   z-index: -1;
+  pointer-events: none;
 }
-.lz-home .hero-city :is(picture, img, svg, canvas) {
-  position: absolute;
-  inset: 0;
+.lz-home .hero-city :is(picture, img) {
+  display: block;
   width: 100%;
   height: 100%;
 }
 .lz-home .hero-city picture {
-  pointer-events: none;
+  opacity: .41;
+  mask-image: linear-gradient(to top, #0002, #000 31%, #000 42%, #0009 70%, #0001 94%, transparent);
 }
-.lz-home .hero-city .narrow {
-  display: none;
-}
-.lz-home .hero-city > svg {
-  filter: drop-shadow(0 0 5px #f1fff044);
-  pointer-events: none;
-}
-.lz-home .harbour-motion {
-  visibility: hidden;
-  pointer-events: none;
-}
-.lz-home .harbour-toggle {
-  display: none;
-  place-items: center;
-  position: absolute;
-  right: clamp(4px, 2vw, 36px);
-  bottom: clamp(5px, 1.75svh, 26px);
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 50%;
-  color: #fff4d7;
-  cursor: pointer;
-}
-.lz-home .harbour-toggle svg {
-  border-radius: 50%;
-  background: #052c26cf;
-  box-shadow: inset 0 0 0 1px #fbe5ab85;
-}
-.lz-home .harbour-toggle:focus-visible {
-  outline: 2px solid #fff4d7;
-}
-.lz-home .harbour-toggle:hover svg {
-  background: #0c493f;
-  box-shadow: inset 0 0 0 1px #fbe5ab;
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Let the first moving frame appear before showing the fallback. */
-  .lz-home .hero-city > svg {
-    animation: harbour-still 0.18s 0.8s backwards;
-  }
-  @keyframes harbour-still {
-    from {
-      opacity: 0;
-    }
-  }
-  .lz-home .hero-city.motion-ready > svg {
-    display: none;
-  }
-  .lz-home .motion-ready .harbour-motion {
-    visibility: visible;
-  }
-  .lz-home .motion-ready + .harbour-toggle {
-    display: grid;
-  }
+.lz-home .hero-city .arno-reflection {
+  height: min(35%, 12vw);
+  opacity: .39;
+  mask-image: linear-gradient(#000 42%, #000b);
 }
 .lz-home .map-label {
-  display:flex;
-  position:absolute;
-  align-items:center;
-  bottom:clamp(5px, 1.75svh, 26px);
-  left:var(--hero-gutter);
-  min-height:44px;
-  gap:16px;
-  color:#f2efde;
-  font-size:clamp(15px, 1.21vw, 20px);
-  white-space:nowrap;
-  text-shadow:0 1px 8px #05251f;
+  position: absolute;
+  bottom: 3.1svh;
+  left: var(--hero-gutter);
+  font: 500 clamp(15px, 1.12vw, 19px)/1.4 var(--sans);
+  color: #ccd5c6;
+  text-shadow: 0 1px 8px #05251f;
 }
-.lz-home .map-label > span{
-  border-right:1px solid #e3debc99;
-  padding-right:16px;
-  line-height:1.1;
+@media (prefers-reduced-motion: no-preference) {
+  .lz-home .hero-city { animation: harbour-dawn 2.8s ease-out }
+  @keyframes harbour-dawn { from { opacity: .72 } }
 }
-.lz-home .map-label strong{display:flex;align-items:center;gap:9px;color:#ffdd9a;font-weight:600}
-.lz-home .map-label i{transition:transform .2s}
-.lz-home .hero-city:is(:hover,:focus-visible) strong{color:#fff0cd}
-.lz-home .hero-city:is(:hover, :focus-visible) i {
-  transform: translateX(4px);
+@media (min-width:861px) and (max-width:1120px) {
+  .lz-home.l-en .hero-roles span { display: block }
+  .lz-home.l-en .hero-roles span + span::before { display: none }
 }
-.lz-home .hero-city:focus-visible {
-  outline-offset: -5px;
-}
-@media (min-width: 861px) and (max-width: 1120px) {
+@media (max-width:860px) {
+  .lz-home .hero {
+    --portrait: min(31.4vw, 15.5svh, 155px);
+    --panorama: min(38svh, 96vw, 410px);
+    padding: max(76px, 9svh) 5vw max(115px, 22.6svh);
+    min-height: min(100svh, 1120px);
+  }
+  .lz-home .hero-person {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: clamp(19px, 3.35svh, 35px);
+  }
+  .lz-home .hero-portrait { margin: 0 }
+  .lz-home .hero #hero-name {
+    font-size: clamp(27px, 8.1vw, 48px);
+    gap: min(4vw, 28px);
+    justify-content: center;
+  }
+  .lz-home.l-en .hero #hero-name { font-size: min(7.8vw, 43px) }
+  .lz-home #hero-name svg { width: min(28.5vw, 15svh, 155px) }
+  .lz-home .hero-alias { display:none }
+  .lz-home .hero-roles {
+    font-size: clamp(14px, 4.12vw, 22px);
+    margin-top: min(2svh, 18px);
+  }
+  .lz-home.l-en .hero-roles span { display: block }
+  .lz-home.l-en .hero-roles span + span::before { display:none }
+  .lz-home .hero-motto {
+    font-size: min(6.45vw, 3.9svh, 39px);
+    margin-top: 3.45svh;
+  }
+  .lz-home.l-en .hero-motto { font-size: min(7vw, 4svh, 39px) }
   .lz-home .hero-actions {
-    font-size: 15px;
-    gap: 16px;
+    justify-content: center;
+    gap: min(5vw, 32px);
+    font-size: clamp(14px, 3.95vw, 20px);
+    margin-top: 3.55svh;
   }
-  .lz-home .hero-actions [data-hero-join] {
-    padding-inline: 15px;
+  .lz-home .hero-actions a { gap: 7px }
+  .lz-home .hero-actions a:first-child { padding: .77em 1em }
+  .lz-home .hero-city picture {
+    opacity: .35;
+    mask-image: linear-gradient(transparent 3%, #0009 36%, #000 58%, #0003 100%);
   }
-  .lz-home .hero .lede {
-    font-size: 15px;
-  }
-  .lz-home.l-en .hero-actions a {
-    max-width: 46%;
-    line-height: 1.25;
-  }
+  .lz-home .hero-city .arno-reflection { height: min(30%, 25vw); opacity: .36 }
+  .lz-home .map-label { bottom: 1.7svh; font-size: 14px }
+}
+@media (max-width: 699px) {
+  .lz-home.l-en .hero-actions { font-size: clamp(14px, 3.8vw, 18px); gap: 3vw }
+  .lz-home.l-en .hero-actions a:first-child { padding-inline: .7em }
 }
 
+@media (min-width: 530px) and (max-height: 510px) {
+  .lz-home .hero {
+    --portrait: clamp(88px, 27svh, 134px);
+    --panorama: 36svh;
+    padding: 74px 4vw max(88px, 24svh);
+  }
+  .lz-home .hero-person {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 4vw;
+    text-align: left;
+  }
+  .lz-home .hero #hero-name {
+    font-size: min(5vw, 8svh);
+    gap: 14px;
+    justify-content: flex-start;
+  }
+  .lz-home #hero-name svg { width: 21svh }
+  .lz-home .hero-alias { display: none }
+  .lz-home .hero .hero-roles { font-size: clamp(13px, 2vw, 16px); margin-top: 6px }
+  .lz-home.l-en .hero-roles span { display: inline-block }
+  .lz-home.l-en .hero-roles span + span::before { display: inline; margin-inline: .2em .38em }
+  .lz-home .hero .hero-motto { font-size: clamp(20px, 5.8svh, 28px); margin-top: 9px }
+  .lz-home .hero .hero-actions { justify-content: flex-start; margin-top: 14px; font-size: 14px; gap: 20px }
+  .lz-home .hero .hero-actions a { gap: 5px }
+  .lz-home .map-label { bottom: 1svh; font-size: 14px }
+}
 .lz-home .home-intro {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   grid-template-areas:
-    "name  photo"
-    "identity photo"
     "facts photo"
     "links photo";
   align-items: center;
@@ -560,50 +548,28 @@
   color: #102f24;
   -webkit-font-smoothing: auto;
 }
-.lz-home .home-intro h2 {
-  grid-area: name;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.42em;
-  font-size: clamp(40px, 3.8vw, 64px);
-  line-height: 1.22;
-  margin-bottom: 0.2em;
-}
-.lz-home .home-intro h2 span {
-  font: 500 0.49em/1.2 var(--lz-serif-en);
-  color: #516355;
-}
-.lz-home.l-en .home-intro h2 {
-  font-size: clamp(37px, 3.4vw, 58px);
-  letter-spacing: -0.025em;
-}
-.lz-home.l-en .home-intro h2 span {
-  font-family: var(--lz-serif-zh);
-}
-.lz-home .home-intro .bio-identity {
-  grid-area: identity;
-  container-type: inline-size;
-  color: #254936;
-  font: 700 clamp(18px, 1.48vw, 25px)/1.5 var(--serif);
-}
-.lz-home .bio-identity span {
-  display: inline-block;
-  font-size: min(1em, 5.7cqi);
-}
-.lz-home:not(.l-en) .bio-identity span + span::before {
-  content: " · ";
-  white-space: pre;
-}
-.lz-home .bio-highlights {
+.lz-home .bio-summary {
   grid-area: facts;
-  container-type: inline-size;
-  margin: clamp(20px, 1.7vw, 30px) 0 0;
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.55em 0.85em;
-  align-items: baseline;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: .85em;
+  container-type: inline-size;
+  min-width: 0;
   font-size: clamp(16px, 1.31vw, 21px);
+}
+.lz-home .home-intro h2 {
+  grid-column: 1 / -1;
+  font-size: clamp(24px, 2.08vw, 34px);
+  line-height: 1.4;
+}
+.lz-home .bio-summary dl + h2 { margin-top: clamp(24px, 2.25vw, 35px) }
+.lz-home .bio-highlights {
+  grid-column: 1 / -1;
+  margin: clamp(13px, 1.3vw, 22px) 0 0;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: .55em;
+  align-items: baseline;
   line-height: 1.48;
 }
 .lz-home .bio-highlights > div {
@@ -616,22 +582,19 @@
   margin: 0;
   color: #31483b;
 }
-.lz-home .bio-highlights dd span,
-.lz-home.l-en .bio-identity span {
-  display: block;
-}
 .lz-home .bio-highlights dd span {
+  display: block;
   color: #45554a;
 }
 /* Keep each Chinese organization and responsibility on one line when
    the column permits. Below that, align the details on a second line. */
 @media (max-width: 430px) {
-  .lz-home:not(.l-en) .bio-highlights {
+  .lz-home:not(.l-en) .bio-summary {
     font-size: clamp(15px, 3.8vw, 16px);
   }
 }
 @media (min-width: 981px) and (max-width: 1070px) {
-  .lz-home:not(.l-en) .bio-highlights {
+  .lz-home:not(.l-en) .bio-summary {
     font-size: clamp(15px, 1.47vw, 16px);
   }
 }
@@ -696,13 +659,6 @@
 }
 .lz-home #intro-reading {
   scroll-margin-top: var(--lz-header-h);
-}
-.lz-home .bio-highlights .career-start::before {
-  content: "";
-  grid-column: 1/-1;
-  height: 1px;
-  background: #c4c9b7;
-  margin-block: 0.25em;
 }
 .lz-home .bio-switch.reading {
   grid-area: auto / 1 / auto / -1;
@@ -1193,11 +1149,11 @@
   .lz-home .home-intro {
     grid-template-columns: minmax(0, 1fr);
     justify-content: center;
-    grid-template-areas: "name" "identity" "facts" "photo" "links";
+    grid-template-areas: "facts" "photo" "links";
     padding-block: clamp(40px, 8vw, 72px);
   }
   .lz-home .home-intro h2 {
-    font-size: clamp(34px, 9.8vw, 52px);
+    font-size: 22px;
   }
   .lz-home .bio-photo {
     margin-top: 22px;
@@ -1206,45 +1162,16 @@
     margin-top: 3px;
   }
 }
-/* At tablet width the name and experience fit side by side above the room. */
 @media (min-width: 720px) and (max-width: 980px) {
-  .lz-home .home-intro {
-    grid-template-columns: minmax(0, 1fr) minmax(345px, 54%);
-    grid-template-areas:
-      "name facts"
-      "identity facts"
-      "photo photo"
-      "links links";
-    column-gap: 4vw;
-    padding-block: 48px;
+  .lz-home .bio-summary {
+    grid-template-columns: auto max-content minmax(0, 1fr);
+    align-items: baseline;
+    row-gap: 30px;
   }
-  .lz-home .home-intro h2 {
-    display: block;
-    align-self: end;
-    font-size: clamp(35px, 5vw, 47px);
-    margin-bottom: 16px;
-  }
-  .lz-home .home-intro h2 span {
-    display: block;
-    margin-top: 6px;
-  }
-  .lz-home .home-intro .bio-identity {
-    align-self: start;
-  }
-  .lz-home .home-intro .bio-identity span {
-    display: block;
-    font-size: 18px;
-    text-wrap: balance;
-  }
-  .lz-home .bio-identity span + span::before {
-    display: none;
-  }
-  .lz-home .bio-highlights {
-    margin-top: 0;
-  }
-  .lz-home .bio-photo {
-    margin-top: 30px;
-  }
+  .lz-home .bio-summary h2 { grid-column: 1; padding-right: 2vw }
+  .lz-home .bio-summary dl + h2 { margin-top: 0 }
+  .lz-home .bio-summary .bio-highlights { grid-column: 2 / -1; margin-top: 0 }
+  .lz-home .bio-photo { margin-top: 30px }
 }
 @media (max-width: 660px) {
   .lz-home .home-intro .bio-lead {
@@ -1267,122 +1194,6 @@
   .lz-home .lz-header.is-overlay .lz-lang {
     padding: 0;
     font-size: 14px;
-  }
-  .lz-home .hero {
-    display: flex;
-    flex-direction: column;
-    min-height: clamp(540px, 100svh, 1120px);
-    padding: max(72px, 9svh) 0 0;
-    background:#05251f;
-    --panorama:clamp(244px,48svh,512px);
-  }
-  .lz-home .hero-copy {
-    width: 100%;
-    max-width: 600px;
-    min-width: 0;
-    padding: 0 var(--hero-gutter);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    flex: 1 0 auto;
-    margin-inline: auto;
-  }
-  .lz-home .hero h1 {
-    font-size: min(14.65vw, 8.6svh, 88px);
-    line-height: 1.13;
-  }
-  .lz-home.l-en .hero h1 {
-    font-size: min(13.15vw, 7svh, 78px);
-  }
-  .lz-home .hero-author {
-    margin-top: clamp(15px, 3svh, 30px);
-    gap: 12px;
-  }
-  .lz-home .hero-author img {
-    width: clamp(49px, 15vw, 75px);
-  }
-  .lz-home .hero .lede {
-    font-size: clamp(14px, 3.92vw, 18px);
-  }
-  .lz-home .hero .lede p {
-    font-size: 1.07em;
-  }
-  .lz-home .hero .lede a {
-    display: block;
-  }
-  .lz-home .hero-actions a {
-    white-space: nowrap;
-  }
-  .lz-home.l-en .hero-actions a {
-    white-space: normal;
-  }
-  .lz-home.l-en .hero-actions a:last-child {
-    max-width: 56%;
-  }
-  .lz-home .hero-actions {
-    margin-top: clamp(16px, 2.8svh, 28px);
-    font-size: clamp(14px, 4vw, 17px);
-    gap: clamp(12px, 4.8vw, 26px);
-  }
-  .lz-home .hero-actions [data-hero-join] {
-    padding: 10px 13px;
-  }
-  .lz-home .hero-city {
-    position: relative;
-    flex: none;
-    width: 100%;
-    height:var(--panorama);
-    z-index: auto;
-  }
-  .lz-home .map-label {gap:11px;font-size:14px}
-  .lz-home .map-label > span {padding-right:11px}
-  .lz-home .hero-author, .lz-home .hero-actions {align-self:stretch}
-  .lz-home.l-en .hero-copy {
-    max-width: 550px;
-  }
-  .lz-home.l-en .hero-copy h1{align-self:flex-start;text-align:left}
-  .lz-home.l-en .hero-actions a {
-    max-width: 48%;
-    line-height: 1.25;
-  }
-}
-@media (max-width: 360px) {
-  .lz-home .hero-author {
-    gap: 9px;
-  }
-  .lz-home .hero-actions [data-hero-join] {
-    padding-inline: 10px;
-  }
-  .lz-home .hero .lede p {
-    font-size: 1em;
-  }
-  .lz-home .hero-actions a {
-    gap: 4px;
-  }
-  .lz-home.l-en .hero .lede {
-    line-height: 1.48;
-  }
-  .lz-home .map-label {font-size:13px}
-}
-@media(max-width:699px){
-  .lz-home .hero-city .wide {display:none}
-  .lz-home .hero-city .narrow {display:block}
-  .lz-home.l-en .map-label > span{display:none}
-}
-@media(max-width:860px) and (max-height:650px){
-  .lz-home .hero {--panorama:clamp(225px,42svh,266px)}
-}
-@media (min-width: 861px) and (max-aspect-ratio: 6/5) {
-  .lz-home .hero {
-    min-height: min(100svh, 88vw);
-  }
-}
-@media (min-aspect-ratio: 2/1) and (min-width: 1300px) {
-  .lz-home .hero {
-    min-height: min(46vw, 1160px);
-  }
-  .lz-home .hero h1 {
-    font-size: min(6vw, 115px);
   }
 }
 
@@ -4396,12 +4207,16 @@
     transform 0.3s;
 }
 
-.lz-home .city-stage .field canvas[data-poster] {
+.lz-home .city-stage .field canvas[data-poster]:not([data-painted]) {
+  opacity: .35;
   background:url("/home/harbour.webp") center / 100% 100% no-repeat;
   cursor:default;
 }
+.lz-home .city-stage canvas[data-poster]:not([data-painted]) + .arno-reflection {
+  opacity: .36;
+}
 @media(max-width:699px){
-  .lz-home .city-stage .field canvas[data-poster]{background-image:url("/home/harbour-mobile.webp")}
+  .lz-home .city-stage .field canvas[data-poster]:not([data-painted]){background-image:url("/home/harbour-mobile.webp")}
 }
 .lz-home .city-window .field:hover .city-enter,
 .lz-home .city-enter:focus-visible {
@@ -4769,6 +4584,8 @@
    scoped to .city-stage.) */
 .lz-home .city-stage {
   --lz-night:#05251f;
+  /* Land the chapter heading just below the fixed header, leaving room for the river. */
+  scroll-margin-top: calc(var(--lz-header-h) + clamp(12px, 1.75svh, 20px) - var(--sp-5));
   padding-block: var(--sp-5) var(--sp-4);
   background: var(--lz-night);
 }

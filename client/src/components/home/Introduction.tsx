@@ -6,10 +6,10 @@ import { scrollToSection } from "@/lib/scroll";
 import { guestsFigure, guestsZh } from "@shared/guest-facts";
 import { track } from "@vercel/analytics";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "wouter";
-import { LINKS } from "./content";
+import { LINKS, SECTION } from "./content";
 import { Arrow } from "./parts";
 
 export default function Introduction({ lang }: { lang: Lang }) {
@@ -94,31 +94,32 @@ export default function Introduction({ lang }: { lang: Lang }) {
   }
 
   return (
-    <section className="home-intro" aria-labelledby="intro-title">
-      <h2 id="intro-title">
-        {en ? "Yuzheng Sun" : "孙煜征"}
-        <span lang={en ? "zh-CN" : "en"}>{en ? "孙煜征" : "Yuzheng Sun"}</span>
-      </h2>
-      <p className="bio-identity">
-        <span>
-          {en ? "Founder of Superlinear Academy" : "超线性学院创始人"}
-        </span>
-        <span>{en ? "PhD in Economics, Cornell" : "康奈尔经济学博士"}</span>
-      </p>
-      <dl className="bio-highlights">
-        {[...current, ...career].map(([title, role, detail], i) => (
-          <div
-            key={title}
-            className={i === current.length ? "career-start" : undefined}
-          >
-            <dt>{title}</dt>
-            <dd>
-              {role}
-              {detail && <span>{detail}</span>}
-            </dd>
-          </div>
+    <section
+      className="home-intro"
+      id={SECTION.introduction}
+      aria-labelledby="intro-title"
+    >
+      <div className="bio-summary">
+        {[
+          { heading: en ? "What I do now" : "现在做的事", rows: current },
+          { heading: en ? "Previously" : "此前", rows: career },
+        ].map(({ heading, rows }, i) => (
+          <Fragment key={heading}>
+            <h2 id={i === 0 ? "intro-title" : undefined}>{heading}</h2>
+            <dl className="bio-highlights">
+              {rows.map(([title, role, detail]) => (
+                <div key={title}>
+                  <dt>{title}</dt>
+                  <dd>
+                    {role}
+                    {detail && <span>{detail}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Fragment>
         ))}
-      </dl>
+      </div>
       <figure className="bio-lead">
         <div className="bio-photo">
           <img

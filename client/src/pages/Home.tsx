@@ -15,7 +15,6 @@ import { watchUsage, type UsageMark } from "@/lib/ask-usage";
 import { linkTarget } from "@/lib/link-target";
 import { track } from "@vercel/analytics";
 import { applyPageSeo } from "@/lib/seo";
-import type { CityVisit } from "@/components/home/city-visit";
 import { HOME_PAGE_META, languageAlternates } from "@shared/page-meta";
 import { buildHomeStructuredData } from "@shared/structured-data";
 import { useEffect, useRef, type RefObject } from "react";
@@ -57,7 +56,6 @@ function useHomeCounts(rootRef: RefObject<HTMLElement | null>, lang: Lang) {
 
 export default function Home() {
   const { lang } = useLanguage();
-  const visit: CityVisit = useRef(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -84,9 +82,9 @@ export default function Home() {
     >
       <SiteHeader variant="overlay" />
       <main>
-        <Hero lang={lang} visit={visit} />
+        <Hero lang={lang} />
         <Introduction lang={lang} />
-        <City lang={lang} visit={visit} />
+        <City lang={lang} />
         <Ask lang={lang} />
         <Talks lang={lang} />
         <Works lang={lang} />

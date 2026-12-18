@@ -139,6 +139,28 @@ const sweep = (value: number) => {
 type Arc = ReturnType<typeof skyArc>;
 type Brush = CanvasRenderingContext2D;
 
+// The academy chapter opens once, in the same clock as the real connections.
+// Only attenuate the background, never recolour the data or move a window.
+export const LIGHT_UP = { lines: 170, name: 460, full: 1150 } as const;
+
+export function lightFromWindow(g: Brush, [x, y]: WindowPoint, age: number) {
+  const t = clamp(age / LIGHT_UP.full);
+  if (t >= 1) return;
+  const { width, height } = g.canvas;
+  const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
+  const radius = Math.max(1, reach * 1.46 * (1 - (1 - t) ** 1.6));
+  const night = g.createRadialGradient(x, y, 0, x, y, radius);
+  night.addColorStop(0, "rgba(5,37,31,0)");
+  night.addColorStop(0.52, "rgba(5,37,31,0)");
+  night.addColorStop(0.76, "rgba(5,37,31,.18)");
+  night.addColorStop(1, "rgba(5,37,31,.66)");
+  g.save();
+  g.globalAlpha = clamp((1 - t) * 4);
+  g.fillStyle = night;
+  g.fillRect(0, 0, width, height);
+  g.restore();
+}
+
 // Drawing a sub-arc from its endpoints and midpoint keeps the tail attached
 // to the same curve as the permanent line in either direction.
 function stroke(

@@ -112,17 +112,14 @@ function stripImagePreloads(baseHtml: string) {
   );
 }
 
-const HOME_IMAGE_PRELOADS = ["/home/harbour.webp"];
+const HOME_IMAGE_PRELOADS = ["/home/portrait-thinking.webp"];
 const ACQUIRED_IMAGE_PRELOADS = ["/hero/acquired-behind-scenes-desktop.webp"];
 
 function imagePreloadTags(images: string[] = []) {
   return images
     .map(
       href =>
-        href === "/home/harbour.webp"
-          ? `<link rel="preload" as="image" href="/home/harbour-mobile.webp" type="image/webp" media="(max-width: 699px)" fetchpriority="high" />
-  <link rel="preload" as="image" href="/home/harbour.webp" type="image/webp" media="not all and (max-width: 699px)" fetchpriority="high" />`
-          : `<link rel="preload" as="image" href="${escapeHtml(href)}" type="image/webp" fetchpriority="high" />`
+        `<link rel="preload" as="image" href="${escapeHtml(href)}" type="image/webp" fetchpriority="high" />`
     )
     .join("\n  ");
 }

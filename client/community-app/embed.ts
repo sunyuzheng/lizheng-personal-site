@@ -53,7 +53,6 @@ export interface CityWindowOptions {
     toggle: HTMLButtonElement;
     en: boolean;
     reading: () => boolean;
-    welcome?: () => { link: string; paused: boolean } | null;
     onPause?: (paused: boolean) => void;
   };
   /** The skyline only: how to say that so many of the chosen member's people are past an edge. */

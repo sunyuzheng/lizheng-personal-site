@@ -30,11 +30,13 @@ import {
 } from "./relationships";
 import { attachTour } from "./member-tour";
 import { activeMembers, drawOrder, rememberIntro } from "./discovery";
-import { personHash, resolvePerson } from "./pair-link";
+import { personHash } from "./pair-link";
 import {
   selectCrossing,
   flightPath,
   paintCrossing,
+  lightFromWindow,
+  LIGHT_UP,
   type Crossing,
 } from "./skyline-motion";
 import { atmosphere, facade, beacon, harbour } from "./nightscape";
@@ -750,47 +752,19 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   let guestLevel = 0; // 0–1, how far the introduction has faded in
   let overGuest = false;
   const controls = options.introductions;
+  // -1 awaits the first visible window. Null means finished or skipped.
+  let opening: number | null = controls && !reducedMotion ? -1 : null;
+  let namePending = false;
   const tour = controls
     ? attachTour(controls.toggle, controls.en, reducedMotion, () => {
+        opening = null;
         controls.onPause?.(controls.toggle.dataset.paused === "true");
         run();
       })
     : null;
   let nextGuest = Infinity;
   let lastMove = -Infinity;
-  let firstVisit = true;
   const pickGuest = () => {
-    if (firstVisit && controls) {
-      firstVisit = false;
-      const visitor = controls.welcome?.();
-      if (visitor) {
-        if (visitor.paused) tour?.setPaused(true);
-        const member = resolvePerson(c, visitor.link);
-        if (member != null && member >= 0) {
-          const [x, y] = centre(member);
-          if (
-            x >= 12 * dpr &&
-            x <= canvas.width - 12 * dpr &&
-            y >= 36 * dpr &&
-            y < shore() - 22 * dpr
-          ) {
-            const frame = [
-              c,
-              member,
-              centre,
-              canvas.width,
-              36 * dpr,
-              shore() - 6 * dpr,
-              pannable ? 3 : 4,
-              dpr,
-            ] as const;
-            const shot =
-              selectCrossing(...frame) ?? selectCrossing(...frame, "handoff");
-            if (shot) return shot;
-          }
-        }
-      }
-    }
     const side = canvas.width * (pannable ? 0.12 : 0.08);
     const minY = (pannable ? 58 : 40) * dpr;
     const bottom = Math.min(canvas.height, shore());
@@ -851,6 +825,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   };
   const introduce = (now: number) => {
     const shot = pickGuest();
+    if (opening === -1 && shot) opening = now;
+    else opening = null;
     tour?.reset();
     if (!shot && guest >= 0) return;
     if (!shot) {
@@ -862,11 +838,12 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     const member = shot.source;
     rememberIntro("window", personHash(c.linked[member]));
     guest = member;
-    guestSince = now;
+    namePending = opening !== null;
+    guestSince = now + (namePending ? LIGHT_UP.lines : 0);
     guestLevel = 0;
     overGuest = false;
     hitArc = null;
-    options.onGuest?.(guestPosition(shot));
+    if (!namePending) options.onGuest?.(guestPosition(shot));
   };
   // A generous hit area around the one subject. Other windows retain their usual targets.
   const guestAt = (sx: number, sy: number) => {
@@ -887,6 +864,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   };
   /** The introduction is over; the next may begin after `rest` milliseconds. */
   const dismissGuest = (now: number, rest: number, quick = false) => {
+    opening = null;
+    namePending = false;
     nextGuest = now + rest;
     if (quick) guestLevel = 0;
     if (guest < 0) return;
@@ -1082,6 +1061,9 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       g.restore();
     }
 
+    if (opening !== null && opening >= 0 && guest >= 0)
+      lightFromWindow(g, centre(guest), now - opening);
+
     // Leave the stage immediately to a filter, a gesture or a selected person.
     // The standalone City has its own foreground layer and story clock.
     if (
@@ -1110,10 +1092,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
           centre,
           dpr,
           waterline,
-          now - guestSince,
+          Math.max(0, now - guestSince),
           strength,
           true,
-          reducedMotion
+          reducedMotion || !!tour?.paused
         );
       } else if (
         !reducedMotion &&
@@ -1740,7 +1722,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     }
     if (onStrand(x, y)) {
       lastTap = null;
-      options.onCrossing?.();
+      if (namePending) options.onPick(guest);
+      else options.onCrossing?.();
       return;
     }
     lastTap = { x, y, time: event.timeStamp };
@@ -1882,6 +1865,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
 
   // ---------- Frames, only while on screen ----------
   let visible = false;
+  let inView = false;
+  let poster = controls && canvas.hasAttribute("data-poster");
   let frame = 0;
   let last = performance.now();
   let skip = false;
@@ -1897,6 +1882,32 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       built = clamp(0.18 + (0.82 * (now - introStart)) / duration, 0.0001, 1);
       if (built >= 1) settled = true;
     }
+    // Waiting for a scroll gesture should cost no frames. A direct command
+    // takes precedence even if only the top of the picture is visible.
+    if (opening !== null) {
+      if (
+        hovered >= 0 ||
+        held ||
+        down?.dragging ||
+        pinch ||
+        aim ||
+        glide ||
+        travel !== null ||
+        authors ||
+        controls?.reading()
+      )
+        opening = null;
+      else if (opening === -1 && !inView) return;
+      else if (opening >= 0 && now - opening >= LIGHT_UP.full) opening = null;
+    }
+    if (
+      namePending &&
+      featured &&
+      (opening === null || now - opening >= LIGHT_UP.name)
+    ) {
+      namePending = false;
+      options.onGuest?.(guestPosition(featured));
+    }
     // The city introduces someone while nobody is touching it.
     if (touring && !authors && built >= 1) {
       if (nextGuest === Infinity) nextGuest = now;
@@ -1911,7 +1922,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
           tour?.tick(
             now,
             Boolean(
-              down ||
+              namePending ||
+                down ||
                 fingers ||
                 hovered >= 0 ||
                 held ||
@@ -1927,10 +1939,18 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
         !held &&
         !down &&
         !fingers &&
+        !controls?.reading() &&
         hovered < 0 &&
         now - lastMove > 650
       )
         introduce(now);
+    }
+    // Keep the dim poster until the first frame can actually replace it.
+    if (opening === -1) {
+      // A touch scroll may still be ending as the field crosses the threshold.
+      // Resume on the next frame, even without another intersection event.
+      frame = requestAnimationFrame(loop);
+      return;
     }
     guestLevel +=
       ((guest >= 0 ? 1 : 0) - guestLevel) *
@@ -2000,6 +2020,10 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     skip = idle && !page && !skip;
     if (!skip) {
       draw(now);
+      if (poster) {
+        canvas.setAttribute("data-painted", "");
+        poster = false;
+      }
       fadeEdges();
       overlay();
     }
@@ -2050,13 +2074,14 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
   };
   const seen = new IntersectionObserver(
     ([entry]) => {
+      inView = !!entry && entry.intersectionRatio >= 0.6;
       visible =
         !!entry?.isIntersecting &&
         (!controls || entry.intersectionRatio >= 0.32);
       if (entry && entry.intersectionRatio >= 0.12) startIntro();
       run();
     },
-    { threshold: [0, 0.12, 0.32] }
+    { threshold: [0, 0.12, 0.32, 0.6] }
   );
   seen.observe(canvas);
   document.addEventListener("visibilitychange", run);
@@ -2066,7 +2091,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       const [x, y] = centre(guest);
       if (x < 0 || x > canvas.width || y < 0 || y > shore())
         dismissGuest(clock(performance.now()), 0, true);
-      else if (featured) options.onGuest?.(guestPosition(featured));
+      else if (featured && !namePending)
+        options.onGuest?.(guestPosition(featured));
     }
     announce();
     run();
@@ -2181,7 +2207,8 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     },
     locate,
     nextGuest() {
-      if (guest < 0 || held || authors) return;
+      if (!touring || held || authors) return;
+      opening = null;
       introduce(clock(performance.now()));
       run();
     },
@@ -2307,6 +2334,7 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
     },
     destroy() {
       tour?.dispose();
+      if (controls) canvas.removeAttribute("data-painted");
       seen.disconnect();
       resize.disconnect();
       document.removeEventListener("visibilitychange", run);

@@ -337,13 +337,6 @@
     visibility 0.25s;
 }
 
-/* The homepage's first screen has one join button, the hero's; the header's keeps its place and
-   shows once that one has scrolled away. */
-.lz-header.hero-join-shown .bar .lz-join {
-  visibility: hidden;
-  opacity: 0;
-}
-
 .lz-header a.lz-join {
   color: #fff;
 }

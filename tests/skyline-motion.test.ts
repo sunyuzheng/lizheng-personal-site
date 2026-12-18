@@ -2,9 +2,50 @@ import { describe, expect, it } from "vitest";
 import type { Community } from "../client/community-app/data";
 import {
   selectCrossing,
+  LIGHT_UP,
+  lightFromWindow,
   skyArc,
   type WindowPoint,
 } from "../client/community-app/skyline-motion";
+
+describe("Academy opening", () => {
+  it.each([
+    [390, 350, 68, 171],
+    [1440, 531, 1180, 284],
+  ])(
+    "reveals a %ipx field from the named window and leaves no permanent tint",
+    (width, height, x, y) => {
+      const frames: number[][] = [];
+      const brush = {
+        canvas: { width, height },
+        createRadialGradient(...points: number[]) {
+          frames.push(points);
+          return { addColorStop() {} };
+        },
+        save() {},
+        restore() {},
+        fillRect() {},
+      } as unknown as CanvasRenderingContext2D;
+      for (const age of [
+        0,
+        LIGHT_UP.lines,
+        LIGHT_UP.name,
+        LIGHT_UP.full - 1,
+        LIGHT_UP.full,
+      ])
+        lightFromWindow(brush, [x, y], age);
+      expect(frames).toHaveLength(4);
+      for (const frame of frames)
+        expect(frame.slice(0, 5)).toEqual([x, y, 0, x, y]);
+      const radii = frames.map(frame => frame[5]);
+      expect(radii[0]).toBeGreaterThan(0);
+      expect(radii[0]).toBeLessThan(radii[1]);
+      expect(radii[1]).toBeLessThan(radii[2]);
+      expect(radii[2]).toBeLessThan(radii[3]);
+      expect(radii[3]).toBeGreaterThan(Math.hypot(width, height) / 2);
+    }
+  );
+});
 
 // The focus member is at both ends of the adjacency records. Some links
 // lie outside the viewport, behind the name, or go to team members.

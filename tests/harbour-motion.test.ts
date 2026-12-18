@@ -1,37 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { holdHarbourLink } from "../client/src/components/home/harbour-motion";
 import plans from "../client/src/components/home/harbour-paths.json";
 import { SATURATION, strength } from "../client/community-app/relationships";
 
 const values = Array.from({ length: SATURATION }, (_, i) => strength(i + 1));
-
-describe("Opening skyline autoplay", () => {
-  const element = (...states: string[]) => ({
-    matches: (query: string) =>
-      query.split(",").some(selector => states.includes(selector.trim())),
-  });
-
-  it("keeps rotating under an idle cursor or after mouse focus", () => {
-    expect(holdHarbourLink(element(":hover"), element(), true)).toBe(false);
-    expect(holdHarbourLink(element(":focus", ":hover"), element(), true)).toBe(
-      false
-    );
-  });
-
-  it("holds the label on hover with a fine pointer, ignoring sticky touch hover", () => {
-    const city = element(":hover");
-    const label = element(":hover");
-    expect(holdHarbourLink(city, label, true)).toBe(true);
-    expect(holdHarbourLink(city, label, false)).toBe(false);
-  });
-
-  it("holds the whole link during keyboard focus or an active press", () => {
-    expect(holdHarbourLink(element(":focus-visible"), element(), false)).toBe(
-      true
-    );
-    expect(holdHarbourLink(element(":active"), element(), false)).toBe(true);
-  });
-});
 
 for (const [name, plan] of Object.entries(plans)) {
   const { width, height, shore, scenes } = plan;

@@ -1,4 +1,3 @@
-import type { CityVisit } from "./city-visit";
 import { personHash } from "../../../community-app/pair-link";
 import { showMapKey } from "../../../community-app/map-key";
 import type { Lang } from "@/contexts/LanguageContext";
@@ -95,7 +94,6 @@ function supportsWebGL2() {
 }
 
 export default function CityWindow({
-  visit,
   lang,
   copy,
   view,
@@ -116,7 +114,6 @@ export default function CityWindow({
   embed?: boolean;
   /** The city is drawn (or the dot map shown in its place). */
   onReady?: () => void;
-  visit?: CityVisit;
   lens?: MemberLens;
   onLens?: (value: MemberLens) => void;
   onProjects?: (available: boolean) => void;
@@ -157,6 +154,8 @@ export default function CityWindow({
   const [card, setCard] = useState<Card | null>(null);
   const [paused, setPaused] = useState(false);
   const [guest, setGuest] = useState<Guest | null>(null);
+  // The pause button must work during the light-up, before the name arrives.
+  const [tourStarting, setTourStarting] = useState(false);
   const tourButton = useRef<HTMLButtonElement>(null);
   const guestButton = useRef<HTMLButtonElement>(null);
   const guestPressed = useRef(false);
@@ -316,7 +315,6 @@ export default function CityWindow({
             !embed && tourButton.current
               ? {
                   toggle: tourButton.current,
-                  welcome: () => visit?.current ?? null,
                   onPause: setPaused,
                   en: lang === "en",
                   reading: () =>
@@ -338,6 +336,7 @@ export default function CityWindow({
           onGuest: embed
             ? undefined
             : (intro, quick) => {
+                setTourStarting(false);
                 guestPressed.current = false;
                 window.clearTimeout(guestTimer.current);
                 if (intro) setGuest({ ...intro, leaving: false });
@@ -363,6 +362,7 @@ export default function CityWindow({
             });
           },
         });
+        setTourStarting(!embed);
         handleRef.current.setAuthors?.(highlightedRef.current);
         readyRef.current?.();
       })
@@ -371,6 +371,7 @@ export default function CityWindow({
       disposed = true;
       window.clearTimeout(guestTimer.current);
       setGuest(null);
+      setTourStarting(false);
       handleRef.current?.destroy();
       handleRef.current = null;
     };
@@ -691,7 +692,9 @@ export default function CityWindow({
         {!embed && (
           <div
             className="city-tour"
-            hidden={!!(highlighted || card || !guest || showList)}
+            hidden={
+              !!(highlighted || card || (!guest && !tourStarting) || showList)
+            }
           >
             <button
               ref={tourButton}
@@ -786,7 +789,7 @@ export default function CityWindow({
         <canvas
           ref={canvasRef}
           className="dots"
-          data-poster={!embed && !data ? "" : undefined}
+          data-poster={!embed ? "" : undefined}
           role="img"
           aria-label={
             !data

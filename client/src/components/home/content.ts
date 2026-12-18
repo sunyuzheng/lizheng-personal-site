@@ -61,6 +61,7 @@ export const LINKS = {
 // the right place.
 export const SECTION = {
   hero: "hero",
+  introduction: "experience",
   works: "works",
   books: "books",
   talks: "conversations",
@@ -329,11 +330,12 @@ export interface WindowCopy {
 
 const zh = {
   hero: {
-    title: ["学点真本事，", "做点真东西。"],
-    intro: "我是立正，超线性学院创始人。",
-    projects: `看成员用AI做的${PROJECTS_ZH}个项目`,
-    primary: "免费加入学院",
-    secondary: `对话${guestsZh()}嘉宾`,
+    title: "学点真本事，做点真东西。",
+    founder: "超线性学院创始人",
+    degree: "康奈尔经济学博士",
+    primary: "我的经历",
+    academy: "走进超线性学院",
+    secondary: `对话 ${guestsZh()}嘉宾`,
   },
   career: {
     label: "履历",
@@ -825,10 +827,11 @@ const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 
 const en: HomeCopy = {
   hero: {
-    title: ["MAKE WHAT", "LASTS."],
-    intro: "I’m Yuzheng, founder of Superlinear Academy.",
-    projects: `See ${PROJECTS_FIGURE} projects`,
-    primary: "Join for free",
+    title: "MAKE WHAT LASTS.",
+    founder: "Founder of Superlinear Academy",
+    degree: "PhD in Economics, Cornell",
+    primary: "My background",
+    academy: "Explore Superlinear Academy",
     secondary: `Talks with ${guestsFigure()} guests`,
   },
   career: {

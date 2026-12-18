@@ -20,16 +20,6 @@
 .arno-reflection[data-quiet] {
   opacity: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-city .arno-reflection {
-    animation: arno-appear 1.12s ease-out both;
-  }
-  @keyframes arno-appear {
-    from {
-      opacity: 0.22;
-    }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .arno-reflection {
     transition: none;

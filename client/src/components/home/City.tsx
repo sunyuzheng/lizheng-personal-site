@@ -1,4 +1,3 @@
-import type { CityVisit } from "./city-visit";
 import { Fragment, useState } from "react";
 import type { Lang } from "@/contexts/LanguageContext";
 import type { MemberLens } from "@shared/member-lenses";
@@ -17,13 +16,7 @@ import { ext } from "@/lib/outbound";
  * button beside it; then what the free community holds, each opening the space
  * itself.
  */
-export default function City({
-  lang,
-  visit,
-}: {
-  lang: Lang;
-  visit: CityVisit;
-}) {
+export default function City({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang].city;
   const [lens, setLens] = useState<MemberLens>("everyone");
   const [hasMakers, setHasMakers] = useState(false);
@@ -61,7 +54,6 @@ export default function City({
       </div>
       {/* The city itself, outside the text column: it runs the full width of the window. */}
       <CityWindow
-        visit={visit}
         lens={lens}
         onLens={setLens}
         onProjects={setHasMakers}

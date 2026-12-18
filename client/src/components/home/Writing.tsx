@@ -63,6 +63,13 @@ export default function Writing({ lang }: { lang: Lang }) {
             <EssayList items={t.essays.slice(INITIAL_ESSAYS)} />
           </details>
         )}
+        {lang === "zh" && (
+          <a className="independent-invite" href="/independent?from=home">
+            <span>立正的自媒体挑战</span>
+            <strong>从会工作，到能独立赚钱</strong>
+            <span>了解挑战<span aria-hidden="true"> →</span></span>
+          </a>
+        )}
       </div>
     </section>
   );

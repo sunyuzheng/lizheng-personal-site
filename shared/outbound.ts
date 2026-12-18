@@ -66,6 +66,7 @@ const PAGES: Record<string, string> = {
   "for-agents": "for_agents",
   "guest-intake": "guest_intake",
   guests: "guests",
+  independent: "independent",
   podcast: "podcast",
   projects: "projects",
   wall: "projects",

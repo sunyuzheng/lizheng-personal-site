@@ -17,6 +17,7 @@ import {
 } from "../shared/collab-meta.ts";
 import {
   ABOUT_PAGE_META,
+  INDEPENDENT_PAGE_META,
   AIE_SHANGHAI_DECK_PAGE_META,
   BOOKS_PAGE_META,
   HOME_PAGE_META,
@@ -234,6 +235,7 @@ function buildSitemapXml(guests: GuestProfile[]) {
         lastmod: meta[lang].lastModified,
       }))
     ),
+    { loc: INDEPENDENT_PAGE_META.canonical, lastmod: INDEPENDENT_PAGE_META.lastModified },
     { loc: `${SITE_URL}/zbs`, lastmod: ZHENBENSHI_PAGE_META.lastModified },
     {
       loc: AFFILIATE_PAGE_META.canonical,
@@ -565,6 +567,21 @@ const staticPages: StaticPage[] = [
     jsonLd: buildZhenbenshiStructuredData(),
     ogType: "book",
     imageAlt: "《真本事：从会工作到会赚钱》封面",
+  },
+  {
+    route: "/independent",
+    meta: INDEPENDENT_PAGE_META,
+    lang: "zh",
+    jsonLd: buildPersonWebPageStructuredData({
+      canonical: INDEPENDENT_PAGE_META.canonical,
+      name: INDEPENDENT_PAGE_META.title,
+      description: INDEPENDENT_PAGE_META.description,
+      lang: "zh",
+      lastModified: INDEPENDENT_PAGE_META.lastModified,
+    }),
+    imageAlt: INDEPENDENT_PAGE_META.title,
+    imageWidth: 1200,
+    imageHeight: 630,
   },
   {
     // Chinese only, like /zbs: recommending the Academy with a discount code.

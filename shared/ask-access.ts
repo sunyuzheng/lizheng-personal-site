@@ -133,7 +133,7 @@ export function authCookie(name: string, value: string, seconds: number) {
   return `${name}=${value}; Path=/; Max-Age=${seconds}; HttpOnly; Secure; SameSite=Lax`;
 }
 export function safeReturnPath(value: string | null) {
-  if (value === "/ops/ask-lizheng" || value === "/ops/guest-intake") return value;
+  if (value === "/ops/ask-lizheng" || value === "/ops/guest-intake" || value === "/ops/independent") return value;
   return value === "/en" || value === "/en/" ? "/en/#ask-lizheng" : "/#ask-lizheng";
 }
 export async function lookupFounding(rawEmail: string): Promise<boolean> {

@@ -105,7 +105,8 @@ function page(title: string, body: string, brand = "问问立正") {
 const fromApp = (req: IncomingMessage) => /AskLizhengApp\//.test(String(req.headers["user-agent"] || ""));
 function emailPage(url: URL, verifying: boolean, message = "", inApp = false) {
   const returnPath = safeReturnPath(url.searchParams.get("return"));
-  const ops = returnPath === "/ops/ask-lizheng";
+  const independent = returnPath === "/ops/independent";
+  const ops = returnPath === "/ops/ask-lizheng" || independent;
   const guestIntake = returnPath === "/ops/guest-intake";
   const params = new URLSearchParams({ return: ops || guestIntake ? returnPath : returnPath.startsWith("/en/") ? "/en/" : "/" });
   const popup = url.searchParams.get("popup") === "1";
@@ -113,9 +114,9 @@ function emailPage(url: URL, verifying: boolean, message = "", inApp = false) {
   const query = params.toString();
   const action = `/api/ask-lizheng/auth/${verifying ? "email-verify" : "email-request"}?${query}`;
   const backLabel = guestIntake ? "返回嘉宾池管理" : ops ? "返回后台" : "返回提问";
-  const heading = guestIntake ? "登录嘉宾池管理" : ops ? "登录运营后台" : "验证Founding Member身份";
+  const heading = independent ? "登录自媒体挑战后台" : guestIntake ? "登录嘉宾池管理" : ops ? "登录运营后台" : "验证Founding Member身份";
   const title = guestIntake ? "管理员登录" : ops ? "运营后台登录" : "验证Founding身份";
-  const brand = guestIntake ? "嘉宾池管理" : "问问立正";
+  const brand = independent ? "自媒体挑战" : guestIntake ? "嘉宾池管理" : "问问立正";
   const control = verifying
     ? '<label for="code">邮箱里的6位验证码</label><input id="code" class="code" name="code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required autofocus>'
     : `<label for="email">邮箱</label><input id="email" name="email" type="email" maxlength="320" autocomplete="email" placeholder="${guestIntake ? "管理员邮箱" : "你在超线性学院用的邮箱"}" required autofocus>`;
@@ -124,7 +125,7 @@ function emailPage(url: URL, verifying: boolean, message = "", inApp = false) {
     : guestIntake ? "输入管理员邮箱，我们发一个6位验证码。" : ops ? "输入运营账号邮箱，我们发一个6位验证码。" : "输入你在超线性学院用的邮箱，我们发一个6位验证码。核验后，Founding Member每天提问不限次。";
   const note = verifying
     ? "验证码只能用一次；输错5次需要重新发送。"
-    : guestIntake ? "仅预先配置的管理员可查看和整理登记资料。" : ops ? "只有预先配置的运营账号能查看提问。社区会员身份不授予后台权限。" : "邮箱只用于核验身份。不是Founding Member也可以直接提问，每天3次。";
+    : independent ? "仅指定的管理员可查看本次挑战的登记资料。" : guestIntake ? "仅预先配置的管理员可查看和整理登记资料。" : ops ? "只有预先配置的运营账号能查看提问。社区会员身份不授予后台权限。" : "邮箱只用于核验身份。不是Founding Member也可以直接提问，每天3次。";
   const links = verifying
     ? `<a href="/api/ask-lizheng/auth/login?${query}">重新发送或换个邮箱</a><a href="${returnPath}"${popup ? " data-back" : ""}>${backLabel}</a>`
     : `<a href="${returnPath}"${popup ? " data-back" : ""}>${backLabel}</a>`;
@@ -206,8 +207,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }
       const verified = await verifyEmailCode(request, input.code);
       guestIntakeLogin = new URL(verified.redirect).pathname === "/ops/guest-intake";
-      const founding = guestIntakeLogin ? false : await foundingStatus(verified.email, { signIn: true });
-      const cookie = await createSession(await opaqueSubject("user", `email:${verified.email}`), verified.email, founding, { deferMembershipLookup: guestIntakeLogin });
+      const deferLookup = guestIntakeLogin || new URL(verified.redirect).pathname === "/ops/independent";
+      const founding = deferLookup ? false : await foundingStatus(verified.email, { signIn: true });
+      const cookie = await createSession(await opaqueSubject("user", `email:${verified.email}`), verified.email, founding, { deferMembershipLookup: deferLookup });
       res.setHeader("Set-Cookie", [cookie, authCookie(COOKIE_EMAIL, "", 0)]);
       if (!form) return json(200, { ok: true, redirect: verified.redirect });
       res.statusCode = 303; res.setHeader("Location", verified.redirect); return res.end();
@@ -262,8 +264,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       if (!claims.sub || typeof claims.email !== "string" || claims.email_verified !== true)
         throw new AccessError("identity_unverified", 403);
       const email = claims.email.trim().toLowerCase();
-      const founding = guestIntakeLogin ? false : await foundingStatus(email, { signIn: true });
-      const cookie = await createSession(await opaqueSubject("user", claims.sub), email, founding, { deferMembershipLookup: guestIntakeLogin });
+      const deferLookup = guestIntakeLogin || transaction.returnPath === "/ops/independent";
+      const founding = deferLookup ? false : await foundingStatus(email, { signIn: true });
+      const cookie = await createSession(await opaqueSubject("user", claims.sub), email, founding, { deferMembershipLookup: deferLookup });
       res.setHeader("Set-Cookie", [cookie, authCookie(COOKIE_TRANSACTION, "", 0)]);
       redirect = `${origin}${transaction.returnPath}`;
       // ID/access tokens are discarded; only the encrypted verified identity remains.

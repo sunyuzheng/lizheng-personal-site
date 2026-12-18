@@ -102,6 +102,16 @@ function sentCode(index = deliveries.length - 1) { return String(deliveries[inde
 async function start(options: Parameters<typeof call>[1] = {}) { return call("email-request?popup=1&return=/en/", { body: { email: " Member@Example.com " }, ...options }); }
 
 describe("Coffee email ownership flow", () => {
+  it("preserves the independent waitlist return through the verified email flow", async () => {
+    const choice = await call("login?return=%2Fops%2Findependent", { method: "GET" });
+    expect(choice.body).toContain("email-request?return=%2Fops%2Findependent");
+    const started = await call("email-request?return=%2Fops%2Findependent", { form: true, body: "email=member%40example.com" });
+    expect(started.body).toContain("email-verify?return=%2Fops%2Findependent");
+    expect(deliveries.at(-1)?.body.subject).toContain("自媒体挑战管理");
+    const verified = await call("email-verify", { form: true, body: `code=${sentCode()}`, cookie: cookieOf(started) });
+    expect(verified.headers.get("location")).toBe(`${origin}/ops/independent`);
+  });
+
   it("preserves the exact Ops return through the native email fallback", async () => {
     const choice = await call("login?return=%2Fops%2Fask-lizheng", { method: "GET" });
     expect(choice.body).toContain("email-request?return=%2Fops%2Fask-lizheng");

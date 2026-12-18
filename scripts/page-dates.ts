@@ -16,6 +16,7 @@ import {
 import { COURSES_PAGE_META } from "../shared/courses.ts";
 import {
   ABOUT_PAGE_META,
+  INDEPENDENT_PAGE_META,
   BOOKS_PAGE_META,
   DECKS_PAGE_META,
   GUEST_INVITATION_PAGE_META,
@@ -28,6 +29,7 @@ import { PRODUCT_GUIDE_META } from "../shared/product-guide.ts";
 const pages = "client/src/pages";
 const PAGES: { name: string; stated: (string | undefined)[]; files: string[] }[] = [
   { name: "/", stated: [HOME_PAGE_META.zh.lastModified, HOME_PAGE_META.en.lastModified], files: [`${pages}/Home.tsx`, "client/src/components/home"] },
+  { name: "/independent", stated: [INDEPENDENT_PAGE_META.lastModified], files: [`${pages}/Independent.tsx`] },
   { name: "/about", stated: [ABOUT_PAGE_META.zh.lastModified, ABOUT_PAGE_META.en.lastModified], files: [`${pages}/About.tsx`] },
   { name: "/for-agents", stated: [PRODUCT_GUIDE_META.zh.lastModified, PRODUCT_GUIDE_META.en.lastModified], files: [`${pages}/ProductGuide.tsx`, "shared/product-guide.ts"] },
   { name: "/courses", stated: [COURSES_PAGE_META.zh.lastModified, COURSES_PAGE_META.en.lastModified], files: [`${pages}/Courses.tsx`, "shared/courses.ts"] },

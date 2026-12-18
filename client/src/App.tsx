@@ -28,6 +28,7 @@ const Podcast = lazy(() => import("./pages/Podcast"));
 const GuestInvitation = lazy(() => import("./pages/GuestInvitation"));
 const Decks = lazy(() => import("./pages/Decks"));
 const ProductGuide = lazy(() => import("./pages/ProductGuide"));
+const Independent = lazy(() => import("./pages/Independent"));
 const Courses = lazy(() => import("./pages/Courses"));
 
 const HomeExperiment = lazy(() => import("./pages/HomeExperiment"));
@@ -89,6 +90,7 @@ function Router() {
         <Route path={"/en"} component={Home} />
         <Route path={"/about"} component={About} />
         <Route path={"/en/about"} component={About} />
+        <Route path={"/independent"} component={Independent} />
         <Route path={"/courses"} component={Courses} />
         <Route path={"/en/courses"} component={Courses} />
         <Route path={"/for-agents"} component={ProductGuide} />

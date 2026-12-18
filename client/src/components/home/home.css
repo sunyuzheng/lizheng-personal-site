@@ -442,7 +442,7 @@
 .lz-home .hero-city .city-window .field,
 .lz-home .hero-city .city-window .field:hover {
   height: 100%;
-  /* A member's card may rise out of the picture, over the sky above it. */
+  /* A member's card taller than the picture (a phone) rises out of it, under the sentence. */
   overflow: visible;
   border-radius: 0;
   background: none;
@@ -596,6 +596,9 @@
   /* With a member's card open on a phone, the water carries the picture's own notes (how many
      of their people are off to either side): the caption steps aside for them. */
   .lz-home .hero-city:has(.city-card) .city-caption { visibility: hidden }
+  /* A card with a member's projects takes the screen's width there, and with it the notes
+     on the water it would otherwise cut in half. */
+  .lz-home .hero-city .city-card.with-projects:not(.docked) { width: calc(100vw - 16px); max-width: none }
   .lz-home.l-en .hero-actions { font-size: clamp(14px, 3.8vw, 18px); gap: 4vw }
   .lz-home.l-en .hero-actions a { white-space: nowrap }
   .lz-home.l-en .hero-actions a:first-child { padding-inline: .9em }
@@ -1024,6 +1027,25 @@
   padding-top: 12px;
   line-height: 1.7;
   text-wrap: balance;
+}
+@media (min-width: 720px) {
+  .lz-home .bio-training > span {
+    white-space: nowrap;
+  }
+}
+/* The way on from the sentence: his page for companies. */
+.lz-home .bio-training a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-left: 0.2em;
+  color: #14583a;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lz-home .bio-training a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 .lz-home .bio-guests .phrase {
   white-space: normal;

@@ -148,8 +148,18 @@ export default function Introduction({ lang }: { lang: Lang }) {
           <span>{en ? "Seattle" : "西雅图"}</span>
           <span className="bio-training">
             {en
-              ? "I’ve also taught AI workshops for R&D leaders at Tencent, teams at Meituan and non-engineers at Xiaohongshu."
-              : "我还给腾讯的研发负责人、美团的技术和业务团队、小红书非技术岗位的员工讲过AI。"}
+              ? "I’ve also run AI training for R&D leaders at Tencent, engineering and business teams at Meituan, non-engineers at Xiaohongshu, data scientists at Pinterest, and other companies in China and the US."
+              : // One span a company: on a wide line the sentence breaks between them, not in a word.
+                [
+                  "我还给腾讯的研发负责人、",
+                  "美团的技术和业务团队、",
+                  "小红书非技术岗位的员工、",
+                  "Pinterest数据科学家等",
+                  "中美公司培训过AI。",
+                ].map(part => <span key={part}>{part}</span>)}{" "}
+            <Link href={withLanguage("/collab/enterprise", lang)}>
+              {en ? "Enterprise training" : "企业培训"} <Arrow />
+            </Link>
           </span>
         </figcaption>
       </figure>

@@ -12,6 +12,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from "react";
 import type { Community } from "../../../community-app/data";
 import { CityGuest } from "./CityGuest";
@@ -67,8 +68,8 @@ interface Links {
 // The card keeps this far from its light and from the frame's edges.
 const GAP = 14;
 const EDGE = 8;
-/** The page header a card on the first screen stays under. */
-const HEADER = 76;
+/** Half the ring drawn round a chosen light: a card beside the light stands clear of it. */
+const RING = 8;
 type Guest = SkylineGuest & { leaving: boolean };
 
 // Embedded in another page, the ways on open in a new tab instead of inside the frame.
@@ -106,6 +107,7 @@ export default function CityWindow({
   onLens,
   onProjects,
   hero,
+  under,
 }: {
   /**
    * On the homepage's first screen: the skyline alone, a member's name at a time, with this
@@ -113,6 +115,11 @@ export default function CityWindow({
    * lenses or search, and a chosen member's card floats at their window on every screen.
    */
   hero?: (count: string | null) => ReactNode;
+  /**
+   * On the first screen: the page's opening sentence, above the picture. A member's card keeps
+   * to the picture; one taller than the picture (a phone) rises out of it, never over this.
+   */
+  under?: RefObject<HTMLElement | null>;
   lang: Lang;
   /** The dot map's words: its fallback, search, and the card's figures. */
   copy: CityCopy;
@@ -170,6 +177,8 @@ export default function CityWindow({
   const guestButton = useRef<HTMLButtonElement>(null);
   const guestPressed = useRef(false);
   const mapEntry = useRef<HTMLAnchorElement>(null);
+  // The first screen's caption on the water: it steps aside while a card stands on it.
+  const heroCaption = useRef<HTMLDivElement>(null);
   const guestTimer = useRef(0);
   const [query, setQuery] = useState("");
   const [listOpen, setListOpen] = useState(false);
@@ -424,20 +433,49 @@ export default function CityWindow({
   useBrowserLayoutEffect(() => {
     const element = cardRef.current;
     const wrap = wrapRef.current;
+    const note = heroCaption.current;
+    if (note) note.style.visibility = "";
     if (!card || !element || !wrap || docked) return;
+    // The last card may have been cut to fit; measure this one whole.
+    element.style.maxHeight = "";
+    element.style.overflowY = "";
     const width = element.offsetWidth;
     const height = element.offsetHeight;
     const room = wrap.clientHeight;
-    const left = Math.max(
+    let left = Math.max(
       EDGE,
       Math.min(card.x - width / 2, wrap.clientWidth - width - EDGE)
     );
     let top = card.y - GAP - height;
     if (first) {
-      // On the first screen the picture is a band at the foot of the page: the card rises over
-      // the sky above it, as far as the page's own header, and never hangs below the screen.
-      const sky = wrap.getBoundingClientRect().top + window.scrollY - HEADER;
-      top = Math.max(EDGE - sky, Math.min(top, room - EDGE - height));
+      // On the first screen the picture is a band under the page's opening sentence, and a card
+      // keeps to the band: over its light where there is room, otherwise beside the light, which
+      // stays in view. A card taller than the band (a phone) stands on the band's foot and rises
+      // out of it as far as the sentence, never over it; one taller still scrolls.
+      if (top < EDGE) {
+        const foot = room - EDGE - height;
+        // Toward the nearer end of the shore first: most of a member's lines run the other way.
+        const before = card.x - GAP - RING - width;
+        const after = card.x + GAP + RING;
+        const side = (
+          card.x < wrap.clientWidth / 2 ? [before, after] : [after, before]
+        ).find(x => x >= EDGE && x + width <= wrap.clientWidth - EDGE);
+        if (side !== undefined) {
+          left = side;
+          top = card.y - height / 2;
+        }
+        const said = under?.current?.getBoundingClientRect().bottom;
+        const ceiling =
+          said === undefined
+            ? EDGE
+            : Math.min(EDGE, said - wrap.getBoundingClientRect().top + GAP);
+        const highest = foot >= EDGE ? EDGE : Math.max(ceiling, foot);
+        top = Math.max(highest, Math.min(top, foot));
+        if (foot < ceiling) {
+          element.style.maxHeight = `${room - EDGE - ceiling}px`;
+          element.style.overflowY = "auto";
+        }
+      }
     } else if (top < EDGE) {
       top = card.y + GAP;
       if (top + height > room - EDGE)
@@ -463,7 +501,20 @@ export default function CityWindow({
     }
     element.style.left = `${left}px`;
     element.style.top = `${top}px`;
-  }, [card, docked, projects, first]);
+    if (note) {
+      const frame = wrap.getBoundingClientRect();
+      const words = note.getBoundingClientRect();
+      const x = frame.left + left;
+      const y = frame.top + top;
+      if (
+        x < words.right + EDGE &&
+        x + width > words.left - EDGE &&
+        y < words.bottom &&
+        y + element.offsetHeight > words.top - EDGE
+      )
+        note.style.visibility = "hidden";
+    }
+  }, [card, docked, projects, first, under]);
 
   // Escape closes an open card.
   useEffect(() => {
@@ -927,7 +978,7 @@ export default function CityWindow({
         )}
       </div>
       {hero && (
-        <div className="city-caption">
+        <div className="city-caption" ref={heroCaption}>
           {hero(data ? count : null)}
           <a
             className="lz-link city-map-entry"

@@ -1,6 +1,7 @@
 import type { Lang } from "@/contexts/LanguageContext";
 import { ext } from "@/lib/outbound";
 import { membersFigure } from "@shared/community-facts";
+import { useRef } from "react";
 import LizhengMark from "../site/LizhengMark";
 import CityWindow from "./CityWindow";
 import { HOME_COPY, LINKS, SECTION } from "./content";
@@ -20,6 +21,8 @@ export default function Hero({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const t = HOME_COPY[lang].hero;
   const city = HOME_COPY[lang].city;
+  // A member's card opened in the city below never covers the sentence.
+  const thesis = useRef<HTMLParagraphElement>(null);
   return (
     <section className="hero" id={SECTION.hero} aria-labelledby="hero-name">
       <div className="hero-person">
@@ -46,7 +49,7 @@ export default function Hero({ lang }: { lang: Lang }) {
             <span>{t.founder}</span> <span>{t.former}</span>{" "}
             <span>{t.degree}</span>
           </p>
-          <p className="hero-thesis">
+          <p className="hero-thesis" ref={thesis}>
             {t.thesis.map((line, index) => (
               <span key={line}>
                 {index > 0 && en ? " " : null}
@@ -93,6 +96,7 @@ export default function Hero({ lang }: { lang: Lang }) {
               </p>
             </>
           )}
+          under={thesis}
           lang={lang}
           copy={city.field}
           view={city.window}

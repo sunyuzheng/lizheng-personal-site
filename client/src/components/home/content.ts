@@ -329,13 +329,23 @@ export interface WindowCopy {
 }
 
 const zh = {
+  // The first screen says one thing (sample, 2026-12-17): what he believes about AI, and the
+  // city he is building for it. His field and level are in the line under his name; the big
+  // sentence is the title of his essay; the city under it is the academy itself, alive, with a
+  // caption that says what it is and how many people are in it.
   hero: {
-    title: "学点真本事，做点真东西。",
+    thesis: ["AI会带来第二次文艺复兴，", "我们需要自己的佛罗伦萨。"],
     founder: "超线性学院创始人",
+    former: "前腾讯数据与AI副总监",
     degree: "康奈尔经济学博士",
-    primary: "我的经历",
-    academy: "走进超线性学院",
-    secondary: `对话 ${guestsZh()}嘉宾`,
+    primary: "免费加入超线性学院",
+    secondary: "我的经历",
+    // Under the skyline: what the picture is, in the academy's own words, then the count.
+    place: "超线性学院",
+    what: "全球一线AI从业者的中文社区",
+    // "31,778位成员" once today's count is here; "31,000+成员" until then.
+    windows: (count: string) =>
+      `${count}${count.endsWith("+") ? "" : "位"}成员，一人一扇窗。`,
   },
   career: {
     label: "履历",
@@ -524,8 +534,7 @@ const zh = {
   talks: {
     eyebrow: "访谈节目",
     title: ["课代表立正"],
-    intro:
-      `从2020年开始，我和研究者、创业者、投资人等${guestsZh()}嘉宾长谈。聊他们看见了什么，为什么敢下注，现实又怎样改写了答案。`,
+    intro: `从2020年开始，我和研究者、创业者、投资人等${guestsZh()}嘉宾长谈。聊他们看见了什么，为什么敢下注，现实又怎样改写了答案。`,
     // Six faces, one row (Yuzheng's choice, 2026-10-12); everyone else is a name in the strip below.
     guests: guestsFor("zh", ["tian", "vernal", "evans", "xu", "wei", "yang"]),
     alsoLabel: "还聊过",
@@ -658,11 +667,13 @@ const zh = {
     eyebrow: "超线性学院",
     // The title of his essay, word for word (Yuzheng, 2026-12-01; before that the academy's
     // outward line, 「不怕AI天天变，就来超线性学院。」).
-    title: ["AI会带来第二次文艺复兴，", "我们需要自己的佛罗伦萨。"],
-    // The principle behind the title, as Yuzheng put it (2026-12-01): the Renaissance and Florence
-    // made each other. Why is the essay's to answer.
+    // The essay's title is the first screen's sentence now (sample, 2026-12-17), over the city
+    // itself. This chapter opens on what was the paragraph beside it, his words unchanged: its
+    // first sentence is the title, and the members' projects right under it are the answer to
+    // 「事情还能做到什么程度」.
+    title: ["你需要有人让你看见，", "事情还能做到什么程度。"],
     why: [
-      "你需要有人让你看见，事情还能做到什么程度。和这样的人待久了，你对自己的要求也会变。",
+      "和这样的人待久了，你对自己的要求也会变。",
       { link: "为什么是佛罗伦萨 ↗", href: LINKS.florence },
     ] as Inline[],
     intro: ["全球一线AI从业者的中文社区"] as Inline[],
@@ -732,7 +743,12 @@ const zh = {
         // The year is not said here any more: the years are written along the waterline.
         drag: () => "左右拖动，双指放大",
         beyond: (count: string) => `还有${count}位`,
-        zoom: { label: "放大或缩小这座城", larger: "放大", smaller: "缩小", all: "全景" },
+        zoom: {
+          label: "放大或缩小这座城",
+          larger: "放大",
+          smaller: "缩小",
+          all: "全景",
+        },
         month: (year: number, month: number) => `${year}年${month}月`,
         label: (count: string, months: number) =>
           `社区的天际线：${count}位成员，每人一扇窗，按加入的月份排成${months}栋楼。窗越亮，往来的人越多。线越亮，两人互动越多。点窗查看。`,
@@ -827,12 +843,19 @@ const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 
 const en: HomeCopy = {
   hero: {
-    title: "MAKE WHAT LASTS.",
+    thesis: [
+      "AI will bring a second Renaissance.",
+      "We need a Florence of our own.",
+    ],
     founder: "Founder of Superlinear Academy",
+    former: "Former Vice Director of Data & AI, Tencent",
     degree: "PhD in Economics, Cornell",
-    primary: "My background",
-    academy: "Explore Superlinear Academy",
-    secondary: `Talks with ${guestsFigure()} guests`,
+    // The site's own English for the free way in, as the academy and join chapters say it.
+    primary: "Join the free community",
+    secondary: "My background",
+    place: "Superlinear Academy",
+    what: "A Chinese-language community for AI practitioners worldwide",
+    windows: (count: string) => `${count} members, one window each.`,
   },
   career: {
     label: "Career",
@@ -1083,9 +1106,9 @@ const en: HomeCopy = {
     // The Chinese chapter, said in English (2026-12-01): the title of his essay, the principle
     // behind it, then what the academy is. (Until then: "We’re building a city.") Each paragraph
     // is three lines beside the title on a laptop, so the chapter still fits one screen.
-    title: ["AI will bring a second Renaissance.", "We need a Florence of our own."],
+    title: ["You need people who show you", "how good the work can be."],
     why: [
-      "You need people around you who show you how good the work can be. Spend enough time with them and you start expecting more of yourself. ",
+      "Spend enough time with them and you start expecting more of yourself. ",
       { link: "Why Florence? (in Chinese) ↗", href: LINKS.florence },
     ],
     intro: ["A Chinese-language community for AI practitioners worldwide"],
@@ -1120,7 +1143,10 @@ const en: HomeCopy = {
         `${count} dots, one for each real member.`,
         "The brighter the dot, the more they have posted and commented. Every dot opens a member’s profile.",
       ],
-      fallbackCaption: [`${membersFigure()} members learn, share, and discuss here.`, ""],
+      fallbackCaption: [
+        `${membersFigure()} members learn, share, and discuss here.`,
+        "",
+      ],
       updated: date => `Member data updated ${date}`,
       open: "Open this member’s profile",
       openNamed: name => `Open ${name}’s profile`,
@@ -1149,7 +1175,10 @@ const en: HomeCopy = {
           `${count} members`,
           `${links} comments and likes`,
         ],
-        caption: ["One window per member. ", "Brighter lines mean more interactions."],
+        caption: [
+          "One window per member. ",
+          "Brighter lines mean more interactions.",
+        ],
         drag: () => "Drag sideways, pinch to zoom",
         beyond: count => `${count} more`,
         zoom: {

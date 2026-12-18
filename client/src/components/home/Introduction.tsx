@@ -3,6 +3,7 @@ import type { Lang } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { ext } from "@/lib/outbound";
 import { scrollToSection } from "@/lib/scroll";
+import { membersFigure } from "@shared/community-facts";
 import { guestsFigure, guestsZh } from "@shared/guest-facts";
 import { track } from "@vercel/analytics";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -16,6 +17,7 @@ export default function Introduction({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const current = en
     ? [
+        ["Superlinear Academy", "Founder", `${membersFigure()} members`],
         [
           "Interviews",
           `${guestsFigure()} guests`,
@@ -25,6 +27,8 @@ export default function Introduction({ lang }: { lang: Lang }) {
         ["AI Builders", "Co-instructor", "3,000+ paying students"],
       ]
     : [
+        // The first screen calls him the academy's founder; the list of what he does now says so too.
+        ["超线性学院", "创始人", `${membersFigure()}成员`],
         ["课代表立正", `对话${guestsZh()}嘉宾`, "40万+粉丝"],
         ["AI Engineer", "上海站联合主办人", "中国首届"],
         ["AI Builders", "联合主讲", "3,000+付费学员"],

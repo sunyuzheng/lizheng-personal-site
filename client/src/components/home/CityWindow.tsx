@@ -67,6 +67,8 @@ interface Links {
 // The card keeps this far from its light and from the frame's edges.
 const GAP = 14;
 const EDGE = 8;
+/** The page header a card on the first screen stays under. */
+const HEADER = 76;
 type Guest = SkylineGuest & { leaving: boolean };
 
 // Embedded in another page, the ways on open in a new tab instead of inside the frame.
@@ -103,7 +105,14 @@ export default function CityWindow({
   lens = "everyone",
   onLens,
   onProjects,
+  hero,
 }: {
+  /**
+   * On the homepage's first screen: the skyline alone, a member's name at a time, with this
+   * caption (given the live member count once it is known) and the way to the full map. No
+   * lenses or search, and a chosen member's card floats at their window on every screen.
+   */
+  hero?: (count: string | null) => ReactNode;
   lang: Lang;
   /** The dot map's words: its fallback, search, and the card's figures. */
   copy: CityCopy;
@@ -118,6 +127,7 @@ export default function CityWindow({
   onLens?: (value: MemberLens) => void;
   onProjects?: (available: boolean) => void;
 }) {
+  const first = Boolean(hero);
   const keyRef = useRef<HTMLDialogElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -182,13 +192,13 @@ export default function CityWindow({
   const dockedRef = useRef(false);
   dockedRef.current = docked;
   useEffect(() => {
-    if (embed) return;
+    if (embed || first) return;
     const narrow = window.matchMedia("(max-width: 860px)");
     const update = () => setDocked(narrow.matches);
     update();
     narrow.addEventListener("change", update);
     return () => narrow.removeEventListener("change", update);
-  }, [embed]);
+  }, [embed, first]);
 
   // Shows a member's card at their light: open, or following the pointer.
   // Only refs and state setters inside, so the window's callbacks can keep it.
@@ -270,12 +280,23 @@ export default function CityWindow({
       },
       { rootMargin: "550px 0px" }
     );
-    observer.observe(wrap);
+    // On the first screen the picture is already in view, as its poster. The members' data and
+    // the drawing code wait until the page itself has loaded (his portrait, the type, the
+    // poster), so the city never takes bandwidth from the first paint.
+    let waiting = 0;
+    const settled = () => {
+      waiting = window.setTimeout(start, 120);
+    };
+    if (!first) observer.observe(wrap);
+    else if (document.readyState === "complete") settled();
+    else window.addEventListener("load", settled, { once: true });
     return () => {
       cancelled = true;
+      window.clearTimeout(waiting);
+      window.removeEventListener("load", settled);
       observer.disconnect();
     };
-  }, [embed, attempt]);
+  }, [embed, attempt, first]);
 
   // Draw the city once the data is here.
   useEffect(() => {
@@ -412,7 +433,12 @@ export default function CityWindow({
       Math.min(card.x - width / 2, wrap.clientWidth - width - EDGE)
     );
     let top = card.y - GAP - height;
-    if (top < EDGE) {
+    if (first) {
+      // On the first screen the picture is a band at the foot of the page: the card rises over
+      // the sky above it, as far as the page's own header, and never hangs below the screen.
+      const sky = wrap.getBoundingClientRect().top + window.scrollY - HEADER;
+      top = Math.max(EDGE - sky, Math.min(top, room - EDGE - height));
+    } else if (top < EDGE) {
       top = card.y + GAP;
       if (top + height > room - EDGE)
         top = card.y > room / 2 ? EDGE : room - EDGE - height;
@@ -437,7 +463,7 @@ export default function CityWindow({
     }
     element.style.left = `${left}px`;
     element.style.top = `${top}px`;
-  }, [card, docked, projects]);
+  }, [card, docked, projects, first]);
 
   // Escape closes an open card.
   useEffect(() => {
@@ -567,7 +593,7 @@ export default function CityWindow({
 
   const map = lang === "en" ? LINKS.connectionsEn : LINKS.connections;
 
-  if (mode === "fallback" && (embed || data)) {
+  if (mode === "fallback" && (embed || data) && !first) {
     return (
       <CityField
         lang={lang}
@@ -647,7 +673,7 @@ export default function CityWindow({
         hidden={mode === "fallback"}
         aria-hidden={data ? undefined : true}
       >
-        {!embed && (
+        {!embed && !first && (
           <div className="maker-panel" id="makers" tabIndex={-1}>
             {data && onLens && (
               <>
@@ -710,80 +736,82 @@ export default function CityWindow({
             </button>
           </div>
         )}
-        <div ref={findRef} className="city-find">
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-            <circle
-              cx="11"
-              cy="11"
-              r="7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
+        {!first && (
+          <div ref={findRef} className="city-find">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <circle
+                cx="11"
+                cy="11"
+                r="7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <path
+                d="M20 20l-4-4"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              placeholder={highlighted ? find : copy.find.placeholder}
+              aria-label={highlighted ? find : copy.find.label}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showList}
+              aria-controls={listId}
+              aria-activedescendant={
+                showList && matches.length ? `${listId}-${active}` : undefined
+              }
+              autoComplete="off"
+              spellCheck={false}
+              disabled={!data}
+              onChange={event => {
+                setQuery(event.target.value);
+                setListOpen(true);
+              }}
+              onFocus={() => setListOpen(true)}
+              onBlur={() => setListOpen(false)}
+              onKeyDown={onFindKey}
             />
-            <path
-              d="M20 20l-4-4"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-          <input
-            type="search"
-            value={query}
-            placeholder={highlighted ? find : copy.find.placeholder}
-            aria-label={highlighted ? find : copy.find.label}
-            role="combobox"
-            aria-autocomplete="list"
-            aria-expanded={showList}
-            aria-controls={listId}
-            aria-activedescendant={
-              showList && matches.length ? `${listId}-${active}` : undefined
-            }
-            autoComplete="off"
-            spellCheck={false}
-            disabled={!data}
-            onChange={event => {
-              setQuery(event.target.value);
-              setListOpen(true);
-            }}
-            onFocus={() => setListOpen(true)}
-            onBlur={() => setListOpen(false)}
-            onKeyDown={onFindKey}
-          />
-          {!query && (embed || !!highlighted) && (
-            <button
-              type="button"
-              className="city-random"
-              onClick={meetRandom}
-              disabled={highlighted?.length === 0}
-              aria-label={highlighted ? next : copy.randomLabel}
-            >
-              {highlighted ? next : copy.random}
-            </button>
-          )}
-          {showList && (
-            <ul id={listId} role="listbox" className="city-find-list">
-              {matches.map((member, index) => (
-                <li
-                  key={member}
-                  id={`${listId}-${index}`}
-                  role="option"
-                  aria-selected={index === active}
-                  onMouseEnter={() => setActive(index)}
-                  onMouseDown={event => event.preventDefault()}
-                  onClick={() => choose(member)}
-                >
-                  <span>{data?.names[member]}</span>
-                </li>
-              ))}
-              {!matches.length && (
-                <li className="empty" role="option" aria-selected={false}>
-                  {copy.find.empty(query.trim())}
-                </li>
-              )}
-            </ul>
-          )}
-        </div>
+            {!query && (embed || !!highlighted) && (
+              <button
+                type="button"
+                className="city-random"
+                onClick={meetRandom}
+                disabled={highlighted?.length === 0}
+                aria-label={highlighted ? next : copy.randomLabel}
+              >
+                {highlighted ? next : copy.random}
+              </button>
+            )}
+            {showList && (
+              <ul id={listId} role="listbox" className="city-find-list">
+                {matches.map((member, index) => (
+                  <li
+                    key={member}
+                    id={`${listId}-${index}`}
+                    role="option"
+                    aria-selected={index === active}
+                    onMouseEnter={() => setActive(index)}
+                    onMouseDown={event => event.preventDefault()}
+                    onClick={() => choose(member)}
+                  >
+                    <span>{data?.names[member]}</span>
+                  </li>
+                ))}
+                {!matches.length && (
+                  <li className="empty" role="option" aria-selected={false}>
+                    {copy.find.empty(query.trim())}
+                  </li>
+                )}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
       <div ref={wrapRef} className="field">
         <canvas
@@ -898,7 +926,19 @@ export default function CityWindow({
           </a>
         )}
       </div>
-      {!embed && (
+      {hero && (
+        <div className="city-caption">
+          {hero(data ? count : null)}
+          <a
+            className="lz-link city-map-entry"
+            ref={mapEntry}
+            {...ext(selectedMap)}
+          >
+            {view.enter} <Arrow />
+          </a>
+        </div>
+      )}
+      {!embed && !hero && (
         <div className="city-caption">
           {/* Under the picture: what it is and what to do with it; on a phone, once someone
               is chosen, their card in its place. */}

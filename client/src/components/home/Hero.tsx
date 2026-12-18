@@ -1,14 +1,25 @@
 import type { Lang } from "@/contexts/LanguageContext";
+import { ext } from "@/lib/outbound";
+import { membersFigure } from "@shared/community-facts";
 import LizhengMark from "../site/LizhengMark";
-import { HOME_COPY, SECTION } from "./content";
-import { Arrow, SectionLink } from "./parts";
+import CityWindow from "./CityWindow";
+import { HOME_COPY, LINKS, SECTION } from "./content";
+import { SectionLink } from "./parts";
 
 // React 18 forwards the lowercase form to the browser.
 const PRIORITY = { fetchpriority: "high" } as Record<string, string>;
 
+/**
+ * The first screen says one thing: what Yuzheng believes about AI, and the city he is building
+ * for it. Above, who is speaking (his name, his field and level in one line) and the sentence;
+ * below, the academy itself: the same skyline the map draws, alive, a member's name at a time,
+ * with a caption saying what it is and how many people are in it. The homepage has one skyline,
+ * and it is this one.
+ */
 export default function Hero({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const t = HOME_COPY[lang].hero;
+  const city = HOME_COPY[lang].city;
   return (
     <section className="hero" id={SECTION.hero} aria-labelledby="hero-name">
       <div className="hero-person">
@@ -32,32 +43,61 @@ export default function Hero({ lang }: { lang: Lang }) {
             </span>
           </h1>
           <p className="hero-roles">
-            <span>{t.founder}</span> <span>{t.degree}</span>
+            <span>{t.founder}</span> <span>{t.former}</span>{" "}
+            <span>{t.degree}</span>
           </p>
-          <p className="hero-motto">{t.title}</p>
+          <p className="hero-thesis">
+            {t.thesis.map((line, index) => (
+              <span key={line}>
+                {index > 0 && en ? " " : null}
+                {line}
+              </span>
+            ))}
+          </p>
           <div className="hero-actions">
+            <a {...ext(LINKS.community)}>{t.primary}</a>
             <SectionLink to={SECTION.introduction}>
-              {t.primary} <i aria-hidden="true">↓</i>
-            </SectionLink>
-            <SectionLink to={SECTION.talks}>
-              {t.secondary} <Arrow />
+              {t.secondary} <i aria-hidden="true">↓</i>
             </SectionLink>
           </div>
         </div>
       </div>
-      <div className="hero-city" aria-hidden="true">
-        <picture>
+      <div className="hero-city">
+        {/* Today's skyline as a picture, there with the first paint; the living one is drawn
+            over it once the members' data arrives, and this fades out under it. */}
+        <picture className="hero-poster" aria-hidden="true">
           <source
             media="(max-width: 699px)"
             srcSet="/home/harbour-mobile.webp"
+            width={780}
+            height={810}
           />
-          <img src="/home/harbour.webp" alt="" width={2880} height={1080} />
+          <img
+            src="/home/harbour.webp"
+            width={2880}
+            height={1080}
+            alt=""
+            decoding="async"
+            {...PRIORITY}
+          />
         </picture>
-        <span className="arno-reflection" />
+        <CityWindow
+          hero={count => (
+            <>
+              <p className="hero-what">
+                <b>{t.place}</b>
+                <span>{t.what}</span>
+              </p>
+              <p className="hero-count">
+                {t.windows(count ?? membersFigure())}
+              </p>
+            </>
+          )}
+          lang={lang}
+          copy={city.field}
+          view={city.window}
+        />
       </div>
-      <SectionLink className="map-label" to={SECTION.academy}>
-        {t.academy} <i aria-hidden="true">↓</i>
-      </SectionLink>
     </section>
   );
 }

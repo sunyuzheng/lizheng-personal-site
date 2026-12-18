@@ -3,6 +3,8 @@ import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import type { WallDoor } from "../../../wall-app/embed";
 import { HOME_COPY, LINKS, SECTION } from "./content";
 import { Arrow, Phrases } from "./parts";
+import { ext } from "@/lib/outbound";
+import { memberHash } from "@shared/member-lenses";
 
 /**
  * What the city's people have made, right under the city: the homepage's way into the project
@@ -26,7 +28,8 @@ export default function Wall({
   onFind?: () => void;
 }) {
   const t = HOME_COPY[lang].wall;
-  const destination = (lang === "en" ? LINKS.connectionsEn : LINKS.connections) + "#projects";
+  const map = lang === "en" ? LINKS.connectionsEn : LINKS.connections;
+  const destination = map + "#projects";
   const boxRef = useRef<HTMLAnchorElement>(null);
   const wallRef = useRef<HTMLCanvasElement>(null);
   const maskRef = useRef<HTMLCanvasElement>(null);
@@ -131,10 +134,16 @@ export default function Wall({
             <a className="btn btn-ivory" href={destination}>
               {t.enter} <Arrow />
             </a>
-            {onFind && (
+            {onFind ? (
               <button className="lz-link" type="button" onClick={onFind}>
                 {lang === "en" ? "Find makers in the city" : "在城里找作者"} ↑
               </button>
+            ) : (
+              // The skyline on this page has no lenses: the full map lights the makers' windows.
+              <a className="lz-link" {...ext(map + memberHash("makers"))}>
+                {lang === "en" ? "Find makers in the city" : "在城里找作者"}{" "}
+                <Arrow />
+              </a>
             )}
           </div>
         </div>

@@ -5,7 +5,7 @@ import { useRef } from "react";
 import LizhengMark from "../site/LizhengMark";
 import CityWindow from "./CityWindow";
 import { HOME_COPY, LINKS, SECTION } from "./content";
-import { SectionLink } from "./parts";
+import { Arrow, SectionLink } from "./parts";
 
 // React 18 forwards the lowercase form to the browser.
 const PRIORITY = { fetchpriority: "high" } as Record<string, string>;
@@ -60,7 +60,9 @@ export default function Hero({ lang }: { lang: Lang }) {
           <div className="hero-actions">
             <a {...ext(LINKS.community)}>{t.primary}</a>
             <SectionLink to={SECTION.introduction}>
-              {t.secondary} <i aria-hidden="true">↓</i>
+              {/* Not an arrow pointing down: the skyline is right under it, and the academy is not
+                  his career. */}
+              {t.secondary} <Arrow />
             </SectionLink>
           </div>
         </div>

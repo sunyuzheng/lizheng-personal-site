@@ -146,20 +146,55 @@ export default function Introduction({ lang }: { lang: Lang }) {
             {en ? " · Analytics AI workshop" : " 数据分析团队AI培训"}
           </span>
           <span>{en ? "Seattle" : "西雅图"}</span>
+          {/* Two sentences, his wording (2026-12-19). The words that make each claim are its
+              link: the reviews are on the course site, the trainings on his page for companies. */}
           <span className="bio-training">
-            {en
-              ? "I’ve also run AI training for R&D leaders at Tencent, engineering and business teams at Meituan, non-engineers at Xiaohongshu, data scientists at Pinterest, and other companies in China and the US."
-              : // One span a company: on a wide line the sentence breaks between them, not in a word.
-                [
-                  "我还给腾讯的研发负责人、",
-                  "美团的技术和业务团队、",
-                  "小红书非技术岗位的员工、",
-                  "Pinterest数据科学家等",
-                  "中美公司培训过AI。",
-                ].map(part => <span key={part}>{part}</span>)}{" "}
-            <Link href={withLanguage("/collab/enterprise", lang)}>
-              {en ? "Enterprise training" : "企业培训"} <Arrow />
-            </Link>
+            {en ? (
+              <>
+                <span>
+                  Our courses have earned{" "}
+                  <a {...ext(LINKS.aiBuilders)}>praise under real names</a> from
+                  engineers at OpenAI, Anthropic, Google and elsewhere, and from
+                  people in many other lines of work.
+                </span>
+                <span>
+                  I’ve also{" "}
+                  <Link href={withLanguage("/collab/enterprise", lang)}>
+                    run AI training
+                  </Link>{" "}
+                  for R&D leaders at Tencent, engineering and business teams at
+                  Meituan, non-engineers at Xiaohongshu, data scientists at
+                  Pinterest, and other companies in China and the US.
+                </span>
+              </>
+            ) : (
+              // One span a phrase: on a wide line a sentence breaks between them, not in a word.
+              <>
+                <span>
+                  {/* The first sentence breaks at its comma. */}
+                  <span>
+                    我们的课程受到OpenAI、Anthropic、Google等公司工程师，
+                  </span>
+                  <span>
+                    以及各行各业人士的
+                    <a {...ext(LINKS.aiBuilders)}>具名好评</a>。
+                  </span>
+                </span>
+                <span>
+                  <span>我还给腾讯的研发负责人、</span>
+                  <span>美团的技术和业务团队、</span>
+                  <span>小红书非技术岗位的员工、</span>
+                  <span>Pinterest数据科学家等</span>
+                  <span>
+                    中美公司
+                    <Link href={withLanguage("/collab/enterprise", lang)}>
+                      培训过AI
+                    </Link>
+                    。
+                  </span>
+                </span>
+              </>
+            )}
           </span>
         </figcaption>
       </figure>

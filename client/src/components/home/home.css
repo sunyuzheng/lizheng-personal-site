@@ -1026,26 +1026,35 @@
   border-top: 1px solid #c4c9b7;
   padding-top: 12px;
   line-height: 1.7;
+}
+/* A sentence a line of its own, each balanced by itself. */
+.lz-home .bio-training > span {
+  display: block;
   text-wrap: balance;
 }
+.lz-home .bio-training > span + span {
+  margin-top: 0.3em;
+}
 @media (min-width: 720px) {
-  .lz-home .bio-training > span {
+  .lz-home .bio-training > span > span {
     white-space: nowrap;
   }
 }
-/* The way on from the sentence: his page for companies. */
+/* The words that make the claim are the way to what backs it: underlined, since nothing else
+   in the sentence says they can be followed. */
 .lz-home .bio-training a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  margin-left: 0.2em;
   color: #14583a;
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+/* Four Chinese characters stay on one line at any width; the English ones may wrap. */
+.lz-home .bio-training > span > span a {
   white-space: nowrap;
 }
 .lz-home .bio-training a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+  text-decoration-thickness: 2px;
 }
 .lz-home .bio-guests .phrase {
   white-space: normal;

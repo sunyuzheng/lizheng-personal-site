@@ -1,5 +1,6 @@
 import { endorsements } from "@/components/PeerEndorsements";
 import type { Lang } from "@/contexts/LanguageContext";
+import { withLanguage } from "@/lib/language-url";
 import { ext } from "@/lib/outbound";
 import {
   membersFigure,
@@ -8,7 +9,8 @@ import {
   PROJECTS_ZH,
 } from "@shared/community-facts";
 import { guestsFigure, guestsZh } from "@shared/guest-facts";
-import { guestsFor, HOME_COPY, LINKS } from "./content";
+import { Link } from "wouter";
+import { HOME_COPY, LINKS, ROSTER } from "./content";
 import { Arrow } from "./parts";
 
 // Homepage selections and public review portraits from ai-builders.com/reviews.
@@ -45,15 +47,6 @@ type Props = { lang: Lang; open: boolean };
 
 function Conversations({ lang, open }: Props) {
   const en = lang === "en";
-  // Keep the interview portraits distinct from the four testimonials below.
-  const guests = guestsFor(lang, [
-    "tian",
-    "yang",
-    "bi",
-    "xin",
-    "zhou",
-    "vernal",
-  ]);
   const event = HOME_COPY[lang].scenes[2];
 
   return (
@@ -64,37 +57,43 @@ function Conversations({ lang, open }: Props) {
             ? "Interviews in English and Chinese since 2020"
             : "中英文长访谈 · 2020年至今"}
         </div>
-        <h3>
-          {en
-            ? `Conversations with ${guestsFigure()} guests`
-            : `对话${guestsZh()}嘉宾`}
-        </h3>
-        <ul className="bio-guests">
-          {guests.map(guest => (
-            <li key={guest.name}>
-              {open && (
-                <img
-                  width="52"
-                  height="52"
-                  src={guest.image}
-                  alt=""
-                  decoding="async"
-                />
-              )}
-              <div>
-                <b>{guest.name}</b>
+        <div className="bio-roster-head">
+          <h3>
+            {en
+              ? `Conversations with ${guestsFigure()} guests`
+              : `对话${guestsZh()}嘉宾`}
+          </h3>
+          {/* No number here: beside the rounded one in the heading, the exact one reads as a slip. */}
+          <Link className="bio-roster-all" href={withLanguage("/guests", lang)}>
+            {en ? "All guests" : "全部嘉宾"} <Arrow />
+          </Link>
+        </div>
+        {/* A name and what a stranger would know them by, a line each: see ROSTER. The whole
+            line opens that guest's page, where the videos are, or the video itself where there
+            is no page; the arrow says it goes somewhere. */}
+        <ul className="bio-roster">
+          {ROSTER[lang].map(([name, known, to]) => {
+            const line = (
+              <>
+                <b>{name}</b>
                 <span>
-                  {en
-                    ? guest.role
-                    : guest.role.match(/[^·、]+(?:· |、|$)/g)?.map(part => (
-                        <span className="phrase" key={part}>
-                          {part}
-                        </span>
-                      ))}
+                  {known.split("|").map(part => (
+                    <span key={part}>{part}</span>
+                  ))}
                 </span>
-              </div>
-            </li>
-          ))}
+                <Arrow />
+              </>
+            );
+            return (
+              <li key={name}>
+                {to.startsWith("https://") ? (
+                  <a {...ext(to)}>{line}</a>
+                ) : (
+                  <Link href={withLanguage(`/guests/${to}`, lang)}>{line}</Link>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </article>
       <article>

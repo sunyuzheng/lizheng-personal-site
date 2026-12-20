@@ -199,6 +199,52 @@ export function guestsFor(lang: Lang, keys: GuestKey[]): Guest[] {
   });
 }
 
+/**
+ * Who he has talked with, as the unfolded introduction lists them: a name and the one thing a
+ * stranger would know them by, a line each, so the right-hand column reads straight down as the
+ * kind of people these are (Yuzheng, 2026-12-19: 让大家快速了解到我的咖位/人脉，不是普通的自媒体访谈).
+ * Its own wording, apart from GUESTS: a portrait there carries every title, a line here carries one
+ * or two. In Chinese `|` marks the only place a line may break when the column is narrow.
+ * The third is where the line goes (Yuzheng, 2026-12-19: 都连接到对应视频): the guest's page, where
+ * their videos are, by its slug. Acquired's hosts shared a stage with him at Significance Summit
+ * and have no guest page, so theirs is the clip on his channel. Fan Deng stands last (Yuzheng,
+ * the same day: 樊登放名单最下面吧).
+ */
+const ACQUIRED_CLIP = "https://www.youtube.com/watch?v=1TiNwJWI1IM";
+export const ROSTER: Record<
+  Lang,
+  readonly (readonly [name: string, known: string, to: string])[]
+> = {
+  zh: [
+    ["贾雷德·戴蒙德", "《枪炮、病菌与钢铁》|作者", "jared-diamond"],
+    ["Reynold Xin", "Databricks|联合创始人", "reynold-xin"],
+    ["毕树超", "YouTube Shorts|联合创始人", "shuchao-bi"],
+    ["田渊栋", "前Meta FAIR|研究总监", "tian-yuandong"],
+    ["Mike Vernal", "Conviction合伙人、|前红杉合伙人", "mike-vernal"],
+    ["Acquired", "主持人Ben Gilbert、|David Rosenthal", ACQUIRED_CLIP],
+    ["硅谷徐老师", "Gen（诺顿母公司）|首席AI与创新官", "howie-xu"],
+    ["周楠", "硅谷科技投资人、|Cerebras早期投资人", "zhou-nan"],
+    ["屠龙大实话", "神经科学博士、|连续创业者", "yang-ying"],
+    ["樊登", "帆书（原樊登读书）|创始人", "fan-deng"],
+  ],
+  en: [
+    ["Jared Diamond", "Author of Guns, Germs, and Steel", "jared-diamond"],
+    ["Reynold Xin", "Co-founder, Databricks", "reynold-xin"],
+    ["Shuchao Bi", "Co-founder, YouTube Shorts", "shuchao-bi"],
+    ["Yuandong Tian", "Former Research Director, Meta FAIR", "tian-yuandong"],
+    [
+      "Mike Vernal",
+      "Partner, Conviction · Former Sequoia partner",
+      "mike-vernal",
+    ],
+    ["Acquired", "Hosts Ben Gilbert and David Rosenthal", ACQUIRED_CLIP],
+    ["Howie Xu", "Chief AI & Innovation Officer, Gen", "howie-xu"],
+    ["Nan Zhou", "Early investor in Cerebras", "zhou-nan"],
+    ["Yang Ying", "Neuroscience PhD · Serial entrepreneur", "yang-ying"],
+    ["Fan Deng", "Founder, Fan Deng Reading (now Fanshu)", "fan-deng"],
+  ],
+};
+
 export interface Scene {
   image: string;
   alt: string;

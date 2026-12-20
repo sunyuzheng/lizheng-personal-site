@@ -846,27 +846,91 @@
   display: flex;
   flex-direction: column;
 }
-.lz-home .bio-guests {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 5%;
+/* Who he has talked with: a name, then what a stranger would know them by, a line each. The
+   names share one column, so the right-hand one reads straight down. */
+.lz-home .bio-roster {
   list-style: none;
   padding: 0;
   margin: 1em 0 0;
+  border-bottom: var(--bio-line);
 }
-.lz-home .bio-guests li,
+.lz-home .bio-roster li {
+  border-top: var(--bio-line);
+  /* The size of the names; the column is measured in it. */
+  font-size: clamp(17px, 1.28vw, 20px);
+}
+/* The line itself, a link to the guest's page or video. */
+.lz-home .bio-roster li > * {
+  display: grid;
+  grid-template-columns: 7.7em minmax(0, 1fr) auto;
+  column-gap: 1em;
+  align-items: baseline;
+  padding: clamp(6px, 0.5vw, 8px) 0;
+}
+.lz-home .bio-roster b {
+  font: 700 1em/1.35 var(--serif);
+}
+.lz-home .bio-roster li > * > span {
+  color: var(--bio-copy);
+  font: 400 var(--bio-label) / 1.5 var(--sans);
+}
+/* A line that has to break does so between two things said of a person, never inside one. */
+.lz-home:not(.l-en) .bio-roster li > * > span > span {
+  display: inline-block;
+}
+/* Quiet until the line is pointed at: ten arrows in a column should not outweigh the names. */
+.lz-home .bio-roster i {
+  color: #8aa493;
+  font: 400 var(--bio-label) / 1.5 var(--sans);
+  transition:
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+.lz-home .bio-roster a:hover b,
+.lz-home .bio-roster a:focus-visible b {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.lz-home .bio-roster a:hover i,
+.lz-home .bio-roster a:focus-visible i {
+  color: #246244;
+  transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lz-home .bio-roster i {
+    transition: none;
+  }
+}
+/* The heading and, level with it at the far end, the way to everyone else. */
+.lz-home .bio-roster-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1em;
+}
+.lz-home .bio-roster-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  /* Room for a finger without moving the heading. */
+  padding-block: 0.7em;
+  margin-block: -0.7em;
+  color: #246244;
+  font-size: var(--bio-label);
+  white-space: nowrap;
+}
+.lz-home .bio-roster-all:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 .lz-home .bio-students figcaption,
 .lz-home .bio-voices figcaption {
   display: flex;
   align-items: center;
   gap: clamp(10px, 1vw, 16px);
 }
-.lz-home .bio-guests li {
-  padding: clamp(12px, 1.15vw, 20px) 0;
-  border-top: var(--bio-line);
-}
-.lz-home .bio-guests img,
 .lz-home .bio-students img,
 .lz-home .bio-voices img {
   border-radius: 50%;
@@ -876,13 +940,11 @@
   object-fit: cover;
   flex-shrink: 0;
 }
-.lz-home .bio-guests b,
 .lz-home .bio-students figcaption > div,
 .lz-home .bio-voices b {
   display: block;
   font: 700 clamp(18px, 1.42vw, 23px) / 1.35 var(--serif);
 }
-.lz-home .bio-guests div > span,
 .lz-home #intro-details small,
 .lz-home .bio-voices figure > span,
 .lz-home .bio-conference figcaption {
@@ -898,7 +960,7 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 2;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   background: #e9e5d9;
 }
@@ -1056,12 +1118,6 @@
 .lz-home .bio-training a:hover {
   text-decoration-thickness: 2px;
 }
-.lz-home .bio-guests .phrase {
-  white-space: normal;
-  display: inline-block;
-  max-width: 100%;
-  margin-right: 0.2em;
-}
 .lz-home .bio-endorsements header {
   display: flex;
   flex-wrap: wrap;
@@ -1098,14 +1154,6 @@
     row-gap: 0.45em;
   }
 }
-@media (min-width: 981px) and (max-width: 1190px) {
-  .lz-home .bio-guests li {
-    gap: 9px;
-  }
-  .lz-home .bio-guests img {
-    width: 40px;
-  }
-}
 @media (min-width: 720px) and (max-width: 960px) {
   .lz-home .bio-students {
     grid-template-columns: minmax(0, 1fr);
@@ -1130,11 +1178,9 @@
     border-top: var(--bio-line);
     padding-top: var(--bio-gap);
   }
-  .lz-home .bio-guests img {
-    width: 52px;
-  }
-  .lz-home .bio-guests li {
-    padding: 16px 0;
+  /* The next block's own line closes the list. */
+  .lz-home .bio-roster {
+    border-bottom: 0;
   }
 }
 @media (max-width: 719px) {
@@ -1149,19 +1195,13 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25em;
   }
-  .lz-home .bio-guests {
-    grid-template-columns: minmax(0, 1fr);
+  .lz-home .bio-roster {
     margin-top: 0.85em;
   }
-  .lz-home .bio-guests li {
-    padding: 10px 0;
-    gap: 14px;
-  }
-  .lz-home .bio-guests img {
-    width: 44px;
-  }
-  .lz-home .bio-guests div > span {
-    margin-top: 2px;
+  .lz-home .bio-roster li > * {
+    grid-template-columns: 7.2em minmax(0, 1fr) auto;
+    column-gap: 0.7em;
+    padding: 9px 0;
   }
   .lz-home .bio-course-head dl {
     justify-content: space-between;

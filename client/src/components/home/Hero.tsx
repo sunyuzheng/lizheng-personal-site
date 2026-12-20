@@ -25,43 +25,54 @@ export default function Hero({ lang }: { lang: Lang }) {
   const thesis = useRef<HTMLParagraphElement>(null);
   return (
     <section className="hero" id={SECTION.hero} aria-labelledby="hero-name">
-      <div className="hero-person">
-        <img
-          className="hero-portrait"
-          src="/home/portrait-thinking.webp"
-          width={1254}
-          height={1254}
-          alt=""
-          {...PRIORITY}
-        />
-        <div className="hero-copy">
-          <h1 id="hero-name">
-            <LizhengMark />
-            <span className="sr-only" lang="zh-CN">
-              立正{" "}
-            </span>
-            <span>{en ? "Yuzheng Sun" : "孙煜征"}</span>
-            <span className="hero-alias" lang={en ? "zh-CN" : "en"}>
-              {en ? "孙煜征" : "Yuzheng Sun"}
-            </span>
-          </h1>
-          <p className="hero-roles">
-            <span>{t.founder}</span> <span>{t.former}</span>{" "}
-            <span>{t.degree}</span>
-          </p>
-          {/* Under who he is, who he talks with: see `guests` in the copy. */}
-          <p className="hero-guests">
-            <span>{t.guests.first}</span>
-            {en ? " " : null}
-            {/* What moves down together where the line wraps; a narrow screen leaves out the
-                count, and a narrower one the third kind of guest. */}
-            <span className="hero-guests-more">
-              {t.guests.second}
-              <span className="hero-guests-third">{t.guests.third}</span>
+      <div className="hero-lead">
+        {/* Who is speaking: his face beside his name, his roles and his guests, one unit. */}
+        <div className="hero-person">
+          <img
+            className="hero-portrait"
+            src="/home/portrait-thinking.webp"
+            width={1254}
+            height={1254}
+            alt=""
+            {...PRIORITY}
+          />
+          <div className="hero-copy">
+            <h1 id="hero-name">
+              <LizhengMark />
+              <span className="sr-only" lang="zh-CN">
+                立正{" "}
+              </span>
+              <span>{en ? "Yuzheng Sun" : "孙煜征"}</span>
+              <span className="hero-alias" lang={en ? "zh-CN" : "en"}>
+                {en ? "孙煜征" : "Yuzheng Sun"}
+              </span>
+            </h1>
+            <p className="hero-roles">
+              <span>{t.founder}</span> <span>{t.former}</span>{" "}
+              <span>{t.degree}</span>
+            </p>
+            {/* Under who he is, who he talks with: see `guests` in the copy. */}
+            <p className="hero-guests">
+              <span>{t.guests.first}</span>
               {en ? " " : null}
-              <span className="hero-guests-count">{t.guests.count}</span>
-            </span>
-          </p>
+              {/* What moves down together where the line wraps; a narrow screen leaves out the
+                count, and a narrower one the third kind of guest. */}
+              <span className="hero-guests-more">
+                {t.guests.second}
+                <span className="hero-guests-third">{t.guests.third}</span>
+                {en ? " " : null}
+                <span className="hero-guests-count">{t.guests.count}</span>
+              </span>
+            </p>
+            {/* The way on to his own story closes his own unit on a wide screen; a phone, with
+                no line to spare, keeps it beside the button below. */}
+            <SectionLink className="hero-more" to={SECTION.introduction}>
+              {t.secondary} <Arrow />
+            </SectionLink>
+          </div>
+        </div>
+        {/* What he believes and the way in: under the whole unit, over the city they are about. */}
+        <div className="hero-say">
           <p className="hero-thesis" ref={thesis}>
             {t.thesis.map((line, index) => (
               <span key={line}>
@@ -70,11 +81,12 @@ export default function Hero({ lang }: { lang: Lang }) {
               </span>
             ))}
           </p>
+          {/* Under the sentence, the one thing it asks for. The second link is the phone's copy
+              of the one in his unit. Neither has an arrow pointing down: the skyline is right
+              under them, and the academy is not his career. */}
           <div className="hero-actions">
             <a {...ext(LINKS.community)}>{t.primary}</a>
             <SectionLink to={SECTION.introduction}>
-              {/* Not an arrow pointing down: the skyline is right under it, and the academy is not
-                  his career. */}
               {t.secondary} <Arrow />
             </SectionLink>
           </div>

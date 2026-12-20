@@ -331,9 +331,10 @@
 }
 
 /* The first screen says one thing: what he believes, and the city he is building for it. Who
-   is speaking and the sentence stand above; the academy's own skyline, alive, fills the rest,
-   with what it is and how many people are in it written on the water. The person's block is
-   centred in the room the skyline leaves, so the tallest building never stands behind it. */
+   is speaking stands above as one unit (his portrait beside his name, his roles and his guests);
+   under the whole unit, the sentence and the two links; the academy's own skyline, alive, fills
+   the rest, with what it is and how many people are in it written on the water. The words are
+   centred in the room the skyline leaves, so the tallest building never stands behind them. */
 .lz-home .hero {
   position: relative;
   isolation: isolate;
@@ -347,11 +348,13 @@
   color: var(--ivory);
   -webkit-font-smoothing: auto;
 }
-.lz-home .hero-person {
+.lz-home .hero-lead {
   position: relative;
   z-index: 1;
+}
+.lz-home .hero-person {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: clamp(34px, 4vw, 67px);
 }
 .lz-home .hero-portrait {
@@ -359,7 +362,6 @@
   width: var(--portrait);
   height: auto;
   border-radius: 50%;
-  margin-top: .9svh;
   box-shadow: 0 0 0 1px #edf6d32b;
 }
 .lz-home .hero #hero-name {
@@ -395,6 +397,8 @@
   margin-inline: .31em .5em;
   color: #91b29b;
 }
+/* The link to his story is a wide screen's (below); a phone has it beside the button. */
+.lz-home .hero-more { display: none }
 /* Who his guests are, right under who he is: a size down, so the two lines read as one block. */
 .lz-home .hero-guests {
   margin-top: .1em;
@@ -530,12 +534,40 @@
 }
 /* Where the first screen is short, or in English, where his roles already take a line more, the
    words may come a little nearer the skyline: nothing stands that high under them. */
+/* On a wide screen each of the three things carries its own way on. His unit closes with the
+   link to his story. The sentence starts under his portrait and runs in one line, as wide as the
+   unit above it or wider, with the one button it asks for under it: nothing is left empty under
+   the portrait, and the button, the lowest thing, stands at the left, over the low end of the
+   skyline. The city keeps its own link on the water. */
 @media (min-width:861px) {
-  .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 3.3svh) }
+  .lz-home .hero-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: clamp(2px, .7svh, 8px);
+    padding-block: clamp(3px, 1.1svh - 2px, .5em);
+    color: #f6dca4;
+    font: 550 clamp(15px, min(1.2vw, 2.1svh), 21px)/1.4 var(--sans);
+  }
+  .lz-home .hero-more:hover { color: #fff4d9 }
+  @media (pointer: coarse) {
+    .lz-home .hero-more { min-height: 44px }
+  }
+  .lz-home .hero-actions a + a { display: none }
+  .lz-home .hero-thesis { margin-top: clamp(14px, 2.8svh, 36px) }
+  .lz-home .hero-thesis span { display: inline }
+  /* The button stands where the skyline is lowest, so the words may come nearer the city than
+     when it stood under the towers. */
+  .lz-home .hero { padding-bottom: calc(var(--panorama) - 3.5svh) }
+  /* The English sentence is longer: a size down, so the one line stays inside the page's measure. */
+  .lz-home.l-en .hero-thesis { font-size: clamp(22px, min(2.85vw, 4.5svh), 43px) }
+}
+@media (min-width:861px) {
+  .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 4.8svh) }
   .lz-home.l-en .hero-guests { font-size: clamp(14.5px, min(1.22vw, 2svh), 21.5px) }
 }
 @media (min-width:861px) and (max-height:760px) {
-  .lz-home .hero, .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 4svh) }
+  .lz-home .hero, .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 5.5svh) }
 }
 /* In English the three are too long for one line: the first two share one, his training takes
    the next, and no line starts with a dot. */
@@ -559,6 +591,7 @@
     gap: clamp(10px, 1.8svh, 24px);
   }
   .lz-home .hero-portrait { margin: 0 }
+  .lz-home .hero-say { text-align: center }
   .lz-home .hero #hero-name {
     font-size: clamp(27px, 8.1vw, 48px);
     gap: min(4vw, 28px);
@@ -571,9 +604,10 @@
     font-size: clamp(13.5px, 3.9vw, 21px);
     margin-top: min(1.6svh, 16px);
   }
-  /* One line on a phone: who the guests are, without the count. */
+  /* One line on a phone: who the guests are, without the count. Safari sets the line a few
+     pixels wider than Chrome does, so the size leaves room to spare. */
   .lz-home .hero-guests {
-    font-size: clamp(12px, 3.4vw, 18px);
+    font-size: clamp(11.5px, 3.2vw, 18px);
     margin-top: .15em;
   }
   .lz-home .hero-guests .hero-guests-count { display: none }
@@ -625,15 +659,20 @@
   .lz-home.l-en .hero-actions a { white-space: nowrap }
   .lz-home.l-en .hero-actions a:first-child { padding-inline: .9em }
 }
-/* English runs longer: a phone keeps the first kind of guest alone. The narrowest phones fit
+/* English runs longer: a small laptop window leaves the count out, so the line stays one line
+   beside the portrait; a phone keeps the first kind of guest alone. The narrowest phones fit
    less in Chinese too: there the third kind is left out. */
-@media (max-width: 860px) {
+@media (max-width: 1099px) {
+  .lz-home.l-en .hero-guests-count { display: none }
+}
+@media (max-width: 899px) {
   .lz-home.l-en .hero-guests-third { display: none }
 }
 @media (max-width: 760px) {
   .lz-home.l-en .hero-guests-more { display: none }
 }
 @media (max-width: 359px) {
+  .lz-home .hero-guests { font-size: 12px }
   .lz-home .hero-guests .hero-guests-third { display: none }
 }
 /* English on a short, upright phone has a line more of roles to make room for. */
@@ -661,12 +700,19 @@
     --panorama: 36svh;
     padding: 74px 4vw max(88px, 24svh);
   }
-  .lz-home .hero-person {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 4vw;
-    text-align: left;
+  /* A phone on its side keeps everything beside the portrait, the sentence in two lines. */
+  .lz-home .hero-lead {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 4vw;
+    align-items: start;
   }
+  .lz-home .hero-person { display: contents; text-align: left }
+  .lz-home .hero-portrait { grid-row: 1 / span 2 }
+  .lz-home .hero-say { grid-column: 2; text-align: left }
+  .lz-home .hero .hero-thesis span { display: block }
+  .lz-home .hero .hero-more { display: none }
+  .lz-home .hero .hero-actions a + a { display: inline-flex }
   .lz-home .hero #hero-name {
     font-size: min(5vw, 8svh);
     gap: 14px;

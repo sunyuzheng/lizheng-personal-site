@@ -49,6 +49,17 @@ export default function Hero({ lang }: { lang: Lang }) {
             <span>{t.founder}</span> <span>{t.former}</span>{" "}
             <span>{t.degree}</span>
           </p>
+          {/* Under who he is, who he talks with: see `guests` in the copy. */}
+          <p className="hero-guests">
+            <span>{t.guests.first}</span>
+            {en ? " " : null}
+            {/* What a narrow screen leaves out, and what moves down together where it wraps. */}
+            <span className="hero-guests-more">
+              {t.guests.second}
+              {en ? " " : null}
+              <span className="hero-guests-count">{t.guests.count}</span>
+            </span>
+          </p>
           <p className="hero-thesis" ref={thesis}>
             {t.thesis.map((line, index) => (
               <span key={line}>

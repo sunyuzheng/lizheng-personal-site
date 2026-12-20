@@ -219,6 +219,28 @@ def test_a_page_made_when_the_answer_was_archived_is_the_one_its_asker_finds(r):
 C = 'c' * 64
 
 
+def test_private_diagnostics_are_first_finish_only_per_turn_and_never_shared(r):
+    d = dict(v=1, route='mixed', stage='finished', outcome='answered', candidates=4, selected=2,
+             cited=1, course_candidates=1, course_cited=0, semantic=True, course=True, selection_fallback=False)
+    def finish(i, diagnostics):
+        return r.eval(OPS['OPS_FINISH_SCRIPT'], 2, P+'record:'+i, P+'total', 'answered', 1200, P,
+                      json.dumps({'status': 'answered'}), '', 'career-choice', i, D+'T02:01:00.000Z', 900,
+                      json.dumps(diagnostics))
+    for n in (1, 2):
+        i = record(r, n, status='generating', conversation=C, question=f'合成问题{n}')
+        current = dict(d, candidates=3+n)
+        assert finish(i, current) == [1, 'career-choice', D]
+        assert finish(i, dict(d, candidates=10)) == [0, 'career-choice', D]
+        assert json.loads(r.hget(P+'record:'+i, 'diagnostics')) == current
+    old = record(r, 3, word='older')
+    assert finish(old, d) == [0, 'older', D]
+    assert not r.hexists(P+'record:'+old, 'diagnostics')
+    assert r.hget(P+'total', 'completed') == '3'
+    public = page(r)
+    assert public[0] == 'OK' and len(public) == 9
+    assert 'course_candidates' not in json.dumps(public)
+
+
 def test_a_conversation_s_page_shows_its_follow_ups_in_order(r):
     # 2026-10-15, the owner: one conversation, one address, titled by its first question.
     record(r, 1, conversation=C, question='第一个问题？', word='career-choice')

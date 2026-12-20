@@ -12,6 +12,7 @@ import {
 } from "../shared/ask-access";
 import {
   opsEvent,
+  type Sender,
   OPS_PREFIX,
   storeOpsEvent,
   verifyOpsProof,
@@ -267,6 +268,46 @@ describe("an answer's page, made as it is archived (2026-10-14)", () => {
   const finish = () => ({
     v: 3, event: "finish", record_id: ID, status: "answered", duration_ms: 1200, answer: answer(), error_code: null,
     share_word: "career-choice",
+  });
+  const diagnostics = {
+    v: 1, route: "mixed", stage: "finished", outcome: "answered",
+    candidates: 12, selected: 3, cited: 2, course_candidates: 1, course_cited: 0,
+    semantic: true, course: true, selection_fallback: false,
+  };
+  it("binds diagnostics to the signed finish, separate from the answer and ACK", async () => {
+    const payload = { ...finish(), diagnostics };
+    const body = Buffer.from(JSON.stringify(payload));
+    const send = vi.fn<Sender>(async () => [1, "career-choice", "2026-10-14"]);
+    await expect(storeOpsEvent(body, proof(Buffer.from(JSON.stringify(finish()))), send))
+      .rejects.toMatchObject({ code: "invalid_admission" });
+    expect(send).not.toHaveBeenCalled();
+    expect(await storeOpsEvent(body, proof(body), send))
+      .toEqual({ ok: true, share: "2026-10-14/career-choice" });
+    const [command] = send.mock.calls[0];
+    expect(JSON.parse(String(command[8]))).toEqual(answer());
+    expect(JSON.parse(String(command[14]))).toEqual(diagnostics);
+    const failed = {
+      v: 3, event: "finish", record_id: ID, status: "error", duration_ms: 40,
+      answer: null, error_code: "retrieval_error",
+      diagnostics: { ...diagnostics, stage: "retrieval", outcome: "retrieval_error" },
+    };
+    expect(opsEvent(Buffer.from(JSON.stringify(failed)))).toEqual(failed);
+  });
+  it("accepts only the closed diagnostics schema on finish, never on start", () => {
+    const parse = (payload: unknown) => opsEvent(Buffer.from(JSON.stringify(payload)));
+    expect(() => parse({ ...start(), diagnostics })).toThrow("invalid_request");
+    for (const delta of [
+      { v: 2 }, { route: "other text" }, { stage: ["retrieval"] }, { outcome: "unknown" },
+      { candidates: 13 }, { selected: -1 }, { cited: 0.5 }, { course_candidates: "1" },
+      { course_cited: null }, { semantic: 1 }, { course: "true" }, { selection_fallback: undefined },
+      { question: "private" }, { reasoning: "private" }, { source_ids: ["S1"] },
+    ]) {
+      expect(() => parse({ ...finish(), diagnostics: { ...diagnostics, ...delta } }))
+        .toThrow("invalid_request");
+    }
+    for (const invalid of [null, [], "private"]) {
+      expect(() => parse({ ...finish(), diagnostics: invalid })).toThrow("invalid_request");
+    }
   });
   it("sends the word and tells a Builder that sent it where the page is", async () => {
     const body = Buffer.from(JSON.stringify(finish()));

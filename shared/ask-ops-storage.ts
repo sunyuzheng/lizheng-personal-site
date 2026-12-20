@@ -2,6 +2,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { AccessError, redis } from "./ask-access.js";
 import { archivedAnswer, type ArchivedAnswer } from "./ask-archive-answer.js";
+import { isAskDiagnostics, type AskDiagnostics } from "./ask-diagnostics.js";
 export const OPS_BODY_LIMIT = 262_144;
 
 export const OPS_PREFIX = "ask-ops:{v3}:";
@@ -43,6 +44,7 @@ export type OpsFinish = {
   error_code: string | null;
   // The English word the model gave an answered question, for its page's address (2026-10-14).
   share_word?: string;
+  diagnostics?: AskDiagnostics;
 };
 /** One to four lowercase English words: the word of a page's address (ask.lizheng.ai/s/<day>/<word>). */
 export const PAGE_WORD = /^[a-z0-9]{1,40}(?:-[a-z0-9]{1,40}){0,3}$/;
@@ -130,6 +132,7 @@ export function opsEvent(body: Buffer, now = Date.now()): OpsStart | OpsFinish {
     "answer",
     "error_code",
   ];
+  if ("diagnostics" in r) finish.push("diagnostics");
   const keys =
     r.event === "start"
       ? "notice_version" in r
@@ -147,6 +150,7 @@ export function opsEvent(body: Buffer, now = Date.now()): OpsStart | OpsFinish {
     fail();
   if (r.event === "finish") {
     if (
+      ("diagnostics" in r && !isAskDiagnostics(r.diagnostics)) ||
       !(OPS_STATUSES as readonly string[]).includes(r.status) ||
       !Number.isInteger(r.duration_ms) ||
       r.duration_ms < 0 ||
@@ -255,8 +259,8 @@ for i=8,9 do redis.call('HINCRBY',KEYS[i],ARGV[6],1) end
 for i=10,11 do redis.call('HINCRBY',KEYS[i],ARGV[7],1) end
 return 1`;
 // KEYS: the record, the totals. ARGV: status, duration, prefix, answer, error code, then the page's
-// word ('' for none), record id, time (ISO) and time (ms). Finishes a generating record once; then an
-// answered v4 question gets its page (2026-10-14, the owner: the page exists once the question is
+// word ('' for none), record id, time (ISO) and time (ms), then optional private diagnostics.
+// Finishes a generating record once. An answered v4 question gets its page (2026-10-14, the owner: the page exists once the question is
 // answered, without anyone sharing it; since 2026-10-15 a question about the asker's own situation
 // too, as every answered question is published). A follow-up's answer goes on its conversation's page
 // (CONVERSATION_HEAD_LUA), which is returned as its page, made now if that question had none yet. A
@@ -269,6 +273,7 @@ if row[5] and redis.call('EXISTS',ARGV[3]..'conversation-redacted:'..row[5]) == 
 local status,day,done=row[1],row[2] or '',0
 if status == 'generating' then
  redis.call('HSET',KEYS[1],'status',ARGV[1],'duration_ms',ARGV[2],'answer',ARGV[4],'error_code',ARGV[5])
+ if (ARGV[10] or '') ~= '' then redis.call('HSET',KEYS[1],'diagnostics',ARGV[10]) end
  for _,key in ipairs({KEYS[2],ARGV[3]..'day:'..day}) do
   redis.call('HINCRBY',key,'generating',-1)
   redis.call('HINCRBY',key,ARGV[1],1)
@@ -363,6 +368,7 @@ export async function storeOpsEvent(
       r.record_id,
       new Date(now).toISOString(),
       now,
+      r.diagnostics ? JSON.stringify(r.diagnostics) : "",
     ]);
     if (
       !Array.isArray(result) ||

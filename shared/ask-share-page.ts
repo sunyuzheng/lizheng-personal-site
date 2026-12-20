@@ -101,7 +101,7 @@ ${options.head}
 <main id="main">
 ${options.body}
 </main>
-<footer><div class="body"><span>问问立正是立正的AI问答，回答来自他公开的文章和视频。</span><nav aria-label="更多"><a href="${PRIVACY}">隐私说明</a><a href="${QUESTIONS}" data-to="index">别人在问什么</a><a href="${SITE_URL}/" data-to="home">lizheng.ai</a></nav></div></footer>
+<footer><div class="body"><span>问问立正用 AI 整理回答，点开出处可以核对原文。</span><nav aria-label="更多"><a href="${PRIVACY}">隐私说明</a><a href="${QUESTIONS}" data-to="index">别人在问什么</a><a href="${SITE_URL}/" data-to="home">lizheng.ai</a></nav></div></footer>
 </body>
 </html>
 `;
@@ -179,7 +179,7 @@ function turnArticle(turn: PageTurn, index: number, last: boolean): string {
   const when = turn.created_at ? `<p class="question-when"><time datetime="${escapeHtml(turn.created_at)}">${chineseDate(turn.created_at)}</time>${index ? "追问" : "提问"}</p>` : "";
   return `<article class="turn" id="${index ? `answer-${index + 1}` : "answer"}">
 <header class="question"><h2>${phrases(turn.question)}</h2>${when}</header>
-<div class="answer"><p class="answer-meta"><span>AI根据立正公开的文章和视频整理，不是他本人回复</span></p>
+<div class="answer"><p class="answer-meta"><span>回答由 AI 根据所列资料整理，立正本人没有实时参与</span></p>
 <div class="summary">${paragraphs(answer.summary, ids, anchor)}</div>
 ${sections}
 ${limits}

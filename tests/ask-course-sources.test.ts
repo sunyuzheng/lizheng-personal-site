@@ -59,6 +59,7 @@ describe("paid lesson snapshots and reader surfaces", () => {
       expect(html.split(`href="${lesson.url}"`)).toHaveLength(3);
       expect(html).not.toContain(lesson.excerpt);
       expect(html).not.toContain("会员课程");
+      expect(html).not.toContain("公开的文章和视频");
     }
   });
   it("requires complete snapshots at ingestion but accepts reader copies where no excerpt was kept", async () => {

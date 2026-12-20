@@ -385,7 +385,7 @@ ${options.head}
 <main id="main">
 ${options.body}
 </main>
-<footer><div class="body"><span>问问立正是立正的AI问答，回答来自他公开的文章和视频。</span><nav aria-label="更多"><a href="/ask/privacy">隐私说明</a><a href="/ask" data-to="index">所有问题</a><a href="${SITE_URL}/" data-to="home">lizheng.ai</a></nav></div></footer>
+<footer><div class="body"><span>问问立正用 AI 整理回答，点开出处可以核对原文。</span><nav aria-label="更多"><a href="/ask/privacy">隐私说明</a><a href="/ask" data-to="index">所有问题</a><a href="${SITE_URL}/" data-to="home">lizheng.ai</a></nav></div></footer>
 </body>
 </html>
 `;
@@ -492,7 +492,7 @@ export function renderQuestionPage(detail: PublicDetail, context: {
     head: `<div class="head"><p class="kicker">${kicker}</p><h1>${phrases(detail.question)}</h1></div>`,
     body: `<article class="body" id="answer">
 <div class="summary">${paragraphs(answer.summary, ids)}</div>
-<p class="note">AI根据立正公开的文章和视频整理，不是他本人回复。重要的判断，请回到出处核对。</p>
+<p class="note">回答由 AI 根据所列资料整理，立正本人没有实时参与。重要的判断，请回到出处核对。</p>
 ${sections}
 ${limits}
 ${sources ? `<section class="block" aria-labelledby="sources"><h2 id="sources">出处</h2><ol class="sources">\n${sources}\n</ol></section>` : ""}
@@ -533,7 +533,7 @@ const dayHead = (day: string) => `${Number(day.slice(0, 4))}年${Number(day.slic
 /** /ask: the newest questions, one per question, newest asked first, and every day that has some. */
 export function renderIndexPage(days: PublicDaysFile, newest: PublicCard[]): string {
   const listed = newest.filter(listable);
-  const description = "别人问问立正的真实问题，原样展示。回答来自立正公开的文章和视频，附出处。";
+  const description = "别人问问立正的真实问题，原样展示。每条回答都附有可核对的出处。";
   const archive = days.days.length ? `<section class="block" aria-labelledby="by-day"><h2 id="by-day">按日期</h2><ul class="days">\n${months(days.days)}\n</ul></section>` : "";
   return frame({
     title: "别人在问什么 · 问问立正", description, canonical: ASK_INDEX, type: "website", robots: "index, follow",
@@ -544,7 +544,7 @@ export function renderIndexPage(days: PublicDaysFile, newest: PublicCard[]): str
       mainEntity: { "@type": "ItemList", numberOfItems: listed.length,
         itemListElement: listed.slice(0, 100).map((card, i) => ({ "@type": "ListItem", position: i + 1, url: pageUrl(card), name: card.question })) },
     },
-    head: `<div class="head"><p class="kicker"><span>问问立正</span>${days.total ? `<span>${days.total}个问题</span>` : ""}</p><h1>别人在问什么</h1><p class="lede">真实的提问，原样展示。回答来自立正公开的文章和视频，每条都附出处。</p><a class="button" href="${ASK_APP}" data-to="ask">问你自己的问题</a></div>`,
+    head: `<div class="head"><p class="kicker"><span>问问立正</span>${days.total ? `<span>${days.total}个问题</span>` : ""}</p><h1>别人在问什么</h1><p class="lede">真实的提问，原样展示。每条回答都附出处，可以点开继续读。</p><a class="button" href="${ASK_APP}" data-to="ask">问你自己的问题</a></div>`,
     body: `<div class="body">${listed.length ? `<ul class="list">\n${listed.map(row).join("\n")}\n</ul>` : `<p class="note">还没有公开的问题。</p>`}
 ${archive}</div>`,
   });

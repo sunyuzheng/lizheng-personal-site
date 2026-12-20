@@ -21,6 +21,14 @@
 
 本地开发的同源代理默认为http://127.0.0.1:8000，可用ASK_LIZHENG_DEV_TARGET覆盖。先运行问答仓库的服务，再运行本仓库的pnpm dev。pnpm test:ask-lizheng使用独立node环境配置，覆盖SSE客户端与固定目标relay的分块、材料先出现、断线、取消、限额、重定向与错误。
 
+## AI Builders 教材的独立存储
+
+公开资料按原流程同步。课程正文和向量不进任何 Git 仓库、问答快照存储或网站构建目录。部署时单独建立私有 Blob 存储，专用令牌放在服务端 ASK_COURSE_BLOB_TOKEN，不能使用公共地图或问答记录的令牌。
+
+在本仓库运行 `node scripts/stage-ask-course.mjs <仓库外的版本目录> <私有存储ID>` 只做本地检查。核准内容和目标后，用同一命令加 `--approved-sha <审阅值>` 写入不可覆盖的新版本并读回校验。复跑会核对已有对象，清单最后写，不改变线上指向。只向服务端设置 ASK_COURSE_REVISION 与独立派生的 ASK_COURSE_READ_SECRET。正式切换和回滚见问问立正仓库 docs/PAID_COURSE.md。
+
+`POST /api/ask-lizheng-course` 只服务 Builder 启动时的短效签名请求，仅能读取选定版本。问答、追问、分享和运营归档只接收已验证的引用字段，公开页面不可从课程存储取资料。用 `node --test scripts/stage-ask-course.test.mjs` 和 `npm run test:ask-lizheng` 离线核对。
+
 ## 发布与核验
 
 候选更新需要按docs/content-system.md的发布规则审阅精确diff、目标和受众。域名绑定的唯一新增记录是Vercel项目prj_1KMe0nebASAOyDyeHziloegiipL7下的ask.lizheng.ai；当前权威NS由实际DNS查询核对为ns1.vercel-dns.com与ns2.vercel-dns.com。此更新不修改apex、www、邮箱或其他子域记录。

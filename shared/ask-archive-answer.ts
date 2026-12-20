@@ -1,5 +1,6 @@
 /** Only the validated, public-facing answer belongs in the private archive. */
 import { AccessError } from "./ask-access.js";
+import { validCourseSource } from "./ask-course-source.js";
 
 export type ArchivedAnswer = {
   status: "answered" | "clarify" | "unsupported" | "sources-only";
@@ -101,7 +102,7 @@ function https(value: string) {
 // known fields, so nothing unknown is stored or published. Answers this code wrote itself (public
 // versions) or the owner sent are still refused for any unknown field. Malformed known fields are
 // always refused.
-export function archivedAnswer(value: unknown, lenient = false): ArchivedAnswer {
+export function archivedAnswer(value: unknown, lenient = false, mode: "archive" | "display" = "archive"): ArchivedAnswer {
   const r = object(value);
   if (
     REQUIRED.some(k => !(k in r)) ||
@@ -143,6 +144,7 @@ export function archivedAnswer(value: unknown, lenient = false): ArchivedAnswer 
   for (const source of r.sources) {
     const s = object(source);
     if (
+      !validCourseSource(s, mode) ||
       !text(s.id, 3, true) ||
       !/^S\d{1,2}$/.test(s.id) ||
       ids.has(s.id) ||

@@ -119,3 +119,9 @@ client/public/community/
 .playwright-cli/
 
 /.local/
+course.json
+*.course-pack
+private-context/
+course-vectors/
+**/courses/*/manifest.json
+**/courses/*/*.bin

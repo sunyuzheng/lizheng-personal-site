@@ -18,6 +18,7 @@ import { ASK_APP, chineseDate, clip, escapeHtml, pageUrl, paragraphs, phrases, p
 import { ASK_APP_HTML } from "./ask-app-shell.js";
 import { SEAL } from "./ask-seal.js";
 import { sourceAttributionLabel } from "./ask-source-attribution.js";
+import { checkCourseSources } from "./ask-course-source.js";
 import { SHARE_ORIGIN, shareUrl, type SharedAnswer } from "./ask-share-link.js";
 
 export const SHARE_IMAGE = `${SITE_URL}/og/ask-share.jpg`;
@@ -168,7 +169,7 @@ function turnArticle(turn: PageTurn, index: number, last: boolean): string {
     try { kind = sourceKind(source); } catch { return ""; }
     const attribution = sourceAttributionLabel(source);
     // The same owned labels as the public answer pages: kind, who speaks, date.
-    const meta = [`<span>${source.id.slice(1)}</span>`, `<span${/会员/.test(kind) ? ' class="member"' : ""}>${escapeHtml(kind)}</span>`, attribution ? `<span>${escapeHtml(attribution)}</span>` : "",
+    const meta = [`<span>${source.id.slice(1)}</span>`, `<span${/会员|付费课程/.test(kind) ? ' class="member"' : ""}>${escapeHtml(kind)}</span>`, attribution ? `<span>${escapeHtml(attribution)}</span>` : "",
       source.date && /^\d{4}-\d{2}-\d{2}/.test(source.date) ? `<span>${source.date.slice(0, 10)}</span>` : ""].join(" ");
     return `<article class="source" id="${anchor}${source.id.slice(1)}"><p class="source-meta">${meta}</p><a class="source-title" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">${escapeHtml(source.title)} ↗</a>${source.reason ? `<p class="source-reason">${escapeHtml(source.reason)}</p>` : ""}</article>`;
   }).filter(Boolean).join("\n");
@@ -189,6 +190,8 @@ ${followups}
 
 function renderAppPage(page: AppPage): string {
   const { answer, url } = page;
+  checkCourseSources(answer.sources);
+  for (const turn of page.turns) checkCourseSources(turn.answer.sources);
   const description = clip(plainText(answer.summary) || page.question, 110);
   const title = `${clip(page.question, 56)} · 问问立正`;
   const ogTitle = clip(page.question, 60);

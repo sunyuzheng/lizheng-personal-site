@@ -5,6 +5,8 @@
  * 出处1, 出处2…, the number a reader sees beside that source. Only the answer's own sources' labels,
  * never inside its citation marks, and never in a quoted excerpt.
  */
+import { checkCourseSources } from "./ask-course-source.js";
+
 // A space set between the label and Chinese text goes with it: "S1 说得" reads 出处1说得.
 const LABEL = /(?:(?<=[\u3000-\u9fff\uff00-\uffef]) )?(?<![A-Za-z0-9[])S(\d{1,2})(?![0-9A-Za-z\]])(?: (?=[\u3000-\u9fff\uff00-\uffef]))?/g;
 
@@ -16,6 +18,7 @@ type Answerish = { summary: string; limitations: string; sections: { heading: st
 
 /** The same answer, its prose and its notes on sources with plain source numbers. */
 export function withPlainSourceLabels<T extends Answerish>(answer: T): T {
+  checkCourseSources(answer.sources);
   const ids = new Set(answer.sources.map(source => String(source.id)));
   if (!ids.size) return answer;
   const fix = (value: unknown) => (typeof value === "string" ? plainSourceLabels(value, ids) : value);
@@ -36,6 +39,9 @@ export function withPlainSourceLabels<T extends Answerish>(answer: T): T {
 export function detailWithPlainSourceLabels(value: Record<string, unknown>): Record<string, unknown> {
   const answer = value.answer as Partial<Answerish> | undefined;
   if (!answer || typeof answer !== "object" || typeof answer.summary !== "string" || typeof answer.limitations !== "string" ||
-      !Array.isArray(answer.sections) || !Array.isArray(answer.sources)) return value;
+      !Array.isArray(answer.sections) || !Array.isArray(answer.sources)) {
+    if (Array.isArray(answer?.sources)) checkCourseSources(answer.sources);
+    return value;
+  }
   return { ...value, answer: withPlainSourceLabels(answer as Answerish) };
 }

@@ -258,7 +258,7 @@ export type MovedShare = { moved: { day: string; slug: string } };
 
 function sharedTurn(question: string, raw: string, intent: string, created_at: string): SharedTurn | null {
   let answer: ArchivedAnswer;
-  try { answer = archivedAnswer(JSON.parse(raw), true); } catch { return null; }
+  try { answer = archivedAnswer(JSON.parse(raw), true, "display"); } catch { return null; }
   if (answer.status !== "answered" || !question.trim()) return null;
   return { question: question.trim(), answer, intent, created_at };
 }

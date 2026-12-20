@@ -18,6 +18,7 @@
  */
 import { SEAL } from "./ask-seal.js";
 import { sourceAttributionLabel } from "./ask-source-attribution.js";
+import { checkCourseSources, validCourseSource } from "./ask-course-source.js";
 
 // The site's ids in structured-data.ts, written out here: that module imports without file
 // extensions, which a Vercel function cannot load.
@@ -139,6 +140,7 @@ export function publicDetail(value: unknown): PublicDetail | null {
       !Array.isArray(a.sections) || !Array.isArray(a.sources)) return null;
   const sources: PublicSource[] = [];
   for (const s of a.sources as Record<string, unknown>[]) {
+    if (s && !validCourseSource(s)) return null;
     if (!s || typeof s.id !== "string" || !/^S\d{1,2}$/.test(s.id) || !text(s.title, 1000) || !https(s.url)) continue;
     const pick = (key: string) => (typeof s[key] === "string" && (s[key] as string).trim() ? { [key]: (s[key] as string).trim() } : {});
     sources.push({ id: s.id, title: (s.title as string).trim(), url: s.url as string, ...pick("date"), ...pick("source_type"),
@@ -232,6 +234,7 @@ export const phrases = (value: string) => (value.match(/[^，：；、？！。]
 export function sourceKind(source: PublicSource): string {
   const host = new URL(source.url).hostname;
   const member = source.source_visibility === "members-only";
+  if (source.source_type === "course-lesson" && source.text_access === "excerpt-only") return "AI Builders · 付费课程";
   if (source.source_type === "course-lesson") return member ? "会员课程" : "课程";
   if (source.source_type === "book-chapter") return "书";
   if (source.source_type === "blog-post") return "Statsig博客";
@@ -412,7 +415,7 @@ function followUpSection(turn: PageFollowUp, n: number): string {
     let kind: string;
     try { kind = sourceKind(source); } catch { return ""; }
     const attribution = sourceAttributionLabel(source);
-    const meta = [`<span${/会员/.test(kind) ? ' class="member"' : ""}>${escapeHtml(kind)}</span>`, attribution ? `<span>${escapeHtml(attribution)}</span>` : "", source.date && /^\d{4}-\d{2}-\d{2}/.test(source.date) ? `<span>${source.date.slice(0, 10)}</span>` : ""].join("");
+    const meta = [`<span${/会员|付费课程/.test(kind) ? ' class="member"' : ""}>${escapeHtml(kind)}</span>`, attribution ? `<span>${escapeHtml(attribution)}</span>` : "", source.date && /^\d{4}-\d{2}-\d{2}/.test(source.date) ? `<span>${source.date.slice(0, 10)}</span>` : ""].join("");
     return `<li class="source" id="${anchor}${source.id.slice(1)}"><span class="num">${source.id.slice(1)}</span><a class="source-title" href="${escapeHtml(source.url)}" target="_blank" rel="noopener" data-to="source">${escapeHtml(source.title)}<span class="ext" aria-hidden="true">↗</span></a><p class="source-meta">${meta}</p>${source.reason ? `<p class="source-reason">${escapeHtml(source.reason)}</p>` : ""}</li>`;
   }).filter(Boolean).join("\n");
   const when = turn.created_at && Number.isFinite(Date.parse(turn.created_at)) ? `<span>${escapeHtml(chineseDate(turn.created_at))}</span>` : "";
@@ -434,6 +437,8 @@ export function renderQuestionPage(detail: PublicDetail, context: {
 }): string {
   const { answer } = detail;
   const followUps = context.followUps ?? [];
+  checkCourseSources(answer.sources);
+  for (const turn of followUps) checkCourseSources(turn.answer.sources);
   const ids = new Set(answer.sources.map(source => source.id));
   const url = pageUrl(detail);
   // The day it was asked, Beijing time, as its address names it.
@@ -453,7 +458,7 @@ export function renderQuestionPage(detail: PublicDetail, context: {
   const sources = answer.sources.map(source => {
     const kind = sourceKind(source);
     const attribution = sourceAttributionLabel(source);
-    const meta = [`<span${/会员/.test(kind) ? ' class="member"' : ""}>${escapeHtml(kind)}</span>`, attribution ? `<span>${escapeHtml(attribution)}</span>` : "", source.date && /^\d{4}-\d{2}-\d{2}/.test(source.date) ? `<span>${source.date.slice(0, 10)}</span>` : ""].join("");
+    const meta = [`<span${/会员|付费课程/.test(kind) ? ' class="member"' : ""}>${escapeHtml(kind)}</span>`, attribution ? `<span>${escapeHtml(attribution)}</span>` : "", source.date && /^\d{4}-\d{2}-\d{2}/.test(source.date) ? `<span>${source.date.slice(0, 10)}</span>` : ""].join("");
     return `<li class="source" id="source-${source.id.slice(1)}"><span class="num">${source.id.slice(1)}</span><a class="source-title" href="${escapeHtml(source.url)}" target="_blank" rel="noopener" data-to="source">${escapeHtml(source.title)}<span class="ext" aria-hidden="true">↗</span></a><p class="source-meta">${meta}</p>${source.reason ? `<p class="source-reason">${escapeHtml(source.reason)}</p>` : ""}</li>`;
   }).join("\n");
   // What to ask next: the last answer's suggestions.

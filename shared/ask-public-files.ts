@@ -24,6 +24,7 @@ import { randomUUID } from "node:crypto";
 import { AccessError, redis } from "./ask-access.js";
 import { OPS_PREFIX, type Sender } from "./ask-ops-storage.js";
 import { archivedAnswer } from "./ask-archive-answer.js";
+import { checkCourseSources } from "./ask-course-source.js";
 import { fetchOpsJson, OPS_GATEWAY_MAX_RESPONSE_BYTES, OPS_UUID } from "./ask-ops-gateway.js";
 import { isMoved, readShare, SHARE_DAY, SHARE_SLUG, type SharedAnswer } from "./ask-share-link.js";
 
@@ -148,6 +149,7 @@ export async function saveShareCopy(share: SharedAnswer, write: FileWriter | nul
   if (!write) return false;
   try {
     const { day, slug, question, answer, intent, created_at } = share;
+    checkCourseSources(answer.sources);
     await write(shareFile(day, slug), JSON.stringify({ v: 1, day, slug, question, answer, intent, created_at }));
     return true;
   } catch { return false; }
@@ -180,7 +182,7 @@ export async function readShareCopy(day: string, slug: string, read: FileReader 
     const raw = await read(shareFile(day, slug));
     if (raw === null) return null;
     const value = object(raw);
-    const answer = archivedAnswer(value.answer, true);
+    const answer = archivedAnswer(value.answer, true, "display");
     if (value.v !== 1 || value.day !== day || value.slug !== slug || typeof value.question !== "string" || !value.question.trim() ||
         answer.status !== "answered" || typeof value.intent !== "string" || typeof value.created_at !== "string") return null;
     return { day, slug, question: value.question.trim(), answer, intent: value.intent, created_at: value.created_at, turns: [] };

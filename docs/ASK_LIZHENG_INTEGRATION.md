@@ -24,6 +24,12 @@
 - 主页记：这一章出现在屏幕上（`h_seen`）、列表出现和被看到（`d_shown`、`d_seen`）、点开一条（`d_open`）、看更多问题（`d_more`）；Vercel 事件 Ask Handoff（`from`：typed、example）、Ask Discovery Open/Sort/Expand/More/Vote。
 - 一个问题只在 ask 页算一次（`ask` 计在 ask.lizheng.ai 那一行，Vercel 事件 Ask Question 的 `from` 是 `home`），所以 Ops「使用情况」里主页那一行的「提问」从 2026-10-15 起没有数；存档记录的 entrypoint 也都是 standalone。
 
+## 网页、资料和额度分别在哪里更新
+
+- 网页由问答仓库开发。主站用 `pnpm sync:ask-app ../ask-lizheng` 从干净且已发布的版本同步静态文件和分享页模板。部署后同时检查 [version.json](https://www.lizheng.ai/ask-app/version.json) 的提交与现有分享页加载的脚本。保留上一版资产供已打开的标签页使用。
+- 主页只交接问题。独立页汇总该回答的全部出处，时间线按公开索引定位，引用的课节直接链接到学院。同步页面不修改问答记录。公开资料由 Open Context 通知更新，私有教材按[独立存储流程](ask-lizheng.md#ai-builders-教材的独立存储)更新。换页面无需重新上传课包。
+- [提问次数和频率限制](https://github.com/sunyuzheng/ask-lizheng/blob/main/docs/ACCOUNT_QUOTAS.md)由主站和 Builder 共同执行。改日额度时联查主站的 `shared/ask-quota-storage.ts`、`shared/ask-share-link.ts`、`api/ask-lizheng-auth.ts`、`api/ask-lizheng.ts` 和问答仓库的 `server/quota.py`、`src/main.jsx`。网络入口限制由 `shared/ask-access.ts` 执行，短时请求频率由问答服务 `server/app.py` 执行。
+
 ## 测试与核对
 
 `pnpm check`、`pnpm test:ask-lizheng`。改了交接的格式，要和 ask-lizheng 的 `src/home-question.js`、`tests/test_home_question.mjs` 一起改。本机看这一章：`/api/ask-lizheng/*` 在开发时转到 `ASK_LIZHENG_DEV_TARGET`（默认 127.0.0.1:8000 的回答服务），它没有「别人在问什么」的接口；要看列表，可以起一个返回线上 `discovery/lists` 和 `meta` 副本的小服务，把这个变量指过去。

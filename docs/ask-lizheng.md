@@ -23,7 +23,7 @@
 
 ## AI Builders 教材的独立存储
 
-公开资料按原流程同步。课程正文和向量不进任何 Git 仓库、问答快照存储或网站构建目录。部署时单独建立私有 Blob 存储，专用令牌放在服务端 ASK_COURSE_BLOB_TOKEN，不能使用公共地图或问答记录的令牌。
+公开资料按原流程同步。课程正文和向量不进任何 Git 仓库、问答快照存储或网站构建目录。部署时单独建立私有 Blob 存储，专用令牌放在服务端 ASK_COURSE_READ_WRITE_TOKEN，不能使用公共地图或问答记录的令牌。
 
 在本仓库运行 `node scripts/stage-ask-course.mjs <仓库外的版本目录> <私有存储ID>` 只做本地检查。核准内容和目标后，用同一命令加 `--approved-sha <审阅值>` 写入不可覆盖的新版本并读回校验。复跑会核对已有对象，清单最后写，不改变线上指向。只向服务端设置 ASK_COURSE_REVISION 与独立派生的 ASK_COURSE_READ_SECRET。正式切换和回滚见问问立正仓库 docs/PAID_COURSE.md。
 

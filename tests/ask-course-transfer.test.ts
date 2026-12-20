@@ -44,7 +44,7 @@ async function call(body: Buffer | string, options: {
 }
 beforeEach(() => {
   vi.spyOn(Date, "now").mockReturnValue(now * 1000);
-  vi.stubEnv("ASK_COURSE_BLOB_TOKEN", token);
+  vi.stubEnv("ASK_COURSE_READ_WRITE_TOKEN", token);
   vi.stubEnv("ASK_COURSE_REVISION", revision);
   vi.stubEnv("ASK_COURSE_READ_SECRET", secret);
   vi.stubGlobal("fetch", vi.fn(() => { throw Error("no network in tests"); }));
@@ -65,7 +65,7 @@ describe("revision-bound course snapshot", () => {
     expect(out.headers["content-type"]).toBe("application/json");
     expect(out.bytes.toString()).toBe(text);
     expect(read).toHaveBeenCalledWith(`courses/${revision}/manifest.json`,
-      expect.objectContaining({ access: "private", token, useCache: false }));
+      expect.objectContaining({ access: "private", token, useCache: false, headers: { "accept-encoding": "identity" } }));
   });
   it.each([0, 15])("transfers exact bytes for allowed index %i", async index => {
     const body = `${revision}/${index}`;
@@ -77,7 +77,7 @@ describe("revision-bound course snapshot", () => {
     expect(out.bytes.equals(bytes)).toBe(true);
     expect(read).toHaveBeenCalledWith(`courses/${revision}/${index}.bin`, expect.objectContaining({ token }));
   });
-  it.each(["ASK_COURSE_BLOB_TOKEN", "ASK_COURSE_REVISION", "ASK_COURSE_READ_SECRET"])("stays off without %s", async name => {
+  it.each(["ASK_COURSE_READ_WRITE_TOKEN", "ASK_COURSE_REVISION", "ASK_COURSE_READ_SECRET"])("stays off without %s", async name => {
     vi.stubEnv(name, "");
     expect((await call("manifest")).status).toBe(404);
     expect(read).not.toHaveBeenCalled();

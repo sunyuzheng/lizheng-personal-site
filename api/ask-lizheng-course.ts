@@ -40,7 +40,7 @@ function authorized(proof: unknown, body: Buffer, secret: string): boolean {
 }
 
 async function readBlob(path: string, token: string, limit: number): Promise<Buffer> {
-  const blob = await get(path, { access: "private", token, useCache: false, abortSignal: AbortSignal.timeout(10_000) });
+  const blob = await get(path, { access: "private", token, useCache: false, headers: { "accept-encoding": "identity" }, abortSignal: AbortSignal.timeout(10_000) });
   if (blob?.statusCode !== 200 || !blob.stream || blob.blob.size > limit) reject();
   const reader = blob.stream.getReader();
   let size = 0;
@@ -72,7 +72,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
   try {
-    const token = process.env.ASK_COURSE_BLOB_TOKEN;
+    const token = process.env.ASK_COURSE_READ_WRITE_TOKEN;
     const revision = process.env.ASK_COURSE_REVISION;
     const secret = process.env.ASK_COURSE_READ_SECRET;
     if (req.method !== "POST" || !token?.trim() || !revision || !HASH.test(revision) ||

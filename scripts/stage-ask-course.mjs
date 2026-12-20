@@ -47,7 +47,8 @@ export async function stage(release, approval, token, sdk = {get, put}) {
   for (const [i, obj] of release.objects.entries()) {
     const key = prefix + obj.name;
     check(hash(obj.data) === hashes[i]);
-    const options = {access, token, useCache: false};
+    // A compressed response can omit Content-Length. Verify the bytes as stored.
+    const options = {access, token, useCache: false, headers: {'accept-encoding': 'identity'}};
     let result = await sdk.get(key, options);
     if (!result) {
       await sdk.put(key, obj.data, {access, token, addRandomSuffix: false, allowOverwrite: false,
@@ -66,7 +67,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     check(!flag || flag === '--approved-sha');
     console.log(JSON.stringify({dryRun: !flag, payload: release.payload, approval: release.approval}));
     if (flag) {
-      await stage(release, approval, process.env.ASK_COURSE_BLOB_TOKEN);
+      await stage(release, approval, process.env.ASK_COURSE_READ_WRITE_TOKEN ?? process.env.ASK_COURSE_BLOB_TOKEN);
       console.log('Verified private release. Live revision unchanged.');
     }
   } catch {

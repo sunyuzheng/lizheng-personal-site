@@ -20,6 +20,7 @@ test('stage only a reviewed immutable private release, verify and resume without
     const sdk = {
       get: async (key, options) => {
         assert.equal(options.access, 'private');
+        assert.equal(options.headers['accept-encoding'], 'identity');
         const bytes = files.get(key);
         return bytes ? {statusCode:200, blob:{size:bytes.length}, stream:new Response(bytes).body} : null;
       },

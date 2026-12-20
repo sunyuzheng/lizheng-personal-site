@@ -54,7 +54,7 @@ pnpm install
 pnpm dev        # → http://localhost:3000
 ```
 
-Before pushing an approved change to `main`, check the affected behavior locally. For copy or layout, preview the edited pages. For code changes, run `pnpm check` and the relevant tests (`pnpm test:ask-lizheng`, `pnpm test:guests`, `pnpm test:decks` or `pnpm test:discovery`). Use `pnpm build` to check generated pages and changes to the build itself. Confirm the Vercel deployment and check the changed URLs after release.
+Before pushing an approved change to `main`, check the affected behavior locally. For copy or layout, preview the edited pages. For code changes, run `pnpm check` and the relevant tests (`pnpm test:ask-lizheng`, `pnpm test:guests`, `pnpm test:decks` or `pnpm test:discovery`). Use `pnpm build` to check generated pages and changes to the build itself. Release a committed change with `./deploy.sh`: it runs the type check and every test, builds without taking the domain, checks that the build starts, switches the domain, checks the live pages and pushes to `main`, stopping at the first failure. Then check the changed URLs; checks beyond that should match the size of the change.
 
 The guest catalog sync still checks, tests and builds its generated snapshot before pushing. The daily community map and project wall refresh writes directly to Vercel Blob.
 

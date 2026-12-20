@@ -91,7 +91,8 @@ pnpm refresh:guests   # 同步嘉宾快照 → 类型检查 → 重新构建
 
 ```bash
 pnpm build        # 本地构建（Vite + 预渲染嘉宾页和合作页）
-./deploy.sh       # 只检查、构建并推送已经审阅和提交的 main
+./deploy.sh       # 一条命令上线已提交的改动：检查→预先构建→确认能启动→切域名→确认线上→推 main
+./deploy.sh live  # 只检查线上（推 main 后 Vercel 自动再构建一份，接管后跑这个）
 ```
 
 **Vercel 环境变量**：纯静态页面不需要。问问立正用的见 `docs/ask-lizheng.md`，社区地图用的见 `docs/community-graph.md`。

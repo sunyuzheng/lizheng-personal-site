@@ -1,8 +1,8 @@
 // Generated from the pinned Open Context release. Do not edit by hand.
-// Manifest SHA256: 08f2f86ace4d0a8574cf0a37b8760008909079b70bdad8fe05d821a077260060
-// guests.json SHA256: 8aea4aff78a287fd866081fda6a23f3f5439b95599c6172de6593294c9baec36
+// Manifest SHA256: b33bd51f62d22a1204a244a385ce393f5964c69a14b151034bf67454cef31fbb
+// guests.json SHA256: ee269b348d297d11aa393072e67a42810ccd9e6bf03bd18859ddfefbb5df889b
 // guest-articles.json SHA256: dd45794f82e396cb7d2eed5c0fab6ad8d4d64742e3b691f08d5ceb0191cd21ac
-// guest-names.json SHA256: e51d2f4ff0b59e6bc4d1eb81734d818047d40f90ac6c60727be62f2ff57472aa
+// guest-names.json SHA256: b3ea43a08df97ebdc330e6b2c9c14ac63031fbf397b4e39429848a8cc3536970
 // guest-appearances.jsonl SHA256: 14080fe2cb7afb6e7bef934adb94e59eccf50c95a654c84cbba305dd47ceeca8
 import type { GuestCatalog, GuestArticleCatalog, GuestNameTable } from "./guest-catalog";
 
@@ -831,8 +831,8 @@ export const guestCatalog: GuestCatalog = {
       "community_resources": [],
       "thumbnail_url": "https://img.youtube.com/vi/dymM40bVIhQ/hqdefault.jpg",
       "guest_en_name": "Tian Yuandong",
-      "guest_company": "",
-      "guest_title": "AI研究者，前Meta FAIR研究总监"
+      "guest_company": "Recursive Superintelligence",
+      "guest_title": "联合创始人；前Meta FAIR研究总监"
     },
     {
       "entity_id": "guest:zhao-yong",
@@ -1224,8 +1224,8 @@ export const guestCatalog: GuestCatalog = {
       "community_resources": [],
       "thumbnail_url": "https://img.youtube.com/vi/7ej2r7XysKc/hqdefault.jpg",
       "guest_en_name": "Shuchao Bi",
-      "guest_company": "OpenAI",
-      "guest_title": "Head of Post-Training - Multimodal",
+      "guest_company": "Meta",
+      "guest_title": "超级智能实验室成员；YouTube Shorts联合创始人，前OpenAI多模态后训练负责人",
       "introductions": [
         {
           "source_id": "youtube-7ej2r7XysKc",
@@ -17555,8 +17555,8 @@ export const guestNameTable: GuestNameTable = {
     ],
     "guest:shuchao-bi": [
       {
-        "name": "OpenAI",
-        "key": "openai"
+        "name": "Meta",
+        "key": "meta"
       }
     ],
     "guest:song-mingyang": [
@@ -17605,6 +17605,12 @@ export const guestNameTable: GuestNameTable = {
       {
         "name": "Hackbear Terry",
         "key": "hackbearterry"
+      }
+    ],
+    "guest:tian-yuandong": [
+      {
+        "name": "Recursive Superintelligence",
+        "key": "recursivesuperintelligence"
       }
     ],
     "guest:tianqiang-liu": [

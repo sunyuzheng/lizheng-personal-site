@@ -19,6 +19,8 @@
     "affiliate:pdf": "tsx scripts/affiliate-one-pager.ts",
     "wall:pages": "tsx scripts/wall-pages-preview.ts",
     "community:wall": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/build-project-wall.ts",
+    "test": "vitest run --root . && pnpm test:node",
+    "test:node": "node --test tests/protected-deck.test.mjs scripts/stage-ask-course.test.mjs",
     "test:ask-lizheng": "vitest run --config vitest.ask-lizheng.config.ts",
     "test:decks": "vitest run --root . tests/deck-pages.test.ts tests/search-text.test.ts",
     "page:dates": "tsx scripts/page-dates.ts",

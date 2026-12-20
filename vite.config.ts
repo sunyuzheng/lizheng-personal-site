@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
@@ -72,5 +73,15 @@ export default defineConfig({
       strict: true,
       deny: ["**/.*"],
     },
+  },
+  test: {
+    // Two files are written for Node's own runner (`pnpm test:node`); Vitest finds no suite
+    // in them and would report each as failed.
+    exclude: [
+      "**/node_modules/**",
+      "**/.git/**",
+      "tests/protected-deck.test.mjs",
+      "scripts/stage-ask-course.test.mjs",
+    ],
   },
 });

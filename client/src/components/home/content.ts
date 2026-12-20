@@ -97,16 +97,25 @@ const GUESTS = {
   tian: {
     slug: "tian-yuandong",
     image: GUEST_IMAGE("g-tian"),
-    zh: ["田渊栋", "前Meta FAIR研究总监"],
-    en: ["Yuandong Tian", "Former Research Director, Meta FAIR"],
+    zh: [
+      "田渊栋",
+      "Recursive Superintelligence联合创始人 · 前Meta FAIR研究总监",
+    ],
+    en: [
+      "Yuandong Tian",
+      "Co-founder, Recursive Superintelligence · Former Research Director, Meta FAIR",
+    ],
   },
   bi: {
     slug: "shuchao-bi",
     image: GUEST_IMAGE("g-bi"),
-    zh: ["毕树超", "YouTube Shorts联合创始人 · 前OpenAI多模态后训练负责人"],
+    zh: [
+      "毕树超",
+      "Meta超级智能实验室成员 · YouTube Shorts联合创始人 · 前OpenAI多模态后训练负责人",
+    ],
     en: [
       "Shuchao Bi",
-      "Co-founder, YouTube Shorts · Former Multimodal Post-Training Lead, OpenAI",
+      "Meta Superintelligence Labs · Co-founder, YouTube Shorts · Former Multimodal Post-Training Lead, OpenAI",
     ],
   },
   xin: {
@@ -204,7 +213,10 @@ export function guestsFor(lang: Lang, keys: GuestKey[]): Guest[] {
  * stranger would know them by, a line each, so the right-hand column reads straight down as the
  * kind of people these are (Yuzheng, 2026-12-19: 让大家快速了解到我的咖位/人脉，不是普通的自媒体访谈).
  * Its own wording, apart from GUESTS: a portrait there carries every title, a line here carries one
- * or two. In Chinese `|` marks the only place a line may break when the column is narrow.
+ * or two, and the strongest they have today rather than the one they had when they came on
+ * (Yuzheng, 2026-12-19: 毕树超 田渊栋 你的title都不是最厉害的). In Chinese `|` marks where a line may
+ * break when the column is narrow, and `¦` where a piece that is still too wide may break inside.
+ * In English a piece after `|` stays on one line, a space before it.
  * The third is where the line goes (Yuzheng, 2026-12-19: 都连接到对应视频): the guest's page, where
  * their videos are, by its slug. Acquired's hosts shared a stage with him at Significance Summit
  * and have no guest page, so theirs is the clip on his channel. Fan Deng stands last (Yuzheng,
@@ -218,8 +230,16 @@ export const ROSTER: Record<
   zh: [
     ["贾雷德·戴蒙德", "《枪炮、病菌与钢铁》|作者", "jared-diamond"],
     ["Reynold Xin", "Databricks|联合创始人", "reynold-xin"],
-    ["毕树超", "YouTube Shorts|联合创始人", "shuchao-bi"],
-    ["田渊栋", "前Meta FAIR|研究总监", "tian-yuandong"],
+    [
+      "毕树超",
+      "Meta超级智能实验室¦成员、|YouTube Shorts¦联合创始人",
+      "shuchao-bi",
+    ],
+    [
+      "田渊栋",
+      "Recursive Superintelligence|联合创始人、|前Meta FAIR¦研究总监",
+      "tian-yuandong",
+    ],
     ["Mike Vernal", "Conviction合伙人、|前红杉合伙人", "mike-vernal"],
     ["Acquired", "主持人Ben Gilbert、|David Rosenthal", ACQUIRED_CLIP],
     ["硅谷徐老师", "Gen（诺顿母公司）|首席AI与创新官", "howie-xu"],
@@ -230,8 +250,16 @@ export const ROSTER: Record<
   en: [
     ["Jared Diamond", "Author of Guns, Germs, and Steel", "jared-diamond"],
     ["Reynold Xin", "Co-founder, Databricks", "reynold-xin"],
-    ["Shuchao Bi", "Co-founder, YouTube Shorts", "shuchao-bi"],
-    ["Yuandong Tian", "Former Research Director, Meta FAIR", "tian-yuandong"],
+    [
+      "Shuchao Bi",
+      "Meta Superintelligence Labs · Co-founder, YouTube Shorts",
+      "shuchao-bi",
+    ],
+    [
+      "Yuandong Tian",
+      "Co-founder, Recursive Superintelligence ·|ex-Meta FAIR",
+      "tian-yuandong",
+    ],
     [
       "Mike Vernal",
       "Partner, Conviction · Former Sequoia partner",

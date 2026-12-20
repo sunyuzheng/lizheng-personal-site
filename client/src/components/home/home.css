@@ -911,9 +911,21 @@
   color: var(--bio-copy);
   font: 400 var(--bio-label) / 1.5 var(--sans);
 }
-/* A line that has to break does so between two things said of a person, never inside one. */
-.lz-home:not(.l-en) .bio-roster li > * > span > span {
+/* A line that has to break does so between two things said of a person, never inside one;
+   one too wide for the column on its own breaks between its marked pieces. */
+.lz-home:not(.l-en) .bio-roster li > * > span span {
   display: inline-block;
+}
+.lz-home.l-en .bio-roster li > * > span > span + span {
+  white-space: nowrap;
+}
+/* Such a line breaks at its marked place, not wherever evens the two lines out. */
+.lz-home.l-en .bio-roster li > * > span:has(> span + span) {
+  text-wrap: wrap;
+}
+/* Chinese names run shorter than the English ones, and the longest lines want the room. */
+.lz-home:not(.l-en) .bio-roster li > * {
+  grid-template-columns: 6.5em minmax(0, 1fr) auto;
 }
 /* Quiet until the line is pointed at: ten arrows in a column should not outweigh the names. */
 .lz-home .bio-roster i {
@@ -1281,6 +1293,12 @@
   }
   .lz-home .reading .bio-toggle {
     gap: 6px;
+  }
+}
+/* The narrowest phones: a size down, so the longest things said of a person still fit a line. */
+@media (max-width: 374px) {
+  .lz-home:not(.l-en) .bio-roster li > * > span {
+    font-size: 13px;
   }
 }
 .lz-home .bio-sources {

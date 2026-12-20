@@ -9,6 +9,7 @@ import {
   PROJECTS_ZH,
 } from "@shared/community-facts";
 import { guestsFigure, guestsZh } from "@shared/guest-facts";
+import { Fragment } from "react";
 import { Link } from "wouter";
 import { HOME_COPY, LINKS, ROSTER } from "./content";
 import { Arrow } from "./parts";
@@ -77,8 +78,17 @@ function Conversations({ lang, open }: Props) {
               <>
                 <b>{name}</b>
                 <span>
-                  {known.split("|").map(part => (
-                    <span key={part}>{part}</span>
+                  {known.split("|").map((part, i) => (
+                    <Fragment key={part}>
+                      {en && i > 0 ? " " : null}
+                      <span>
+                        {part.includes("¦")
+                          ? part
+                              .split("¦")
+                              .map(piece => <span key={piece}>{piece}</span>)
+                          : part}
+                      </span>
+                    </Fragment>
                   ))}
                 </span>
                 <Arrow />

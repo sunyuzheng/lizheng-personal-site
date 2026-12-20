@@ -671,11 +671,33 @@ const zh = {
     // videos (2021.04 the last generation's ceiling, 2025.03 MCP, 2026.03 OpenClaw) and the 后来 notes
     // left the page with that chapter; they are in this file's history. Each line is the essay's own
     // sentence, or one this page already carried.
+    // The order is by weight, not by date (立正, 2026-12-20: 「不要按照时间，还是按照重要程度」): the
+    // ChatGPT essay first, nouns and verbs second, the Florence essay third. Those three are what
+    // the page shows before 「看全部」; he did not rank the rest, which stay newest first.
     eyebrow: "写作",
     title: ["代表文章"],
     intro:
       "在教学、访谈和做产品的过程中，反复遇到的问题。每篇都尽量讲到能被检验的程度。",
     essays: [
+      {
+        date: "2023.02",
+        note: "写于GPT-4发布前",
+        title: "关于ChatGPT|最重要的五个问题",
+        line: "ChatGPT是“自然语言计算机”，是人类调用数据与算力的近乎完美的形态。",
+        href: LINKS.chatgptEssay,
+      },
+      {
+        date: "2026.04",
+        title: "为什么所有人都在学名词，但真正拉开差距的是动词",
+        line: "名词是零件。动词是组装能力。",
+        href: "https://www.superlinear.academy/c/ai-resources/verb",
+      },
+      {
+        date: "2026.09",
+        title: "AI会带来第二次文艺复兴，我们需要自己的佛罗伦萨",
+        line: "人从生产的工具，重新成为生产的目的。",
+        href: LINKS.florence,
+      },
       {
         date: "2026.11",
         title: "Agent的下一个突破，|在文件系统",
@@ -692,12 +714,6 @@ const zh = {
       },
       {
         date: "2026.09",
-        title: "AI会带来第二次文艺复兴，我们需要自己的佛罗伦萨",
-        line: "人从生产的工具，重新成为生产的目的。",
-        href: LINKS.florence,
-      },
-      {
-        date: "2026.09",
         title: "通过Jev，|辨清AI新技术的叙事陷阱",
         line: "新技术常先让你接受什么才算“厉害”，再证明自己厉害。",
         href: "https://www.superlinear.academy/c/ai-resources/ai-builders-learning-path",
@@ -709,24 +725,11 @@ const zh = {
         href: "https://www.superlinear.academy/c/ai-resources/fake-work",
       },
       {
-        date: "2026.04",
-        title: "为什么所有人都在学名词，但真正拉开差距的是动词",
-        line: "名词是零件。动词是组装能力。",
-        href: "https://www.superlinear.academy/c/ai-resources/verb",
-      },
-      {
         date: "2025.01",
         // The post's own title (「AI Agents的第一性原理定义｜Define AI Agents」) and a sentence from it.
         title: "AI Agents的|第一性原理定义",
         line: "ChatGPT的输出是模型本身的输出，Agentic AI的输出是模型调度工具的输出。",
         href: "https://www.superlinear.academy/c/posts/ai-agents",
-      },
-      {
-        date: "2023.02",
-        note: "写于GPT-4发布前",
-        title: "关于ChatGPT|最重要的五个问题",
-        line: "ChatGPT是“自然语言计算机”，是人类调用数据与算力的近乎完美的形态。",
-        href: LINKS.chatgptEssay,
       },
     ] as Essay[],
   },
@@ -1126,11 +1129,21 @@ const en: HomeCopy = {
   writing: {
     // The Chinese chapter in English (2026-12-03): the public calls that were essays and the essays,
     // as one list. The ChatGPT essay has no English version here, so its note says so.
+    // By weight like the Chinese list (2026-12-20), with what exists in English: nouns and verbs
+    // leads. The ChatGPT essay, first in Chinese, is in Chinese only and stays at the end; the
+    // Florence essay has no English version.
     eyebrow: "Writing",
     title: ["Selected essays"],
     intro:
       "Questions that keep coming up in teaching, interviews, and building. Most are English versions of essays first written in Chinese.",
     essays: [
+      {
+        date: "2026.04",
+        title:
+          "Why Everyone Is Learning the Nouns, but the Real Gap Comes from the Verbs",
+        line: "Nouns are parts. Verbs are the ability to assemble.",
+        href: "https://www.superlinear.academy/c/ai-resources-en/why-everyone-is-learning-the-nouns-but-the-real-gap-comes-from-the-verbs",
+      },
       {
         date: "2026.11",
         title: "The next breakthrough for AI agents is the file system",
@@ -1155,13 +1168,6 @@ const en: HomeCopy = {
         title: "The Six Levels of AI Products",
         line: "Knowing how to build things with AI coding does not mean knowing how to build AI systems.",
         href: "https://www.superlinear.academy/c/ai-resources-en/ai-products-levels",
-      },
-      {
-        date: "2026.04",
-        title:
-          "Why Everyone Is Learning the Nouns, but the Real Gap Comes from the Verbs",
-        line: "Nouns are parts. Verbs are the ability to assemble.",
-        href: "https://www.superlinear.academy/c/ai-resources-en/why-everyone-is-learning-the-nouns-but-the-real-gap-comes-from-the-verbs",
       },
       {
         date: "2026.04",

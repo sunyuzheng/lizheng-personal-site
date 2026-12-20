@@ -219,10 +219,11 @@ export function guestsFor(lang: Lang, keys: GuestKey[]): Guest[] {
  * In English a piece after `|` stays on one line, a space before it.
  * The third is where the line goes (Yuzheng, 2026-12-19: 都连接到对应视频): the guest's page, where
  * their videos are, by its slug. Acquired's hosts shared a stage with him at Significance Summit
- * and have no guest page, so theirs is the clip on his channel. Fan Deng stands last (Yuzheng,
- * the same day: 樊登放名单最下面吧).
+ * and have no guest page, so theirs is the episode on his channel: members-only until he opened it
+ * on 2026-12-19 (Yuzheng: 我也从一个会员专属改成公开了), before which the line went to a one-minute
+ * clip. Fan Deng stands last (Yuzheng, the same day: 樊登放名单最下面吧).
  */
-const ACQUIRED_CLIP = "https://www.youtube.com/watch?v=1TiNwJWI1IM";
+const ACQUIRED_EPISODE = "https://www.youtube.com/watch?v=NtWfaMXs1x0";
 export const ROSTER: Record<
   Lang,
   readonly (readonly [name: string, known: string, to: string])[]
@@ -241,7 +242,7 @@ export const ROSTER: Record<
       "tian-yuandong",
     ],
     ["Mike Vernal", "Conviction合伙人、|前红杉合伙人", "mike-vernal"],
-    ["Acquired", "主持人Ben Gilbert、|David Rosenthal", ACQUIRED_CLIP],
+    ["Acquired", "主持人Ben Gilbert、|David Rosenthal", ACQUIRED_EPISODE],
     ["硅谷徐老师", "Gen（诺顿母公司）|首席AI与创新官", "howie-xu"],
     ["周楠", "硅谷科技投资人、|Cerebras早期投资人", "zhou-nan"],
     ["屠龙大实话", "神经科学博士、|连续创业者", "yang-ying"],
@@ -265,7 +266,7 @@ export const ROSTER: Record<
       "Partner, Conviction · Former Sequoia partner",
       "mike-vernal",
     ],
-    ["Acquired", "Hosts Ben Gilbert and David Rosenthal", ACQUIRED_CLIP],
+    ["Acquired", "Hosts Ben Gilbert and David Rosenthal", ACQUIRED_EPISODE],
     ["Howie Xu", "Chief AI & Innovation Officer, Gen", "howie-xu"],
     ["Nan Zhou", "Early investor in Cerebras", "zhou-nan"],
     ["Yang Ying", "Neuroscience PhD · Serial entrepreneur", "yang-ying"],

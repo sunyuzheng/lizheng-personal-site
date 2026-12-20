@@ -413,13 +413,17 @@ const zh = {
     founder: "超线性学院创始人",
     former: "前腾讯数据与AI副总监",
     degree: "康奈尔经济学博士",
-    // Who he talks with, by what a stranger knows them for, so the interviews do not read as any
-    // creator's (Yuzheng, 2026-12-19: 首屏未必要强调嘉宾数量，而是应该强调嘉宾质量). Two guests of two
-    // kinds, then the count. A phone keeps it to one line: it leaves the count out, and the
-    // narrowest leave the second guest out too.
+    // Who he talks with, so the interviews do not read as any creator's (Yuzheng, 2026-12-19:
+    // 首屏未必要强调嘉宾数量，而是应该强调嘉宾质量). He then asked for one sentence that sums them up:
+    // 「各界成功人士不太好啊，各界名流可能也不太好」「看上去是个 factual 的 statement，但是其实是就让别人一眼就知道我的厉害」.
+    // So no word that ranks people (成功, 名流, 顶尖): three kinds of guest, each named by something a
+    // stranger can check (a company founded, a prize, a rank in two countries), then the count.
+    // The three come from three worlds, which is what 各界 was for. A phone keeps it to one line:
+    // it leaves the count out, and the narrowest leave the third kind out too.
     guests: {
-      first: "对话《枪炮、病菌与钢铁》作者",
-      second: "、Databricks联合创始人",
+      first: "对话Databricks联合创始人",
+      second: "、普利策奖得主",
+      third: "、中美大厂高管",
       count: `等${guestsFigure()}嘉宾`,
     },
     primary: "免费加入超线性学院",
@@ -935,8 +939,9 @@ const en: HomeCopy = {
     former: "Former Vice Director of Data & AI, Tencent",
     degree: "PhD in Economics, Cornell",
     guests: {
-      first: "Guests include the author of Guns, Germs, and Steel",
-      second: "and a co-founder of Databricks",
+      first: "Guests include a Databricks co-founder",
+      second: "and a Pulitzer winner",
+      third: ", plus Big Tech executives",
       count: `· ${guestsFigure()} in all`,
     },
     // The site's own English for the free way in, as the academy and join chapters say it.

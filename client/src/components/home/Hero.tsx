@@ -53,9 +53,11 @@ export default function Hero({ lang }: { lang: Lang }) {
           <p className="hero-guests">
             <span>{t.guests.first}</span>
             {en ? " " : null}
-            {/* What a narrow screen leaves out, and what moves down together where it wraps. */}
+            {/* What moves down together where the line wraps; a narrow screen leaves out the
+                count, and a narrower one the third kind of guest. */}
             <span className="hero-guests-more">
               {t.guests.second}
+              <span className="hero-guests-third">{t.guests.third}</span>
               {en ? " " : null}
               <span className="hero-guests-count">{t.guests.count}</span>
             </span>

@@ -571,7 +571,7 @@
     font-size: clamp(13.5px, 3.9vw, 21px);
     margin-top: min(1.6svh, 16px);
   }
-  /* One line on a phone: the two guests, without the count. */
+  /* One line on a phone: who the guests are, without the count. */
   .lz-home .hero-guests {
     font-size: clamp(12px, 3.4vw, 18px);
     margin-top: .15em;
@@ -625,12 +625,16 @@
   .lz-home.l-en .hero-actions a { white-space: nowrap }
   .lz-home.l-en .hero-actions a:first-child { padding-inline: .9em }
 }
-/* English runs longer, and the narrowest phones fit less: there the first guest stands alone. */
+/* English runs longer: a phone keeps the first kind of guest alone. The narrowest phones fit
+   less in Chinese too: there the third kind is left out. */
+@media (max-width: 860px) {
+  .lz-home.l-en .hero-guests-third { display: none }
+}
 @media (max-width: 760px) {
   .lz-home.l-en .hero-guests-more { display: none }
 }
 @media (max-width: 359px) {
-  .lz-home .hero-guests .hero-guests-more { display: none }
+  .lz-home .hero-guests .hero-guests-third { display: none }
 }
 /* English on a short, upright phone has a line more of roles to make room for. */
 @media (max-width: 529px) and (max-height: 690px) {

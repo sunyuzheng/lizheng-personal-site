@@ -11,6 +11,7 @@ export function CityGuest({
   button,
   pressed,
   open,
+  under,
 }: {
   intro: SkylineGuest & { leaving: boolean };
   lang: Lang;
@@ -18,6 +19,8 @@ export function CityGuest({
   button: RefObject<HTMLButtonElement | null>;
   pressed: RefObject<boolean>;
   open: (member: number) => void;
+  /** On the first screen: the page's opening sentence, above the picture. The name stays under it. */
+  under?: RefObject<HTMLElement | null>;
 }) {
   const host = useRef<HTMLDivElement>(null);
 
@@ -26,7 +29,7 @@ export function CityGuest({
     const el = host.current!,
       label = button.current!;
     const position = () => {
-      const { left, top } = placeLabel(
+      const { left, top: placed } = placeLabel(
         source.x,
         source.y,
         el.clientWidth,
@@ -36,6 +39,13 @@ export function CityGuest({
         label.offsetHeight,
         intro.curves
       );
+      // Where a short picture leaves the name no free place, it goes over its light whatever
+      // is above; and on a phone the picture's top stands a little into the sentence's room.
+      const said = under?.current?.getBoundingClientRect().bottom;
+      const top =
+        said === undefined
+          ? placed
+          : Math.max(placed, said - el.getBoundingClientRect().top + 14);
       label.style.left = left + "px";
       label.style.top = top + "px";
       label.toggleAttribute("data-above", top < source.y);
@@ -49,7 +59,7 @@ export function CityGuest({
     const observer = new ResizeObserver(position);
     observer.observe(label);
     return () => observer.disconnect();
-  }, [intro, source, button]);
+  }, [intro, source, button, under]);
   return (
     <div
       ref={host}

@@ -451,8 +451,17 @@ export default function CityWindow({
       // On the first screen the picture is a band under the page's opening sentence, and a card
       // keeps to the band: over its light where there is room, otherwise beside the light, which
       // stays in view. A card taller than the band (a phone) stands on the band's foot and rises
-      // out of it as far as the sentence, never over it; one taller still scrolls.
-      if (top < EDGE) {
+      // out of it as far as the sentence, never over it; one taller still scrolls. On a phone
+      // the band's top stands a little into the sentence's room, and there the sentence is the
+      // ceiling for every card.
+      const said = under?.current?.getBoundingClientRect().bottom;
+      const below =
+        said === undefined
+          ? EDGE
+          : said - wrap.getBoundingClientRect().top + GAP;
+      const ceiling = wrap.clientWidth < 700 ? below : Math.min(EDGE, below);
+      const roof = Math.max(EDGE, ceiling);
+      if (top < roof) {
         const foot = room - EDGE - height;
         // Toward the nearer end of the shore first: most of a member's lines run the other way.
         const before = card.x - GAP - RING - width;
@@ -464,12 +473,7 @@ export default function CityWindow({
           left = side;
           top = card.y - height / 2;
         }
-        const said = under?.current?.getBoundingClientRect().bottom;
-        const ceiling =
-          said === undefined
-            ? EDGE
-            : Math.min(EDGE, said - wrap.getBoundingClientRect().top + GAP);
-        const highest = foot >= EDGE ? EDGE : Math.max(ceiling, foot);
+        const highest = foot >= roof ? roof : Math.max(ceiling, foot);
         top = Math.max(highest, Math.min(top, foot));
         if (foot < ceiling) {
           element.style.maxHeight = `${room - EDGE - ceiling}px`;
@@ -913,6 +917,7 @@ export default function CityWindow({
             data={data}
             lang={lang}
             open={member => showCard(member, true)}
+            under={first ? under : undefined}
           />
         )}
         {!embed && docked && zooming.zoomable && (

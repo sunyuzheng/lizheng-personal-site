@@ -695,22 +695,45 @@
   .lz-home .hero-city .city-tour button:last-child { display: none }
   .lz-home .hero-city .city-tour:not([hidden]) { border: 0; background: none }
 }
-/* A phone's water is too shallow for three rows. It carries two: what the academy is, and
-   under that the two ways, the button first, at the left, where it covers the least of the
-   reflection. English, whose description is too long for a phone, has the name and the count. */
+/* A phone's water carries two rows: what the academy is, and under that the two ways, the
+   button first, and the pause at the row's end. English, whose description is too long for a
+   phone, has the name and the count. */
 @media (max-width: 699px) {
   .lz-home .hero-city .hero-count { display: none }
   .lz-home .hero-city .hero-join { order: -1 }
-  /* The years stand along the waterline, a fixed height whatever the picture's size, and the
-     words must start under them: the two rows are as low and as close as they can be. The button
-     is 40px to the eye and 44 to the finger. The pause ends the ways' row. */
-  .lz-home .hero-city .city-caption { gap: 5px 18px; line-height: 1.35 }
-  .lz-home .hero-city .hero-join { position: relative; min-height: 40px }
-  .lz-home .hero-city .hero-join::after { content: ""; position: absolute; inset: -2px 0 }
   .lz-home.l-en .hero-city .hero-label { display: flex; gap: .7em; align-items: baseline }
   .lz-home.l-en .hero-city .hero-what b { margin-inline-end: 0 }
   .lz-home.l-en .hero-city .hero-count { display: block }
   .lz-home.l-en .hero-city .hero-count span { display: none }
+}
+/* An upright phone (one on its side shows no caption: further down). Over its skyline the sky is
+   empty and under it the water is shallow. So the picture stands a little higher, into the room
+   under the sentence, and leaves still water at its foot (its own water has faded into the page
+   by there). The two rows stand on that water with the same margin under them as beside them, a
+   row's gap apart, and clear of the years, which keep a fixed height along the waterline
+   whatever the picture's size. */
+@media (max-width: 529px), (max-width: 699px) and (min-height: 511px) {
+  .lz-home .hero { --foot: 2.6svh; --shore: 5vw; --rows: 12px; --way: 44px }
+  .lz-home .hero-city { bottom: var(--foot) }
+  .lz-home .hero-city .city-caption {
+    bottom: calc(var(--shore) - var(--foot));
+    gap: var(--rows) 16px;
+    line-height: 1.35;
+  }
+  .lz-home .hero-city .hero-join { position: relative; min-height: var(--way) }
+  /* As tall to the finger as 44px where the eye gets less. */
+  .lz-home .hero-city .hero-join::after { content: ""; position: absolute; inset: min(0px, (var(--way) - 44px) / 2) 0 }
+  .lz-home .hero-city .city-map-entry { min-height: var(--way) }
+  .lz-home .hero-city .city-tools { bottom: calc(var(--shore) - var(--foot) + (var(--way) - 40px) / 2) }
+  /* Florence keeps to the band under the waterline, its dome at the right end: the words stand
+     on clear water beside the dome and the ways under it. What hangs lower anywhere else (one
+     tower) fades with the depth. */
+  .lz-home .hero-city .arno-reflection {
+    height: 15.2vw !important;
+    background-position: 11% top;
+    -webkit-mask-image: linear-gradient(to bottom, #000 44%, #0000 62%), linear-gradient(to right, #0000 71%, #000 76%);
+    mask-image: linear-gradient(to bottom, #000 44%, #0000 62%), linear-gradient(to right, #0000 71%, #000 76%);
+  }
 }
 /* English has a longer button: on a phone its link says less, and the row still ends with the
    pause. */
@@ -723,16 +746,17 @@
   .lz-home .hero-city .hero-ways { gap: 11px }
   .lz-home .hero-city .hero-join { padding-inline: .8em }
 }
+/* And there the words a size down, so they end short of the dome. */
 @media (max-width: 339px) {
   .lz-home .hero-city .city-map-entry > i { display: none }
+  .lz-home .hero-city .hero-label { font-size: 12px }
 }
-/* A short phone has the least water of all: the rows a little lower and closer still. */
+/* A shorter phone has less water: the rows a little closer, and on the shortest closer still. */
+@media (max-width: 699px) and (max-height: 690px) {
+  .lz-home .hero { --rows: 10px; --way: 42px }
+}
 @media (max-width: 699px) and (max-height: 600px) {
-  .lz-home .hero-city .city-caption { bottom: 8px; gap: 4px 18px }
-  .lz-home .hero-city .hero-join { min-height: 36px }
-  .lz-home .hero-city .hero-join::after { inset: -4px 0 }
-  .lz-home .hero-city .city-map-entry { min-height: 36px }
-  .lz-home .hero-city .city-tools { bottom: 6px }
+  .lz-home .hero { --shore: 12px; --rows: 7px; --way: 40px }
 }
 @media (max-width: 699px) {
   /* With a member's card open on a phone, the water carries the picture's own notes (how many

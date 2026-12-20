@@ -980,13 +980,25 @@ export default function CityWindow({
       {hero && (
         <div className="city-caption" ref={heroCaption}>
           {hero(data ? count : null)}
-          <a
-            className="lz-link city-map-entry"
-            ref={mapEntry}
-            {...ext(selectedMap)}
-          >
-            {view.enter} <Arrow />
-          </a>
+          {/* What to do with the city: open its map, or join it. */}
+          <div className="hero-ways">
+            <a
+              className="lz-link city-map-entry"
+              ref={mapEntry}
+              {...ext(selectedMap)}
+            >
+              {view.enterShort ? (
+                <>
+                  <span className="entry-long">{view.enter}</span>
+                  <span className="entry-short">{view.enterShort}</span>
+                </>
+              ) : (
+                view.enter
+              )}{" "}
+              <Arrow />
+            </a>
+            {join}
+          </div>
         </div>
       )}
       {!embed && !hero && (

@@ -391,6 +391,8 @@ export interface WindowCopy {
   };
   /** The way in: the frame's corner on hover, and beside the join button. */
   enter: string;
+  /** The same in fewer words, where a phone's row has no room for all of them. */
+  enterShort?: string;
   /** The label under the number of people someone is in touch with. */
   linked: (count: number) => string;
   /** On a person's card while pointing: what a click does. */
@@ -431,9 +433,12 @@ const zh = {
     // Under the skyline: what the picture is, in the academy's own words, then the count.
     place: "超线性学院",
     what: "全球一线AI从业者的中文社区",
-    // "31,778位成员" once today's count is here; "31,000+成员" until then.
-    windows: (count: string) =>
-      `${count}${count.endsWith("+") ? "" : "位"}成员，一人一扇窗。`,
+    // "31,778位成员" once today's count is here; "31,000+成员" until then. In two parts: an
+    // English phone keeps the count beside the academy's name and leaves the rest out.
+    windows: (count: string) => [
+      `${count}${count.endsWith("+") ? "" : "位"}成员`,
+      "，一人一扇窗。",
+    ],
   },
   career: {
     label: "履历",
@@ -952,7 +957,7 @@ const en: HomeCopy = {
     secondary: "My background",
     place: "Superlinear Academy",
     what: "A Chinese-language community for AI practitioners worldwide",
-    windows: (count: string) => `${count} members, one window each.`,
+    windows: (count: string) => [`${count} members`, ", one window each."],
   },
   career: {
     label: "Career",
@@ -1292,6 +1297,7 @@ const en: HomeCopy = {
           `The community's skyline: ${count} members, a window each, in ${months} buildings by the month they joined. Brighter windows mean more contacts. Brighter lines mean more interactions. Pick a window to explore.`,
       },
       enter: "Community map",
+      enterShort: "Map",
       linked: count => (count === 1 ? "person in touch" : "people in touch"),
       hint: "Click for their profile and connections",
       profile: "Open their profile",

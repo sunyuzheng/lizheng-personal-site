@@ -64,14 +64,14 @@ export default function Hero({ lang }: { lang: Lang }) {
                 <span className="hero-guests-count">{t.guests.count}</span>
               </span>
             </p>
-            {/* The way on to his own story closes his own unit on a wide screen; a phone, with
-                no line to spare, keeps it beside the button below. */}
+            {/* The way on to his own story closes his own unit. A phone on its side, with no
+                line to spare, has it beside the button below. */}
             <SectionLink className="hero-more" to={SECTION.introduction}>
               {t.secondary} <Arrow />
             </SectionLink>
           </div>
         </div>
-        {/* What he believes and the way in: under the whole unit, over the city they are about. */}
+        {/* What he believes: under the whole unit, over the city it is about. */}
         <div className="hero-say">
           <p className="hero-thesis" ref={thesis}>
             {t.thesis.map((line, index) => (
@@ -81,9 +81,9 @@ export default function Hero({ lang }: { lang: Lang }) {
               </span>
             ))}
           </p>
-          {/* Under the sentence, the one thing it asks for. The second link is the phone's copy
-              of the one in his unit. Neither has an arrow pointing down: the skyline is right
-              under them, and the academy is not his career. */}
+          {/* The way into the academy is under the city, with the way to its map (立正,
+              2026-12-20: 「挪到城市的下面…可以打开社区地图，然后可以免费加入」). Only a phone on
+              its side, where the water carries no caption, keeps both links here. */}
           <div className="hero-actions">
             <a {...ext(LINKS.community)}>{t.primary}</a>
             <SectionLink to={SECTION.introduction}>
@@ -112,17 +112,26 @@ export default function Hero({ lang }: { lang: Lang }) {
           />
         </picture>
         <CityWindow
-          hero={count => (
-            <>
-              <p className="hero-what">
-                <b>{t.place}</b>
-                <span>{t.what}</span>
-              </p>
-              <p className="hero-count">
-                {t.windows(count ?? membersFigure())}
-              </p>
-            </>
-          )}
+          hero={count => {
+            const [members, windows] = t.windows(count ?? membersFigure());
+            return (
+              <div className="hero-label">
+                <p className="hero-what">
+                  <b>{t.place}</b>
+                  <span>{t.what}</span>
+                </p>
+                <p className="hero-count">
+                  {members}
+                  <span>{windows}</span>
+                </p>
+              </div>
+            );
+          }}
+          join={
+            <a className="hero-join" {...ext(LINKS.community)}>
+              {t.primary}
+            </a>
+          }
           under={thesis}
           lang={lang}
           copy={city.field}

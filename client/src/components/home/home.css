@@ -397,8 +397,20 @@
   margin-inline: .31em .5em;
   color: #91b29b;
 }
-/* The link to his story is a wide screen's (below); a phone has it beside the button. */
-.lz-home .hero-more { display: none }
+/* The way on to his own story closes his own unit. */
+.lz-home .hero-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(2px, .7svh, 8px);
+  padding-block: clamp(3px, 1.1svh - 2px, .5em);
+  color: #f6dca4;
+  font: 550 clamp(15px, min(1.2vw, 2.1svh), 21px)/1.4 var(--sans);
+}
+.lz-home .hero-more:hover { color: #fff4d9 }
+@media (pointer: coarse) {
+  .lz-home .hero-more { min-height: 44px }
+}
 /* Who his guests are, right under who he is: a size down, so the two lines read as one block. */
 .lz-home .hero-guests {
   margin-top: .1em;
@@ -414,7 +426,7 @@
 }
 .lz-home .hero-thesis span { display: block; white-space: nowrap }
 .lz-home .hero-actions {
-  display: flex;
+  display: none;
   gap: clamp(23px, 2.2vw, 40px);
   align-items: center;
   margin-top: clamp(16px, 2.9svh, 40px);
@@ -484,24 +496,26 @@
 .lz-home .hero-city canvas[data-poster]:not([data-painted]) + .arno-reflection {
   opacity: .36;
 }
-/* What the picture is, on the water at its lower left; the pause for the names at its right. */
+/* On the water at the picture's lower left: what it is, and beside that what to do with it,
+   join it or open its map. Where the two do not fit side by side the ways go under the words.
+   The pause for the names is at the picture's right, and the caption stops short of it. */
 .lz-home .hero-city .city-caption {
   position: absolute;
   left: var(--hero-gutter);
+  right: calc(var(--hero-gutter) + 130px);
   bottom: clamp(10px, 2.7svh, 32px);
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  align-items: baseline;
-  gap: 0 1.3em;
+  align-items: center;
+  gap: 8px clamp(22px, 2.3vw, 38px);
   margin: 0;
   font: 450 clamp(14px, 1.14vw, 18px)/1.62 var(--sans);
   color: #c3d0c5;
   text-shadow: 0 0 3px #05251f, 0 1px 10px #05251f, 0 0 22px #05251f;
   pointer-events: none;
 }
-.lz-home .hero-city .hero-what { flex: 0 0 100% }
 .lz-home .hero-city .hero-what b {
   margin-inline-end: .7em;
   color: var(--ivory);
@@ -520,6 +534,43 @@
   pointer-events: auto;
 }
 .lz-home .hero-city .city-map-entry:hover { color: #fff2d3 }
+.lz-home .hero-city .entry-short { display: none }
+.lz-home .hero-city .hero-ways {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 1.7vw, 28px);
+  white-space: nowrap;
+}
+.lz-home .hero-city .hero-join {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1.15em;
+  border-radius: 7px;
+  background: #f9f1dc;
+  color: #0a3326;
+  font-weight: 650;
+  text-shadow: none;
+  pointer-events: auto;
+}
+.lz-home .hero-city .hero-join:hover { background: #fffaf0 }
+/* English says what the academy is at more length: the two ways cannot stand beside both lines,
+   so they follow the count on the second. */
+@media (min-width:861px) {
+  .lz-home.l-en .hero-city .city-caption { gap: 2px clamp(18px, 2vw, 32px) }
+  .lz-home.l-en .hero-city .hero-label { display: contents }
+  .lz-home.l-en .hero-city .hero-what { flex: 0 0 100% }
+}
+@media (min-width:861px) and (max-width:1023px) {
+  .lz-home.l-en .hero-city .hero-count span { display: none }
+}
+/* A short screen's water has no room for that first line under the years along the waterline:
+   English then says the name and the count, as it does on a phone, with the ways beside them. */
+@media (min-width:861px) and (max-height:700px) {
+  .lz-home.l-en .hero-city .city-caption { gap: 8px clamp(22px, 2.3vw, 38px) }
+  .lz-home.l-en .hero-city .hero-label { display: block }
+  .lz-home.l-en .hero-city .hero-what span { display: none }
+}
 .lz-home .hero-city .city-tools {
   position: absolute;
   right: var(--hero-gutter);
@@ -534,40 +585,22 @@
 }
 /* Where the first screen is short, or in English, where his roles already take a line more, the
    words may come a little nearer the skyline: nothing stands that high under them. */
-/* On a wide screen each of the three things carries its own way on. His unit closes with the
-   link to his story. The sentence starts under his portrait and runs in one line, as wide as the
-   unit above it or wider, with the one button it asks for under it: nothing is left empty under
-   the portrait, and the button, the lowest thing, stands at the left, over the low end of the
-   skyline. The city keeps its own link on the water. */
+/* Each of the three things carries its own way on. His unit closes with the link to his story.
+   The sentence starts under his portrait and runs in one line on a wide screen, as wide as the
+   unit above it or wider, with nothing under it but the city it is about. The city has its two
+   ways on the water: join it, or open its map. */
 @media (min-width:861px) {
-  .lz-home .hero-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: clamp(2px, .7svh, 8px);
-    padding-block: clamp(3px, 1.1svh - 2px, .5em);
-    color: #f6dca4;
-    font: 550 clamp(15px, min(1.2vw, 2.1svh), 21px)/1.4 var(--sans);
-  }
-  .lz-home .hero-more:hover { color: #fff4d9 }
-  @media (pointer: coarse) {
-    .lz-home .hero-more { min-height: 44px }
-  }
-  .lz-home .hero-actions a + a { display: none }
   .lz-home .hero-thesis { margin-top: clamp(14px, 2.8svh, 36px) }
   .lz-home .hero-thesis span { display: inline }
-  /* The button stands where the skyline is lowest, so the words may come nearer the city than
-     when it stood under the towers. */
-  .lz-home .hero { padding-bottom: calc(var(--panorama) - 3.5svh) }
   /* The English sentence is longer: a size down, so the one line stays inside the page's measure. */
   .lz-home.l-en .hero-thesis { font-size: clamp(22px, min(2.85vw, 4.5svh), 43px) }
 }
 @media (min-width:861px) {
-  .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 4.8svh) }
+  .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 3.3svh) }
   .lz-home.l-en .hero-guests { font-size: clamp(14.5px, min(1.22vw, 2svh), 21.5px) }
 }
 @media (min-width:861px) and (max-height:760px) {
-  .lz-home .hero, .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 5.5svh) }
+  .lz-home .hero, .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 4svh) }
 }
 /* In English the three are too long for one line: the first two share one, his training takes
    the next, and no line starts with a dot. */
@@ -580,7 +613,7 @@
 @media (max-width:860px) {
   .lz-home .hero {
     --portrait: min(25vw, 11svh, 130px);
-    --panorama: min(36svh, 96vw, 410px);
+    --panorama: min(36svh + 30px, 96vw, 440px);
     padding: max(72px, 8.6svh) 5vw var(--panorama);
     min-height: min(100svh, 1120px);
   }
@@ -633,20 +666,73 @@
   }
   .lz-home .hero-actions a { gap: 7px }
   .lz-home .hero-actions a:first-child { padding: .7em 1em }
+  /* A phone: his story's link under his guests, and on the water the caption's words with the
+     two ways under them. */
+  .lz-home .hero-more {
+    gap: 7px;
+    min-height: 44px;
+    margin-block: -7px -11px;
+    padding-block: 0;
+    font-size: clamp(14px, 3.7vw, 18px);
+  }
   .lz-home .hero-city .city-caption {
     left: 5vw;
     right: 5vw;
     bottom: max(10px, 1.6svh);
+    gap: 7px 18px;
     font-size: clamp(13px, 3.55vw, 16px);
     line-height: 1.55;
   }
+  .lz-home .hero-city .hero-ways { gap: 16px }
+  .lz-home .hero-city .hero-join { padding-inline: 1.05em }
+  /* The link is as easy to hit as the button beside it. */
+  .lz-home .hero-city .city-map-entry { min-height: 40px }
   .lz-home .hero-city .city-tools {
     right: calc(5vw - 6px);
-    bottom: max(30px, 1.6svh + 22px);
+    bottom: max(10px, 1.6svh);
   }
   /* Only the pause on a phone: the next name comes by itself. */
   .lz-home .hero-city .city-tour button:last-child { display: none }
   .lz-home .hero-city .city-tour:not([hidden]) { border: 0; background: none }
+}
+/* A phone's water is too shallow for three rows. It carries two: what the academy is, and
+   under that the two ways, the button first, at the left, where it covers the least of the
+   reflection. English, whose description is too long for a phone, has the name and the count. */
+@media (max-width: 699px) {
+  .lz-home .hero-city .hero-count { display: none }
+  .lz-home .hero-city .hero-join { order: -1 }
+  /* The years stand along the waterline, a fixed height whatever the picture's size, and the
+     words must start under them: the two rows are as low and as close as they can be. The button
+     is 40px to the eye and 44 to the finger. The pause ends the ways' row. */
+  .lz-home .hero-city .city-caption { gap: 5px 18px; line-height: 1.35 }
+  .lz-home .hero-city .hero-join { position: relative; min-height: 40px }
+  .lz-home .hero-city .hero-join::after { content: ""; position: absolute; inset: -2px 0 }
+  .lz-home.l-en .hero-city .hero-label { display: flex; gap: .7em; align-items: baseline }
+  .lz-home.l-en .hero-city .hero-what b { margin-inline-end: 0 }
+  .lz-home.l-en .hero-city .hero-count { display: block }
+  .lz-home.l-en .hero-city .hero-count span { display: none }
+}
+/* English has a longer button: on a phone its link says less, and the row still ends with the
+   pause. */
+@media (max-width: 529px) {
+  .lz-home.l-en .hero-city .entry-long { display: none }
+  .lz-home.l-en .hero-city .entry-short { display: inline }
+}
+/* The narrowest phones: the two ways closer, so the row stays clear of the pause. */
+@media (max-width: 374px) {
+  .lz-home .hero-city .hero-ways { gap: 11px }
+  .lz-home .hero-city .hero-join { padding-inline: .8em }
+}
+@media (max-width: 339px) {
+  .lz-home .hero-city .city-map-entry > i { display: none }
+}
+/* A short phone has the least water of all: the rows a little lower and closer still. */
+@media (max-width: 699px) and (max-height: 600px) {
+  .lz-home .hero-city .city-caption { bottom: 8px; gap: 4px 18px }
+  .lz-home .hero-city .hero-join { min-height: 36px }
+  .lz-home .hero-city .hero-join::after { inset: -4px 0 }
+  .lz-home .hero-city .city-map-entry { min-height: 36px }
+  .lz-home .hero-city .city-tools { bottom: 6px }
 }
 @media (max-width: 699px) {
   /* With a member's card open on a phone, the water carries the picture's own notes (how many
@@ -677,7 +763,7 @@
 }
 /* English on a short, upright phone has a line more of roles to make room for. */
 @media (max-width: 529px) and (max-height: 690px) {
-  .lz-home.l-en .hero { --portrait: min(22vw, 8.4svh) }
+  .lz-home.l-en .hero { --portrait: min(22vw, 8.4svh); --panorama: min(36svh + 24px, 96vw) }
   .lz-home.l-en .hero-roles { line-height: 1.38 }
 }
 /* A short phone screen (an older iPhone with the browser's bars showing): everything a little
@@ -712,7 +798,6 @@
   .lz-home .hero-say { grid-column: 2; text-align: left }
   .lz-home .hero .hero-thesis span { display: block }
   .lz-home .hero .hero-more { display: none }
-  .lz-home .hero .hero-actions a + a { display: inline-flex }
   .lz-home .hero #hero-name {
     font-size: min(5vw, 8svh);
     gap: 14px;
@@ -726,9 +811,19 @@
   /* A phone on its side has no room for another line. */
   .lz-home .hero .hero-guests { display: none }
   .lz-home .hero .hero-thesis { font-size: clamp(18px, 5svh, 26px); margin-top: 8px }
-  .lz-home .hero .hero-actions { justify-content: flex-start; margin-top: 12px; font-size: 14px; gap: 20px }
+  .lz-home .hero .hero-actions { display: flex; justify-content: flex-start; margin-top: 12px; font-size: 14px; gap: 20px }
   .lz-home .hero .hero-actions a { gap: 5px }
-  .lz-home .hero-city .city-caption { display: none }
+  .lz-home .hero-city .city-caption,
+  .lz-home.l-en .hero-city .city-caption { display: none }
+  .lz-home .hero-city .hero-join { display: none }
+}
+/* Its pause stays where it was, clear of the picture's lower edge. */
+@media (min-width: 530px) and (max-width: 860px) and (max-height: 510px) {
+  .lz-home .hero-city .city-tools { bottom: max(30px, 1.6svh + 22px) }
+}
+/* English on a wide phone on its side still has the button under the sentence. */
+@media (min-width: 861px) and (max-height: 510px) {
+  .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 5.5svh) }
 }
 .lz-home .home-intro {
   display: grid;

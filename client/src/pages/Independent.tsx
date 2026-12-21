@@ -301,6 +301,34 @@ function Difference() {
   );
 }
 
+// Each week's principle is his own line: the deck (weeks 1, 2), and the videos of 2026-12-18 (3) and 2026-09-24 (4).
+const weeks = [
+  {
+    videos: "第1到5条",
+    title: "稿子我给，你来讲。",
+    text: "你把自己的事填进去，对着镜头讲。这一周不用想讲什么，先把开口这一关过了。",
+    why: "一个logo要看一百次才记得住，一张人脸看一次就记住了。",
+  },
+  {
+    videos: "第6到10条",
+    title: "题目我给，稿子自己写。",
+    text: "重点练第一句话。陌生人停不停下来，就看它。",
+    why: "同一句话，换个语气，三秒留存就不一样。",
+  },
+  {
+    videos: "第11到15条",
+    title: "题目也自己定。",
+    text: "前两周哪条有人看、有人问，就接着往下讲。后台哪个数低，下一条就改哪里。",
+    why: "一个90分的内容，影响力比80分的大一千倍。",
+  },
+  {
+    videos: "第16到20条",
+    title: "讲你标了价的那件事。",
+    text: "主页写清楚你帮谁解决什么，把价格放上去，想找你买的人才买得到。第20条，用你自己的话，把第1条那件事再讲一遍。",
+    why: "赚钱，要么赚生产的钱，要么赚分发的钱。生产的钱越来越难赚。",
+  },
+];
+
 function Plan() {
   return (
     <section className="id-story id-section" id="plan">
@@ -308,43 +336,128 @@ function Plan() {
         <div className="id-kicker">一起做什么</div>
         <h2>四周，露脸发20条。</h2>
         <p className="id-lead">
-          我见到的做不起来的人，都是发了二十条以内就不做了。一个人做，今天不想发，就明天再说。这次大家一起开始，先把这20条发完。
+          我见到的做不起来的人，都是发了二十条以内就不做了。一个人做，今天不想发，就明天再说。这次大家一起开始，工作日一天一条，先把这20条发完。
+        </p>
+        <p className="id-lead">
+          一上来就对着镜头讲，难度一周加一级。每周还会讲一个道理，听完当天就用在你那条视频里，知行合一。
         </p>
         <dl>
-          <div>
-            <dt>
-              <small>01</small>发之前
-            </dt>
-            <dd>
-              <b>说清楚给谁看，想让他做什么。</b>
-              <p>
-                上学有人出题，上班有人派活。做自媒体，讲什么、讲给谁，得自己定。每条只要一两分钟，但是动手拍之前，这两个问题要有答案。
-              </p>
-            </dd>
-          </div>
-          <div>
-            <dt>
-              <small>02</small>发之后
-            </dt>
-            <dd>
-              <b>哪里低，下一条就改哪里。</b>
-              <p>
-                没人点，改标题和封面。三秒就划走，改第一句话。看到一半走了，改后面的展开。一次只改一处，发下一条之前，你得说得出它比上一条好在哪。
-              </p>
-            </dd>
-          </div>
-          <div>
-            <dt>
-              <small>03</small>同时
-            </dt>
-            <dd>
-              <b>摆出一个明码标价的东西。</b>
-              <p>
-                有人看完想找你买，他得知道你卖什么、多少钱、怎么付。主页写清楚你帮谁解决什么，留一个能找到你的联系方式，再放上一个标了价的东西，小一点没关系。
-              </p>
-            </dd>
-          </div>
+          {weeks.map((week, i) => (
+            <div key={week.title}>
+              <dt>
+                第{"一二三四"[i]}周<small>{week.videos}</small>
+              </dt>
+              <dd>
+                <b>{week.title}</b>
+                <p>{week.text}</p>
+                <p className="id-why">
+                  <small>这周的道理</small>
+                  {week.why}
+                </p>
+              </dd>
+            </div>
+          ))}
         </dl>
+      </div>
+    </section>
+  );
+}
+
+// Sample fills for the first script. The jobs and the colleague are made up, and the page says so.
+const scripts = [
+  {
+    who: "做数据的",
+    fill: [
+      "老板说数据掉了",
+      "写分析",
+      "拉了三天的数，越看越乱",
+      "统计口径改没改",
+      "数字掉了，可能是生意变差了，也可能只是算的方法换了",
+      "对一遍口径",
+      "往下查",
+    ],
+  },
+  {
+    who: "做设计的",
+    fill: [
+      "客户说页面不够高级",
+      "换配色",
+      "改了五版，客户还是不满意",
+      "一屏里有几样东西在抢眼睛",
+      "东西一多，配什么颜色都显得乱",
+      "数一数有几样",
+      "重画",
+    ],
+  },
+  {
+    who: "带团队的",
+    fill: [
+      "项目又延期了",
+      "催进度",
+      "每天开两次会，还是没赶上",
+      "有几件事在等同一个人点头",
+      "大家都在等他，开再多会也快不了",
+      "把那个人找出来",
+      "加班",
+    ],
+  },
+];
+
+function FirstScript() {
+  const [chosen, choose] = useState(0);
+  const f = scripts[chosen].fill;
+  return (
+    <section className="id-script id-section" id="first">
+      <div className="id-wrap">
+        <div className="id-kicker">第1条长这样</div>
+        <h2>第一周，稿子我给你。</h2>
+        <p className="id-lead">
+          画线的地方，换成你自己的事，对着镜头讲，半分钟就够。下面是假设的例子，挑一个跟你近的看看。
+        </p>
+        <div className="id-sheet">
+          <div>
+            <div className="id-jobs" role="group" aria-label="换一个例子">
+              {scripts.map((script, i) => (
+                <button
+                  key={script.who}
+                  type="button"
+                  aria-pressed={chosen === i}
+                  onClick={() => choose(i)}
+                >
+                  {script.who}
+                </button>
+              ))}
+            </div>
+            <div className="id-lines" aria-live="polite">
+              <p>
+                <u>{f[0]}</u>，先别急着<u>{f[1]}</u>。
+              </p>
+              <p>
+                上个月同事来问我，他已经<u>{f[2]}</u>。
+              </p>
+              <p>
+                我让他先看一个地方，<u>{f[3]}</u>。
+              </p>
+              <p>
+                因为<u>{f[4]}</u>。
+              </p>
+              <p>
+                下次你碰到，先<u>{f[5]}</u>，再决定要不要<u>{f[6]}</u>。
+              </p>
+            </div>
+          </div>
+          <div className="id-day">
+            <h3>每个工作日</h3>
+            <ol>
+              <li>拿到当天的任务。第一周是稿子，第二周是题目。</li>
+              <li>对着镜头讲，一两分钟以内，当天发出去。</li>
+              <li>第二天看后台，下一条只改一处。</li>
+            </ol>
+            <h3>每周</h3>
+            <p>讲一个道理，说清楚为什么要这么练。</p>
+            <p>AI从大家发的视频里选出几条，一起看好在哪。</p>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -353,7 +466,7 @@ function Plan() {
 const results = [
   {
     title: "20条自己的作品",
-    text: "还有看懂后台的能力。一条视频没人看，你知道是卡在封面、第一句话，还是后面的展开。",
+    text: "第1条和第20条讲的是同一件事，放在一起看，差别你自己看得见。一条没人看，你也知道是卡在哪一步。",
   },
   {
     title: "一条能收钱的路",
@@ -361,7 +474,7 @@ const results = [
   },
   {
     title: "一种能接着做的方式",
-    text: "拍什么、怎么拍、一条花多久，你试过20遍了，知道哪一种自己愿意一直做下去。",
+    text: "怎么拍，你练过20遍。为什么这么拍，道理你也懂了。后面没人给任务，你也能自己做下去。",
   },
 ];
 
@@ -402,6 +515,53 @@ function FirstVideos() {
         <small>只算3分钟以上的公开视频，数据截至2026年11月22日。</small>
       </figcaption>
     </figure>
+  );
+}
+
+const worries = [
+  {
+    ask: "没对着镜头讲过",
+    answer:
+      "第一周稿子是现成的，填上自己的事，照着讲。第1条讲得磕巴很正常，第20条还会把同一件事再讲一遍。",
+  },
+  {
+    ask: "公司的事不方便讲",
+    answer:
+      "讲你会的手艺，不讲公司的事。公司名、人名和内部数字都不用出现，换成哪家公司都会碰到的麻烦。",
+  },
+  {
+    ask: "发过几条，没人看",
+    answer:
+      "没人点，改标题和封面。三秒就划走，改第一句话。看到一半走了，改后面的展开。一次只改一处，才知道是哪里起了作用。",
+  },
+  {
+    ask: "还没有东西可以卖",
+    answer:
+      "第四周才用得上。从你帮别人做成过的一件事开始，写清楚做什么、收多少钱，小一点没关系。",
+  },
+  {
+    ask: "你会给我点评吗",
+    answer:
+      "不会逐条点评。每周AI选出几条大家一起看，你自己那条好不好，后台的数会告诉你。",
+  },
+];
+
+function Worries() {
+  return (
+    <section className="id-section id-worries" id="questions">
+      <div className="id-wrap">
+        <div className="id-kicker">来之前</div>
+        <h2>你可能在担心这几件事。</h2>
+        <dl>
+          {worries.map(item => (
+            <div key={item.ask}>
+              <dt>{item.ask}</dt>
+              <dd>{item.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   );
 }
 
@@ -447,7 +607,9 @@ export default function Independent() {
               <p>
                 差的不是专业能力，是怎么卖。怎么让不认识你的人一眼就被你吸引，一了解就想跟你买，这个能力可以练。
               </p>
-              <p>四周，露脸发20条视频。大家一起开始，一起从头做到尾。</p>
+              <p>
+                大家一起开始，四周露脸发20条视频。第一周稿子我给，第二周开始自己写。
+              </p>
               <div className="id-date">超过100个人登记，我就把它做出来。</div>
               <Register list={list} id="register" />
             </div>
@@ -456,6 +618,7 @@ export default function Independent() {
         </section>
         <Difference />
         <Plan />
+        <FirstScript />
         <Results />
         <section className="id-author id-section">
           <div className="id-wrap">
@@ -487,6 +650,7 @@ export default function Independent() {
             </div>
           </div>
         </section>
+        <Worries />
         <section className="id-end id-section" id="join">
           <div className="id-wrap">
             <div className="id-kicker">立正的自媒体挑战</div>

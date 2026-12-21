@@ -54,7 +54,7 @@ export const HOME_PAGE_META: Record<SiteLang, PageMeta> = {
 
 export const INDEPENDENT_PAGE_META: PageMeta = {
   title: "年薪几十万的本事，发到网上只有三个赞｜立正的自媒体挑战",
-  description: "差的不是专业能力，是怎么卖，这个能力可以练。四周，露脸发20条视频，大家一起从头做到尾。超过100个人登记就做，预计2027年2月或3月开始。",
+  description: "差的不是专业能力，是怎么卖，这个能力可以练。大家一起开始，四周露脸发20条视频，第一周稿子立正给，第二周开始自己写。超过100个人登记就做，预计2027年2月或3月开始。",
   canonical: "https://www.lizheng.ai/independent",
   ogImage: "https://www.lizheng.ai/og/independent.jpg?v=2",
   lastModified: "2026-12-21",

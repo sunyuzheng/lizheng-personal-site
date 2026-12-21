@@ -2,7 +2,8 @@
 // the homepage entry point and the smaller public pages.
 import { SITE_URL, PERSON_ID, WEBSITE_ID } from "./structured-data.ts";
 import { guestIntro, guestLatestDate, type GuestProfile } from "./guest-data.ts";
-import { guestPageModified } from "./guest-reading.ts";
+import { guestIndex } from "./library/guests.generated.ts";
+import { context, readings, guestPageModified } from "./guest-reading.ts";
 import { guestSchemaType } from "./guest-identity.ts";
 import { getGuestEnglishInsights } from "./guest-insights.ts";
 
@@ -73,6 +74,16 @@ export function buildGuestStructuredData(
     // The same programme or editorial update as in the sitemap.
     ...(latest ? { dateModified: latest } : {}),
     mainEntity: guestEntity(guest),
+    ...(guestIndex[guest.slug]?.refs.length ? {
+      relatedLink: guestIndex[guest.slug].refs.map(r=>SITE_URL+r.q)
+    } : {}),
+    ...(readings[guest.slug] ? {
+      citation: readings[guest.slug].map(p=>({
+        "@type":"CreativeWork", author:AUTHOR_REF,
+        url:context+"corpus/conversation-excerpts/"+p.file+"-yuzheng.md",
+        description:p.text,
+      }))
+    } : {}),
     hasPart: [
       ...(guest.community_resources || []).map(resource => ({
         "@type": "CreativeWork",

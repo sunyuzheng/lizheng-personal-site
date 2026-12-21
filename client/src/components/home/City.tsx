@@ -53,6 +53,7 @@ export default function City({ lang }: { lang: Lang }) {
             <a href="/wall/p/20-ios-app-5-1-99">第5天，赚到1.99美元 →</a>
             <a href="/wall/p/1-100-ios-app-80-100">第80天，付费下载过百 →</a>
             <a href="/wall/t/retros">更多项目复盘 →</a>
+            <a href="/wall/makers">按作者看作品 →</a>
           </nav>
         )}
         <ul className="city-inside" aria-label={t.insideLabel}>

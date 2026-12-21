@@ -44,6 +44,7 @@ export default function Ask({ lang }: { lang: Lang }) {
               <a href="/topics">按问题阅读 <Arrow /></a>
               <a href={topicLink("ai-side-income").href}>{topicLink("ai-side-income").title}</a>
               <a href={topicLink("coding-agents").href}>{topicLink("coding-agents").title}</a>
+              <a href="/ideas#builder">网站停了 20 分钟，为什么删掉一个功能？ <Arrow /></a>
               <a href="/wall/p/ask-lizheng-not-just-a-wrapper">问问立正是怎么做出来的？ <Arrow /></a>
               <a href="/ask">全部问答 <Arrow /></a>
             </nav>

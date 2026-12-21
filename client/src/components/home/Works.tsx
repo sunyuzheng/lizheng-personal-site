@@ -131,6 +131,7 @@ export default function Works({ lang }: { lang: Lang }) {
         {/* One shelf: the three covers stand on one line, the newest a size larger, each with its
             words under it. */}
         <div className="shelf">{books}</div>
+        {lang==="zh" && <p className="read-across" data-evidence="home">一款 App 有 99 次首次下载、3 笔自然购买。能直接相除算转化率吗？读<a href="/book/growth-data-analytics-playbook/7">《Growth Data Analytics Playbook》第 7 章</a>，再看<a href="/wall/p/relay-voice-3">作者的记录 →</a></p>}
       </div>
     </section>
   );

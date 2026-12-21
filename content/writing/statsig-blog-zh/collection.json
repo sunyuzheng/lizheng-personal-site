@@ -5,7 +5,7 @@
   "lede": "2024到2025年，我在Statsig博客上写了19篇英文文章，讲A/B实验、统计和数据科学。这里是中文版，保留了原文的图表，每篇都附原文链接。",
   "description": "孙煜征（立正）2024到2025年在Statsig博客写的19篇文章的中文版：A/B实验、假设检验、贝叶斯与频率学派、因果推断、营销归因和实验系统，保留原文图表。",
   "datePublished": "2026-10-04",
-  "dateModified": "2026-10-04",
+  "dateModified": "2026-12-21",
   "articles": [
     {
       "slug": "pragmatic-data-science-launch",

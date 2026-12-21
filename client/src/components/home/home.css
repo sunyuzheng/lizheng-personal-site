@@ -5806,3 +5806,7 @@
 @media (max-width: 760px) {
   .lz-home .home-project > * { flex-basis: 100%; }
 }
+
+.read-across{max-width:45rem;margin:28px 0 0;line-height:1.9;font-size:16px;text-align:left}
+.read-across a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.read-across a:hover{text-decoration-color:currentColor}

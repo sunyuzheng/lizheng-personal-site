@@ -105,6 +105,8 @@
     { "src": "^/(.*)$", "has": [{ "type": "host", "value": "community\\.lizheng\\.ai" }], "status": 308, "headers": { "Location": "https://city.lizheng.ai/$1" } },
     { "src": "^/community-app(?:/.*)?$", "has": [{ "type": "host", "value": "www\\.lizheng\\.ai" }], "status": 308, "headers": { "Location": "https://city.lizheng.ai/" } },
     { "src": "^/wall/?$", "dest": "/wall-app" },
+    { "src": "^/wall/makers/?$", "dest": "/api/wall-pages?__route=makers" },
+    { "src": "^/wall/m/([a-zA-Z0-9]{4,24})/?$", "dest": "/api/wall-pages?__route=maker&key=$1" },
     { "src": "^/wall/p/([A-Za-z0-9_-]{1,140})/?$", "dest": "/api/wall-pages?__route=project&slug=$1" },
     { "src": "^/wall/t/([a-z-]{1,40})/?$", "dest": "/api/wall-pages?__route=topic&key=$1" },
     { "src": "^/wall/(20\\d\\d)/?$", "dest": "/api/wall-pages?__route=year&key=$1" },

@@ -12,7 +12,7 @@ const to = (href: string, label: string) =>
 export const readingSitemap = [READING, ...topicIds.map(k => topicLink(k).href)]
   .map(path => ({loc: site + path, lastmod: readingDate}));
 
-const style = `
+export const style = `
 :root{--paper:#fbf9f5;--ink:#18201a;--b:#dedfd5;--soft:#626b63;--green:#116637;--serif:"Noto Serif SC","Songti SC","STSong",serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.86 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -103,6 +103,6 @@ export function renderReading(id?: Topic): string {
 <nav>${id ? '<a href="/topics">按问题阅读</a>' : '<a href="/guests">访谈</a>'}<a href="/wall">项目墙</a><a href="/ask">问问立正</a></nav></div>
 <div class="hero"><small>${id ? topics[id][0]+"　/　材料导读" : "课代表立正　/　超线性学院"}</small><h1>${e(heading)}</h1><p>${e(intro)}</p></div></div></header>
 <main class="wrap">${id ? body(id) : index()}</main>
-<footer><div class="wrap"><nav><a href="/about">关于孙煜征</a><a href="/topics">按问题阅读</a><a href="/guests">全部访谈</a><a href="/decks">公开课件</a><a href="/wall">项目墙</a><a href="https://github.com/sunyuzheng/lizheng-open-context">Open Context ↗</a></nav></div></footer>
+<footer><div class="wrap"><nav><a href="/about">关于孙煜征</a><a href="/ideas">立正的八个问题</a><a href="/topics">按问题阅读</a><a href="/guests">全部访谈</a><a href="/decks">公开课件</a><a href="/wall">项目墙</a><a href="https://github.com/sunyuzheng/lizheng-open-context">Open Context ↗</a></nav></div></footer>
 </body></html>`, "topics");
 }

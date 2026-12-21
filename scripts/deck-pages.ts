@@ -22,6 +22,7 @@ import {
   type DeckEntry,
 } from "../shared/deck-index.ts";
 import type { SiteLang } from "../shared/page-meta.ts";
+import { addCompanion, modified } from "./library/companions.ts";
 import { pageKey, tagAnchors } from "../shared/outbound.ts";
 import { fitDescription, fitTitle } from "./search-text.ts";
 
@@ -269,7 +270,7 @@ function loadPages(): DeckPage[] {
 
 /** The addresses the sitemap lists, with the date the slides were last read. */
 export function deckSitemapUrls(): Array<{ loc: string; lastmod: string }> {
-  return loadPages().map(page => ({ loc: `${SITE_URL}${page.path}`, lastmod: page.capturedAt }));
+  return loadPages().map(page => ({ loc: `${SITE_URL}${page.path}`, lastmod: modified(page.path,page.capturedAt) }));
 }
 
 // ---------- html ----------
@@ -595,7 +596,7 @@ function jsonLd(page: DeckPage, pages: DeckPage[]) {
     author: PERSON,
     creator: PERSON,
     datePublished: card.date,
-    dateModified: page.capturedAt,
+    dateModified: modified(page.path,page.capturedAt),
     image,
     isAccessibleForFree: true,
     keywords: card.keywords.join(", "),
@@ -772,7 +773,7 @@ export function writeDeckPages(dist: string): number {
           `<p style="margin-top:12px"><a href="${href}">${escapeHtml(title)} →</a></p>`).join("")}</nav>`
       : "";
     const rendered = html.replace("</main>", () => nav + "</main>");
-    fs.writeFileSync(path.join(directory, "index.html"), tagAnchors(rendered, pageKey(page.path)), "utf-8");
+    fs.writeFileSync(path.join(directory, "index.html"), tagAnchors(addCompanion(rendered,page.path), pageKey(page.path)), "utf-8");
   }
   return pages.length;
 }

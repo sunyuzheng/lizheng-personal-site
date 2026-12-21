@@ -16,6 +16,7 @@
  * The sitemap is not written here: scripts/prerender-guests.ts (buildSitemapXml) lists every
  * address, the pages on their own hosts included.
  */
+import { renderIdeas } from "./library/ideas.ts";
 import { renderReading } from "./reading-pages.ts";
 import { topicIds, topicLink } from "../shared/reading.ts";
 import { interviewsByVideo } from "../shared/ask-reading.generated.ts";
@@ -37,6 +38,7 @@ const write = (file: string, text: string) => {
   fs.writeFileSync(target, text);
 };
 
+write("ideas/index.html",renderIdeas());
 write("topics/index.html", renderReading());
 for (const id of topicIds) write(`topics/${id}/index.html`, renderReading(id));
 

@@ -119,8 +119,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         return;
       }
       if (!file) { send(res, 404, "text/plain; charset=utf-8", "Not found", { ...own, "Cache-Control": CACHE }); return; }
-      const all = await days();
-      send(res, 200, "application/xml; charset=utf-8", renderDaySitemap(file, all.days[0]?.day === day),
+      const [all, { noindexRevisions }] = await Promise.all([days(), import("../shared/ask-sitemap-exclusions.generated.js")]);
+      send(res, 200, "application/xml; charset=utf-8", renderDaySitemap(file, all.days[0]?.day === day, noindexRevisions),
         { ...own, "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600" });
       return;
     }

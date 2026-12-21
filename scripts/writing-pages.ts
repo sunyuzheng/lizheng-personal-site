@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEAL } from "../shared/ask-seal.ts";
+import { addCompanion } from "./library/companions.ts";
 import { pageKey, tagAnchors } from "../shared/outbound.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -314,7 +315,7 @@ export function writeWritingPages(dist: string): number {
   const write = (route: string, html: string) => {
     const directory = path.join(dist, ...route.split("/").filter(Boolean));
     fs.mkdirSync(directory, { recursive: true });
-    fs.writeFileSync(path.join(directory, "index.html"), tagAnchors(html, pageKey(route)), "utf-8");
+    fs.writeFileSync(path.join(directory, "index.html"), tagAnchors(addCompanion(html,route), pageKey(route)), "utf-8");
   };
   write(collection.path, renderIndex(collection, posts));
   posts.forEach((_, i) => write(postPath(collection, posts[i]), renderPost(collection, posts, i)));

@@ -1,7 +1,7 @@
 /** Server-only. Keep the guest index out of the homepage and shared-answer bundles. */
 import { interviewEditions, interviewsByVideo } from "./ask-reading.generated.js";
 import { askVideoId } from "./ask-reading-url.js";
-import { isWallPagesFile, PROJECTS_SPACE_URL, WALL_BLOB_ORIGIN, WALL_PAGES_PATH } from "./project-wall.js";
+import { visibleProject, isWallPagesFile, PROJECTS_SPACE_URL, WALL_BLOB_ORIGIN, WALL_PAGES_PATH } from "./project-wall.js";
 import { projectPath, WALL_SLUG } from "./wall-pages.js";
 import { scopeOf } from "./wall-reading.js";
 import type { ReadingLink } from "./reading.js";
@@ -19,7 +19,7 @@ async function loadProjects(): Promise<ProjectIndex> {
   if (!isWallPagesFile(file) || !file.pages.length) throw new Error("Invalid wall file");
   const index: ProjectIndex = new Map();
   for (const page of file.pages) {
-    if (typeof page?.s === "string" && WALL_SLUG.test(page.s) && typeof page.n === "string" && page.n.trim())
+    if (page && visibleProject(page) && typeof page?.s === "string" && WALL_SLUG.test(page.s) && typeof page.n === "string" && page.n.trim())
       index.set(page.s, { href: projectPath(page), title: scopeOf(page)?.title ?? page.n });
   }
   return index;

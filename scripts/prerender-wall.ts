@@ -12,7 +12,7 @@ import fs from "node:fs";
 import { tagAnchors } from "../shared/outbound";
 import path from "node:path";
 import {
-  isWallFile,
+  isWallFile, visiblePictures,
   WALL_BLOB_ORIGIN,
   WALL_JSON_PATH,
   type WallFile,
@@ -40,7 +40,7 @@ async function readWall(): Promise<WallFile | null> {
     });
     if (!response.ok) throw new Error(String(response.status));
     const json: unknown = await response.json();
-    return isWallFile(json) && json.items.length ? json : null;
+    return isWallFile(json) && json.items.length ? visiblePictures(json) : null;
   } catch (error) {
     console.log(
       `项目墙：没读到数据（${error instanceof Error ? error.message : error}），不写项目列表`
@@ -66,6 +66,7 @@ async function main() {
   html = html.replace(
     TOPICS,
     `<section class="topics" aria-label="按主题看项目"><h2>按主题看</h2><nav>${[
+      '<a href="/wall/makers">按作者阅读</a>',
       ...WALL_HUBS.map(
         hub => `<a href="/wall/t/${hub.key}">${escape(hub.name)}</a>`
       ),

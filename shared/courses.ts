@@ -19,7 +19,7 @@ export const COURSES_PAGE_META: Record<SiteLang, PageMeta> = {
       "课代表立正（孙煜征）与鸭哥（王言）共同主讲的AI Builders 2027：从AI Coding入门、AI Builders实战到AI Architect项目课。了解三门课的学习顺序、适合人群、自学与英文直播方式，前往课程官网查看大纲与报名。",
     canonical: "https://www.lizheng.ai/courses",
     ogImage: "https://www.lizheng.ai/og/home-zh.jpg",
-    lastModified: "2026-12-03",
+    lastModified: "2026-12-21",
   },
   en: {
     title: "AI Courses with Yuzheng Sun & Yage · AI Builders",

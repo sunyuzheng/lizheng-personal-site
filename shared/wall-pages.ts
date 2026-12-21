@@ -9,12 +9,15 @@
  * points to the post. Members' projects, with their names: never presented as Yuzheng's work.
  */
 import {
-  PROJECTS_SPACE_URL,
+  PROJECTS_SPACE_URL, originalProject,
   WALL_BLOB_DIR,
   WALL_BLOB_ORIGIN,
   type WallPage,
   type WallPagesFile,
 } from "./project-wall.js";
+import { projectDetails, projectStyles, collections, collectionPath, logNote } from "./library/project-details.js";
+import { projectIndex } from "./library/projects.generated.js";
+import { reviewed } from "./library/reading.js";
 import { scopeOf, wallLinks, wallReading } from "./wall-reading.js";
 import { hubByKey, linkLabel, WALL_HUBS, type WallHub } from "./wall-hubs.js";
 
@@ -25,7 +28,7 @@ const OG_FALLBACK = `${SITE}/wall-app/og.jpg`;
 
 export const projectPath = (page: WallPage) => `/wall/p/${page.s}`;
 export const hubPath = (hub: WallHub) => `/wall/t/${hub.key}`;
-const postUrl = (page: WallPage) => PROJECTS_SPACE_URL + page.s;
+const postUrl = (page: WallPage) => originalProject(page);
 const picture = (page: WallPage, size: "s" | "l") =>
   `${PICTURES}/${size}/${page.p}.webp`;
 
@@ -73,7 +76,7 @@ ul{list-style:none}
 img{display:block;max-width:100%}
 :is(a,button):focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .wrap{max-width:1200px;margin-inline:auto;padding-inline:var(--gut)}
-.top{display:flex;align-items:center;gap:22px;height:64px}
+.top{display:flex;align-items:center;gap:8px 20px;min-height:64px;flex-wrap:wrap;padding-block:10px}
 .logo{font:900 21px/1 var(--serif);letter-spacing:.12em}
 .top nav{margin-right:auto;font-size:14.5px;color:var(--ink-2)}
 .top nav a{border-bottom:1px solid var(--line)}
@@ -190,7 +193,7 @@ ${head.noindex ? '<meta name="robots" content="noindex, follow">' : ""}
 <link rel="preconnect" href="${WALL_BLOB_ORIGIN}" crossorigin>
 <link rel="preload" as="style" href="/fonts/serif.css">
 <noscript><link rel="stylesheet" href="/fonts/serif.css"></noscript>
-<style>${CSS}</style>
+<style>${CSS}${projectStyles}</style>
 ${json}
 <script defer src="/wall-app/pages.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -198,7 +201,7 @@ ${json}
 <body>
 <header class="wrap top">
 <a class="logo" href="/">立正</a>
-<nav><a href="/wall">项目墙</a></nav>
+<nav><a href="/wall">项目墙</a>　<a href="/wall/makers">按作者阅读</a></nav>
 <a class="join" href="https://www.superlinear.academy/">免费加入社区</a>
 </header>
 ${body}
@@ -305,7 +308,7 @@ export function renderProjectPage(file: WallPagesFile, page: WallPage) {
     .replace(/https?:\/\/\S+/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  const description = scope?.note ?? (opening
+  const description = scope?.note ?? logNote(page) ?? (opening
     ? clip(opening, 110)
     : `${page.a || "超线性学院的一位成员"}用AI做的项目，${day(page.d)}发在超线性学院。`);
   const maker =
@@ -338,7 +341,7 @@ ${hubs.length ? `<p class="tags">${hubs.map(hub => `<a href="${hubPath(hub)}">${
 </div>
 </article>
 ${readingNav(projectPath(page))}
-${follow.length ? `<section class="band"><div class="head"><h2>同一件作品的其他记录</h2></div><ul class="items">${follow.map(item).join("")}</ul></section>` : ""}
+${projectDetails(file,page,follow,p=>scopeOf(p)?.title??p.n)}
 ${others.length ? `<section class="band"><div class="head"><h2>这位作者还发过</h2></div><ul class="items">${others.map(item).join("")}</ul></section>` : ""}
 ${same.length ? `<section class="band"><div class="head"><h2>同类项目：${escapeHtml(first!.name)}</h2><a class="go" href="${hubPath(first!)}">看全部</a></div><ul class="items">${same.map(item).join("")}</ul></section>` : ""}
 ${near.length ? `<section class="band"><div class="head"><h2>前后发的项目</h2><a class="go" href="/wall/${year}">${year}年的全部</a></div><ul class="items">${near.map(item).join("")}</ul></section>` : ""}
@@ -505,6 +508,9 @@ export function renderMissingPage() {
 /** Every address these pages have, for search engines. */
 export function renderSitemap(file: WallPagesFile) {
   const urls: [string, string][] = [];
+  const groups=collections(file);
+  if (groups.size) urls.push(["/wall/makers",file.asOf>reviewed?file.asOf:reviewed]);
+  for (const [u,items] of groups) urls.push([collectionPath(u),items[0].d>reviewed?items[0].d:reviewed]);
   for (const hub of WALL_HUBS) {
     const newest = file.pages.find(page => page.h.includes(hub.key));
     if (newest) urls.push([hubPath(hub), newest.d]);
@@ -514,9 +520,51 @@ export function renderSitemap(file: WallPagesFile) {
       `/wall/${year}`,
       file.pages.find(page => page.d.startsWith(year))!.d,
     ]);
-  for (const page of file.pages) urls.push([projectPath(page), page.d]);
+  for (const page of file.pages) {
+    const changed=projectIndex[page.id]||logNote(page)||(page.u&&groups.has(page.u));
+    urls.push([projectPath(page),changed && page.d<reviewed?reviewed:page.d]);
+  }
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([path, date]) => `<url><loc>${escapeHtml(SITE + path)}</loc><lastmod>${date}</lastmod></url>`).join("\n")}
 </urlset>`;
+}
+
+// Current public bylines only. The creator's job, private profile and affiliation
+// cannot be inferred from a signup or from the subject of a project.
+export function renderMakerPage(file:WallPagesFile, key=""):string|null {
+  const groups=collections(file);
+  const pages=groups.get(key);
+  if ((key && !pages) || !groups.size) return null;
+  const path=key ? collectionPath(key) : "/wall/makers";
+  const name=pages?.[0].a;
+  const heading=pages?`${name}的${pages.length}篇项目记录`:"谁做了这些项目？";
+  const shown=(p:WallPage)=>scopeOf(p)?.title??p.n;
+  const span=(items:WallPage[])=>items.at(-1)!.d+" 至 "+items[0].d;
+  const list=Array.from(groups).sort((a,b)=>b[1][0].d.localeCompare(a[1][0].d)||a[0].localeCompare(b[0]));
+  const description=pages
+    ? `${span(pages)}，${name}在超线性学院发布过《${clip(shown(pages.at(-1)!),35)}》《${clip(shown(pages[0]),35)}》等记录。每篇都可以回到作者当时的原帖。`
+    : `这里收录了${list.length}位在不同日期写过至少三篇公开项目记录的作者。沿着时间往下读，可以看到一件作品后来怎样了，作者又开始做什么。`;
+  const terms=new Map<string,number>();
+  for(const p of pages??[]) for(const term of projectIndex[p.id]?.terms??[])terms.set(term,(terms.get(term)??0)+1);
+  const again=[...terms.entries()].filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const contents=pages
+    ? `<section data-evidence="portfolio"><div class="record-reading"><a href="https://city.lizheng.ai/#${key}">到社区地图看${escapeHtml(name!)} ↗</a>
+       ${key==="452cd000"?'　<a href="/ideas">立正的讲稿与判断 →</a>':""}
+       ${again.length?`<p class="terms">多次出现在原帖中　${again.map(([term,n])=>escapeHtml(term)+"（"+n+"篇）").join(" · ")}</p>`:""}</div>
+       <ol class="project-log">${pages.slice().reverse().map(p=>`<li><time datetime="${p.d}">${day(p.d)}</time>
+       <a href="${projectPath(p)}">${escapeHtml(shown(p))}</a>
+       <p>${escapeHtml(logNote(p)??scopeOf(p)?.note??clip(p.x,125))}</p>
+       <p>${p.t.map(escapeHtml).join("　")}${p.c?`　${p.c}条评论`:""}</p></li>`).join("")}</ol></section>`
+    : `<ol class="maker-list">${list.map(([id,rows])=>`<li><a href="${collectionPath(id)}"><b>${escapeHtml(rows[0].a)}　·　${rows.length}篇 →</b>
+       <p>${span(rows)}</p><p>最早　${escapeHtml(shown(rows.at(-1)!))}</p><p>最近　${escapeHtml(shown(rows[0]))}</p></a></li>`).join("")}</ol>`;
+  const items=pages?pages.slice().reverse().map(p=>[shown(p),projectPath(p)]):list.map(([id,rows])=>[rows[0].a,collectionPath(id)]);
+  const trail:[string,string][]=[["项目墙","/wall"],["按作者阅读","/wall/makers"]];
+  if(name)trail.push([name,path]);
+  return layout({
+    title:heading+"｜超线性学院项目墙",path,description,
+    jsonLd:[breadcrumbs(trail),{"@context":"https://schema.org","@type":"CollectionPage",url:SITE+path,name:heading,description,
+      ...(pages?{about:{"@type":"Person",name,url:"https://city.lizheng.ai/#"+key}}:{}),
+      mainEntity:{"@type":"ItemList",numberOfItems:items.length,itemListElement:items.map(([name,url],i)=>({"@type":"ListItem",position:i+1,name,url:SITE+url}))}}],
+  },`<main class="wrap"><nav class="crumbs"><a href="/wall">项目墙</a>${key?'<a href="/wall/makers">按作者阅读</a>':""}</nav><header class="hero"><p class="eyebrow">超线性学院 · 公开项目</p><h1>${escapeHtml(heading)}</h1><p class="lede">${escapeHtml(description)}</p></header>${contents}</main>`);
 }

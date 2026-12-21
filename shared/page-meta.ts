@@ -75,7 +75,7 @@ export const ABOUT_PAGE_META: Record<SiteLang, PageMeta> = {
       "课代表立正（孙煜征），康奈尔大学经济学博士、超线性学院（Superlinear Academy）创始人。曾任Amazon经济学家、Meta数据科学家、腾讯IEG副总监，也是OpenAI收购团队早期成员。",
     canonical: "https://www.lizheng.ai/about",
     ogImage: "https://www.lizheng.ai/yuzheng-sun-headshot.jpg",
-    lastModified: "2026-12-03",
+    lastModified: "2026-12-21",
   },
 };
 

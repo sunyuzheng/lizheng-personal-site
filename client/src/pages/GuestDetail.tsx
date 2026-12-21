@@ -278,7 +278,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
       </section>
 
       <div className="lz-guests-body wrap">
-        {lang === "zh" && <GuestReading slug={guest.slug} />}
+        {lang === "zh" && <GuestReading guest={guest} />}
         {insights.map(article => (
           <section key={article.id} className="lz-guest-section"><GuestInsightCard article={article} /></section>
         ))}

@@ -945,3 +945,13 @@
 .guest-reading small { color: var(--lz-muted); }
 .guest-reading h2 { margin-bottom: 10px; }
 .lz-episodes [id^="video-"], .lz-guest-featured[id] { scroll-margin-top: 90px; }
+
+.guest-reading { width: 100%; overflow-wrap: anywhere; }
+.guest-reading > div + div { margin-top: 34px; }
+.guest-reading .lz-passage, .guest-reading .lz-question { border-top: 1px solid rgba(100,120,103,.21); margin-top: 12px; padding-block: 10px 4px; }
+.guest-reading .lz-passage a { margin-right: 22px; font-size: 15px; }
+.guest-reading .lz-question a { line-height: 1.7; }
+.guest-reading summary { cursor: pointer; padding-block: 12px; font-weight: 600; color: var(--lz-green-text); }
+.guest-reading small { line-height: 1.7; font-size: 14px; }
+.guest-reading [data-evidence=passages] a{display:block;text-wrap:pretty}
+.guest-reading a{text-wrap:pretty}

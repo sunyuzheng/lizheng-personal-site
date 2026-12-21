@@ -5,7 +5,7 @@
  */
 import {
   isWallFile,
-  PROJECTS_SPACE_URL,
+  originalProject, visiblePictures,
   WALL_BLOB_DIR,
   WALL_BLOB_ORIGIN,
   type WallFile,
@@ -18,7 +18,7 @@ const BASE = DEV ? "/community/wall" : `${WALL_BLOB_ORIGIN}/${WALL_BLOB_DIR}`;
 export const pictureUrl = (item: WallItem, size: "s" | "l") =>
   `${BASE}/${size}/${item.p}.webp`;
 
-export const postUrl = (item: WallItem) => PROJECTS_SPACE_URL + item.s;
+export const postUrl = (item: WallItem) => originalProject(item);
 
 /** The project's own page on this site (shared/wall-pages.ts). */
 export const pageUrl = (item: WallItem) => `/wall/p/${item.s}`;
@@ -28,7 +28,7 @@ export async function loadWall(): Promise<WallFile | null> {
     const response = await fetch(`${BASE}/wall.json`);
     if (!response.ok) return null;
     const json: unknown = await response.json();
-    return isWallFile(json) ? json : null;
+    return isWallFile(json) ? visiblePictures(json) : null;
   } catch {
     return null;
   }

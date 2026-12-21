@@ -128,3 +128,18 @@ export function projectsInWords(total: number) {
   if (total >= 950) return "上千";
   return `${Math.floor(total / 100) * 100}多`;
 }
+
+// Public origin check on 2026-12-21. Guard a stale daily snapshot by ID and slug.
+// A changed slug has to be checked independently.
+type BySlug = Pick<WallItem,"id"|"s">;
+export const visibleProject=(p:BySlug)=>!(p.id===39540402 && p.s==="gemini-antigravity-0-1");
+export const originalProject=(p:BySlug)=>p.id===39423737 && p.s==="ipsion-bc27b6"
+  ? "https://www.superlinear.academy/c/posts/ipsion-bc27b6" : PROJECTS_SPACE_URL+p.s;
+export function visiblePictures(file:WallFile):WallFile {
+  if(file.items.every(visibleProject))return file;
+  const items=file.items.filter(visibleProject);
+  const hero=file.hero.map(i=>items.indexOf(file.items[i])).filter(i=>i>=0);
+  const years={...file.years};
+  for(const item of file.items)if(!visibleProject(item))years[item.d.slice(0,4)]--;
+  return {...file,items,hero,years,total:file.total-(file.items.length-items.length)};
+}

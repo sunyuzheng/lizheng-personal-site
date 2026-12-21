@@ -11,10 +11,11 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { isWallPagesFile } from "../shared/project-wall";
+import { collections } from "../shared/library/project-details";
+import { isWallPagesFile, visibleProject } from "../shared/project-wall";
 import { WALL_HUBS } from "../shared/wall-hubs";
 import {
-  renderHubPage,
+  renderMakerPage, renderHubPage,
   renderProjectPage,
   renderSitemap,
   renderYearPage,
@@ -27,7 +28,7 @@ const json: unknown = JSON.parse(
   fs.readFileSync("client/public/community/wall/pages.json", "utf8")
 );
 if (!isWallPagesFile(json)) throw new Error("Run `pnpm community:wall` first.");
-const file = json;
+const file = {...json,pages:json.pages.filter(visibleProject)};
 const write = (relative: string, body: string) => {
   const target = path.join(out, relative);
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -48,5 +49,7 @@ for (const hub of WALL_HUBS)
     write(`t/${hub.key}/index.html`, renderHubPage(file, hub));
 for (const year of new Set(file.pages.map(page => page.d.slice(0, 4))))
   write(`${year}/index.html`, renderYearPage(file, year));
+for(const key of collections(file).keys())write(`m/${key}/index.html`,renderMakerPage(file,key)!);
+if(collections(file).size)write("makers/index.html",renderMakerPage(file)!);
 write("sitemap.xml", renderSitemap(file));
 console.log(`Wrote ${slugs.length} project pages, the topic and year pages and the sitemap to ${out}`);

@@ -239,6 +239,7 @@ export default function Introduction({ lang }: { lang: Lang }) {
           <Link href={withLanguage("/about", lang)}>
             {en ? "Profile" : "完整履历"} <Arrow />
           </Link>
+          {!en && <a href="/ideas">立正的八个问题 <Arrow /></a>}
           <Link href={withLanguage("/decks", lang)}>
             {en ? "Slides" : "演讲资料"} <Arrow />
           </Link>

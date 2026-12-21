@@ -273,6 +273,7 @@ function buildSitemapXml(guests: GuestProfile[]) {
     ...bookSitemapUrls(),
     ...writingSitemapUrls(),
     ...readingSitemap,
+    { loc: "https://www.lizheng.ai/ideas", lastmod: "2026-12-21" },
     ...guests.map(guest => ({
       loc: guest.share_url,
       lastmod: guestPageModified(guest),

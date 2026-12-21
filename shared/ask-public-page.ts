@@ -16,6 +16,8 @@
  * own file, its topic's newest questions and the newest lists; /ask the newest days; each day has
  * its own page and sitemap.
  */
+import { sourceDetail, evidenceTrail, editorialTitle } from "./library/answer.js";
+import { noteCss } from "./library/reading.js";
 import { SEAL } from "./ask-seal.js";
 import { readingForAsk, type ReadingLink } from "./reading.js";
 import { sourceAttributionLabel } from "./ask-source-attribution.js";
@@ -370,6 +372,12 @@ function frame(options: { title: string; description: string; canonical: string;
 <link rel="preload" as="style" href="/fonts/serif.css">
 <noscript><link rel="stylesheet" href="/fonts/serif.css"></noscript>
 <style>${STYLE.trim()}
+${noteCss}
+.research-pair{margin:34px 0;line-height:1.9;font-size:15px}
+.research-pair h2{font-size:18px;margin:0 0 10px}
+.research-pair p{margin:7px 0}
+.from-source{grid-column:2/-1;margin:6px 0 0}
+.from-source a,.research-pair a,.field-note a{color:var(--green-text)}
 .reading-index{display:inline-block;padding:9px 0;margin:11px 0 0 24px;font-size:15.5px;font-weight:600;color:var(--on-forest)}
 .reading{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:baseline;gap:10px 16px;margin-top:36px}
 .reading h2{font:700 15px/1.65 var(--serif)}
@@ -407,7 +415,7 @@ const askLink = (question: string) => `${ASK_APP}?q=${encodeURIComponent(questio
 export type PageFollowUp = { question: string; created_at: string; answer: PublicAnswer };
 
 /** One follow-up under the first answer: #answer-<n> (n from 2), its sources #t<n>-source-<id>. */
-function followUpSection(turn: PageFollowUp, n: number): string {
+function followUpSection(turn: PageFollowUp, n: number, showEvidence:boolean): string {
   const { answer } = turn;
   const ids = new Set(answer.sources.map(source => source.id));
   const anchor = `t${n}-source-`;
@@ -425,7 +433,7 @@ function followUpSection(turn: PageFollowUp, n: number): string {
     try { kind = sourceKind(source); } catch { return ""; }
     const attribution = sourceAttributionLabel(source);
     const meta = [`<span${/会员|付费课程/.test(kind) ? ' class="member"' : ""}>${escapeHtml(kind)}</span>`, attribution ? `<span>${escapeHtml(attribution)}</span>` : "", source.date && /^\d{4}-\d{2}-\d{2}/.test(source.date) ? `<span>${source.date.slice(0, 10)}</span>` : ""].join("");
-    return `<li class="source" id="${anchor}${source.id.slice(1)}"><span class="num">${source.id.slice(1)}</span><a class="source-title" href="${escapeHtml(source.url)}" target="_blank" rel="noopener" data-to="source">${escapeHtml(source.title)}<span class="ext" aria-hidden="true">↗</span></a><p class="source-meta">${meta}</p>${source.reason ? `<p class="source-reason">${escapeHtml(source.reason)}</p>` : ""}</li>`;
+    return `<li class="source" id="${anchor}${source.id.slice(1)}"><span class="num">${source.id.slice(1)}</span><a class="source-title" href="${escapeHtml(source.url)}" target="_blank" rel="noopener" data-to="source">${escapeHtml(source.title)}<span class="ext" aria-hidden="true">↗</span></a><p class="source-meta">${meta}</p>${source.reason ? `<p class="source-reason">${escapeHtml(source.reason)}</p>` : ""}${showEvidence ? sourceDetail(source.url) : ""}</li>`;
   }).filter(Boolean).join("\n");
   const when = turn.created_at && Number.isFinite(Date.parse(turn.created_at)) ? `<span>${escapeHtml(chineseDate(turn.created_at))}</span>` : "";
   return `<section class="turn" id="answer-${n}" aria-labelledby="question-${n}">
@@ -476,7 +484,7 @@ export function renderQuestionPage(detail: PublicDetail, context: {
     const kind = sourceKind(source);
     const attribution = sourceAttributionLabel(source);
     const meta = [`<span${/会员|付费课程/.test(kind) ? ' class="member"' : ""}>${escapeHtml(kind)}</span>`, attribution ? `<span>${escapeHtml(attribution)}</span>` : "", source.date && /^\d{4}-\d{2}-\d{2}/.test(source.date) ? `<span>${source.date.slice(0, 10)}</span>` : ""].join("");
-    return `<li class="source" id="source-${source.id.slice(1)}"><span class="num">${source.id.slice(1)}</span><a class="source-title" href="${escapeHtml(source.url)}" target="_blank" rel="noopener" data-to="source">${escapeHtml(source.title)}<span class="ext" aria-hidden="true">↗</span></a><p class="source-meta">${meta}</p>${source.reason ? `<p class="source-reason">${escapeHtml(source.reason)}</p>` : ""}</li>`;
+    return `<li class="source" id="source-${source.id.slice(1)}"><span class="num">${source.id.slice(1)}</span><a class="source-title" href="${escapeHtml(source.url)}" target="_blank" rel="noopener" data-to="source">${escapeHtml(source.title)}<span class="ext" aria-hidden="true">↗</span></a><p class="source-meta">${meta}</p>${source.reason ? `<p class="source-reason">${escapeHtml(source.reason)}</p>` : ""}${context.indexable ? sourceDetail(source.url) : ""}</li>`;
   }).join("\n");
   // What to ask next: the last answer's suggestions.
   const next = (followUps.at(-1)?.answer ?? answer).followups;
@@ -488,6 +496,7 @@ export function renderQuestionPage(detail: PublicDetail, context: {
     readingGroup("项目记录", "project", context.sourceLinks?.projects),
     readingGroup("按问题阅读", "topic", readingForAsk(wwwPagePath(detail))),
   ].join("");
+  const shortTitle=context.indexable && editorialTitle(wwwPagePath(detail),detail.updated_at);
   const description = clip(plainText(answer.summary) || detail.question, 110);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -509,7 +518,7 @@ export function renderQuestionPage(detail: PublicDetail, context: {
     ],
   };
   return frame({
-    title: `${clip(detail.question, 56)} · 问问立正`, description, canonical: url, type: "article", jsonLd,
+    title: `${shortTitle||clip(detail.question, 56)} · 问问立正`, description, canonical: url, type: "article", jsonLd,
     robots: context.indexable ? "index, follow, max-snippet:-1, max-image-preview:large" : "noindex, follow",
     head: `<div class="head"><p class="kicker">${kicker}</p><h1>${phrases(detail.question)}</h1></div>`,
     body: `<article class="body" id="answer">
@@ -518,7 +527,8 @@ export function renderQuestionPage(detail: PublicDetail, context: {
 ${sections}
 ${limits}
 ${sources ? `<section class="block" aria-labelledby="sources"><h2 id="sources">出处</h2><ol class="sources">\n${sources}\n</ol></section>` : ""}
-${followUps.map((turn, i) => followUpSection(turn, i + 2)).join("\n")}
+${followUps.map((turn, i) => followUpSection(turn, i + 2, context.indexable)).join("\n")}
+${context.indexable ? evidenceTrail(wwwPagePath(detail),detail.question,answer.sources,context.related.map(wwwPagePath),detail.updated_at) : ""}
 ${reading ? `<nav class="reading">${reading}</nav>` : ""}
 <section class="next" aria-labelledby="ask-own"><h2 id="ask-own">你也有想问的？</h2><p>卡住的时候，问问立正：回答附有出处，可以点回原文核对。</p><div class="buttons">${detail.share_url ? `<a class="button" href="${escapeHtml(detail.share_url)}" data-to="continue">在问问立正里接着问</a>` : ""}<a class="button${detail.share_url ? " line" : ""}" href="${escapeHtml(askLink(detail.question))}" rel="nofollow" data-to="similar">问类似的问题</a></div>${followups ? `<p>也可以接着问：</p>${followups}` : ""}</section>
 ${related}
@@ -617,10 +627,10 @@ ${days.days.map(day => `  <sitemap>
 `;
 }
 
-/** One day's sitemap: the questions asked that day that /ask lists, with the date each last
- * changed; the newest day's also has /ask itself. */
-export function renderDaySitemap(day: PublicDayFile, newest: boolean): string {
-  const listed = day.cards.filter(listable);
+/** Day files lack the answer fields required by indexable(). Skip only revisions observed
+ * with noindex, without reading each answer. The /ask list still shows these questions. */
+export function renderDaySitemap(day: PublicDayFile, newest: boolean, noindexRevisions: Readonly<Record<string, string>> = {}): string {
+  const listed = day.cards.filter(card => listable(card) && noindexRevisions[wwwPagePath(card)] !== card.updated_at);
   const latest = day.cards.reduce((max, card) => Math.max(max, Date.parse(card.updated_at)), 0);
   const urls = [
     ...(newest ? [{ loc: ASK_INDEX, lastmod: latest ? new Date(latest).toISOString() : "" }] : []),

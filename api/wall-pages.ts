@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { tagAnchors } from "../shared/outbound.js";
 import {
-  isWallPagesFile,
+  isWallPagesFile, visibleProject,
   WALL_BLOB_ORIGIN,
   WALL_PAGES_PATH,
   type WallPagesFile,
@@ -12,6 +12,7 @@ import {
   renderHubPage,
   renderMissingPage,
   renderProjectPage,
+  renderMakerPage,
   renderSitemap,
   renderYearPage,
   WALL_SLUG,
@@ -39,6 +40,7 @@ async function load() {
     const json: unknown = await response.json();
     if (!isWallPagesFile(json) || !json.pages.length)
       throw new Error("not a pages file");
+    json.pages=json.pages.filter(visibleProject);
     kept = { at: Date.now(), file: json };
     return json;
   } catch (error) {
@@ -105,6 +107,14 @@ export default async function handler(
         ...own,
         "Cache-Control": CACHE,
       });
+      return;
+    }
+    if (route === "maker" || route === "makers") {
+      const key = route === "maker" ? url.searchParams.get("key") : "";
+      if (route === "maker" && !key) return missing();
+      const body = renderMakerPage(file,key || "");
+      if (!body) return missing();
+      send(res,200,html,body,page);
       return;
     }
     if (route === "project") {

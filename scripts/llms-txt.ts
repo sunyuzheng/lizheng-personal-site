@@ -148,6 +148,12 @@ ${essaysEn}
 
 More: the [Knowledge Bank](https://www.superlinear.academy/c/ai-resources/) ([English](https://www.superlinear.academy/c/ai-resources-en/)) in the free community, and [Substack](https://yuzheng.substack.com/) in English.
 
+## [立正的八个问题](${SITE}/ideas)
+
+按时间对读立正的发言、讲稿和项目记录。学习与教育、自己做 AI 产品、职业选择、数据与判断、副业与生意、自由与意义、假工作、个人表达，每节附到原文、节目或具体幻灯片的出处。问问立正的回答由 AI 整理，引用请核对原始材料。
+
+[按作者读项目记录](${SITE}/wall/makers) 按公开署名汇集超线性学院成员跨日发布的项目记录，项目与数据归原作者。
+
 ## [按问题阅读](${SITE}/topics)
 
 Chinese reading guides with links to the original talks, conversations, member reports and AI answers. Attribute each claim to its source. A project update is the maker’s own account.

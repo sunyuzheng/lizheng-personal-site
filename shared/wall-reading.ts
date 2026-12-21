@@ -3,17 +3,10 @@ import { relatedTopics, type ReadingLink } from "./reading.js";
 
 // Only reviewed post IDs establish a product history. An author may have many
 // products, and display names aren't identities. Never synthesize a member page.
-const series = [
-  [30159182,32394710], // Combine Voice Memos +
-  [34787127,38029521], // Relay Voice
-  [34676066,37702821], // PutFinder
-  [35552281,37021864], // LingoLumi
-  [21126466,26076188,36993423], // lizheng.ai
-  [37325281,39287531], // Community map
-];
+import { historyOf } from "./library/project-details.js";
 
 export function wallReading(file: WallPagesFile, current: WallPage) {
-  const group = series.find(ids => ids.includes(current.id));
+  const group = historyOf(current.id)?.[1][1].map(([id]) => id);
   const more = file.pages.filter(page =>
     page.id !== current.id && /^[A-Za-z0-9_-]{1,140}$/.test(page.s) &&
     (!current.u || !page.u || page.u === current.u)

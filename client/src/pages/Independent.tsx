@@ -210,7 +210,10 @@ function StillLife() {
         <div className="id-frame">
           <svg viewBox="0 0 160 90" fill="none">
             <circle cx="80" cy="34" r="13" fill="currentColor" />
-            <path d="M52 90c0-23 11-36 28-36s28 13 28 36Z" fill="currentColor" />
+            <path
+              d="M52 90c0-23 11-36 28-36s28 13 28 36Z"
+              fill="currentColor"
+            />
           </svg>
           <i />
           <span>08:26</span>
@@ -301,7 +304,8 @@ function Difference() {
   );
 }
 
-// Each week's principle is his own line: the deck (weeks 1, 2), the video of 2026-12-18 (3), and youtu.be/yOX8R6YJ7qs (4).
+// Each week's principle is his own line: the deck, slides 37 and 19 (weeks 1, 2), the video of 2026-12-18 (3),
+// and youtu.be/yOX8R6YJ7qs with the member video khiC1eUUPLI (4).
 const weeks = [
   {
     videos: "第1到5条",
@@ -312,20 +316,20 @@ const weeks = [
   {
     videos: "第6到10条",
     title: "题目我给，稿子自己写。",
-    text: "重点练第一句话。陌生人停不停下来，就看它。",
-    why: "同一句话，换个语气，三秒留存就不一样。",
+    text: "重点练第一句话，别人停不停下来，就看它。",
+    why: "以前给你打分的是老师和老板。现在是划手机的陌生人，三秒钟决定，没人对公平负责。",
   },
   {
     videos: "第11到15条",
     title: "题目也自己定。",
     text: "前两周哪条有人看、有人问，就接着往下讲。后台哪个数低，下一条就改哪里。",
-    why: "一个90分的内容，影响力比80分的大一千倍。",
+    why: "一分耕耘，零分收获。一个90分的内容，影响力比80分的大一千倍。",
   },
   {
     videos: "第16到20条",
     title: "讲你标了价的那件事。",
     text: "主页写清楚你帮谁解决什么，把价格放上去，想找你买的人才买得到。第20条，用你自己的话，把第1条那件事再讲一遍。",
-    why: "要敢take risk。成了能收获很多，败了没什么可赔的，这种事值得试。",
+    why: "要敢take risk。成了能收获很多，没成也没什么可赔的。最后的区别，就是谁敢谁不敢。",
   },
 ];
 
@@ -518,78 +522,87 @@ function FirstVideos() {
   );
 }
 
-// Things he has said in public. Each links to the second of the video where he says it.
-const principles = [
+// All his own points. `from` is where he says it: a public video, a members-only video, or a community article.
+const youtube = (id: string, at?: number) =>
+  `https://www.youtube.com/watch?v=${id}${at ? `&t=${at}s` : ""}`;
+const community = (path: string) => `https://www.superlinear.academy/c/${path}`;
+const memberVideo = "khiC1eUUPLI";
+
+type Principle = {
+  say: string;
+  text: string;
+  from: [label: string, href: string];
+  here?: string;
+};
+
+const mistakes: Principle[] = [
   {
-    group: "做生意",
-    items: [
-      {
-        say: "价值看别人需不需要",
-        text: "跟做起来难不难没关系。做得再好，没人要，那是感动自己。",
-        video: "-zIP-0VbJKI",
-        at: 573,
-      },
-      {
-        say: "生意的核心是信任",
-        text: "割一次韭菜，销量会涨一截，下金蛋的鹅也剖掉了。",
-        video: "-zIP-0VbJKI",
-        at: 981,
-      },
-      {
-        say: "生产的钱越来越难赚",
-        text: "赚钱，要么赚生产的钱，要么赚分发的钱。",
-        video: "_h0ZHgeujpM",
-        at: 566,
-      },
-      {
-        say: "打工的风险，比大家想象的高",
-        text: "工作哪天没了，你控制不了。自己做，今天客户少了，你大概知道为什么。",
-        video: "9nyJhlu_tGA",
-        at: 0,
-      },
-    ],
+    say: "越难越值钱，是学校教错的。",
+    text: "考试有标准答案，有人给你打分，外面没有。东西再难再复杂，没人要，你就是在感动自己。",
+    from: ["原视频", youtube("-zIP-0VbJKI", 573)],
   },
   {
-    group: "动手",
-    items: [
-      {
-        say: "已知不等于安全，未知不等于危险",
-        text: "很多时候，你熟悉的是一艘正在下沉的船。",
-        video: "3RgQdcQWOJc",
-        at: 389,
-      },
-      {
-        say: "只能先做起来",
-        text: "坐在家里天天想，有用的信息不会到你面前。",
-        video: "AHkzE4j-DjY",
-        at: 536,
-      },
-      {
-        say: "前三版都可以扔掉",
-        text: "没有人一开始就能想清楚。重写到第三版、第四版，才知道什么是好。",
-        video: "tpcT9UEj1tg",
-        at: 0,
-      },
-      {
-        say: "先写一篇自己觉得值100美元的文章",
-        text: "写出来了，再想增长和自动化。自己都不看的东西，没法让别人看。",
-        video: "5sSiWhpB1So",
-        at: 0,
-      },
-    ],
+    say: "你熟悉的，可能是一艘正在下沉的船。",
+    text: "大脑会把熟悉当成安全。可是没有人逼你待在那里，待着不动，也是你自己选的。",
+    from: ["原视频", youtube("3RgQdcQWOJc", 389)],
+  },
+  {
+    say: "打工的风险，远远比你想的高。",
+    text: "工作说没就没，攒下的很多本事，离开了也用不上。做生意，这个卖不动，还可以卖下一个。",
+    from: ["原视频", youtube("9nyJhlu_tGA")],
   },
 ];
 
-function Source({ say, video, at }: { say: string; video: string; at: number }) {
+const steps: Principle[] = [
+  {
+    say: "先问自己，是想赚钱，还是想找点刺激。",
+    text: "研究怎么赚钱，又刺激又安全，你什么都没干，当然不会失败。真能赚钱的事，都是辛苦的、无聊的。",
+    from: ["社区文章", community("main/making-money-is-boring-20261215")],
+  },
+  {
+    say: "别只想一个点子，一次想十个。",
+    text: "只有一个，它就成了你的娃，再烂你也会替它找理由。十个里挑三个，你才看得出，剩下那七个真的是垃圾。",
+    from: ["会员视频", youtube(memberVideo, 1062)],
+  },
+  {
+    say: "东西先别做，先看有没有人要。",
+    text: "做一个网页，写清楚你帮谁解决什么问题，留个登记的地方，发给别人看。没什么人登记，大概率就别做了。",
+    from: ["会员视频", youtube(memberVideo, 1097)],
+    here: "你正在看的这个页面，走的就是这一步。超过100个人登记，我才把这个挑战做出来。",
+  },
+  {
+    say: "去卖，去被人当面拒绝。",
+    text: "社区里有个同学，产品做得很完整，也上了Product Hunt，就是不敢问身边的同学要不要用。我跟他说，你这是虚假的努力。两个星期后，他跟10个人聊过了，有了真实的用户。",
+    from: ["会员视频", youtube(memberVideo, 1238)],
+  },
+  {
+    say: "割韭菜，就是把下金蛋的鹅剖了。",
+    text: "生意的核心是信任。割的那一下，销量会涨，最后什么也得不到。",
+    from: ["原视频", youtube("-zIP-0VbJKI", 981)],
+  },
+  {
+    say: "一门生意要做两年，今天就该开始。",
+    text: "而且是海量的工作，坐在家里vibe code一下，开100个agent，都不算。这四周，就当头一个月。",
+    from: ["会员视频", youtube(memberVideo, 1391)],
+  },
+];
+
+function Source({ say, from: [label, href] }: Pick<Principle, "say" | "from">) {
   return (
-    <a
-      {...ext(
-        `https://www.youtube.com/watch?v=${video}${at ? `&t=${at}s` : ""}`
-      )}
-      aria-label={`${say}，看原视频`}
-    >
-      原视频
+    <a {...ext(href)} className="id-from" aria-label={`${say}${label}`}>
+      {label}
     </a>
+  );
+}
+
+// Lines break after a comma, never inside a phrase.
+function Say({ children }: { children: string }) {
+  return (
+    <b>
+      {children.match(/[^，]+，?/g)?.map(part => (
+        <span key={part}>{part}</span>
+      ))}
+    </b>
   );
 }
 
@@ -599,44 +612,46 @@ function Principles() {
       <div className="id-wrap">
         <div className="id-kicker">道理</div>
         <h2>
-          <span>这几条道理，</span>
-          <span>我自己也在用。</span>
+          <span>优秀的打工人做生意，</span>
+          <span>是从负分开始的。</span>
         </h2>
         <p className="id-lead">
-          挑战里每周讲一个。这些是我以前讲过、跟这件事有关的，每条都能点回原视频。
+          小朋友卖柠檬水，两块钱买来，标五块，去看看哪里有人渴了。换成一个很优秀的打工人，同样一杯，脑子里马上出来一堆问题：别人会不会骂我割韭菜？没有护城河怎么办？跟我的工资比，真的应该去卖吗？
         </p>
-        <div className="id-groups">
-          {principles.map(({ group, items }) => (
-            <div key={group}>
-              <h3>{group}</h3>
-              <ul>
-                {items.map(item => (
-                  <li key={item.say}>
-                    <b>{item.say}</b>
-                    <p>
-                      {item.text}
-                      <Source {...item} />
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <p className="id-lead">
+          最后，第一杯都没有卖出去。
+          <Source
+            say="小朋友从零开始，优秀的打工人从负分开始，"
+            from={["社区文章", community("recording/three-school-20260905")]}
+          />
+        </p>
+        <h3>打工人最容易想错的</h3>
+        <ul className="id-mistakes">
+          {mistakes.map(item => (
+            <li key={item.say}>
+              <Say>{item.say}</Say>
+              <p>
+                {item.text}
+                <Source {...item} />
+              </p>
+            </li>
           ))}
-        </div>
-        <div className="id-proof">
-          <b>做出来之前，先看有没有人要</b>
-          <p>
-            先讲给别人听，看他愿不愿意花5分钟试一下。不愿意，做出来也卖不出去。
-            <Source
-              say="做出来之前，先看有没有人要"
-              video="nfMZEn_ZV5w"
-              at={490}
-            />
-          </p>
-          <p>
-            你正在看的这个页面就是这么来的。挑战还没做，先看有没有超过100个人登记。
-          </p>
-        </div>
+        </ul>
+        <h3>真要做生意，按这个顺序来</h3>
+        <ol className="id-steps">
+          {steps.map(item => (
+            <li key={item.say}>
+              <Say>{item.say}</Say>
+              <div>
+                <p>
+                  {item.text}
+                  <Source {...item} />
+                </p>
+                {item.here && <p className="id-here">{item.here}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

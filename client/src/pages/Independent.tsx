@@ -518,6 +518,130 @@ function FirstVideos() {
   );
 }
 
+// Things he has said in public. Each links to the second of the video where he says it.
+const principles = [
+  {
+    group: "做生意",
+    items: [
+      {
+        say: "价值看别人需不需要",
+        text: "跟做起来难不难没关系。做得再好，没人要，那是感动自己。",
+        video: "-zIP-0VbJKI",
+        at: 573,
+      },
+      {
+        say: "生意的核心是信任",
+        text: "割一次韭菜，销量会涨一截，下金蛋的鹅也剖掉了。",
+        video: "-zIP-0VbJKI",
+        at: 981,
+      },
+      {
+        say: "生产的钱越来越难赚",
+        text: "赚钱，要么赚生产的钱，要么赚分发的钱。",
+        video: "_h0ZHgeujpM",
+        at: 566,
+      },
+      {
+        say: "打工的风险，比大家想象的高",
+        text: "工作哪天没了，你控制不了。自己做，今天客户少了，你大概知道为什么。",
+        video: "9nyJhlu_tGA",
+        at: 0,
+      },
+    ],
+  },
+  {
+    group: "动手",
+    items: [
+      {
+        say: "已知不等于安全，未知不等于危险",
+        text: "很多时候，你熟悉的是一艘正在下沉的船。",
+        video: "3RgQdcQWOJc",
+        at: 389,
+      },
+      {
+        say: "只能先做起来",
+        text: "坐在家里天天想，有用的信息不会到你面前。",
+        video: "AHkzE4j-DjY",
+        at: 536,
+      },
+      {
+        say: "前三版都可以扔掉",
+        text: "没有人一开始就能想清楚。重写到第三版、第四版，才知道什么是好。",
+        video: "tpcT9UEj1tg",
+        at: 0,
+      },
+      {
+        say: "先写一篇自己觉得值100美元的文章",
+        text: "写出来了，再想增长和自动化。自己都不看的东西，没法让别人看。",
+        video: "5sSiWhpB1So",
+        at: 0,
+      },
+    ],
+  },
+];
+
+function Source({ say, video, at }: { say: string; video: string; at: number }) {
+  return (
+    <a
+      {...ext(
+        `https://www.youtube.com/watch?v=${video}${at ? `&t=${at}s` : ""}`
+      )}
+      aria-label={`${say}，看原视频`}
+    >
+      原视频
+    </a>
+  );
+}
+
+function Principles() {
+  return (
+    <section className="id-section id-principles" id="principles">
+      <div className="id-wrap">
+        <div className="id-kicker">道理</div>
+        <h2>
+          <span>这几条道理，</span>
+          <span>我自己也在用。</span>
+        </h2>
+        <p className="id-lead">
+          挑战里每周讲一个。这些是我以前讲过、跟这件事有关的，每条都能点回原视频。
+        </p>
+        <div className="id-groups">
+          {principles.map(({ group, items }) => (
+            <div key={group}>
+              <h3>{group}</h3>
+              <ul>
+                {items.map(item => (
+                  <li key={item.say}>
+                    <b>{item.say}</b>
+                    <p>
+                      {item.text}
+                      <Source {...item} />
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="id-proof">
+          <b>做出来之前，先看有没有人要</b>
+          <p>
+            先讲给别人听，看他愿不愿意花5分钟试一下。不愿意，做出来也卖不出去。
+            <Source
+              say="做出来之前，先看有没有人要"
+              video="nfMZEn_ZV5w"
+              at={490}
+            />
+          </p>
+          <p>
+            你正在看的这个页面就是这么来的。挑战还没做，先看有没有超过100个人登记。
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const worries = [
   {
     ask: "多少钱",
@@ -665,6 +789,7 @@ export default function Independent() {
             </div>
           </div>
         </section>
+        <Principles />
         <Worries />
         <section className="id-end id-section" id="join">
           <div className="id-wrap">

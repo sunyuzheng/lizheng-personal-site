@@ -1,3 +1,4 @@
+import { topicLink } from "@shared/reading";
 import { SocialIcon } from "@/components/site/social";
 import type { Lang } from "@/contexts/LanguageContext";
 import { extNew } from "@/lib/outbound";
@@ -38,6 +39,15 @@ export default function Ask({ lang }: { lang: Lang }) {
     <section className="sec ask" id={SECTION.ask}>
       <div className="wrap">
         <AskLizheng lang={lang} example={<Example lang={lang} />}>
+          {lang === "zh" && (
+            <nav className="home-reading" aria-label="按问题阅读">
+              <a href="/topics">按问题阅读 <Arrow /></a>
+              <a href={topicLink("ai-side-income").href}>{topicLink("ai-side-income").title}</a>
+              <a href={topicLink("coding-agents").href}>{topicLink("coding-agents").title}</a>
+              <a href="/wall/p/ask-lizheng-not-just-a-wrapper">问问立正是怎么做出来的？ <Arrow /></a>
+              <a href="/ask">全部问答 <Arrow /></a>
+            </nav>
+          )}
           <a className="open-context" {...extNew(t.openContext.href)}>
             <SocialIcon id="github" className="gh" />
             <div>

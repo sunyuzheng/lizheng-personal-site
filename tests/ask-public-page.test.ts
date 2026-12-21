@@ -2,6 +2,10 @@ import { Readable } from "node:stream";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../api/ask-lizheng-public.js";
+import { sourceReading } from "../shared/ask-reading.js";
+import { interviewEditions, interviewsByVideo } from "../shared/ask-reading.generated.js";
+import { guestCatalog } from "../shared/guest-catalog-snapshot.js";
+import { PROJECTS_SPACE_URL, WALL_BLOB_ORIGIN, WALL_PAGES_PATH } from "../shared/project-wall.js";
 import { OPS_BACKEND_ORIGIN } from "../shared/ask-ops-gateway.js";
 import {
   indexable, listable, publicCard, publicDayFile, publicDaysFile, publicDetail, publicTopicFile, relatedOf, renderDayPage,
@@ -245,6 +249,97 @@ describe("public answer page handler", () => {
     const alone = await call("/api/ask-lizheng-public?__route=page&day=2026-10-14&slug=career-choice");
     expect(alone.status).toBe(200);
     expect(alone.body).not.toContain("别人还问了");
+  });
+
+  it("links exact public source destinations and topics, preserving citations and membership labels", async () => {
+    const source = { id: "S1", title: "会员访谈", source_visibility: "members-only", url: "https://www.youtube.com/watch?v=YpaX8qJJwGc&t=68s" };
+    const page = { ...detail(1, "一个合成的问题？", { sources: [source] }), share_url: "https://ask.lizheng.ai/s/2026-11-15/orca-for-beginner" };
+    vi.stubGlobal("fetch", ops({ page: () => Response.json(page) }));
+    const reply = await call("/api/ask-lizheng-public?__route=page&day=2026-11-15&slug=orca-for-beginner");
+    expect(reply.status).toBe(200);
+    expect(reply.body).toContain('href="https://www.youtube.com/watch?v=YpaX8qJJwGc&amp;t=68s"');
+    expect(reply.body).toContain('<span class="member">会员视频</span>');
+    expect(reply.body).toContain('<h2>相关访谈</h2>');
+    expect(reply.body).toContain('href="/guests/jinjing-liang#video-LZlbXApG60E" data-to="interview"');
+    expect(reply.body).toContain('<h2>按问题阅读</h2>');
+    expect(reply.body).toContain('href="/topics/coding-agents" data-to="topic"');
+    expect(reply.body).not.toContain("项目记录");
+    const graph = JSON.parse(/<script type="application\/ld\+json">(.+?)<\/script>/.exec(reply.body)![1])["@graph"];
+    expect(graph[1].acceptedAnswer.citation).toEqual([{ "@type": "CreativeWork", name: source.title, url: source.url }]);
+    expect(actions().sort()).toEqual(["lists", "page", "topic"]);
+    const index = await call("/api/ask-lizheng-public?__route=index");
+    expect(index.body).toContain('href="/topics" data-to="topic">按问题阅读</a>');
+    expect(renderQuestionPage({ ...page, share_url: SHARE }, { related: [], similar: 0, indexable: true })).not.toContain('<nav class="reading">');
+  });
+
+  it("uses only exact video IDs from the guest release, coalescing repeated citations and editions", async () => {
+    const noRead = vi.fn();
+    vi.stubGlobal("fetch", noRead);
+    const direct = guestCatalog.sources.filter(s => s.video_id);
+    for (const video of direct) {
+      const match = interviewsByVideo.get(video.video_id!);
+      expect(match?.[1]).toBe(video.title);
+      const guest = guestCatalog.entities.find(e => e.slug === match?.[0]);
+      expect(guestCatalog.appearances.some(a => a.entity_id === guest?.entity_id && a.source_id === video.source_id)).toBe(true);
+    }
+    const publicEpisode = interviewsByVideo.get("LZlbXApG60E")!;
+    expect(interviewEditions.get("YpaX8qJJwGc")).toBe("LZlbXApG60E");
+    for (const [alias, original] of interviewEditions) {
+      expect(interviewsByVideo.has(alias)).toBe(false);
+      expect(interviewsByVideo.has(original)).toBe(true);
+    }
+    const links = await sourceReading([
+      { url: "https://youtu.be/YpaX8qJJwGc?t=123" },
+      { url: "https://www.youtube.com/watch?v=LZlbXApG60E&t=12s" },
+      { url: "https://m.youtube.com/shorts/iWWtmsKmGgM" },
+    ]);
+    expect(links).toEqual({ interviews: [{ href: "/guests/jinjing-liang#video-LZlbXApG60E", title: publicEpisode[1] }], projects: [] });
+    const short = await sourceReading([{ url: "https://youtube.com/shorts/iWWtmsKmGgM" }]);
+    expect(short.interviews[0].href).toBe("/guests/jinjing-liang#video-iWWtmsKmGgM");
+    const ignored = [
+      "https://other.test/?url=https://www.youtube.com/watch?v=LZlbXApG60E",
+      "https://youtube.com.other.test/watch?v=LZlbXApG60E", "https://www.youtube.com/watch?v=LZlbXApG60E&v=other",
+      "https://youtu.be/LZlbXApG60Ex", "https://www.youtube.com/user/LZlbXApG60E", "https://www.youtube.com/watch?v=lzlbxapg60e",
+      "https://www.superlinear.academy/c/main/demo", "https://www.superlinear.academy.other.test/c/share-your-projects/demo",
+      PROJECTS_SPACE_URL + "demo/more", PROJECTS_SPACE_URL + "demo%2Fmore", "bad URL",
+    ].map(url => ({ url, title: "LZlbXApG60E" }));
+    expect(await sourceReading(ignored)).toEqual({ interviews: [], projects: [] });
+    expect(noRead).not.toHaveBeenCalled();
+  });
+
+  it("checks project slugs in the daily public file, shares one lookup and drops withdrawn projects", async () => {
+    vi.useFakeTimers();
+    const wall = `${WALL_BLOB_ORIGIN}/${WALL_PAGES_PATH}`;
+    const mock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ v: 1, pages: [
+        { s: "demo", n: "Demo <Title> & Test" }, { s: "demo-2", n: "Two" }, { s: "demo-3", n: "Three" },
+      ] }))
+      .mockResolvedValueOnce(Response.json({ v: 1, pages: [{ s: "demo-2", n: "Two" }] }))
+      .mockRejectedValueOnce(new Error("offline"));
+    vi.stubGlobal("fetch", mock);
+    const sources = ["missing", "demo/?foo=bar#comment", "demo", "demo-2", "demo-3"].map(slug => ({ url: PROJECTS_SPACE_URL + slug }));
+    const [first, second] = await Promise.all([sourceReading(sources), sourceReading(sources)]);
+    expect(first.projects).toEqual([
+      { href: "/wall/p/demo", title: "Demo <Title> & Test" }, { href: "/wall/p/demo-2", title: "Two" },
+    ]);
+    expect(first).toEqual(second);
+    expect(mock).toHaveBeenCalledTimes(1);
+    expect(mock).toHaveBeenCalledWith(wall, { redirect: "error", signal: expect.any(AbortSignal) });
+    const html = renderQuestionPage(detail(1, "一个合成的问题？"), { related: [], similar: 0, indexable: true, sourceLinks: first });
+    expect(html).toContain('<h2>项目记录</h2>');
+    expect(html).toContain('href="/wall/p/demo" data-to="project">Demo &lt;Title&gt; &amp; Test</a>');
+    vi.advanceTimersByTime(300_001);
+    expect((await sourceReading(sources)).projects.map(p => p.href)).toEqual(["/wall/p/demo-2"]);
+    vi.advanceTimersByTime(300_001);
+    expect((await sourceReading(sources)).projects).toEqual([]);
+    expect((await sourceReading(sources)).projects).toEqual([]);
+    expect(mock).toHaveBeenCalledTimes(3);
+    const page = { ...detail(1, "合成的项目问题？", { sources: [{ id: "S1", title: "Demo", url: PROJECTS_SPACE_URL + "demo" }] }), share_url: SHARE };
+    vi.stubGlobal("fetch", ops({ page: () => Response.json(page) }));
+    const reply = await call("/api/ask-lizheng-public?__route=page&day=2026-10-14&slug=career-choice");
+    expect(reply.status).toBe(200);
+    expect(reply.body).toContain(PROJECTS_SPACE_URL + "demo");
+    expect(reply.body).not.toContain("/wall/p/");
   });
 
   it("answers 404 for a withdrawn question and 503 when Ops is down", async () => {

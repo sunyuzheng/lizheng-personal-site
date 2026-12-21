@@ -2,6 +2,7 @@
 // the homepage entry point and the smaller public pages.
 import { SITE_URL, PERSON_ID, WEBSITE_ID } from "./structured-data.ts";
 import { guestIntro, guestLatestDate, type GuestProfile } from "./guest-data.ts";
+import { guestPageModified } from "./guest-reading.ts";
 import { guestSchemaType } from "./guest-identity.ts";
 import { getGuestEnglishInsights } from "./guest-insights.ts";
 
@@ -61,7 +62,7 @@ export function buildGuestStructuredData(
   guest: GuestProfile,
   description: string
 ) {
-  const latest = guestLatestDate(guest);
+  const latest = guestPageModified(guest);
   return {
     "@context": "https://schema.org",
     "@type": guestSchemaType(guest) === "Person" ? "ProfilePage" : "CollectionPage",
@@ -69,7 +70,7 @@ export function buildGuestStructuredData(
     description,
     url: guest.share_url,
     isPartOf: WEBSITE_REF,
-    // The page changes when a programme is added: the day of the newest one, as in the sitemap.
+    // The same programme or editorial update as in the sitemap.
     ...(latest ? { dateModified: latest } : {}),
     mainEntity: guestEntity(guest),
     hasPart: [

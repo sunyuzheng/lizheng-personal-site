@@ -47,6 +47,8 @@ import { COURSES_PAGE_META, buildCoursesStructuredData } from "../shared/courses
 import App from "../client/src/App.tsx";
 import { setPrerenderRoute } from "../client/src/lib/outbound.ts";
 import { bookSitemapUrls } from "./book-pages.ts";
+import { guestPageModified } from "../shared/guest-reading.ts";
+import { readingSitemap } from "./reading-pages.ts";
 import { writingSitemapUrls } from "./writing-pages.ts";
 import { deckSitemapUrls } from "./deck-pages.ts";
 import { displayImages, displayPath } from "../shared/display-images.ts";
@@ -270,9 +272,10 @@ function buildSitemapXml(guests: GuestProfile[]) {
     ...deckSitemapUrls(),
     ...bookSitemapUrls(),
     ...writingSitemapUrls(),
+    ...readingSitemap,
     ...guests.map(guest => ({
       loc: guest.share_url,
-      lastmod: latestDate(guest.episodes.map(episode => episode.publishedAt)),
+      lastmod: guestPageModified(guest),
     })),
   ];
 

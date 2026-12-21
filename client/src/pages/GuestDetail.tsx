@@ -1,5 +1,6 @@
 import { displayImage } from "@shared/display-images";
 import GuestsLayout from "@/components/guests/GuestsLayout";
+import { GuestReading } from "@/components/guests/GuestReading";
 import GuestInsightCard from "@/components/guests/GuestInsightCard";
 import GuestCommunityResources from "@/components/guests/GuestCommunityResources";
 import { Phrases } from "@/components/home/parts";
@@ -267,7 +268,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
                 </p>
               )}
             </div>
-            <a className="lz-guest-featured" {...ext(featured.url)}>
+            <a id={only?.videoId ? `video-${only.videoId}` : undefined} className="lz-guest-featured" {...ext(featured.url)}>
               <img {...displayImage(featured.thumbnailUrl, "(max-width: 860px) 92vw, 430px")} alt={featured.title} width={640} height={360} />
               <span className="lz-guest-featured-title">{featured.title}</span>
               {episodeMeta(featured, lang) && <span className="lz-guest-featured-meta">{episodeMeta(featured, lang)}</span>}
@@ -277,6 +278,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
       </section>
 
       <div className="lz-guests-body wrap">
+        {lang === "zh" && <GuestReading slug={guest.slug} />}
         {insights.map(article => (
           <section key={article.id} className="lz-guest-section"><GuestInsightCard article={article} /></section>
         ))}
@@ -292,7 +294,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
             <p className="lz-guest-section-note">{copy.allNote}</p>
             <ol className="lz-episodes">
               {guest.episodes.map(episode => (
-                <li key={episode.url}>
+                <li key={episode.url} id={episode.videoId ? `video-${episode.videoId}` : undefined}>
                   <a className="lz-episode" {...ext(episode.url)}>
                     <img {...displayImage(episode.thumbnailUrl, "(max-width: 640px) 36vw, 250px")} alt="" loading="lazy" width={352} height={198} />
                     <span>

@@ -55,6 +55,7 @@ export const UTM_CAMPAIGN_PREFIX = "lizheng_";
 
 /** First path segments that name a page; anything else is reported as "other". */
 const PAGES: Record<string, string> = {
+  topics: "topics",
   about: "about",
   ask: "ask",
   book: "books",

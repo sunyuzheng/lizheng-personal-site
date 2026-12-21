@@ -9,13 +9,14 @@ Published programme introductions, articles and media provide the primary eviden
 | `catalog/guests.json` | Stable entities, names and aliases, programmes, participation, profile presentation and legacy slugs | Directory, profile pages, featured programme and episode lists |
 | `catalog/guest-articles.json` | Published companion article metadata and source links | Reading links and Article structured data |
 | `catalog/guest-names.json` | Generated name table: names before a parenthetical, nicknames, group members, qualifiers | Directory search (`search_names`) |
+| `catalog/works.json` | Video editions verified against the same pinned manifest | Public Ask citations can link a different edition to its listed guest episode |
 | `release-manifest.json` | Exact public file hashes and licenses | Sync integrity |
 
 `shared/guest-catalog-snapshot.ts` is generated. The pin records the Open Context commit, manifest hash and generated snapshot hash; normal builds verify all three against the checked-in snapshot. Updating upstream does not introduce a runtime dependency on GitHub availability.
 
 ## Automatic refresh
 
-`.github/workflows/sync-guests.yml` keeps the snapshot on Open Context's latest release without a manual step. It is scheduled every half hour, but GitHub runs such a schedule far less often in practice (four runs in the 24 hours to 2026-11-10), so a release can take hours to arrive on its own. Each run, scheduled or started by hand (`gh workflow run sync-guests.yml`), compares Open Context main's release manifest with `shared/guest-catalog-pin.json`; on a new release it regenerates the snapshot from that exact commit, runs `pnpm check`, the guest tests and the build, and commits only the snapshot and pin to main as the owner, which Vercel deploys. A failed step commits nothing; the next run tries again. 问问立正 follows the same release through its own `update-context` workflow, which Open Context starts on every push, so both consumers converge on one version. When a release should show on the site at once, start the workflow by hand, or bring the snapshot in with the site change that needs it (`pnpm sync:guests --context-dir <a clone at the released commit> --manifest-sha256 <the sha256 of its release-manifest.json> --apply`), as was done on 2026-11-10.
+`.github/workflows/sync-guests.yml` keeps the snapshot on Open Context's latest release without a manual step. It is scheduled every half hour, but GitHub runs such a schedule far less often in practice (four runs in the 24 hours to 2026-11-10), so a release can take hours to arrive on its own. Each run, scheduled or started by hand (`gh workflow run sync-guests.yml`), compares Open Context main's release manifest with `shared/guest-catalog-pin.json`; on a new release it regenerates the snapshot from that exact commit, runs `pnpm check`, the guest and reading tests and the build, and commits only the snapshot, public question link index and pin to main as the owner, which Vercel deploys. A failed step commits nothing; the next run tries again. 问问立正 follows the same release through its own `update-context` workflow, which Open Context starts on every push, so both consumers converge on one version. When a release should show on the site at once, start the workflow by hand, or bring the snapshot in with the site change that needs it (`pnpm sync:guests --context-dir <a clone at the released commit> --manifest-sha256 <the sha256 of its release-manifest.json> --apply`), as was done on 2026-11-10.
 
 ## Manual refresh
 
@@ -24,6 +25,7 @@ Update the catalog in Open Context, validate the release, then synchronize its e
 ```sh
 pnpm sync:guests       # reproduce the currently pinned release
 pnpm sync:guests --apply
+pnpm exec tsx scripts/build-ask-reading.ts --apply
 pnpm check
 pnpm build
 ```
@@ -33,6 +35,7 @@ To prepare a new release, provide a committed Open Context checkout and its exac
 ```sh
 pnpm sync:guests --context-dir /absolute/open-context --manifest-sha256 SHA256
 pnpm sync:guests --context-dir /absolute/open-context --manifest-sha256 SHA256 --apply
+pnpm exec tsx scripts/build-ask-reading.ts --context-dir /absolute/open-context --apply
 pnpm test:guests
 ```
 

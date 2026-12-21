@@ -3,6 +3,7 @@ import { tagAnchors } from "../shared/outbound.js";
 import { AccessError } from "../shared/ask-access.js";
 import { publicJson, type PublicSource } from "../shared/ask-public-files.js";
 import { followUpsOf } from "../shared/ask-conversation.js";
+import { sourceReading } from "../shared/ask-reading.js";
 import { detailWithPlainSourceLabels } from "../shared/ask-source-labels.js";
 import {
   indexable, listable, publicCard, publicDayFile, publicDaysFile, publicDetail, publicTopicFile, PUBLIC_ID, relatedOf,
@@ -94,6 +95,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const recent = Array.isArray(lists?.recent) ? lists.recent.map(publicCard).filter((card: PublicCard | null): card is PublicCard => !!card) : [];
       send(res, 200, html, renderQuestionPage(detail, {
         related: relatedOf(detail, topic, recent), similar: topic?.count ?? 0, indexable: indexable(detail), followUps,
+        sourceLinks: day ? await sourceReading([...detail.answer.sources, ...followUps.flatMap(turn => turn.answer.sources)]) : undefined,
       }), page);
       return;
     }

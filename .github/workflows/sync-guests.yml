@@ -2,7 +2,7 @@ name: Sync guest catalog
 # Keeps the guest directory on Open Context's latest release, as 问问立正 already is: every half
 # hour, or on demand, it compares Open Context main's release manifest with
 # shared/guest-catalog-pin.json. On a new release it regenerates the snapshot from that exact commit,
-# runs the checks, the guest tests and the build, and commits only the snapshot and pin to main as
+# runs the checks, the guest tests and the build, and commits the snapshot, citation index and pin to main as
 # the owner, so Vercel deploys it. Nothing is committed when a step fails; the next run tries again.
 on:
   schedule:
@@ -56,6 +56,7 @@ jobs:
           git clone --quiet --depth 1 https://github.com/sunyuzheng/lizheng-open-context "$RUNNER_TEMP/open-context"
           test "$(git -C "$RUNNER_TEMP/open-context" rev-parse HEAD)" = "$COMMIT"
           pnpm sync:guests --context-dir "$RUNNER_TEMP/open-context" --manifest-sha256 "$MANIFEST" --apply
+          pnpm exec tsx scripts/build-ask-reading.ts --context-dir "$RUNNER_TEMP/open-context" --apply
           pnpm check
           pnpm test:guests
           pnpm build
@@ -65,9 +66,9 @@ jobs:
         env:
           COMMIT: ${{ steps.release.outputs.commit }}
         run: |
-          git add shared/guest-catalog-snapshot.ts shared/guest-catalog-pin.json
+          git add shared/ask-reading.generated.ts shared/guest-catalog-snapshot.ts shared/guest-catalog-pin.json
           if git diff --cached --quiet; then exit 0; fi
-          test -z "$(git status --porcelain --untracked-files=no -- . ':!shared/guest-catalog-snapshot.ts' ':!shared/guest-catalog-pin.json')"
+          test -z "$(git status --porcelain --untracked-files=no -- . ':!shared/guest-catalog-snapshot.ts' ':!shared/guest-catalog-pin.json' ':!shared/ask-reading.generated.ts')"
           # The owner authors and commits, also when the commit is replayed onto a newer main.
           git config user.name "Yuzheng Sun"
           git config user.email "sunyuzheng@gmail.com"

@@ -5776,3 +5776,33 @@
 .lz-home:not(.lz-sub) .lz-footer :is(h2, .rights) {
   font-size: var(--note);
 }
+
+.lz-home .home-reading {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(20px, 2.5vw, 36px);
+  margin-top: 32px;
+  align-items: baseline;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.lz-home .home-reading a:first-child { font-weight: 700; }
+.lz-home .home-reading a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) {
+  .lz-home .home-reading a:nth-child(-n+3) { flex-basis: 100%; }
+}
+
+.lz-home .city-stage .home-project {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin-top: 26px;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.lz-home .home-project a { color: #b6e6ca; }
+.lz-home .home-project a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) {
+  .lz-home .home-project > * { flex-basis: 100%; }
+}

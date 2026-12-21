@@ -4,8 +4,7 @@
  * (/wall/<year>), and their sitemap. api/wall-pages.ts serves them from the daily data file, so
  * they change without a deploy.
  *
- * They are plain HTML with no script to run: the original posts live in a web app whose text a
- * crawler that does not run scripts never sees, and whose addresses are in no sitemap. Here each
+ * The project wall and the original community posts both have public URLs. Each
  * project says what it is, who made it and when, opens with the member's own first lines, and
  * points to the post. Members' projects, with their names: never presented as Yuzheng's work.
  */
@@ -16,6 +15,7 @@ import {
   type WallPage,
   type WallPagesFile,
 } from "./project-wall.js";
+import { scopeOf, wallLinks, wallReading } from "./wall-reading.js";
 import { hubByKey, linkLabel, WALL_HUBS, type WallHub } from "./wall-hubs.js";
 
 export const SITE = "https://www.lizheng.ai";
@@ -57,6 +57,10 @@ function clip(text: string, length: number) {
 }
 
 const CSS = `
+.wall-reading .go{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.wall-reading{display:flex;flex-wrap:wrap;gap:10px 30px;margin:22px 0;color:var(--mint)}
+.scope-note{margin:16px 0;color:var(--ink-2);border-left:2px solid var(--mint);padding-left:16px}
+
 :root{--night:#051a0e;--ink:#f8f1e4;--ink-2:rgb(248 241 228 / .78);--ink-3:rgb(248 241 228 / .54);--line:rgb(248 241 228 / .14);--mint:#8fd4a4;
 --serif:"Noto Serif SC","Songti SC","STSong",serif;--num:"Source Serif 4 Variable","Source Serif 4",Georgia,"Noto Serif SC",serif;
 --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--gut:clamp(18px,4vw,56px);color-scheme:dark}
@@ -224,12 +228,20 @@ const ACADEMY = {
   url: "https://www.superlinear.academy/",
 };
 
+function readingNav(path: string) {
+  const links = wallLinks(path);
+  return links.length ? `<nav class="wall-reading" aria-label="按问题阅读">${links.map(link =>
+    `<a class="go" href="${escapeHtml(link.href)}">${escapeHtml(link.title)}</a>`
+  ).join("")}</nav>` : "";
+}
+
 function item(page: WallPage) {
+  const scope = scopeOf(page);
   const who = `${page.a ? escapeHtml(page.a) : "一位成员"}<i>${day(page.d)}</i>`;
   const thumb = page.p
     ? `<span class="thumb" style="background:${escapeHtml(page.col)}"><img loading="lazy" decoding="async" src="${picture(page, "s")}" alt=""></span>`
     : "";
-  return `<li class="item${page.p ? "" : " plain"}"><a href="${projectPath(page)}">${thumb}<span><h3>${escapeHtml(page.n)}</h3><p class="who">${who}</p>${page.x ? `<p class="x">${escapeHtml(clip(page.x, 90))}</p>` : ""}</span></a></li>`;
+  return `<li class="item${page.p ? "" : " plain"}"><a href="${projectPath(page)}">${thumb}<span><h3>${escapeHtml(scope?.title ?? page.n)}</h3><p class="who">${who}</p>${page.x ? `<p class="x">${escapeHtml(clip(scope?.note ?? page.x, 90))}</p>` : ""}</span></a></li>`;
 }
 
 function hubLinks(file: WallPagesFile, except = "") {
@@ -268,31 +280,34 @@ export function renderProjectPage(file: WallPagesFile, page: WallPage) {
   const first = hubs.find(hub => hub.kind === "subject") ?? hubs[0] ?? null;
   // Others of its kind: the ones posted closest to it, so a project from 2025 shows its neighbours.
   const at = file.pages.indexOf(page);
+  const { follow, others } = wallReading(file, page);
+  const own = new Set([...follow, ...others]);
   const same = first
     ? file.pages
         .map((other, index) => ({ other, index }))
-        .filter(({ other }) => other !== page && other.h.includes(first.key))
+        .filter(({ other }) => other !== page && !own.has(other) && other.h.includes(first.key))
         .sort((a, b) => Math.abs(a.index - at) - Math.abs(b.index - at))
         .slice(0, 6)
         .sort((a, b) => a.index - b.index)
         .map(({ other }) => other)
     : [];
-  const shown = new Set(same);
+  const shown = new Set([...own, ...same]);
   const near = [
     ...file.pages.slice(Math.max(0, at - 2), at),
     ...file.pages.slice(at + 1, at + 5),
   ]
     .filter(other => !shown.has(other))
     .slice(0, 4);
-  const title = `${page.n}｜${page.a ? `${page.a}用AI做的项目` : "成员用AI做的项目"}`;
+  const scope = scopeOf(page);
+  const title = `${scope?.title ?? page.n}｜${page.a ? `${page.a}用AI做的项目` : "成员用AI做的项目"}`;
   // For the search result's snippet: the opening without its addresses.
   const opening = page.x
     .replace(/https?:\/\/\S+/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  const description = opening
+  const description = scope?.note ?? (opening
     ? clip(opening, 110)
-    : `${page.a || "超线性学院的一位成员"}用AI做的项目，${day(page.d)}发在超线性学院。`;
+    : `${page.a || "超线性学院的一位成员"}用AI做的项目，${day(page.d)}发在超线性学院。`);
   const maker =
     page.u && /^[a-z0-9]{4,24}$/i.test(page.u)
       ? `<a href="https://city.lizheng.ai/#${page.u}">${escapeHtml(page.a)} ↗</a>`
@@ -310,10 +325,11 @@ export function renderProjectPage(file: WallPagesFile, page: WallPage) {
 <article class="lead${page.p ? "" : " plain"}">
 <header class="title">
 <p class="eyebrow">超线性学院 · 成员项目</p>
-<h1>${escapeHtml(page.n)}</h1>
+<h1>${escapeHtml(scope?.title ?? page.n)}</h1>
+${scope ? `<p class="scope-note">${escapeHtml(scope.note)}</p>` : ""}
 <p class="by">${by}</p>
 </header>
-${page.p ? `<div class="shot" style="background:${escapeHtml(page.col)}"><img src="${picture(page, "l")}" alt="${escapeHtml(page.n)}" width="1400" height="${Math.round(1400 / (page.ar || 1.6))}"></div>` : ""}
+${page.p ? `<div class="shot" style="background:${escapeHtml(page.col)}"><img src="${picture(page, "l")}" alt="${escapeHtml(scope?.title ?? page.n)}" width="1400" height="${Math.round(1400 / (page.ar || 1.6))}"></div>` : ""}
 <div class="say">
 ${page.x ? `<blockquote class="quote" cite="${escapeHtml(postUrl(page))}"><p>${escapeHtml(page.x)}</p><cite>${page.a ? `${escapeHtml(page.a)}在帖子开头写的` : "帖子的开头"}</cite></blockquote>` : ""}
 <p class="acts"><a class="btn" href="${escapeHtml(postUrl(page))}">读完整的帖子</a></p>
@@ -321,6 +337,9 @@ ${page.k.length ? `<p class="links">${page.k.map(link => `<a href="${escapeHtml(
 ${hubs.length ? `<p class="tags">${hubs.map(hub => `<a href="${hubPath(hub)}">${escapeHtml(hub.name)}</a>`).join("")}</p>` : ""}
 </div>
 </article>
+${readingNav(projectPath(page))}
+${follow.length ? `<section class="band"><div class="head"><h2>同一件作品的其他记录</h2></div><ul class="items">${follow.map(item).join("")}</ul></section>` : ""}
+${others.length ? `<section class="band"><div class="head"><h2>这位作者还发过</h2></div><ul class="items">${others.map(item).join("")}</ul></section>` : ""}
 ${same.length ? `<section class="band"><div class="head"><h2>同类项目：${escapeHtml(first!.name)}</h2><a class="go" href="${hubPath(first!)}">看全部</a></div><ul class="items">${same.map(item).join("")}</ul></section>` : ""}
 ${near.length ? `<section class="band"><div class="head"><h2>前后发的项目</h2><a class="go" href="/wall/${year}">${year}年的全部</a></div><ul class="items">${near.map(item).join("")}</ul></section>` : ""}
 <section class="band"><div class="head"><h2>按主题看</h2></div>${hubLinks(file)}</section>
@@ -328,7 +347,7 @@ ${near.length ? `<section class="band"><div class="head"><h2>前后发的项目<
   const trail: [string, string][] = [
     ["项目墙", "/wall"],
     [`${year}年`, `/wall/${year}`],
-    [page.n, projectPath(page)],
+    [scope?.title ?? page.n, projectPath(page)],
   ];
   return layout(
     {
@@ -340,7 +359,7 @@ ${near.length ? `<section class="band"><div class="head"><h2>前后发的项目<
         {
           "@context": "https://schema.org",
           "@type": "CreativeWork",
-          name: page.n,
+          name: scope?.title ?? page.n,
           url: SITE + projectPath(page),
           mainEntityOfPage: SITE + projectPath(page),
           description,
@@ -362,10 +381,10 @@ ${near.length ? `<section class="band"><div class="head"><h2>前后发的项目<
 /**
  * The second half of a list page's heading. In the page each half stays on one line when it can
  * (the heading breaks between the halves), and this half otherwise breaks only between words, so
- * a narrow screen never shows 「成／员」.
+ * a narrow screen never shows 「记／录」.
  */
 function madeWithAi(count: number, html = false) {
-  const words = ["成员", "用AI", "做的", `${count}个`, "项目"];
+  const words = [`${count}篇`, "AI项目", "记录"];
   return html
     ? `<span class="keep">${words.map(word => `<span>${word}</span>`).join("")}</span>`
     : words.join("");
@@ -401,6 +420,7 @@ function listPage(
 <h1><span class="keep">${escapeHtml(options.heading)}：</span>${madeWithAi(pages.length, true)}</h1>
 <p class="lede">${options.lede}<small>更新于${day(file.asOf)}${last > 1 ? ` · 第${number}页，共${last}页` : ""}</small></p>
 </header>
+${number === 1 ? readingNav(options.path) : ""}
 <ul class="items">${shown.map(item).join("")}</ul>
 ${last > 1 ? `<nav class="pager" aria-label="翻页">${number > 1 ? `<a class="go" href="${link(number - 1)}">上一页</a>` : "<span></span>"}${number < last ? `<a class="go" href="${link(number + 1)}">下一页</a>` : ""}</nav>` : ""}
 <section class="band" style="margin-top:clamp(40px,5vw,64px)"><div class="head"><h2>换个主题看</h2></div>${hubLinks(file, options.except)}</section>
@@ -427,7 +447,7 @@ ${last > 1 ? `<nav class="pager" aria-label="翻页">${number > 1 ? `<a class="g
             itemListElement: shown.map((page, index) => ({
               "@type": "ListItem",
               position: (number - 1) * PER_PAGE + index + 1,
-              name: page.n,
+              name: scopeOf(page)?.title ?? page.n,
               url: SITE + projectPath(page),
             })),
           },
@@ -444,13 +464,12 @@ ${last > 1 ? `<nav class="pager" aria-label="翻页">${number > 1 ? `<a class="g
 
 export function renderHubPage(file: WallPagesFile, hub: WallHub, number = 1) {
   const pages = file.pages.filter(page => page.h.includes(hub.key));
-  const makers = new Set(pages.map(page => page.a).filter(Boolean)).size;
   return listPage(file, {
     path: hubPath(hub),
     crumb: hub.name,
     heading: hub.name,
-    title: `${hub.name}：用AI做的${pages.length}个真实项目｜超线性学院项目墙`,
-    lede: `超线性学院的成员把自己用AI做的东西发在社区里。这一页是其中的${escapeHtml(hub.what)}：${pages.length}个项目，${makers}位成员做的，从新到旧。每个都能点开，看作者自己怎么介绍它。`,
+    title: `${hub.name}：${pages.length}篇AI项目记录｜超线性学院项目墙`,
+    lede: `超线性学院的成员把自己用AI做的东西发在社区里。这一页是其中的${escapeHtml(hub.what)}：共${pages.length}篇记录，按发表时间从新到旧排列。同一件作品可以有多次更新。${hub.key === "paid" ? "付费情况由作者自行标记。" : ""}`,
     pages,
     number,
     except: hub.key,
@@ -459,13 +478,12 @@ export function renderHubPage(file: WallPagesFile, hub: WallHub, number = 1) {
 
 export function renderYearPage(file: WallPagesFile, year: string, number = 1) {
   const pages = file.pages.filter(page => page.d.startsWith(year));
-  const makers = new Set(pages.map(page => page.a).filter(Boolean)).size;
   return listPage(file, {
     path: `/wall/${year}`,
     crumb: `${year}年`,
     heading: `${year}年`,
-    title: `${year}年用AI做的${pages.length}个真实项目｜超线性学院项目墙`,
-    lede: `超线性学院的成员${year}年发在社区里的全部项目：${pages.length}个，${makers}位成员做的，从新到旧。每个都能点开，看作者自己怎么介绍它。`,
+    title: `${year}年的${pages.length}篇AI项目记录｜超线性学院项目墙`,
+    lede: `超线性学院的成员${year}年发在社区里的${pages.length}篇项目记录，按发表时间从新到旧排列，同一件作品可以有多次更新。`,
     pages,
     number,
   });

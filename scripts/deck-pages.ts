@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { relatedTopics } from "../shared/reading.ts";
 import { SEAL } from "../shared/ask-seal.ts";
 import { fakeLearningCitations, renderFakeLearningFeature } from "./decks/fake-learning-feature.ts";
 import {
@@ -765,7 +766,13 @@ export function writeDeckPages(dist: string): number {
           image: `${SITE_URL}/deck-slides/${page.file}/og.jpg`,
         })
       : renderPage(page, pages);
-    fs.writeFileSync(path.join(directory, "index.html"), tagAnchors(html, pageKey(page.path)), "utf-8");
+    const guides = relatedTopics(page.path);
+    const nav = guides.length
+      ? `<nav class="wrap" aria-label="按问题阅读" style="padding-block:30px"><b>按问题阅读</b>${guides.map(({ href, title }) =>
+          `<p style="margin-top:12px"><a href="${href}">${escapeHtml(title)} →</a></p>`).join("")}</nav>`
+      : "";
+    const rendered = html.replace("</main>", () => nav + "</main>");
+    fs.writeFileSync(path.join(directory, "index.html"), tagAnchors(rendered, pageKey(page.path)), "utf-8");
   }
   return pages.length;
 }

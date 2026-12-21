@@ -48,7 +48,7 @@ export const HOME_PAGE_META: Record<SiteLang, PageMeta> = {
       `立正（孙煜征，课代表立正），康奈尔经济学博士，超线性学院创始人，《真本事》作者。和AI研究者、创业者等${guestsZh()}嘉宾做了深度对话，关于AI的判断先写下来，再让时间检验。`,
     canonical: "https://www.lizheng.ai/",
     ogImage: "https://www.lizheng.ai/og/home-zh.jpg",
-    lastModified: "2026-12-18",
+    lastModified: "2026-12-21",
   },
 };
 

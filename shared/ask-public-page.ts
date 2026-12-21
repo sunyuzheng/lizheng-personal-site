@@ -17,6 +17,7 @@
  * its own page and sitemap.
  */
 import { SEAL } from "./ask-seal.js";
+import { readingForAsk, type ReadingLink } from "./reading.js";
 import { sourceAttributionLabel } from "./ask-source-attribution.js";
 import { checkCourseSources, validCourseSource } from "./ask-course-source.js";
 
@@ -368,7 +369,15 @@ function frame(options: { title: string; description: string; canonical: string;
 <link rel="apple-touch-icon" href="/apple-touch-icon.jpg">
 <link rel="preload" as="style" href="/fonts/serif.css">
 <noscript><link rel="stylesheet" href="/fonts/serif.css"></noscript>
-<style>${STYLE.trim()}</style>
+<style>${STYLE.trim()}
+.reading-index{display:inline-block;padding:9px 0;margin:11px 0 0 24px;font-size:15.5px;font-weight:600;color:var(--on-forest)}
+.reading{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:baseline;gap:10px 16px;margin-top:36px}
+.reading h2{font:700 15px/1.65 var(--serif)}
+.reading a{display:block;color:var(--green-text);font-size:15.5px;line-height:1.65;padding:9px 0;overflow-wrap:anywhere;text-wrap:pretty}
+.reading a:hover,.reading-index:hover{text-decoration:underline;text-underline-offset:.28em}
+.reading a::after,.reading-index::after{content:" →"}
+@media (max-width:560px){.reading{grid-template-columns:minmax(0,1fr);gap:0}.reading h2:not(:first-child){margin-top:16px}.reading-index{display:block;margin-left:0;text-align:center}}
+</style>
 ${json}
 <script defer src="/ask/page.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -429,7 +438,15 @@ ${sources ? `<section class="block"><h3>出处</h3><ol class="sources">\n${sourc
 </section>`;
 }
 
+function readingGroup(label: string, destination: string, links: ReadingLink[] = []): string {
+  if (!links.length) return "";
+  const anchors = links.map(link =>
+    `<a href="${escapeHtml(link.href)}" data-to="${destination}">${escapeHtml(link.title)}</a>`).join("");
+  return `<h2>${label}</h2><div>${anchors}</div>`;
+}
+
 export function renderQuestionPage(detail: PublicDetail, context: {
+  sourceLinks?: { interviews: ReadingLink[]; projects: ReadingLink[] };
   // How many questions its topic gathers (its file's count): 类似提问 from two.
   related: PublicCard[]; similar: number; indexable: boolean;
   // The follow-ups asked after it in the same conversation (2026-10-15), oldest first.
@@ -466,6 +483,11 @@ export function renderQuestionPage(detail: PublicDetail, context: {
   const followups = next.length
     ? `<ul class="asks">${next.map(q => `<li><a href="${escapeHtml(askLink(q))}" rel="nofollow" data-to="followup">${escapeHtml(q)}</a></li>`).join("")}</ul>` : "";
   const related = context.related.length ? `<section class="block" aria-labelledby="related"><h2 id="related">别人还问了</h2><ul class="list">${context.related.map(row).join("\n")}</ul><a class="all" href="/ask" data-to="index">所有问题 →</a></section>` : "";
+  const reading = [
+    readingGroup("相关访谈", "interview", context.sourceLinks?.interviews),
+    readingGroup("项目记录", "project", context.sourceLinks?.projects),
+    readingGroup("按问题阅读", "topic", readingForAsk(wwwPagePath(detail))),
+  ].join("");
   const description = clip(plainText(answer.summary) || detail.question, 110);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -497,6 +519,7 @@ ${sections}
 ${limits}
 ${sources ? `<section class="block" aria-labelledby="sources"><h2 id="sources">出处</h2><ol class="sources">\n${sources}\n</ol></section>` : ""}
 ${followUps.map((turn, i) => followUpSection(turn, i + 2)).join("\n")}
+${reading ? `<nav class="reading">${reading}</nav>` : ""}
 <section class="next" aria-labelledby="ask-own"><h2 id="ask-own">你也有想问的？</h2><p>卡住的时候，问问立正：回答附有出处，可以点回原文核对。</p><div class="buttons">${detail.share_url ? `<a class="button" href="${escapeHtml(detail.share_url)}" data-to="continue">在问问立正里接着问</a>` : ""}<a class="button${detail.share_url ? " line" : ""}" href="${escapeHtml(askLink(detail.question))}" rel="nofollow" data-to="similar">问类似的问题</a></div>${followups ? `<p>也可以接着问：</p>${followups}` : ""}</section>
 ${related}
 </article>`,
@@ -533,6 +556,8 @@ const dayHead = (day: string) => `${Number(day.slice(0, 4))}年${Number(day.slic
 /** /ask: the newest questions, one per question, newest asked first, and every day that has some. */
 export function renderIndexPage(days: PublicDaysFile, newest: PublicCard[]): string {
   const listed = newest.filter(listable);
+  const reading = readingForAsk("/ask").map(link =>
+    `<a class="reading-index" href="${escapeHtml(link.href)}" data-to="topic">${escapeHtml(link.title)}</a>`).join("");
   const description = "别人问问立正的真实问题，原样展示。每条回答都附有可核对的出处。";
   const archive = days.days.length ? `<section class="block" aria-labelledby="by-day"><h2 id="by-day">按日期</h2><ul class="days">\n${months(days.days)}\n</ul></section>` : "";
   return frame({
@@ -544,7 +569,7 @@ export function renderIndexPage(days: PublicDaysFile, newest: PublicCard[]): str
       mainEntity: { "@type": "ItemList", numberOfItems: listed.length,
         itemListElement: listed.slice(0, 100).map((card, i) => ({ "@type": "ListItem", position: i + 1, url: pageUrl(card), name: card.question })) },
     },
-    head: `<div class="head"><p class="kicker"><span>问问立正</span>${days.total ? `<span>${days.total}个问题</span>` : ""}</p><h1>别人在问什么</h1><p class="lede">真实的提问，原样展示。每条回答都附出处，可以点开继续读。</p><a class="button" href="${ASK_APP}" data-to="ask">问你自己的问题</a></div>`,
+    head: `<div class="head"><p class="kicker"><span>问问立正</span>${days.total ? `<span>${days.total}个问题</span>` : ""}</p><h1>别人在问什么</h1><p class="lede">真实的提问，原样展示。每条回答都附出处，可以点开继续读。</p><a class="button" href="${ASK_APP}" data-to="ask">问你自己的问题</a>${reading}</div>`,
     body: `<div class="body">${listed.length ? `<ul class="list">\n${listed.map(row).join("\n")}\n</ul>` : `<p class="note">还没有公开的问题。</p>`}
 ${archive}</div>`,
   });

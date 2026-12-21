@@ -34,10 +34,11 @@ import {
   membersFigure,
 } from "../shared/community-facts.ts";
 import { GUEST_COUNT, GUEST_VIDEO_COUNT, guestsFigure } from "../shared/guest-facts.ts";
+import { topicIds, topicLink } from "../shared/reading.ts";
 import { WALL_HUBS } from "../shared/wall-hubs.ts";
 
 /** The day the hand-written facts below were last checked against their sources. */
-export const LLMS_REVIEWED_AT = "2026-12-03";
+export const LLMS_REVIEWED_AT = "2026-12-21";
 
 const SITE = "https://www.lizheng.ai";
 
@@ -147,6 +148,12 @@ ${essaysEn}
 
 More: the [Knowledge Bank](https://www.superlinear.academy/c/ai-resources/) ([English](https://www.superlinear.academy/c/ai-resources-en/)) in the free community, and [Substack](https://yuzheng.substack.com/) in English.
 
+## [按问题阅读](${SITE}/topics)
+
+Chinese reading guides with links to the original talks, conversations, member reports and AI answers. Attribute each claim to its source. A project update is the maker’s own account.
+
+${topicIds.map(id => `- [${topicLink(id).title}](${SITE}${topicLink(id).href})`).join("\n")}
+
 ## Open Context
 
 [立正 · Open Context](https://github.com/sunyuzheng/lizheng-open-context) is the public corpus for people and AI systems: Yuzheng's first-party Superlinear Academy posts, dated video transcripts with AI English translations, selected English community articles with their original authors recorded, and book frameworks, each with source links and dates. It is meant for search, citation, and building Skill or Agent applications, without presenting a fixed digital persona as Yuzheng himself. Community contributions, translations, and AI-written syntheses are labelled separately and are not his original statements.
@@ -171,7 +178,7 @@ Each figure keeps the date it was read.
 - 5.0/5 public AI Builders rating on Maven as of 2026-09-02. Public learner reviews include Shuyang, Member of Technical Staff at OpenAI; EZ, Engineer at Anthropic; and Chairy, UX Manager at Google. These affiliations identify individual reviewers and do not imply employer endorsement.
 - 55 selected AI Architect course projects as of 2026-07-25.
 - ${membersEvidence()}
-- ${PROJECTS_FIGURE} projects shared by members of the free community: the Share Your Projects space held 997 published project posts on 2026-12-03 (the count the project wall reads daily), and members also post projects in other spaces. Project posts had 8,000+ comments as of 2026-08-20. These are not counts of paid-course projects.
+- ${PROJECTS_FIGURE} projects shared by members of the free community: the [project wall](${SITE}/wall) updates daily and counts posts, including follow-ups on the same project, and members also post projects in other spaces. Project posts had 8,000+ comments as of 2026-08-20. These are not counts of paid-course projects.
 - [AI Engineer Shanghai 2026](https://www.ai.engineer/shanghai/2026), the first AI Engineer conference in China, was held in Shanghai on November 5-6, 2026. Its official page lists Mengying Li and Yuzheng as co-organizers (联合主办人); Standup Partners is the Shanghai organizer of record. His part was the program, speaker invitations, and connecting developer communities in the US and China. His own account of the work behind it: [English](https://yuzheng.substack.com/p/behind-aie-shanghai-how-a-small-team), [中文](https://www.superlinear.academy/c/ai-resources/aie-shanghai-ai-workflow-retrospective). This index states the role and the dates; for attendance and other results, cite the official page or his account.
 
 ## Books

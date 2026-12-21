@@ -2,6 +2,7 @@
  * What search engines and AI assistants read that no page of the main site owns. Runs last in
  * `pnpm build`, on the finished dist/public.
  *
+ *   topics/            public reading guides, also in the main sitemap
  *   llms.txt           www.lizheng.ai/llms.txt, written from the site's fact modules and the
  *                      homepage's featured essays (scripts/llms-txt.ts)
  *   ask-app/llms.txt   ask.lizheng.ai/llms.txt (vercel.json routes it on that host)
@@ -15,6 +16,10 @@
  * The sitemap is not written here: scripts/prerender-guests.ts (buildSitemapXml) lists every
  * address, the pages on their own hosts included.
  */
+import { renderReading } from "./reading-pages.ts";
+import { topicIds, topicLink } from "../shared/reading.ts";
+import { interviewsByVideo } from "../shared/ask-reading.generated.ts";
+import { guides } from "../content/reading.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { askCorpusLine } from "../shared/ask-corpus.ts";
@@ -32,6 +37,29 @@ const write = (file: string, text: string) => {
   fs.writeFileSync(target, text);
 };
 
+write("topics/index.html", renderReading());
+for (const id of topicIds) write(`topics/${id}/index.html`, renderReading(id));
+
+// Verify the real output, including fragments and return links, after all static
+// pages are written. Dynamic questions and projects are checked against public
+// pages separately; building the website does not require live member services.
+const pages = new Map<string, string>();
+function requireMarkup(route: string, expected: string) {
+  if (!pages.has(route)) pages.set(route, read(`${route.slice(1)}/index.html`));
+  if (!pages.get(route)!.includes(expected)) throw new Error(`Missing ${expected} on ${route}`);
+}
+for (const [video, [slug]] of interviewsByVideo) {
+  requireMarkup("/guests/" + slug, `id="video-${video}"`);
+}
+for (const id of topicIds) {
+  for (const [href] of guides[id].sections.flatMap(s => s.sources)) {
+    if (!/^\/(guests|decks)\//.test(href)) continue;
+    const [route, anchor] = href.split("#");
+    requireMarkup(route, `href="${topicLink(id).href}"`);
+    if (anchor) requireMarkup(route, `id="${anchor}"`);
+  }
+}
+console.log(`✅ 按问题阅读：${topicIds.length} 个专题，${interviewsByVideo.size} 个节目锚点已核对`);
 write("llms.txt", buildLlmsTxt());
 write("ask-app/llms.txt", buildAskLlmsTxt());
 

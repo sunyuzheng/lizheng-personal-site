@@ -936,3 +936,12 @@
   font-size: 15px;
   color: var(--lz-green-text);
 }
+
+.guest-reading { max-width: 42em; }
+.guest-reading p { font-size: 17px; line-height: 1.8; margin: 12px 0 4px; }
+.guest-reading a { display: inline-block; color: var(--lz-green-text); padding: 6px 0; font-weight: 600; }
+.guest-reading a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.guest-reading > a, .guest-reading small { display: block; }
+.guest-reading small { color: var(--lz-muted); }
+.guest-reading h2 { margin-bottom: 10px; }
+.lz-episodes [id^="video-"], .lz-guest-featured[id] { scroll-margin-top: 90px; }

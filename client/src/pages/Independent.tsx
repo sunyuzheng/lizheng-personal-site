@@ -301,7 +301,7 @@ function Difference() {
   );
 }
 
-// Each week's principle is his own line: the deck (weeks 1, 2), and the videos of 2026-12-18 (3) and 2026-09-24 (4).
+// Each week's principle is his own line: the deck (weeks 1, 2), the video of 2026-12-18 (3), and youtu.be/yOX8R6YJ7qs (4).
 const weeks = [
   {
     videos: "第1到5条",
@@ -325,7 +325,7 @@ const weeks = [
     videos: "第16到20条",
     title: "讲你标了价的那件事。",
     text: "主页写清楚你帮谁解决什么，把价格放上去，想找你买的人才买得到。第20条，用你自己的话，把第1条那件事再讲一遍。",
-    why: "赚钱，要么赚生产的钱，要么赚分发的钱。生产的钱越来越难赚。",
+    why: "要敢take risk。成了能收获很多，败了没什么可赔的，这种事值得试。",
   },
 ];
 

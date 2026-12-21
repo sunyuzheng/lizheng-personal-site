@@ -129,6 +129,29 @@
   font-weight: 550;
   margin: 32px 0 10px;
 }
+.id-date strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--lz-green-text);
+}
+.id-prices {
+  display: flex;
+  justify-content: center;
+  gap: 52px;
+  margin: 26px 0 20px;
+}
+.id-prices dt {
+  font-size: 15px;
+  color: var(--dim);
+}
+.id-prices dd {
+  font: 500 34px/1.25 var(--lz-num);
+  font-variant-numeric: lining-nums;
+}
+.id-prices div:first-child dd {
+  color: var(--lz-green-text);
+}
 .id-register {
   width: 100%;
   max-width: 478px;
@@ -1048,6 +1071,14 @@
   }
   .id-end .id-register {
     margin: 24px 0 0;
+  }
+  .id-prices {
+    justify-content: flex-start;
+    gap: 40px;
+    margin: 20px 0 16px;
+  }
+  .id-date strong {
+    font-size: 16px;
   }
 }
 @media (max-width: 540px) {

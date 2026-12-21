@@ -98,7 +98,7 @@ function Register({
       {state === "saved" ? (
         <div className="id-success" role="status">
           <strong>
-            <Check size={22} /> 已登记，开放报名时会发邮件给你。
+            <Check size={22} /> 已登记，开放报名时发邮件给你，价格按$499。
           </strong>
           <p>
             开始之前可以先想一件事：你的第一条视频，给谁看，想让他看完做什么？
@@ -520,6 +520,11 @@ function FirstVideos() {
 
 const worries = [
   {
+    ask: "多少钱",
+    answer:
+      "定价$599，开放报名前登记的人$499，都送一年Stay Superlinear会员。现在登记不用付钱，开放报名时再决定参不参加。",
+  },
+  {
     ask: "没对着镜头讲过",
     answer:
       "第一周稿子是现成的，填上自己的事，照着讲。第1条讲得磕巴很正常，第20条还会把同一件事再讲一遍。",
@@ -610,7 +615,12 @@ export default function Independent() {
               <p>
                 大家一起开始，四周露脸发20条视频。第一周稿子我给，第二周开始自己写。
               </p>
-              <div className="id-date">超过100个人登记，我就把它做出来。</div>
+              <div className="id-date">
+                <strong>
+                  现在登记，$499。定价$599，都送一年Stay Superlinear会员。
+                </strong>
+                超过100个人登记，我就把它做出来。
+              </div>
               <Register list={list} id="register" />
             </div>
             <StillLife />
@@ -659,8 +669,25 @@ export default function Independent() {
               <span>我就把它做出来。</span>
             </h2>
             <p>你愿意露脸，愿意把20条发完，就可以来。</p>
+            <dl className="id-prices">
+              <div>
+                <dt>现在登记</dt>
+                <dd>$499</dd>
+              </div>
+              <div>
+                <dt>定价</dt>
+                <dd>$599</dd>
+              </div>
+            </dl>
             <p>
-              预计2027年2月或3月开始。日期、平台、费用和名额定下来，我发邮件给你，到时再决定参不参加。
+              都送一年
+              <a {...ext("https://staysuperlinear.com")}>
+                Stay Superlinear会员
+              </a>
+              ，每天有AI热点解读，每月有直播答疑和闭门大师课。
+            </p>
+            <p>
+              登记不用付钱。预计2027年2月或3月开始，日期、平台和名额定下来，我发邮件给你，到时再决定参不参加。
             </p>
             <Register list={list} id="register-end" />
           </div>

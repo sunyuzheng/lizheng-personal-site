@@ -53,11 +53,11 @@ export const HOME_PAGE_META: Record<SiteLang, PageMeta> = {
 };
 
 export const INDEPENDENT_PAGE_META: PageMeta = {
-  title: "从会工作，到能独立赚钱｜立正的自媒体挑战",
-  description: "同事常找你帮忙的那件事，出了公司，谁愿意付钱？和课代表立正一起做自媒体，把你会的事讲给潜在客户听，试着谈一笔自己的生意。预计2027年2月或3月开始。",
+  title: "年薪几十万的本事，发到网上只有三个赞｜立正的自媒体挑战",
+  description: "差的不是专业能力，是怎么卖，这个能力可以练。四周，露脸发20条视频，大家一起从头做到尾。超过100个人登记就做，预计2027年2月或3月开始。",
   canonical: "https://www.lizheng.ai/independent",
-  ogImage: "https://www.lizheng.ai/og/independent.jpg",
-  lastModified: "2026-12-18",
+  ogImage: "https://www.lizheng.ai/og/independent.jpg?v=2",
+  lastModified: "2026-12-21",
 };
 
 export const ABOUT_PAGE_META: Record<SiteLang, PageMeta> = {

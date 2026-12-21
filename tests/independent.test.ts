@@ -4,6 +4,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+const { background } = vi.hoisted(() => ({
+  background: [] as Promise<unknown>[],
+}));
+vi.mock("@vercel/functions", () => ({
+  waitUntil: (task: Promise<unknown>) => void background.push(task),
+}));
 import handler from "../api/independent.js";
 import { exportEntries } from "../scripts/independent-waitlist.js";
 import {
@@ -18,11 +24,17 @@ const data = { email: address, source: "home", website: "" };
 const rows = new Map<string, string>(),
   suppressed = new Set<string>(),
   counts = new Map<string, number>();
-let marker: string | undefined;
+let marker: string | undefined, mailed: string | null;
+let mailStatus = 200;
+const mails: { to: string[]; subject: string; text: string }[] = [];
 function execute(command: (string | number)[]) {
   const [name, script] = command;
   if (name === "HGET") return rows.get(String(command[2])) ?? null;
   if (name === "HLEN") return rows.size;
+  if (name === "GET" && String(command[1]).endsWith("milestone-mailed"))
+    return mailed;
+  if (name === "SET" && String(command[1]).endsWith("milestone-mailed"))
+    return (mailed = String(command[2])) && "OK";
   if (name === "SCARD") return suppressed.size;
   if (name === "HSCAN") return ["0", [...rows].flat()];
   if (name === "EVAL" && script === SIGNUP_SCRIPT) {
@@ -55,15 +67,23 @@ beforeEach(() => {
   counts.clear();
   suppressed.clear();
   marker = undefined;
+  mailed = "0";
+  mailStatus = 200;
+  mails.length = background.length = 0;
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-12-18T12:00:00Z"));
   vi.stubEnv("VERCEL_ENV", "production");
   vi.stubEnv("ASK_AUTH_SECRET", "test-only-32-byte-or-longer-root-secret");
   vi.stubEnv("ASK_AUTH_REDIS_REST_URL", "https://mock.upstash.io");
   vi.stubEnv("ASK_AUTH_REDIS_REST_TOKEN", "fake");
+  vi.stubEnv("ASK_AUTH_EMAIL_API_KEY", "fake");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url, init) => {
+      if (String(url) === "https://api.resend.com/emails") {
+        if (mailStatus === 200) mails.push(JSON.parse(String(init.body)));
+        return new Response("{}", { status: mailStatus });
+      }
       if (String(url) !== "https://mock.upstash.io/")
         throw new Error("no external requests");
       return Response.json({ result: execute(JSON.parse(String(init.body))) });
@@ -227,6 +247,66 @@ describe("independent waitlist", () => {
     const result = await submit();
     expect(result.statusCode).toBe(503);
     expect(result.text).toBe('{"ok":false}');
+  });
+
+  const fill = (total: number) => {
+    while (rows.size < total) rows.set("row-" + rows.size, "sealed");
+  };
+  const join = async (n: number) => {
+    const result = await submit({ ...data, email: `person${n}@example.org` });
+    await Promise.all(background);
+    return result;
+  };
+
+  it("mails the owner once at 50, 100 and 300, with a total and no address", async () => {
+    for (const total of [50, 100, 300]) {
+      mails.length = 0;
+      fill(total - 2);
+      await join(total);
+      expect(mails).toHaveLength(0);
+      await join(total + 1);
+      await join(total + 2);
+      expect(mails).toHaveLength(1);
+      expect(mails[0].subject).toBe(`自媒体挑战满${total}人登记了`);
+      expect(mails[0].to).toHaveLength(1);
+      expect(JSON.stringify(mails)).not.toContain("example.org");
+      vi.setSystemTime(Date.now() + 600000);
+    }
+    expect(mails[0].text).toContain("之后不再提醒");
+    // A cancellation that crosses the total again does not repeat it.
+    rows.delete("row-0");
+    rows.delete("row-1");
+    rows.delete("row-2");
+    await join(900);
+    expect(mails).toHaveLength(1);
+  });
+
+  it("starts by mailing the current total, and never counts a leftover test address", async () => {
+    mailed = null;
+    fill(62);
+    await submit();
+    expect(background).toHaveLength(0);
+    await submit(data, { "x-independent-check": "roundtrip" });
+    await Promise.all(background);
+    expect(mails.map(mail => mail.subject)).toEqual([
+      "自媒体挑战：现在62人登记，人数提醒已开启",
+    ]);
+    expect(mails[0].text).toContain("下一封在满100人时发");
+    expect(mailed).toBe("50");
+  });
+
+  it("keeps the signup when the mail fails and tries again on the next one", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    fill(49);
+    mailStatus = 500;
+    expect((await join(1)).statusCode).toBe(200);
+    expect(rows.size).toBe(50);
+    expect(mailed).toBe("0");
+    expect(log).toHaveBeenCalledWith("independent_milestone_mail_failed");
+    mailStatus = 200;
+    await join(2);
+    expect(mails).toHaveLength(1);
+    expect(mails[0].text).toContain("满50人了，现在是51人");
   });
 
   it("aborts export on an opt-out even if signup volume keeps the count identical", async () => {

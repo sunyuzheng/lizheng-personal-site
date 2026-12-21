@@ -1,5 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { waitUntil } from "@vercel/functions";
 import {
+  mailMilestone,
   manageEntry,
   parseSignup,
   signup,
@@ -92,13 +94,21 @@ export default async function handler(
       return reply(429);
     }
     // A smoke test can read back and delete only its random reserved example.com address.
-    if (
-      req.headers["x-independent-check"] === "roundtrip" &&
-      /^independent-test-[0-9a-f]{32}@example\.com$/.test(data.email)
-    ) {
+    const test = /^independent-test-[0-9a-f]{32}@example\.com$/.test(data.email);
+    const roundtrip =
+      test && req.headers["x-independent-check"] === "roundtrip";
+    if (roundtrip) {
       await manageEntry("remove-test", data.email);
       res.setHeader("X-Independent-Check", "verified-and-removed");
     }
+    // The owner's alert runs after the reply and can never fail or slow a signup. A test address
+    // still in the list would count, so only its removal checks the total.
+    if (!test || roundtrip)
+      waitUntil(
+        mailMilestone().catch(() =>
+          console.error("independent_milestone_mail_failed")
+        )
+      );
     return reply(200);
   } catch {
     return reply(503);

@@ -1,11 +1,15 @@
 /** Server only. Never send raw addresses, network identifiers or unsealed rows to Redis. */
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { authDigest, clientNetwork, redis } from "./ask-access.js";
+import { sendMail, type Mail } from "./ask-db-watch.js";
 
 const PREFIX = "independent:{waitlist-v1}:";
 const ROWS = PREFIX + "rows",
   BLOCKED = PREFIX + "suppressed",
-  KEY_ID = PREFIX + "key-id";
+  KEY_ID = PREFIX + "key-id",
+  MAILED = PREFIX + "milestone-mailed";
+// The owner asked on 2026-12-21 to hear at these totals.
+export const MILESTONES = [50, 100, 300];
 export const WINDOW_SECONDS = 600;
 const SOURCES = ["home", "video", "deck", "direct"] as const;
 type Entry = {
@@ -162,6 +166,39 @@ async function sizeOf(command: "HLEN" | "SCARD", key: string) {
 }
 
 export const countEntries = () => sizeOf("HLEN", ROWS);
+
+/** A total only, never an address. The first one says the alerts are on and what the total is now. */
+export function milestoneMail(count: number, reached: number, first: boolean): Mail {
+  const next = MILESTONES.find(step => step > count);
+  const rest = next ? `下一封在满${next}人时发。` : "设定的几个人数都到了，之后不再提醒。";
+  const list = "看人数、下载名单：https://www.lizheng.ai/ops/independent";
+  return first
+    ? {
+        key: "independent-milestone:start",
+        subject: `自媒体挑战：现在${count}人登记，人数提醒已开启`,
+        text: `现在有${count}个邮箱登记了自媒体挑战。满50、100、300人时，会各发一封邮件给你。${rest}\n\n${list}\n\n这封是开启时的确认，不用回复。`,
+      }
+    : {
+        key: `independent-milestone:${reached}`,
+        subject: `自媒体挑战满${reached}人登记了`,
+        text: `自媒体挑战的登记满${reached}人了，现在是${count}人。${rest}\n\n${list}`,
+      };
+}
+
+/**
+ * Runs after a signup is stored. Mailed first, then marked: if mail fails, the next signup tries
+ * again. The mark only rises, so cancellations never repeat a mail, and Resend drops a second mail
+ * with the same key when two signups cross a total together.
+ */
+export async function mailMilestone(mail = sendMail) {
+  const seen = await redis(["GET", MAILED]);
+  const count = await countEntries();
+  const reached = MILESTONES.filter(step => step <= count).at(-1) ?? 0;
+  if (seen !== null && reached <= Number(seen)) return false;
+  await mail(milestoneMail(count, reached, seen === null));
+  await redis(["SET", MAILED, reached]);
+  return true;
+}
 
 export async function readEntries() {
   // A concurrent opt-out and signup can leave HLEN unchanged. Suppression is append-only.

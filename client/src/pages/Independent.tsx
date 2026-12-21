@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Heart,
+  MessageCircle,
+} from "lucide-react";
 import { SoloFooter, SoloHeader } from "@/components/site/SoloShell";
 import { CONTACT_EMAIL } from "@/components/site/site-content";
 import { ext } from "@/lib/outbound";
@@ -94,7 +101,7 @@ function Register({
             <Check size={22} /> 已登记，开放报名时会发邮件给你。
           </strong>
           <p>
-            今晚如果发一条视频，明早你最希望谁来问你一句什么话？先把那句话写下来，再决定拍什么。
+            开始之前可以先想一件事：你的第一条视频，给谁看，想让他看完做什么？
           </p>
         </div>
       ) : (
@@ -146,7 +153,7 @@ function Register({
   );
 }
 
-// An employee badge and the first quote. These are illustrative, never an actual client's order.
+// The same skill at work and online. Illustrative: no real person's badge or post.
 function StillLife() {
   return (
     <div className="id-art" aria-hidden="true">
@@ -199,183 +206,202 @@ function StillLife() {
           </div>
         </div>
       </div>
-      <div className="id-quote">
-        <div className="id-quotehead">
-          <b>报价单</b>
-          <span>№ 001</span>
+      <div className="id-post">
+        <div className="id-frame">
+          <svg viewBox="0 0 160 90" fill="none">
+            <circle cx="80" cy="34" r="13" fill="currentColor" />
+            <path d="M52 90c0-23 11-36 28-36s28 13 28 36Z" fill="currentColor" />
+          </svg>
+          <i />
+          <span>08:26</span>
         </div>
-        <div className="id-quoteitem">
-          <small>客户</small>社区餐馆
+        <b>做了十年系统设计，我把最有用的经验都讲出来了</b>
+        <div className="id-counts">
+          <span>
+            <Heart size="1em" />3
+          </span>
+          <span>
+            <MessageCircle size="1em" />0
+          </span>
         </div>
-        <div className="id-quoteitem">
-          <small>项目</small>团餐订餐系统
-        </div>
-        <div className="id-quoteitem">
-          <small>交付</small>自动分单、退菜同步
-        </div>
-        <div className="id-price">
-          报价 <i>¥</i>
-          <span />
-        </div>
-        <div className="id-stamp">待报价</div>
       </div>
     </div>
   );
 }
 
-const replies = [
+// Both figures are from the public deck /decks/zimeiti (YouTube Studio, 2026-11-22).
+const takes = [
   {
-    who: "做网站的人",
-    message: "我也在给餐馆做网站。你能教教我，这三张单子是怎么生成的吗？",
-    title: "他想学，你可以教。",
-    answer:
-      "下一条视频就录屏，演示怎么把一张订单表拆成三张。把它发到做网站的人常去的地方。如果好几个人都想按各家餐馆的规矩改一遍，你可以试着开一堂收费的实操课。",
+    when: "2025年7月",
+    href: "https://www.youtube.com/watch?v=IqDxN0irfIk",
+    first: "Hey Hello，你现在在TikTok是吗",
+    stats: [
+      ["点击率", "3.2%"],
+      ["平均看了", "25%"],
+      ["播放", "4,200"],
+    ],
   },
   {
-    who: "开餐馆的人",
-    message:
-      "我们店最怕客人临时退菜。退一份红烧肉，三个地方都得改。你能帮我们解决吗？",
-    title: "他想省事，你可以替他做。",
-    answer:
-      "下一条视频就当着他的面退一份红烧肉，给他看三张单子怎么一起变。他真有需要，你们就可以谈，周五之前装好系统，带前台跑一遍，收多少钱？",
+    when: "2026年9月",
+    href: "https://www.youtube.com/watch?v=_h0ZHgeujpM",
+    first: "选址这件事，决定了你成败的80%",
+    stats: [
+      ["点击率", "5.4%"],
+      ["平均看了", "34%"],
+      ["播放", "52,100"],
+    ],
   },
 ];
 
-function Exercise() {
-  const [selected, choose] = useState<number | null>(null);
+function Difference() {
   return (
-    <section className="id-exercise id-section" id="example">
+    <section className="id-difference id-section" id="difference">
       <div className="id-wrap">
-        <div className="id-kicker">拿我的一条老视频试试看</div>
+        <div className="id-kicker">差的是怎么卖</div>
         <h2>
-          工具都免费了，
-          <wbr />
-          还有什么能卖？
+          <span>同一个人讲同一件事，</span>
+          <span>播放差了12倍。</span>
         </h2>
         <p className="id-lead">
-          2020年，我帮西雅图的一家餐馆做了个订餐网站。早上九点半一截单，同一批订单，三拨人要看三张不同的单子。
+          打工人该不该做自媒体，这件事我在YouTube上讲过两次。
         </p>
-        <div className="id-slips">
-          {["后厨", "前台", "司机"].map((name, i) => (
-            <div key={name} className="id-slip">
-              <div>
-                <small>0{i + 1}</small>
-                <strong>{name}</strong>
-              </div>
+        <div className="id-takes">
+          {takes.map(take => (
+            <article key={take.when} className="id-take">
+              <a {...ext(take.href)}>
+                {take.when}那期
+                <ArrowUpRight size={15} />
+              </a>
               <p>
-                {
-                  [
-                    "红烧肉一共做几份？",
-                    "哪几盒装进同一个袋子？",
-                    "先送哪一家？",
-                  ][i]
-                }
+                <small>第一句话</small>“{take.first}”
               </p>
-            </div>
+              <dl>
+                {take.stats.map(([name, value]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
           ))}
         </div>
         <p className="id-lead">
-          我们做了几个小工具，自动把单子分好。我还在
-          <a {...ext("https://www.youtube.com/watch?v=8JZMd8KOhaw&t=148s")}>
-            当年的视频
-          </a>
-          里说，会把工具免费放到网上。
+          开餐馆，地段好，店破一点也有人进。网上没有地段，别人停不停下来，全看你这一条有多吸引人。
         </p>
-        <h3>换你来拍，第二天早上，你更想收到谁的消息？</h3>
-        <div className="id-replies">
-          {replies.map((reply, index) => (
-            <button
-              key={reply.who}
-              type="button"
-              aria-pressed={selected === index}
-              aria-controls="id-outcome"
-              onClick={() => {
-                choose(index);
-                track("Independent exercise", {
-                  buyer: index === 0 ? "peer" : "owner",
-                });
-              }}
-            >
-              <b>
-                <span className="id-radio" />
-                {reply.who}
-              </b>
-              <span>“{reply.message}”</span>
-            </button>
-          ))}
-        </div>
-        <div className="id-answer" id="id-outcome" aria-live="polite">
-          {selected === null ? (
-            <span>选一条假设的回复，看看下一条视频会怎么拍。</span>
-          ) : (
-            <>
-              <strong>{replies[selected].title}</strong>{" "}
-              {replies[selected].answer}
-            </>
-          )}
-        </div>
+        <p className="id-lead">
+          两期隔了一年多，变的东西不止一样，我不说是哪一条造成的。但是标题和封面决定别人点不点，前三秒决定划不划走，后面的展开决定看不看完，每一处后台都有一个数。看得见哪里低，就能一条一条练。
+        </p>
+        <p className="id-source">
+          数据来自我的YouTube后台，截至2026年11月22日。更多在讲义
+          <a href="/decks/zimeiti">《自媒体不是玄学，是手艺》</a>。
+        </p>
       </div>
     </section>
   );
 }
 
-function Story() {
+function Plan() {
   return (
-    <section className="id-story id-section" id="practice">
+    <section className="id-story id-section" id="plan">
       <div className="id-wrap">
-        <div className="id-kicker">这次一起练什么</div>
-        <h2>
-          公司替你做的三件事，
-          <wbr />
-          自己试一遍。
-        </h2>
+        <div className="id-kicker">一起做什么</div>
+        <h2>四周，露脸发20条。</h2>
         <p className="id-lead">
-          <a
-            {...ext(
-              "https://www.superlinear.academy/c/recording/hanhan-lizheng-work-to-business"
-            )}
-          >
-            我跟涵涵聊过
-          </a>
-          ，赚钱要出题、做题、分发、变现。很多人上班时练得最多的是做题。不用等到辞职，也不用先攒够粉丝。我们从一条视频开始，把另外三件事也练起来。
+          我见到的做不起来的人，都是发了二十条以内就不做了。一个人做，今天不想发，就明天再说。这次大家一起开始，先把这20条发完。
         </p>
         <dl>
           <div>
             <dt>
-              <small>01</small>出题
+              <small>01</small>发之前
             </dt>
             <dd>
-              <b>先弄清楚，谁在为什么事发愁。</b>
+              <b>说清楚给谁看，想让他做什么。</b>
               <p>
-                现在有了AI，你花一个周末就能搭出个订餐网站。到了周一，你准备发给谁？如果周五就把三张单子拍给餐馆老板看，他跟你说起退菜的事，周末你做的东西可能就变了。
+                上学有人出题，上班有人派活。做自媒体，讲什么、讲给谁，得自己定。每条只要一两分钟，但是动手拍之前，这两个问题要有答案。
               </p>
             </dd>
           </div>
           <div>
             <dt>
-              <small>02</small>分发
+              <small>02</small>发之后
             </dt>
             <dd>
-              <b>让下一个需要你的人，找得到你。</b>
+              <b>哪里低，下一条就改哪里。</b>
               <p>
-                今天这家店用不着换系统。两个月以后，他朋友开第二家店，来问他怎么管两家店的订单。如果他能想起你，把视频转过去，你跟第二位老板还没见过面，他就已经看过你怎么干活了。
+                没人点，改标题和封面。三秒就划走，改第一句话。看到一半走了，改后面的展开。一次只改一处，发下一条之前，你得说得出它比上一条好在哪。
               </p>
             </dd>
           </div>
           <div>
             <dt>
-              <small>03</small>变现
+              <small>03</small>同时
             </dt>
             <dd>
-              <b>给你愿意做的事报个价。</b>
+              <b>摆出一个明码标价的东西。</b>
               <p>
-                假设这单收3000元，工具花了300元，沟通、安装和售后一共9个小时。每小时还剩300元。把拍视频、找客户的6个小时也算进去呢？就剩180元了。下一单，你还愿意接吗？
+                有人看完想找你买，他得知道你卖什么、多少钱、怎么付。主页写清楚你帮谁解决什么，留一个能找到你的联系方式，再放上一个标了价的东西，小一点没关系。
               </p>
             </dd>
           </div>
         </dl>
       </div>
     </section>
+  );
+}
+
+const results = [
+  {
+    title: "20条自己的作品",
+    text: "还有看懂后台的能力。一条视频没人看，你知道是卡在封面、第一句话，还是后面的展开。",
+  },
+  {
+    title: "一条能收钱的路",
+    text: "陌生人刷到你，知道你是谁，联系得上你，想买的能付钱。",
+  },
+  {
+    title: "一种能接着做的方式",
+    text: "拍什么、怎么拍、一条花多久，你试过20遍了，知道哪一种自己愿意一直做下去。",
+  },
+];
+
+function Results() {
+  return (
+    <section className="id-section" id="results">
+      <div className="id-wrap">
+        <div className="id-kicker">得到什么</div>
+        <h2>
+          <span>四周以后，</span>
+          <span>你手里有这三样。</span>
+        </h2>
+        <ol className="id-results">
+          {results.map(item => (
+            <li key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+// One square per video in the order published: 20, then up to the 73rd, the first to bring 1,000 subscribers.
+function FirstVideos() {
+  return (
+    <figure className="id-videos">
+      <div aria-hidden="true">
+        {Array.from({ length: 73 }, (_, i) => (
+          <i key={i} className={i === 72 ? "hit" : i < 20 ? "early" : ""} />
+        ))}
+      </div>
+      <figcaption>
+        <span className="early">发到第20个，订阅还不到1,000</span>
+        <span className="hit">第73个，一条带来2,327个订阅</span>
+        <small>只算3分钟以上的公开视频，数据截至2026年11月22日。</small>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -398,11 +424,11 @@ export default function Independent() {
   return (
     <div className="independent" lang="zh-CN">
       <SoloHeader brandHref="/" brandLabel="课代表立正首页" small="孙煜征">
-        <a className="plain" href="#example">
-          试一道题
+        <a className="plain" href="#plan">
+          做什么
         </a>
-        <a className="plain" href="#practice">
-          怎么练
+        <a className="plain" href="#results">
+          得到什么
         </a>
         <a className="id-nav" href="#join">
           登记意向
@@ -415,25 +441,22 @@ export default function Independent() {
             <div className="id-intro">
               <div className="id-kicker">立正的自媒体挑战</div>
               <h1>
-                从会工作，
-                <br />
-                <em>到能独立赚钱。</em>
+                <span>年薪几十万的本事，</span>
+                <em>发到网上只有三个赞。</em>
               </h1>
               <p>
-                同事常找你帮忙的那件事，
-                <span className="id-phrase">出了公司，谁愿意付钱？</span>
+                差的不是专业能力，是怎么卖。怎么让不认识你的人一眼就被你吸引，一了解就想跟你买，这个能力可以练。
               </p>
-              <p>
-                我们一起拍几条视频，把你的办法讲给有同样麻烦的人听，试着谈一笔自己的生意。
-              </p>
-              <div className="id-date">预计2027年2月或3月开始</div>
+              <p>四周，露脸发20条视频。大家一起开始，一起从头做到尾。</p>
+              <div className="id-date">超过100个人登记，我就把它做出来。</div>
               <Register list={list} id="register" />
             </div>
             <StillLife />
           </div>
         </section>
-        <Exercise />
-        <Story />
+        <Difference />
+        <Plan />
+        <Results />
         <section className="id-author id-section">
           <div className="id-wrap">
             <div className="id-portrait">
@@ -450,33 +473,16 @@ export default function Independent() {
               </a>
             </div>
             <div>
-              <h2>我自己也得练。</h2>
+              <h2>
+                <span>我发到第73个视频，</span>
+                <span>才有一条涨粉过千。</span>
+              </h2>
               <p>
-                <a
-                  {...ext("https://www.youtube.com/watch?v=FvzScxx2baE&t=89s")}
-                >
-                  2024年我算过一笔账
-                </a>
-                。做自媒体，收入的大头来自课程，还有很重要的一块来自会员。商单是零。
+                我的YouTube现在有12万订阅。下面是我最早发的73个视频，一个小方块是一个，按发布的先后排。
               </p>
-              <p>那我应该很会介绍自己的课吧？</p>
+              <FirstVideos />
               <p>
-                <a
-                  {...ext(
-                    "https://www.superlinear.academy/c/recording/daniel-priestley-kpi"
-                  )}
-                >
-                  有一次蔡蔡让我现场试了一遍
-                </a>
-                。我讲自己带过什么团队，哪些公司的学员给了好评。讲着讲着，我自己先出汗了。
-              </p>
-              <p>
-                第二遍才讲到，
-                <strong>人在正常工作中，很难系统地学好AI。</strong>{" "}
-                同事坐在一起，讨论的是手头的活怎么干完。外面的做法变了，你可能连自己不知道什么都不知道。
-              </p>
-              <p>
-                你也带一件做过的事来。我们一起找找，你讲到哪一句，听的人开始想起自己的麻烦。
+                所以四周只是开头。我不保证你涨粉，也不保证有人下单。20条发完，多半还看不到什么结果，但是第21条该改哪里，你心里有数。
               </p>
             </div>
           </div>
@@ -485,15 +491,12 @@ export default function Independent() {
           <div className="id-wrap">
             <div className="id-kicker">立正的自媒体挑战</div>
             <h2>
-              上次同事找你，
-              <wbr />
-              想请你帮什么忙？
+              <span>超过100个人登记，</span>
+              <span>我就把它做出来。</span>
             </h2>
+            <p>你愿意露脸，愿意把20条发完，就可以来。</p>
             <p>
-              把你当时怎么帮他的，讲给下一个有同样麻烦的人听。你愿意公开发视频，愿意去找潜在客户聊，就可以来。
-            </p>
-            <p>
-              预计2027年2月或3月开始。日期、费用和具体安排确定后，我会发邮件给你。到时再决定参不参加。
+              预计2027年2月或3月开始。日期、平台、费用和名额定下来，我发邮件给你，到时再决定参不参加。
             </p>
             <Register list={list} id="register-end" />
           </div>

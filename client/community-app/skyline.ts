@@ -532,12 +532,20 @@ export function mountSkyline(options: CityWindowOptions): CityWindow {
       if (standing(tower, built) <= 0 || zoom >= SHARP) return;
       const x = Math.round(tower.x * zoom + pan);
       if (x < -60 * dpr || x > canvas.width) return;
-      const year =
-        c.startYear + Math.floor((c.startMonth - 1 + tower.month) / 12);
-      g.fillStyle = `rgba(${INK}, 0.32)`;
+      const year = String(
+        c.startYear + Math.floor((c.startMonth - 1 + tower.month) / 12)
+      );
+      // A year the picture's right edge would cut is not drawn until all of it is in view
+      // (a phone's first screen shows part of the city, and read 「202」 at its edge): it
+      // comes in with the room it has, so dragging the city brings it up and never pops it.
+      const room =
+        canvas.width - (x + 5 * dpr + g.measureText(year).width + 2 * dpr);
+      const seen = Math.min(1, room / (18 * dpr));
+      if (seen <= 0) return;
+      g.fillStyle = `rgba(${INK}, ${0.32 * seen})`;
       g.fillRect(x - 1, y, line, 7 * dpr);
-      g.fillStyle = `rgba(${INK}, 0.5)`;
-      g.fillText(String(year), x + 5 * dpr, y + 7 * dpr);
+      g.fillStyle = `rgba(${INK}, ${0.5 * seen})`;
+      g.fillText(year, x + 5 * dpr, y + 7 * dpr);
     });
   }
 

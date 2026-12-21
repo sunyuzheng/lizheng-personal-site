@@ -9,7 +9,9 @@ export function placeLabel(
   shore: number,
   w: number,
   h: number,
-  curves: number[][]
+  curves: number[][],
+  /** How far the label keeps from the picture's left and right edges. */
+  edge = 9
 ) {
   const clamp = (n: number, min: number, max: number) =>
     Math.min(max, Math.max(min, n));
@@ -27,7 +29,7 @@ export function placeLabel(
   ];
   let best = { left: 0, top: 0, score: Infinity };
   for (const [u, v] of positions) {
-    const left = clamp(u, 9, width - w - 9),
+    const left = clamp(u, edge, width - w - edge),
       top = clamp(v, ceiling, maxTop);
     const inside = (a: number, b: number, d: number) =>
       a > left - d && a < left + w + d && b > top - d && b < top + h + d;
@@ -52,7 +54,7 @@ export function placeLabel(
     if (!score) break;
   }
   if (!Number.isFinite(best.score)) {
-    return { left: clamp(x - w / 2, 9, width - w - 9), top: y - h - gap };
+    return { left: clamp(x - w / 2, edge, width - w - edge), top: y - h - gap };
   }
   return best;
 }

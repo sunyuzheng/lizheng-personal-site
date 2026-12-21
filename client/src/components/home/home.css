@@ -713,7 +713,7 @@
    row's gap apart, and clear of the years, which keep a fixed height along the waterline
    whatever the picture's size. */
 @media (max-width: 529px), (max-width: 699px) and (min-height: 511px) {
-  .lz-home .hero { --foot: 2.6svh; --shore: 5vw; --rows: 12px; --way: 44px }
+  .lz-home .hero { --foot: 2.6svh; --shore: min(6vw, 4svh); --rows: 12px; --way: 44px }
   .lz-home .hero-city { bottom: var(--foot) }
   .lz-home .hero-city .city-caption {
     bottom: calc(var(--shore) - var(--foot));
@@ -802,6 +802,73 @@
   .lz-home .hero-guests { margin-top: 0; line-height: 1.3 }
   .lz-home .hero-thesis { margin-top: 1.6svh; line-height: 1.3 }
   .lz-home .hero-actions { margin-top: 1.9svh }
+}
+/* An upright phone has the wide page's arrangement, a size down: his face at the left with his
+   name and a role to a line beside it, his guests and the way to his story under them, and the
+   sentence from the same edge, which is the edge the words on the water stand at. The 立正 mark
+   is left out here (立正, 2026-12-20: 「担心busy 不够高级？要不立正 拿掉？毕竟来的已经知道是
+   lizheng.ai了」): the header already says it, and so the sentence is the one large thing on
+   the screen. The room that frees goes between the three: him, the sentence, the city. */
+@media (max-width: 529px), (max-width: 699px) and (min-height: 511px) {
+  .lz-home .hero, .lz-home.l-en .hero {
+    --portrait: clamp(58px, min(19.4vw, 11.6svh), 100px);
+    padding-top: clamp(62px, 30svh - 104px, 190px);
+    padding-inline: 6vw;
+  }
+  /* From the margin, however wide the screen: the block is not centred as it is elsewhere. */
+  .lz-home .hero-lead { justify-self: stretch }
+  .lz-home .hero-person {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 4.5vw;
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+  }
+  .lz-home .hero-copy { display: contents }
+  .lz-home .hero-portrait { grid-row: 1 / 3 }
+  .lz-home #hero-name svg { display: none }
+  .lz-home .hero #hero-name, .lz-home.l-en .hero #hero-name {
+    grid-column: 2;
+    align-self: end;
+    justify-content: flex-start;
+    font-size: clamp(20px, min(5.7vw, 3.5svh), 32px);
+    line-height: 1.25;
+    letter-spacing: .1em;
+  }
+  .lz-home.l-en .hero #hero-name { letter-spacing: .01em }
+  .lz-home .hero-roles, .lz-home.l-en .hero-roles {
+    grid-column: 2;
+    align-self: start;
+    margin-top: 5px;
+    font-size: clamp(13px, min(3.5vw, 2.15svh), 19px);
+    line-height: 1.5;
+  }
+  .lz-home .hero-roles span { display: block }
+  .lz-home .hero-roles span + span::before { display: none }
+  /* An English role longer than the column breaks into two even lines, not one word alone. */
+  .lz-home.l-en .hero-roles span { text-wrap: balance }
+  .lz-home .hero-guests {
+    grid-column: 1 / -1;
+    margin-top: clamp(9px, 5.4svh - 20px, 22px);
+    font-size: clamp(11.5px, min(3.2vw, 2svh), 18px);
+    line-height: 1.45;
+  }
+  .lz-home .hero-more { grid-column: 1 / -1; margin-top: -2px }
+  .lz-home .hero-say { text-align: left }
+  .lz-home .hero-thesis {
+    font-size: min(7vw, 4.4svh, 44px);
+    margin-top: clamp(20px, 11svh - 36px, 76px);
+  }
+  /* One margin down the screen, the header's and the page's under it: the wordmark, his face,
+     the sentence, the words and the ways on the water; at the right the menu and the pause. */
+  .lz-home .hero-city .city-caption { left: 6vw; right: 6vw }
+  .lz-home .hero-city .city-tools { right: calc(6vw - 5px) }
+  /* The button under it names the academy: the water says only what it is. */
+  .lz-home:not(.l-en) .hero-city .hero-what b { display: none }
+  /* The pause is a control and not a way on: the cream of the text, held back. */
+  .lz-home .hero-city .tour-toggle { color: #ffefce8c }
+  .lz-home .hero-city .tour-toggle .tour-time { color: #ffefce }
 }
 
 @media (min-width: 530px) and (max-height: 510px) {

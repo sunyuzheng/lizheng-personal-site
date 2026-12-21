@@ -37,7 +37,10 @@ export function CityGuest({
         intro.shore,
         label.offsetWidth,
         label.offsetHeight,
-        intro.curves
+        intro.curves,
+        // On a phone's first screen the name keeps the page's margin, as everything else there
+        // does (6vw: the picture is as wide as the screen).
+        under && el.clientWidth < 700 ? Math.round(el.clientWidth * 0.06) : 9
       );
       // Where a short picture leaves the name no free place, it goes over its light whatever
       // is above; and on a phone the picture's top stands a little into the sentence's room.

@@ -14,7 +14,7 @@
  * The page lives on ask.lizheng.ai, where only the routes vercel.json names reach this site: the
  * page's scripts and styles come from /ask-app/assets/, the missing page's from /s/.
  */
-import { ASK_APP, chineseDate, clip, escapeHtml, pageUrl, paragraphs, phrases, plainText, SITE_URL, sourceKind, STYLE, type PublicDetail, type PublicSource } from "./ask-public-page.js";
+import { ASK_APP, chineseDate, clip, escapeHtml, pageUrl, paragraphs, phrases, plainText, sectionSources, SITE_URL, sourceKind, sourceTitles, STYLE, type PublicDetail, type PublicSource } from "./ask-public-page.js";
 import { ASK_APP_HTML } from "./ask-app-shell.js";
 import { SEAL } from "./ask-seal.js";
 import { sourceAttributionLabel, withoutExcerpt } from "./ask-source-attribution.js";
@@ -151,13 +151,10 @@ function turnArticle(turn: PageTurn, index: number, last: boolean): string {
   const ids = new Set(answer.sources.map(source => (source as PublicSource).id));
   const anchor = index ? `t${index + 1}-source-` : "source-";
   const sections = answer.sections.map(section => {
-    const marked = /\[S\d{1,2}\]/.test(section.body);
-    const loose = marked ? "" : section.source_ids.filter(id => ids.has(id))
-      .map(id => `<a class="cite" href="#${anchor}${id.slice(1)}" aria-label="出处${id.slice(1)}">${id.slice(1)}</a>`).join(" ");
     // An application to the asker's own situation says so; otherwise it is the AI's reasoning.
     const label = section.kind === "source" ? "材料里的观点" : section.kind === "application" ? (turn.intent === "apply" ? "结合提问者的处境" : "AI推演") : "";
     const kind = label ? `<span class="kind kind-${escapeHtml(section.kind)}">${label}</span>` : "";
-    return `<section class="answer-section"><div class="section-head"><h3>${escapeHtml(section.heading)}</h3>${kind}</div>${paragraphs(section.body, ids, anchor)}${loose ? `<p class="section-sources"><span>出处</span> ${loose}</p>` : ""}</section>`;
+    return `<section class="answer-section"><div class="section-head"><h3>${escapeHtml(section.heading)}</h3>${kind}</div>${paragraphs(section.body, ids, anchor)}${sectionSources(section, answer.sources as PublicSource[])}</section>`;
   }).join("\n");
   const limits = answer.limitations
     ? `<div class="limits">${paragraphs(answer.limitations.replace(/\[?\b(S\d{1,2})\b\]?/g, "[$1]"), ids, anchor)}</div>` : "";
@@ -179,6 +176,7 @@ function turnArticle(turn: PageTurn, index: number, last: boolean): string {
 <header class="question"><h2>${phrases(turn.question)}</h2>${when}</header>
 <div class="answer"><p class="answer-meta"><span>回答由 AI 根据所列资料整理，立正本人没有实时参与</span></p>
 <div class="summary">${paragraphs(answer.summary, ids, anchor)}</div>
+${sourceTitles(answer.sources as PublicSource[])}
 ${sections}
 ${limits}
 ${sources ? `<details class="inline-sources" open><summary>回到${answer.sources.length}份原文</summary><div>\n${sources}\n</div></details>` : ""}

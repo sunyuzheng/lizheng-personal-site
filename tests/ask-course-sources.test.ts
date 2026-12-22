@@ -55,8 +55,9 @@ describe("paid lesson snapshots and reader surfaces", () => {
     const page = renderQuestionPage(parsed, { ...options, followUps: [followUp(share())] });
     const shared = renderSharePage({ ...share(), turns: [share()] });
     for (const html of [page, shared]) {
-      expect(html.match(/AI Builders · 付费课程/g)).toHaveLength(2);
-      expect(html.split(`href="${lesson.url}"`)).toHaveLength(3);
+      // Two turns, each naming the lesson under its conclusion and again among its sources.
+      expect(html.match(/AI Builders · 付费课程/g)).toHaveLength(4);
+      expect(html.split(`href="${lesson.url}"`)).toHaveLength(5);
       expect(html).not.toContain(lesson.excerpt);
       expect(html).not.toContain("会员课程");
       expect(html).not.toContain("公开的文章和视频");

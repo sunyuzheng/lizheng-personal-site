@@ -211,12 +211,11 @@ const isoDay = (iso: string) => new Date(Date.parse(iso) + 8 * 3_600_000).toISOS
 // `anchor` starts the id of each source a mark links to: source-1, or t2-source-1 for a follow-up's.
 function inline(value: string, ids: Set<string>, anchor = "source-"): string {
   const plain = value.replace(/\[([^\]]+)\]\((?:[^)]+)\)/g, "$1").replace(/\s+(?=\[S\d{1,2}\])/g, "");
-  // Marks side by side ([S1][S2]) read as 1,2, not as 12.
   return plain.split(/((?:\[S\d{1,2}\]\s*)+)/g).map(part => {
     if (/^(?:\[S\d{1,2}\]\s*)+$/.test(part)) {
       const marks = [...part.matchAll(/S(\d{1,2})/g)].filter(m => ids.has(`S${m[1]}`))
         .map(m => `<a class="cite" href="#${anchor}${m[1]}" aria-label="出处${m[1]}">${m[1]}</a>`);
-      return marks.length ? `\u2060${marks.join('<span class="cite-sep">,</span>')}` : "";
+      return marks.length ? `\u2060${marks.join("")}` : "";
     }
     return escapeHtml(part).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   }).join("");
@@ -249,6 +248,34 @@ export function sourceKind(source: PublicSource): string {
   return host.replace(/^www\./, "");
 }
 
+const MEMBER_KIND = /会员|付费课程/;
+/**
+ * The originals by name under the conclusion, each opening one (2026-12-22: readers missed the small
+ * numbers). The first few; `more` is where the page lists them all. The class names are 问问立正's
+ * own (ask-lizheng src/style.css): the page of an answer there is written with this too.
+ */
+const TITLES_SHOWN = 3;
+export function sourceTitles(sources: PublicSource[], more = ""): string {
+  const rows = sources.flatMap(source => {
+    let kind: string;
+    try { kind = sourceKind(source); } catch { return []; }
+    const day = source.date && /^\d{4}-\d{2}-\d{2}/.test(source.date) ? source.date.slice(0, 10) : "";
+    return [`<a${MEMBER_KIND.test(kind) ? ' class="member"' : ""} href="${escapeHtml(source.url)}" target="_blank" rel="noopener" data-to="source"><b aria-hidden="true">${source.id.slice(1)}</b><span class="source-titles-name"><strong>${escapeHtml(source.title)}</strong><small>${escapeHtml([kind, day].filter(Boolean).join(" · "))}</small></span><span class="source-titles-open">${kind.endsWith("视频") ? "观看" : "打开"} ↗</span></a>`];
+  });
+  if (!rows.length) return "";
+  const shown = rows.length > TITLES_SHOWN + 1 ? rows.slice(0, TITLES_SHOWN) : rows;
+  const rest = more && shown.length < rows.length ? `<a class="source-titles-more" href="${more}">还有${rows.length - shown.length}份 ↓</a>` : "";
+  return `<nav class="source-titles" aria-label="这条回答用到的原文">${shown.join("")}${rest}</nav>`;
+}
+/** The originals a section draws on, by name at its end. A single one is already named above. */
+export function sectionSources(section: PublicSection, sources: PublicSource[]): string {
+  if (sources.length < 2) return "";
+  const marked = [...section.body.matchAll(/\[(S\d{1,2})\](?!\()/g)].map(mark => mark[1]);
+  const named = [...new Set([...marked, ...section.source_ids])].flatMap(id => sources.find(source => source.id === id) ?? []);
+  return named.length ? `<ul class="section-sources" aria-label="这一段的出处">${named.map(source =>
+    `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener" data-to="source"><b>${source.id.slice(1)}</b><span>${escapeHtml(source.title)}&nbsp;↗</span></a></li>`).join("")}</ul>` : "";
+}
+
 /* ---------- Page ---------- */
 
 // body breaks a string with no place to break inside the word (2026-12-04): an answer that carries an
@@ -256,7 +283,7 @@ export function sourceKind(source: PublicSource): string {
 // same string in a question or a source, a title's phrase is no wider than its line and a source's
 // text column may shrink (an inline-block and a 1fr column are otherwise as wide as their longest word).
 export const STYLE = `
-:root{--paper:#fbf9f5;--ink:#141714;--ink-2:#3b3f3a;--muted:#6b6e67;--faint:#9a9b93;--rule:#e6e0d4;--rule-2:#d5cebf;--green:#238343;--green-deep:#1c6f38;--green-text:#1c6b37;--forest:#0f3d23;--forest-2:#0b2f1b;--forest-glow:#1a5132;--on-forest:#f8f1e4;--on-forest-2:rgb(248 241 228/.78);--on-forest-3:rgb(248 241 228/.56);--forest-rule:rgb(248 241 228/.18);--member:#79603f;--serif:"Noto Serif SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--measure:700px;--gut:clamp(20px,5vw,56px);color-scheme:light}
+:root{--paper:#fbf9f5;--ink:#141714;--ink-2:#3b3f3a;--muted:#6b6e67;--faint:#9a9b93;--rule:#e6e0d4;--rule-2:#d5cebf;--green:#238343;--green-deep:#1c6f38;--green-text:#1c6b37;--green-tint:#e7f0e5;--forest:#0f3d23;--forest-2:#0b2f1b;--forest-glow:#1a5132;--on-forest:#f8f1e4;--on-forest-2:rgb(248 241 228/.78);--on-forest-3:rgb(248 241 228/.56);--forest-rule:rgb(248 241 228/.18);--member:#79603f;--serif:"Noto Serif SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--measure:700px;--gut:clamp(20px,5vw,56px);color-scheme:light}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word}
 a{color:inherit;text-decoration:none}h1,h2,h3,p,ol,ul{margin:0}
 :focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:3px}
@@ -289,12 +316,22 @@ ${JOIN_STYLE}
 .section p,.section li{font-size:17px;line-height:1.9;color:var(--ink-2)}
 .section p{margin-top:10px}.section ul{margin:10px 0 0;padding-left:1.3em}.section li+li{margin-top:4px}.section li::marker{color:var(--green)}
 .section strong{color:var(--ink)}
-.cite{position:relative;margin-left:1px;padding:1px 2px;border-radius:3px;color:var(--green-text);font-size:.68em;font-weight:700;line-height:1;vertical-align:super;font-variant-numeric:tabular-nums}
-.cite::after{content:"";position:absolute;inset:-10px -7px}.cite:hover{background:var(--green);color:#fff}
-.cite-sep{color:var(--green-text);font-size:.68em;vertical-align:super;line-height:1}
-.cites{margin-top:8px}.cites .cite{font-size:12px;vertical-align:baseline}
+.cite{position:relative;margin:0 1px 0 3px;padding:2px 7px;border-radius:7px;background:var(--green-tint);color:var(--green-text);font-size:12.5px;font-weight:700;line-height:1;vertical-align:1px;font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
+.cite::after{content:"";position:absolute;inset:-10px -5px}.cite:hover{background:var(--green);color:#fff}
+.source-titles{margin-top:22px;border-top:1px solid var(--rule)}
+.source-titles>a{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.source-titles b,.section-sources b{display:grid;flex:none;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--green-tint);color:var(--green-text);font-size:13px;line-height:1;font-variant-numeric:tabular-nums}
+.source-titles strong{display:block;font-size:16px;font-weight:600;line-height:1.5}
+.source-titles small{display:block;margin-top:1px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.source-titles .member small{color:var(--member)}
+.source-titles-open{font-size:14px;font-weight:600;color:var(--green-text);white-space:nowrap}
+.source-titles a:hover strong,.section-sources a:hover span{text-decoration:underline;text-underline-offset:4px}
+.source-titles>.source-titles-more{display:block;padding:11px 0 11px 36px;border:0;font-size:13.5px;color:var(--muted)}
+.section .section-sources{display:grid;gap:2px;margin:12px 0 0;padding:0;list-style:none}
+.section .section-sources li{margin:0;font-size:14px;line-height:1.55}
+.section-sources a{display:inline-flex;align-items:flex-start;gap:9px;max-width:100%;padding:5px 0;color:var(--green-text)}
+.section-sources b{width:21px;height:21px;font-size:12px}
 .limits{margin-top:32px;padding-left:14px;border-left:2px solid var(--rule-2);font-size:14.5px;line-height:1.85;color:var(--muted)}
-.limits .cite{font-size:.75em}
 .block{margin-top:56px}
 .block>h2{padding-bottom:10px;border-bottom:1px solid var(--ink);font:700 19px/1.4 var(--serif);letter-spacing:.02em}
 .sources{list-style:none;padding:0}
@@ -422,11 +459,8 @@ function followUpSection(turn: PageFollowUp, n: number, showEvidence:boolean): s
   const ids = new Set(answer.sources.map(source => source.id));
   const anchor = `t${n}-source-`;
   const sections = answer.sections.map(section => {
-    const marked = /\[S\d{1,2}\]/.test(section.body);
-    const loose = marked ? "" : section.source_ids.filter(id => ids.has(id))
-      .map(id => `<a class="cite" href="#${anchor}${id.slice(1)}" aria-label="出处${id.slice(1)}">${id.slice(1)}</a>`).join(" ");
     const kind = KIND[section.kind] ? `<span class="kind kind-${escapeHtml(section.kind)}">${KIND[section.kind]}</span>` : "";
-    return `<section class="section"><div class="section-head"><h3>${escapeHtml(section.heading)}</h3>${kind}</div>${paragraphs(section.body, ids, anchor)}${loose ? `<p class="cites">出处 ${loose}</p>` : ""}</section>`;
+    return `<section class="section"><div class="section-head"><h3>${escapeHtml(section.heading)}</h3>${kind}</div>${paragraphs(section.body, ids, anchor)}${sectionSources(section, answer.sources)}</section>`;
   }).join("\n");
   const limits = answer.limitations
     ? `<div class="limits">${paragraphs(answer.limitations.replace(/\[?\b(S\d{1,2})\b\]?/g, "[$1]"), ids, anchor)}</div>` : "";
@@ -442,9 +476,10 @@ function followUpSection(turn: PageFollowUp, n: number, showEvidence:boolean): s
 <p class="turn-kicker"><span>追问</span>${when}</p>
 <h2 class="turn-question" id="question-${n}">${phrases(turn.question)}</h2>
 <div class="summary">${paragraphs(answer.summary, ids, anchor)}</div>
+${sourceTitles(answer.sources, `#t${n}-sources`)}
 ${sections}
 ${limits}
-${sources ? `<section class="block"><h3>出处</h3><ol class="sources">\n${sources}\n</ol></section>` : ""}
+${sources ? `<section class="block"><h3 id="t${n}-sources">出处</h3><ol class="sources">\n${sources}\n</ol></section>` : ""}
 </section>`;
 }
 
@@ -474,11 +509,8 @@ export function renderQuestionPage(detail: PublicDetail, context: {
     context.similar >= 2 ? `${context.similar}次类似提问` : ""]
     .filter(Boolean).map(part => `<span>${escapeHtml(part)}</span>`).join("");
   const sections = answer.sections.map(section => {
-    const marked = /\[S\d{1,2}\]/.test(section.body);
-    const loose = marked ? "" : section.source_ids.filter(id => ids.has(id))
-      .map(id => `<a class="cite" href="#source-${id.slice(1)}" aria-label="出处${id.slice(1)}">${id.slice(1)}</a>`).join(" ");
     const kind = KIND[section.kind] ? `<span class="kind kind-${escapeHtml(section.kind)}">${KIND[section.kind]}</span>` : "";
-    return `<section class="section"><div class="section-head"><h2>${escapeHtml(section.heading)}</h2>${kind}</div>${paragraphs(section.body, ids)}${loose ? `<p class="cites">出处 ${loose}</p>` : ""}</section>`;
+    return `<section class="section"><div class="section-head"><h2>${escapeHtml(section.heading)}</h2>${kind}</div>${paragraphs(section.body, ids)}${sectionSources(section, answer.sources)}</section>`;
   }).join("\n");
   const limits = answer.limitations
     ? `<div class="limits">${paragraphs(answer.limitations.replace(/\[?\b(S\d{1,2})\b\]?/g, "[$1]"), ids)}</div>` : "";
@@ -525,6 +557,7 @@ export function renderQuestionPage(detail: PublicDetail, context: {
     head: `<div class="head"><p class="kicker">${kicker}</p><h1>${phrases(detail.question)}</h1></div>`,
     body: `<article class="body" id="answer">
 <div class="summary">${paragraphs(answer.summary, ids)}</div>
+${sourceTitles(answer.sources, "#sources")}
 <p class="note">回答由 AI 根据所列资料整理，立正本人没有实时参与。重要的判断，请回到出处核对。</p>
 ${sections}
 ${limits}

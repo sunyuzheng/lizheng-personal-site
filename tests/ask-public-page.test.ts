@@ -9,7 +9,7 @@ import { PROJECTS_SPACE_URL, WALL_BLOB_ORIGIN, WALL_PAGES_PATH } from "../shared
 import { OPS_BACKEND_ORIGIN } from "../shared/ask-ops-gateway.js";
 import {
   indexable, listable, publicCard, publicDayFile, publicDaysFile, publicDetail, publicTopicFile, relatedOf, renderDayPage,
-  renderDaySitemap, renderIndexPage, renderMissingPage, renderQuestionPage, renderSitemapIndex, STYLE, wwwPagePath,
+  renderDaySitemap, renderIndexPage, renderMissingPage, renderQuestionPage, renderSitemapIndex, sectionSources, sourceTitles, STYLE, wwwPagePath,
   type PublicCard, type PublicDaysFile, type PublicDetail,
 } from "../shared/ask-public-page.js";
 
@@ -104,8 +104,15 @@ describe("public answer pages", () => {
     expect(html).toContain('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">');
     expect(html).toContain("3次类似提问");
     expect(html).toContain(BODY.slice(0, 20));
-    // [S1][S2] reads as 1,2; an id with no source ([S9]) is dropped.
-    expect(html).toContain('<a class="cite" href="#source-1" aria-label="出处1">1</a><span class="cite-sep">,</span><a class="cite" href="#source-2"');
+    // [S1][S2] are two marks side by side, each on its own ground; an id with no source ([S9]) is dropped.
+    expect(html).toContain('<a class="cite" href="#source-1" aria-label="出处1">1</a><a class="cite" href="#source-2"');
+    // The originals stand by name under the conclusion, before the first section, and at the end of the
+    // section that draws on them (2026-12-22: readers missed the numbers).
+    const titles = html.indexOf('<nav class="source-titles"'), section = html.indexOf('<section class="section">');
+    expect(titles).toBeGreaterThan(html.indexOf('<div class="summary">'));
+    expect(titles).toBeLessThan(section);
+    expect(html.slice(titles, section).match(/data-to="source"/g)).toHaveLength(2);
+    expect(html.slice(section).match(/<ul class="section-sources".*?<\/ul>/s)![0].match(/<li>/g)).toHaveLength(2);
     expect(html).not.toContain("#source-9");
     expect(html).toContain("超线性学院 · 会员");
     expect(html).toContain(`href="https://ask.lizheng.ai/?q=${encodeURIComponent("合成的追问？")}" rel="nofollow"`);
@@ -113,6 +120,17 @@ describe("public answer pages", () => {
     expect(json["@graph"][1]).toMatchObject({ "@type": "Question", answerCount: 1, acceptedAnswer: { "@type": "Answer" } });
     expect(json["@graph"][1].acceptedAnswer.citation).toHaveLength(2);
     expect(renderQuestionPage(detail(1, "一个合成的问题？"), { related: [], similar: 0, indexable: false })).toContain('content="noindex, follow"');
+  });
+
+  it("names a few originals under the conclusion and leads to the rest; one original is named once", () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ id: `S${i + 1}`, title: `合成的原文${i + 1}`, url: `https://www.superlinear.academy/c/x/${i + 1}` }));
+    expect(sourceTitles(many, "#sources").match(/data-to="source"/g)).toHaveLength(3);
+    expect(sourceTitles(many, "#sources")).toContain('<a class="source-titles-more" href="#sources">还有3份');
+    expect(sourceTitles(many)).not.toContain("还有");
+    expect(sourceTitles(many.slice(0, 4), "#sources").match(/data-to="source"/g)).toHaveLength(4);
+    const section = { heading: "", body: "合成的正文[S2]。", kind: "source", source_ids: ["S1", "S2"] };
+    expect([...sectionSources(section, many).matchAll(/<b>(\d)<\/b>/g)].map(m => m[1])).toEqual(["2", "1"]);
+    expect(sectionSources(section, many.slice(0, 1))).toBe("");
   });
 
   it("lists the newest questions once, every day that has some, and a sitemap for each day", () => {

@@ -91,19 +91,20 @@ export interface Guest {
   href?: string;
 }
 
+// Cut-outs on a clear ground: the page puts one colour behind them all (home.css, .guest img).
 const GUEST_IMAGE = (file: string) => `/home/guests/${file}.webp`;
 
 // ` · ` starts a new line under the name; `|` is where a Chinese title may break when it is narrow.
 const GUESTS = {
   diamond: {
     slug: "jared-diamond",
-    image: GUEST_IMAGE("g-diamond"),
+    image: GUEST_IMAGE("diamond"),
     zh: ["贾雷德·戴蒙德", "普利策奖得主 · 《枪炮、病菌|与钢铁》作者"],
     en: ["Jared Diamond", "Pulitzer winner · Author of Guns, Germs, and Steel"],
   },
   tian: {
     slug: "tian-yuandong",
-    image: GUEST_IMAGE("g-tian"),
+    image: GUEST_IMAGE("tian"),
     zh: [
       "田渊栋",
       "Recursive Superintelligence|联合创始人 · 前Meta FAIR|研究总监",
@@ -115,7 +116,7 @@ const GUESTS = {
   },
   bi: {
     slug: "shuchao-bi",
-    image: GUEST_IMAGE("g-bi"),
+    image: GUEST_IMAGE("bi"),
     zh: [
       "毕树超",
       "Meta超级智能|实验室成员 · YouTube Shorts|联合创始人 · 前OpenAI多模态|后训练负责人",
@@ -127,46 +128,40 @@ const GUESTS = {
   },
   xin: {
     slug: "reynold-xin",
-    image: GUEST_IMAGE("g-xin"),
+    image: GUEST_IMAGE("xin"),
     zh: ["Reynold Xin", "Databricks|联合创始人 · 首席架构师"],
     en: ["Reynold Xin", "Co-founder, Databricks · Chief Architect"],
   },
   raji: {
     slug: "vijaye-raji",
-    image: GUEST_IMAGE("g-raji"),
+    image: GUEST_IMAGE("raji"),
     zh: ["Vijaye Raji", "OpenAI应用CTO · Statsig创始人 · 前Facebook|副总裁"],
     en: [
       "Vijaye Raji",
       "CTO of Applications, OpenAI · Founder, Statsig · Former Facebook VP",
     ],
   },
-  liu: {
-    slug: "liu-jia",
-    image: GUEST_IMAGE("g-liu"),
-    zh: ["刘嘉", "清华大学讲席教授"],
-    en: ["Liu Jia", "Chair Professor, Tsinghua University"],
-  },
   xu: {
     slug: "howie-xu",
-    image: GUEST_IMAGE("g-xu"),
+    image: GUEST_IMAGE("xu"),
     zh: ["硅谷徐老师", "Howie Xu · Gen首席AI|与创新官"],
     en: ["Howie Xu", "Chief AI & Innovation Officer, Gen"],
   },
   yang: {
     slug: "yang-ying",
-    image: GUEST_IMAGE("g-yang"),
+    image: GUEST_IMAGE("yang"),
     zh: ["屠龙大实话", "神经科学博士 · 连续创业者"],
     en: ["Yang Ying", "Neuroscience PhD · Serial entrepreneur"],
   },
   wei: {
     slug: "wei-manfredi",
-    image: GUEST_IMAGE("g-wei"),
+    image: GUEST_IMAGE("wei"),
     zh: ["魏慧", "洲际酒店集团|AI与架构|高级副总裁"],
     en: ["Wei Manfredi", "SVP, AI & Architecture, IHG Hotels & Resorts"],
   },
   vernal: {
     slug: "mike-vernal",
-    image: GUEST_IMAGE("g-vernal"),
+    image: GUEST_IMAGE("vernal"),
     zh: ["Mike Vernal", "前Facebook|副总裁 · 前红杉合伙人 · Conviction|合伙人"],
     en: [
       "Mike Vernal",
@@ -175,50 +170,44 @@ const GUESTS = {
   },
   evans: {
     slug: "ethan-evans",
-    image: GUEST_IMAGE("g-evans"),
+    image: GUEST_IMAGE("evans"),
     zh: ["Ethan Evans", "前Amazon副总裁 · 参与创办|Prime Video"],
     en: ["Ethan Evans", "Former Amazon VP · Helped start Prime Video"],
   },
   marco: {
     slug: "marco-casalaina",
-    image: GUEST_IMAGE("g-marco"),
+    image: GUEST_IMAGE("marco"),
     zh: ["Marco Casalaina", "微软CoreAI|产品副总裁"],
     en: ["Marco Casalaina", "VP Products, Core AI, Microsoft"],
   },
   ryo: {
     slug: "ryo-lu",
-    image: GUEST_IMAGE("g-ryo"),
+    image: GUEST_IMAGE("ryo"),
     zh: ["Ryo Lu", "Cursor设计负责人"],
     en: ["Ryo Lu", "Design Lead, Cursor · Formerly Notion and Stripe"],
   },
   acquired: {
     // Two hosts, no guest page: the episode on his channel, public since 2026-12-19.
     href: "https://www.youtube.com/watch?v=NtWfaMXs1x0",
-    image: GUEST_IMAGE("g-acquired"),
+    image: GUEST_IMAGE("acquired"),
     zh: ["Acquired", "主持人Ben Gilbert、|David Rosenthal"],
     en: ["Acquired", "Hosts Ben Gilbert and David Rosenthal"],
   },
   orosz: {
     // No guest page yet; the English conversation is on YouTube.
     href: "https://www.youtube.com/watch?v=-WvvJBd3hDI",
-    image: GUEST_IMAGE("g-orosz"),
+    image: GUEST_IMAGE("orosz"),
     zh: ["Gergely Orosz", "The Pragmatic Engineer创始人"],
     en: ["Gergely Orosz", "Founder, The Pragmatic Engineer"],
   },
   zhou: {
     slug: "zhou-nan",
-    image: GUEST_IMAGE("g-zhou"),
+    image: GUEST_IMAGE("zhou"),
     zh: ["周楠", "硅谷科技投资人 · Cerebras|早期投资人"],
     en: [
       "Nan Zhou",
       "Silicon Valley tech investor · Early investor in Cerebras",
     ],
-  },
-  kevin: {
-    slug: "kevin-chen",
-    image: GUEST_IMAGE("g-kevin"),
-    zh: ["Kevin Chen", "MIT电气工程与计算机科学副教授"],
-    en: ["Kevin Chen", "Associate Professor, MIT EECS"],
   },
 } as const;
 
@@ -963,7 +952,7 @@ const zh = {
       price: ["完整定制企业AI项目", "$100,000起"],
       cta: "企业合作",
       photo: {
-        src: "/english-network/amazon-ai-wbr.webp",
+        src: "/home/amazon-session.webp",
         caption: "与鸭哥一起为Amazon团队分享：Build useful things (with AI)",
       },
     },
@@ -1415,7 +1404,7 @@ const en: HomeCopy = {
       price: ["Fully custom programs", "$100,000+"],
       cta: "Enterprise",
       photo: {
-        src: "/english-network/amazon-ai-wbr.webp",
+        src: "/home/amazon-session.webp",
         caption: "With Yage at Amazon: Build useful things (with AI)",
       },
     },

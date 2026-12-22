@@ -17,8 +17,8 @@ function GuestCard({ guest, lang }: { guest: Guest; lang: Lang }) {
       <img
         src={guest.image}
         alt=""
-        width={300}
-        height={300}
+        width={480}
+        height={480}
         loading="lazy"
         decoding="async"
       />

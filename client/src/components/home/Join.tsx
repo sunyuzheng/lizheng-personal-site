@@ -63,8 +63,8 @@ export default function Join({ lang }: { lang: Lang }) {
             <img
               src={t.enterprise.photo.src}
               alt=""
-              width={1280}
-              height={720}
+              width={448}
+              height={252}
               loading="lazy"
               decoding="async"
             />
@@ -72,7 +72,9 @@ export default function Join({ lang }: { lang: Lang }) {
           <div>
             <p className="desc">
               <b>{t.enterprise.title}</b>
-              <span>{t.enterprise.body}</span>
+              <span>
+                <Phrases text={t.enterprise.body} />
+              </span>
               <span className="price">
                 {t.enterprise.price[0]}
                 <b>{t.enterprise.price[1]}</b>

@@ -19,6 +19,10 @@
   --lz-muted: #5c6159;
   --lz-on-forest-2: rgb(248 241 228 / 0.8);
   --lz-on-forest-3: rgb(248 241 228 / 0.58);
+  /* Every picture on the page has these corners. */
+  --pic-radius: 6px;
+  --portrait-1: #e0e7d9;
+  --portrait-2: #cedaca;
   background: var(--lz-paper);
   color: var(--lz-ink);
   /* Shared spacing for each section and its subsections. */
@@ -35,6 +39,25 @@
   text-rendering: optimizeLegibility;
   line-break: strict;
   overflow-x: clip;
+}
+
+/* One dark green down the whole homepage: the river at the top, the city, the ways in, the footer.
+   (The subpages set their own in site.css.) */
+.lz-home:not(.lz-site) {
+  --lz-forest: #082e27;
+  --lz-forest-2: #062922;
+  --lz-forest-3: #05251f;
+}
+
+/* Safari on the iPhone tints its two bars with the body's colour. That was the site's near-black,
+   a smoky band across the light chapters. It now follows the header: the hero's green at the top,
+   the paper once the header turns light. */
+body:has(.lz-home:not(.lz-site)) {
+  background: #05251f;
+}
+
+body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
+  background: #fcfbf7;
 }
 
 .lz-home.l-en {
@@ -1032,6 +1055,7 @@
   /* Keep the full rows of seats and crop the empty ceiling. */
   aspect-ratio: 2.06;
   overflow: hidden;
+  border-radius: var(--pic-radius);
 }
 .lz-home .bio-photo img {
   width: 100%;
@@ -1701,6 +1725,7 @@
   .lz-home .home-intro .bio-lead {
     margin-inline: calc(-1 * var(--hero-gutter));
   }
+  .lz-home .bio-photo { border-radius: 0 }
   .lz-home .bio-lead figcaption {
     padding-inline: var(--hero-gutter);
   }
@@ -3072,15 +3097,16 @@
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 4px;
-  background: var(--lz-sand);
-  filter: saturate(0.82) contrast(1.02);
-  transition: filter 0.3s;
+  border-radius: var(--pic-radius);
+  /* One ground for every portrait: the files are cut-outs, with the heads at one size and one
+     eye line, so a new guest needs only a cut-out made the same way. */
+  background: linear-gradient(var(--portrait-1), var(--portrait-2));
+  transition: background 0.3s;
 }
 
 .lz-home .guest:hover img,
 .lz-home .guest:focus-visible img {
-  filter: none;
+  background: linear-gradient(var(--portrait-2), var(--portrait-2));
 }
 
 .lz-home .guest b {
@@ -3208,7 +3234,9 @@
 
 /* Keep the show's actions with its introduction beside the featured conversation. */
 .lz-home .talks-head {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  /* The same two columns as the chapter above it, so the right side starts on one line. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  column-gap: clamp(32px, 5vw, 76px);
   align-items: center;
 }
 
@@ -5026,7 +5054,7 @@
 .lz-home .ent-photo {
   margin: 0;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--pic-radius);
   aspect-ratio: 16 / 9;
   background: var(--lz-forest-2);
 }
@@ -5094,8 +5122,24 @@
 }
 
 @media (max-width: 520px) {
+  /* The picture stays small beside the words: it is a frame of a recording. */
   .lz-home .ent {
-    grid-template-columns: 1fr;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px 16px;
+  }
+  .lz-home .ent-photo {
+    aspect-ratio: 1;
+  }
+  .lz-home .ent-photo img {
+    object-position: 42% center;
+  }
+  .lz-home .ent .price b {
+    display: block;
+    margin-left: 0;
+  }
+  .lz-home .ent > .lz-link {
+    grid-column: 1 / -1;
   }
 }
 
@@ -5108,7 +5152,7 @@
    closes the chapter. (The window alone, city.lizheng.ai/window, keeps its frame: these rules are
    scoped to .city-stage.) */
 .lz-home .city-stage {
-  --lz-night:#05251f;
+  --lz-night: var(--lz-forest-3);
   /* Land the chapter heading just below the fixed header, leaving room for the river. */
   scroll-margin-top: calc(var(--lz-header-h) + clamp(12px, 1.75svh, 20px) - var(--sp-5));
   padding-block: var(--sp-5) var(--sp-4);
@@ -5705,7 +5749,7 @@
    title and its one picture; a line and the way in sit under it, as the caption and the way in
    sit under the city. */
 .lz-home .wall-sec {
-  --lz-night: #05231e;
+  --lz-night: var(--lz-forest-3);
   /* The text column's width, which sets the size of the words. */
   --wall-col: calc(min(100vw, var(--lz-wrap)) - 2 * var(--lz-gut));
   padding-block: var(--sp-4) 0;

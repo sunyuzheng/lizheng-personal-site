@@ -80,7 +80,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:20p
 
   function card(item) {
     const li = make('li');
-    li.append(make('p', [KINDS[item.source_type] || '原文', item.date, item.timecode && clock(item.timecode)].filter(Boolean).join(' · '), {className: 'from'}), make('h3', item.title));
+    li.append(make('p', [KINDS[item.source_type] || '原文', item.date, /[1-9]/.test(item.timecode) && clock(item.timecode)].filter(Boolean).join(' · '), {className: 'from'}), make('h3', item.title));
     const words = make('p', item.excerpt, {className: 'words'}), acts = make('div', null, {className: 'acts'});
     li.append(words, acts);
     if (item.whole) {

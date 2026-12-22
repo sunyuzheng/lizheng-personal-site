@@ -19,6 +19,8 @@
 - 对话：问题和背景发送给Builder处理；问题、完整回答和出处按页面上的说明存档（v3/v4，直到立正删除；处境不保存），每个完整回答存档时就有自己的网页（2026-10-14，见下文「每个回答问完就有网页」）。2026-10-15起主页没有对话，问题交给 ask.lizheng.ai；ask页的「我的提问」存在浏览器本地（ask-lizheng 的 `src/history.js`）。不能由此承诺基础设施供应商从不处理日志。
 - 2026-10-01起主页不再有关键词搜索：找原文由「从哪读起」承担，搜索组件已删除。`client/public/search/{zh,en}.json`保留为公开索引，超线性学院新标签页插件（`AI/apps/superlinear-newtab`）从`https://www.lizheng.ai/search/{lang}.json`读取，不能删除或改格式。问答卡片下方是Open Context入口，告诉想自己做的人材料已在GitHub开源。
 
+- 中国大陆的 iPhone App（2026-12-21）：只看原文，见 [ask-originals.md](ask-originals.md)。
+
 本地开发的同源代理默认为http://127.0.0.1:8000，可用ASK_LIZHENG_DEV_TARGET覆盖。先运行问答仓库的服务，再运行本仓库的pnpm dev。pnpm test:ask-lizheng使用独立node环境配置，覆盖SSE客户端与固定目标relay的分块、材料先出现、断线、取消、限额、重定向与错误。
 
 ## AI Builders 教材的独立存储

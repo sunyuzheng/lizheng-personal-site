@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { relatedTopics } from "../shared/reading.ts";
 import { SEAL } from "../shared/ask-seal.ts";
+import { JOIN_STYLE, joinEntry } from "../shared/join-entry.ts";
 import { fakeLearningCitations, renderFakeLearningFeature } from "./decks/fake-learning-feature.ts";
 import {
   DECK_LIBRARY,
@@ -381,6 +382,7 @@ a{color:inherit;text-decoration:none}h1,h2,h3,p,ol,ul,figure{margin:0}img{max-wi
 .brand{display:inline-flex;align-items:center;gap:10px;font:700 16px/1 var(--serif);letter-spacing:.06em;color:var(--on-forest)}
 .brand svg{width:38px;height:auto;fill:var(--on-forest)}
 .bar nav{display:flex;gap:20px;color:var(--on-forest-2)}.bar nav a:hover{color:var(--on-forest)}
+${JOIN_STYLE}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:clamp(28px,5vw,64px);align-items:center;padding:clamp(40px,6vw,80px) 0 clamp(40px,6vw,72px)}
 .kicker{font-size:13.5px;color:var(--on-forest-3)}.kicker>*+*::before{content:"·";margin:0 8px}
 .hero h1{margin-top:14px;font:900 clamp(30px,4.4vw,48px)/1.25 var(--serif);letter-spacing:.005em;font-feature-settings:"palt";text-wrap:balance}
@@ -722,7 +724,7 @@ ${hreflang}
 <header class="stage">
 <div class="wrap">
 <div class="bar"><a class="brand" href="${page.lang === "en" ? "/en" : "/"}" aria-label="${t.home}">${SEAL}<span>${page.lang === "en" ? "Yuzheng Sun" : "孙煜征"}</span></a>
-<nav aria-label="${t.allDecks}"><a href="${decks}">${t.allDecks}</a><a class="wide-only" href="${enterprise}">${t.enterprise}</a><a href="${aboutHref}">${t.about}</a></nav></div>
+<nav aria-label="${t.allDecks}"><a href="${decks}">${t.allDecks}</a><a class="wide-only" href="${enterprise}">${t.enterprise}</a><a class="wide-only" href="${aboutHref}">${t.about}</a>${joinEntry(page.lang)}</nav></div>
 <div class="hero">
 <div>
 <p class="kicker">${kicker.map(k => `<span>${escapeHtml(k)}</span>`).join("")}</p>

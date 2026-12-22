@@ -93,6 +93,10 @@
   display: inline-block;
 }
 
+.lz-home .nobr {
+  white-space: nowrap;
+}
+
 .lz-home .wrap {
   max-width: var(--lz-wrap);
   margin-inline: auto;
@@ -299,6 +303,7 @@
   font-size: clamp(15px, 1.15vw, 16px);
   font-weight: 450;
 }
+.lz-home .lz-header.is-overlay .lz-lang { font-size: clamp(15px, 1.15vw, 16px) }
 .lz-home
   .lz-header.is-overlay:not(.solid)
   :is(.lz-nav > a, .lz-more > button, .lz-lang) {
@@ -332,16 +337,22 @@
 
 /* The first screen says one thing: what he believes, and the city he is building for it. Who
    is speaking stands above as one unit (his portrait beside his name, his roles and his guests);
-   under the whole unit, the sentence and the two links; the academy's own skyline, alive, fills
-   the rest, with what it is and how many people are in it written on the water. The words are
-   centred in the room the skyline leaves, so the tallest building never stands behind them. */
+   under the whole unit the sentence, two lines and the largest words on the page, and the way to
+   its essay; the academy's own skyline, alive, fills the rest, with what it is and how many
+   people are in it written on the water. The words are centred in the room the skyline leaves,
+   so the tallest building never stands behind them. (Until 2026-12-21 the largest thing here was
+   the 立正 mark beside his name, and the sentence was one line at two thirds of this size.) */
 .lz-home .hero {
   position: relative;
   isolation: isolate;
   display: grid;
   place-items: center;
-  --portrait: clamp(150px, min(15.4vw, 25svh), 262px);
+  --portrait: clamp(96px, min(10.5vw, 17svh), 186px);
   --panorama: clamp(230px, 44svh, min(36vw, 708px));
+  /* The small words here are one size: the two links and the caption on the water. In a window
+     of 1440 by 900 it is the page's body size, his guests are its lead, and his name is the size
+     of the academy's title. */
+  --hero-note: clamp(14.5px, min(1.18vw, 2.05svh), 21px);
   min-height: min(100svh, 1220px);
   padding: max(91px, min(10svh, 125px)) var(--hero-gutter) calc(var(--panorama) - 2svh);
   background: radial-gradient(ellipse at 60% 36%, #10332a65, transparent 65%), #05251f;
@@ -367,19 +378,15 @@
 .lz-home .hero #hero-name {
   display: flex;
   align-items: flex-end;
-  font-size: clamp(40px, min(4vw, 6svh), 76px);
-  gap: clamp(22px, 2vw, 45px);
+  font-size: clamp(30px, min(3.05vw, 4.9svh), 62px);
+  gap: clamp(16px, 1.5vw, 32px);
   line-height: 1.21;
   white-space: nowrap;
 }
-.lz-home #hero-name svg {
-  width: clamp(150px, min(15.2vw, 23.5svh), 250px);
-  height: auto;
-}
 .lz-home .hero-alias {
-  font: 500 .48em/1.3 var(--lz-serif-en);
+  font: 500 .476em/1.3 var(--lz-serif-en);
   color: #c3d7cb;
-  margin-bottom: .08em;
+  margin-bottom: .16em;
 }
 .lz-home.l-en .hero-alias {
   font-family: var(--lz-serif-zh);
@@ -387,9 +394,9 @@
 /* His field and his level, in one line: the academy he founded, where he led data and AI, his
    training. */
 .lz-home .hero-roles {
-  margin-top: clamp(10px, 2.1svh, 26px);
+  margin-top: clamp(6px, 1.2svh, 16px);
   color: #d7e2da;
-  font: 450 clamp(16px, min(1.5vw, 2.45svh), 27px)/1.55 var(--sans);
+  font: 450 clamp(16px, min(1.452vw, 2.4svh), 26px)/1.55 var(--sans);
 }
 .lz-home .hero-roles span { display: inline-block }
 .lz-home .hero-roles span + span::before {
@@ -405,26 +412,35 @@
   margin-top: clamp(2px, .7svh, 8px);
   padding-block: clamp(3px, 1.1svh - 2px, .5em);
   color: #f6dca4;
-  font: 550 clamp(15px, min(1.2vw, 2.1svh), 21px)/1.4 var(--sans);
+  font: 550 var(--hero-note)/1.4 var(--sans);
 }
-.lz-home .hero-more:hover { color: #fff4d9 }
+.lz-home :is(.hero-more, .hero-why):hover { color: #fff4d9 }
 @media (pointer: coarse) {
-  .lz-home .hero-more { min-height: 44px }
+  .lz-home :is(.hero-more, .hero-why) { min-height: 44px }
 }
 /* Who his guests are, right under who he is: a size down, so the two lines read as one block. */
 .lz-home .hero-guests {
   margin-top: .1em;
   color: #c6d6cb;
-  font: 450 clamp(14.5px, min(1.34vw, 2.18svh), 24px)/1.45 var(--sans);
+  font: 450 clamp(14.5px, min(1.32vw, 2.18svh), 24px)/1.45 var(--sans);
 }
 .lz-home .hero-guests > span { display: inline-block }
-/* The sentence: the title of his essay, a line to each half. */
+/* The sentence: the title of his essay, a line to each half, and under it the essay. */
 .lz-home .hero-thesis {
-  font: 700 clamp(26px, min(2.9vw, 4.5svh), 52px)/1.34 var(--serif);
-  margin-top: clamp(11px, 1.9svh, 26px);
+  font: 700 clamp(34px, min(4.35vw, 7svh), 86px)/1.24 var(--serif);
+  margin-top: clamp(16px, min(2.4vw, 3.8svh), 46px);
   letter-spacing: .005em;
 }
 .lz-home .hero-thesis span { display: block; white-space: nowrap }
+.lz-home .hero-why {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(4px, min(.8vw, 1.2svh), 14px);
+  padding-block: clamp(3px, .6svh, .5em);
+  color: #f6dca4;
+  font: 550 var(--hero-note)/1.4 var(--sans);
+}
 .lz-home .hero-actions {
   display: none;
   gap: clamp(23px, 2.2vw, 40px);
@@ -511,7 +527,7 @@
   align-items: center;
   gap: 8px clamp(22px, 2.3vw, 38px);
   margin: 0;
-  font: 450 clamp(14px, 1.14vw, 18px)/1.62 var(--sans);
+  font: 450 clamp(14px, 1.18vw, 18px)/1.6 var(--sans);
   color: #c3d0c5;
   text-shadow: 0 0 3px #05251f, 0 1px 10px #05251f, 0 0 22px #05251f;
   pointer-events: none;
@@ -583,24 +599,25 @@
   .lz-home .hero-city { animation: harbour-dawn 2.8s ease-out }
   @keyframes harbour-dawn { from { opacity: .72 } }
 }
+/* Each of the three things carries its own way on. His unit closes with the link to his story,
+   the sentence with the link to its essay, and the city has its two ways on the water: join it,
+   or open its map. */
+/* The English sentence has more letters to a line: a size down, and still the largest here. */
+@media (min-width:861px) {
+  .lz-home.l-en .hero-thesis { font-size: clamp(32px, min(4vw, 6.4svh), 78px) }
+}
 /* Where the first screen is short, or in English, where his roles already take a line more, the
    words may come a little nearer the skyline: nothing stands that high under them. */
-/* Each of the three things carries its own way on. His unit closes with the link to his story.
-   The sentence starts under his portrait and runs in one line on a wide screen, as wide as the
-   unit above it or wider, with nothing under it but the city it is about. The city has its two
-   ways on the water: join it, or open its map. */
 @media (min-width:861px) {
-  .lz-home .hero-thesis { margin-top: clamp(14px, 2.8svh, 36px) }
-  .lz-home .hero-thesis span { display: inline }
-  /* The English sentence is longer: a size down, so the one line stays inside the page's measure. */
-  .lz-home.l-en .hero-thesis { font-size: clamp(22px, min(2.85vw, 4.5svh), 43px) }
-}
-@media (min-width:861px) {
-  .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 3.3svh) }
+  .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 3.6svh) }
   .lz-home.l-en .hero-guests { font-size: clamp(14.5px, min(1.22vw, 2svh), 21.5px) }
 }
 @media (min-width:861px) and (max-height:760px) {
-  .lz-home .hero, .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 4svh) }
+  .lz-home .hero, .lz-home.l-en .hero {
+    padding-top: max(76px, 10.6svh);
+    padding-bottom: calc(var(--panorama) - 4svh);
+  }
+  .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 5svh) }
 }
 /* In English the three are too long for one line: the first two share one, his training takes
    the next, and no line starts with a dot. */
@@ -626,12 +643,9 @@
   .lz-home .hero-portrait { margin: 0 }
   .lz-home .hero-say { text-align: center }
   .lz-home .hero #hero-name {
-    font-size: clamp(27px, 8.1vw, 48px);
-    gap: min(4vw, 28px);
+    font-size: clamp(27px, 5vw, 40px);
     justify-content: center;
   }
-  .lz-home.l-en .hero #hero-name { font-size: min(7.8vw, 43px) }
-  .lz-home #hero-name svg { width: min(28.5vw, 15svh, 155px) }
   .lz-home .hero-alias { display:none }
   .lz-home .hero-roles {
     font-size: clamp(13.5px, 3.9vw, 21px);
@@ -650,10 +664,11 @@
   .lz-home.l-en .hero-roles span { display: block }
   .lz-home.l-en .hero-roles span + span::before { display:none }
   .lz-home .hero-thesis {
-    font-size: min(6.8vw, 3.85svh, 40px);
+    font-size: min(6.8vw, 4.7svh, 56px);
+    line-height: 1.34;
     margin-top: 2.1svh;
   }
-  .lz-home.l-en .hero-thesis { font-size: min(5vw, 3.3svh, 32px) }
+  .lz-home.l-en .hero-thesis { font-size: min(5vw, 3.7svh, 43px) }
   .lz-home.l-en .hero-thesis span { white-space: normal; text-wrap: balance }
   /* In English on a phone the caption is the academy's name, the count, and the way in. */
   .lz-home.l-en .hero-city .city-caption { display: grid; justify-items: start }
@@ -668,13 +683,14 @@
   .lz-home .hero-actions a:first-child { padding: .7em 1em }
   /* A phone: his story's link under his guests, and on the water the caption's words with the
      two ways under them. */
-  .lz-home .hero-more {
+  .lz-home :is(.hero-more, .hero-why) {
     gap: 7px;
     min-height: 44px;
-    margin-block: -7px -11px;
     padding-block: 0;
     font-size: clamp(14px, 3.7vw, 18px);
   }
+  .lz-home .hero-more { margin-block: -7px -11px }
+  .lz-home .hero-why { margin-top: 0 }
   .lz-home .hero-city .city-caption {
     left: 5vw;
     right: 5vw;
@@ -770,16 +786,19 @@
   .lz-home.l-en .hero-actions a:first-child { padding-inline: .9em }
 }
 /* English runs longer: a small laptop window leaves the count out, so the line stays one line
-   beside the portrait; a phone keeps the first kind of guest alone. The narrowest phones fit
-   less in Chinese too: there the third kind is left out. */
+   beside the portrait. The narrowest phones fit less in Chinese too: there the third kind is
+   left out. */
 @media (max-width: 1099px) {
   .lz-home.l-en .hero-guests-count { display: none }
 }
 @media (max-width: 899px) {
   .lz-home.l-en .hero-guests-third { display: none }
 }
+/* On an English phone the line has its own short wording: how many, and the one everybody knows. */
+.lz-home .hero-guests .hero-guests-short { display: none }
 @media (max-width: 760px) {
-  .lz-home.l-en .hero-guests-more { display: none }
+  .lz-home.l-en .hero-guests :is(.hero-guests-first, .hero-guests-more) { display: none }
+  .lz-home.l-en .hero-guests .hero-guests-short { display: inline-block }
 }
 @media (max-width: 359px) {
   .lz-home .hero-guests { font-size: 12px }
@@ -806,9 +825,10 @@
 /* An upright phone has the wide page's arrangement, a size down: his face at the left with his
    name and a role to a line beside it, his guests and the way to his story under them, and the
    sentence from the same edge, which is the edge the words on the water stand at. The 立正 mark
-   is left out here (立正, 2026-12-20: 「担心busy 不够高级？要不立正 拿掉？毕竟来的已经知道是
-   lizheng.ai了」): the header already says it, and so the sentence is the one large thing on
-   the screen. The room that frees goes between the three: him, the sentence, the city. */
+   was left out here first (立正, 2026-12-20: 「担心busy 不够高级？要不立正 拿掉？毕竟来的已经知道是
+   lizheng.ai了」; the day after, at every size): the header already says it, and so the sentence
+   is the one large thing on the screen, without even the link to its essay, which waits in the
+   academy chapter. The room that frees goes between the three: him, the sentence, the city. */
 @media (max-width: 529px), (max-width: 699px) and (min-height: 511px) {
   .lz-home .hero, .lz-home.l-en .hero {
     --portrait: clamp(58px, min(19.4vw, 11.6svh), 100px);
@@ -827,7 +847,6 @@
   }
   .lz-home .hero-copy { display: contents }
   .lz-home .hero-portrait { grid-row: 1 / 3 }
-  .lz-home #hero-name svg { display: none }
   .lz-home .hero #hero-name, .lz-home.l-en .hero #hero-name {
     grid-column: 2;
     align-self: end;
@@ -856,6 +875,7 @@
   }
   .lz-home .hero-more { grid-column: 1 / -1; margin-top: -2px }
   .lz-home .hero-say { text-align: left }
+  .lz-home .hero-why { display: none }
   .lz-home .hero-thesis {
     font-size: min(7vw, 4.4svh, 44px);
     margin-top: clamp(20px, 11svh - 36px, 76px);
@@ -894,14 +914,13 @@
     gap: 14px;
     justify-content: flex-start;
   }
-  .lz-home #hero-name svg { width: 21svh }
-  .lz-home .hero-alias { display: none }
+  .lz-home .hero-alias, .lz-home .hero-why { display: none }
   .lz-home .hero .hero-roles { font-size: clamp(13px, 2vw, 16px); margin-top: 6px }
   .lz-home .hero .hero-roles span { display: inline-block }
   .lz-home .hero .hero-roles span + span::before { display: inline; margin-inline: .2em .38em }
   /* A phone on its side has no room for another line. */
   .lz-home .hero .hero-guests { display: none }
-  .lz-home .hero .hero-thesis { font-size: clamp(18px, 5svh, 26px); margin-top: 8px }
+  .lz-home .hero .hero-thesis { font-size: clamp(22px, 7.2svh, 34px); line-height: 1.3; margin-top: 8px }
   .lz-home .hero .hero-actions { display: flex; justify-content: flex-start; margin-top: 12px; font-size: 14px; gap: 20px }
   .lz-home .hero .hero-actions a { gap: 5px }
   .lz-home .hero-city .city-caption,
@@ -912,13 +931,17 @@
 @media (min-width: 530px) and (max-width: 860px) and (max-height: 510px) {
   .lz-home .hero-city .city-tools { bottom: max(30px, 1.6svh + 22px) }
 }
-/* English on a wide phone on its side still has the button under the sentence. */
+/* English has a line more of roles: everything closer, so the button is still on the screen. */
+@media (min-width: 530px) and (max-height: 510px) {
+  .lz-home.l-en .hero { padding-top: 64px }
+  .lz-home.l-en .hero .hero-thesis { font-size: clamp(20px, 6.6svh, 31px); margin-top: 5px }
+}
 @media (min-width: 861px) and (max-height: 510px) {
   .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 5.5svh) }
 }
 .lz-home .home-intro {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   grid-template-areas:
     "facts photo"
     "links photo";
@@ -936,7 +959,8 @@
   column-gap: .85em;
   container-type: inline-size;
   min-width: 0;
-  font-size: clamp(16px, 1.31vw, 21px);
+  /* The page's lead size; on a small laptop a little less, so each row stays one line. */
+  font-size: clamp(16px, 1.32vw, 19px);
 }
 .lz-home .home-intro h2 {
   grid-column: 1 / -1;
@@ -957,7 +981,7 @@
   display: contents;
 }
 .lz-home .bio-highlights dt {
-  font: 700 1.1em/1.35 var(--serif);
+  font: 700 1em/1.35 var(--serif);
 }
 .lz-home .bio-highlights dd {
   margin: 0;
@@ -993,6 +1017,13 @@
     white-space: pre;
   }
 }
+/* The conference has the longest name and the longest line: where the two do not fit side by
+   side, each takes a second line, and the other rows keep to one. */
+@container (max-width: 24.35em) {
+  .lz-home .bio-highlights dt > span { display: block }
+  .lz-home:not(.l-en) .bio-highlights dt:has(> span) + dd span { display: block }
+  .lz-home:not(.l-en) .bio-highlights dt:has(> span) + dd span::before { content: none }
+}
 .lz-home .home-intro .bio-lead {
   grid-area: photo;
   margin: 0;
@@ -1016,7 +1047,7 @@
   gap: 0 0.6em;
   min-height: 44px;
   margin-top: 8px;
-  font-size: clamp(16px, 1.25vw, 19px);
+  font-size: var(--body-copy);
   color: #45554a;
   line-height: 1.5;
 }
@@ -1031,7 +1062,7 @@
   padding: 0.55em 1.15em;
   background: #164b36;
   color: var(--ivory);
-  font: 650 clamp(16px, 1.17vw, 19px) / 1.45 var(--sans);
+  font: 650 var(--action) / 1.45 var(--sans);
   cursor: pointer;
 }
 .lz-home .bio-switch {
@@ -1396,6 +1427,28 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
+/* A student's words, the one thing here in the serif: then who said it, and beside the name the
+   way to the rest of them. */
+.lz-home .bio-quote q {
+  display: block;
+  position: relative;
+  quotes: "“" "”" "‘" "’";
+  color: #102f24;
+  font: 700 1em/1.62 var(--serif);
+}
+/* The opening mark hangs in the margin, so the words keep the edge. */
+.lz-home .bio-quote q::before { position: absolute; right: 100% }
+.lz-home .bio-quote q > span { display: inline-block }
+.lz-home .bio-quote cite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.1em;
+  margin-top: .15em;
+  color: #526356;
+  font-size: var(--note);
+  font-style: normal;
+}
 /* Four Chinese characters stay on one line at any width; the English ones may wrap. */
 .lz-home .bio-training > span > span a {
   white-space: nowrap;
@@ -1416,7 +1469,7 @@
 }
 .lz-home .bio-preview {
   color: #526356;
-  font-size: clamp(14px, 1.04vw, 16px);
+  font-size: var(--note);
 }
 @media (max-width: 719px), (min-width: 981px) and (max-width: 1279px) {
   .lz-home .bio-preview {
@@ -1434,7 +1487,7 @@
     aspect-ratio: 1.85;
   }
   .lz-home.l-en .bio-highlights {
-    font-size: clamp(16px, 1.21vw, 20px);
+    font-size: var(--body-copy);
     line-height: 1.35;
     row-gap: 0.45em;
   }
@@ -1469,6 +1522,10 @@
   }
 }
 @media (max-width: 719px) {
+  /* A little less ceiling, so the chapter with the quote in it is still one phone screen. */
+  .lz-home .bio-photo {
+    aspect-ratio: 2.35;
+  }
   .lz-home .bio-training {
     margin: 9px 0 4px;
     padding: 9px 0 0;
@@ -1608,7 +1665,7 @@
   }
   .lz-home .bio-lead figcaption {
     min-height: 36px;
-    font-size: clamp(14px, 3.8vw, 16px);
+    font-size: 15px;
   }
 }
 
@@ -3030,7 +3087,7 @@
   display: block;
   margin-top: 12px;
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: var(--lead);
   font-weight: 700;
   letter-spacing: 0.02em;
   transition: color 0.2s;
@@ -3173,7 +3230,7 @@
 @media (max-width: 480px) {
   .lz-home :is(.talks-head, .invite) .btn {
     padding-inline: clamp(10px, 3vw, 16px);
-    font-size: clamp(14px, 3.95vw, 16px);
+    font-size: clamp(14px, 3.85vw, 15px);
   }
 }
 
@@ -3221,7 +3278,7 @@
   display: block;
   margin-top: 6px;
   font-family: var(--sans);
-  font-size: 13px;
+  font-size: var(--note);
   font-weight: 400;
   line-height: 1.5;
   color: var(--lz-muted);
@@ -3261,7 +3318,7 @@
 .lz-home .essay .go {
   grid-column: 3;
   grid-row: 1;
-  font-size: 18px;
+  font-size: var(--body-copy);
   color: var(--lz-green-text);
   transition:
     color 0.2s,
@@ -3549,7 +3606,7 @@
 }
 
 .lz-home .lz-ask-about {
-  font-size: max(15px, var(--note));
+  font-size: var(--action);
   line-height: 1.75;
   color: var(--lz-ink-2);
 }
@@ -4001,6 +4058,7 @@
 .lz-home .open-context p {
   font-size: var(--body-copy);
   line-height: 1.7;
+  text-wrap: balance;
   color: var(--lz-muted);
 }
 
@@ -4155,7 +4213,7 @@
 .lz-home .city-inside a > span {
   display: block;
   margin-top: 8px;
-  font-size: var(--body-copy, 15px);
+  font-size: var(--action, 15px);
   line-height: 1.75;
 }
 
@@ -4737,7 +4795,7 @@
   max-width: 88%;
   color: #fffaeb;
   white-space: nowrap;
-  font: 700 clamp(16px, 1.22vw, 20px) / 1.3 var(--serif);
+  font: 700 clamp(16px, 1.18vw, 20px) / 1.3 var(--serif);
   cursor: pointer;
 }
 .lz-home .city-crossing button::before {
@@ -4934,7 +4992,7 @@
 .lz-home .path .s b {
   margin-right: 4px;
   font-family: var(--num);
-  font-size: 18px;
+  font-size: var(--lead);
   font-weight: 600;
   color: var(--lz-on-forest);
 }
@@ -5062,12 +5120,17 @@
   margin-inline-start:1em;
   color:#bccfc0;
 }
-.lz-home .city-stage .city-lede a{
-  display:block;
+/* The essay behind the first screen's sentence. It is linked under the sentence itself; only a
+   phone, whose first screen keeps to the sentence alone, has the link here. */
+.lz-home .city-stage .city-lede .city-florence{
+  display:none;
   width:fit-content;
-  margin-top:10px;
-  font-size:.88em;
+  margin-top:6px;
+  font-size:var(--action);
   color:#f9ddb0;
+}
+@media (max-width:529px), (max-width:699px) and (min-height:511px), (min-width:530px) and (max-height:510px){
+  .lz-home .city-stage .city-lede .city-florence{display:block}
 }
 .lz-home .city-stage .head {
   position: relative;
@@ -5377,7 +5440,6 @@
   .lz-home .city-stage .city-window .city-tools:has(.city-tour[hidden]) .city-tour{display:none}
   .lz-home .city-stage .city-find input:placeholder-shown{padding-right:8px}
   .lz-home .city-stage .head .city-lede p{max-width:none;width:auto;font-size:16px;line-height:1.66}
-  .lz-home .city-stage .city-lede a{margin-top:6px}
   .lz-home .city-stage .city-window .city-tools{margin-top:14px}
   .lz-home .city-stage .city-window .field canvas.dots{height:clamp(308px,41.5svh,442px)}
   .lz-home .city-stage .city-legend{min-height:38px;margin-top:0}
@@ -5385,7 +5447,7 @@
   .lz-home .city-stage .city-guide>span:first-child{display:inline}
   .lz-home .city-stage .city-guide{font-size:14px}
   .lz-home.l-en .city-stage .city-description{display:block;margin:4px 0 0}
-  .lz-home .city-stage .city-description{font-size:12px}
+  .lz-home .city-stage .city-description{font-size:var(--note)}
 }
 @media(min-width:861px){
  .lz-home .city-stage .city-caption {display:grid;gap:4px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;margin-top:clamp(-62px,-5svh,-32px)}
@@ -5691,6 +5753,12 @@
   pointer-events: none;
 }
 
+/* The band's height is rarely a whole pixel, and the pictures showed as a hairline past the edge
+   of the sheet the words are cut from. They stop a pixel short of it. */
+.lz-home .wall-door canvas:first-child {
+  clip-path: inset(1px 0);
+}
+
 .lz-home .wall-door:focus-visible {
   outline-offset: -4px;
   border-radius: 0;
@@ -5764,49 +5832,23 @@
 
 /* Let prose flow to the available measure. Short title phrases and CTA
    labels keep their deliberate breaks. */
-.lz-home:not(.lz-sub) :is(.city-lede, .city-inside, .lz-ask-explain) .phrase {
-  display: inline;
+@media (min-width: 720px) {
+  .lz-home:not(.lz-sub) .lz-ask-explain .phrase {
+    display: inline;
+  }
 }
-.lz-home:not(.lz-sub) :is(.city-inside a > span, .path p, .head p, .book p, .essay p, .lz-ask-explain p, .ent .note) {
+/* Four across on a small window, a column is narrower than the longest phrase. */
+@media (min-width: 981px) and (max-width: 1259px) {
+  .lz-home:not(.lz-sub) .city-inside .phrase {
+    display: inline;
+  }
+}
+.lz-home:not(.lz-sub) :is(.city-inside a > span, .path p, .head p, .book p, .essay p, .lz-ask-explain p, .ent .note, .city-description, .bio-highlights dd) {
   text-wrap: balance;
 }
 .lz-home:not(.lz-sub) .lz-footer {
-  font-size: 15px;
+  font-size: var(--action);
 }
 .lz-home:not(.lz-sub) .lz-footer :is(h2, .rights) {
   font-size: var(--note);
 }
-
-.lz-home .home-reading {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px clamp(20px, 2.5vw, 36px);
-  margin-top: 32px;
-  align-items: baseline;
-  font-size: 15px;
-  line-height: 1.65;
-}
-.lz-home .home-reading a:first-child { font-weight: 700; }
-.lz-home .home-reading a:hover { text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 760px) {
-  .lz-home .home-reading a:nth-child(-n+3) { flex-basis: 100%; }
-}
-
-.lz-home .city-stage .home-project {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 26px;
-  margin-top: 26px;
-  line-height: 1.7;
-  font-size: 15px;
-}
-.lz-home .home-project a { color: #b6e6ca; }
-.lz-home .home-project a:hover { text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 760px) {
-  .lz-home .home-project > * { flex-basis: 100%; }
-}
-
-.read-across{max-width:45rem;margin:28px 0 0;line-height:1.9;font-size:16px;text-align:left}
-.read-across a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
-.read-across a:hover{text-decoration-color:currentColor}

@@ -197,10 +197,7 @@ export function buildHomeStructuredData(lang: SiteLang, canonical: string) {
         "@type": "WebPage",
         "@id": `${canonical}#webpage`,
         url: canonical,
-        name:
-          lang === "en"
-            ? "Yuzheng Sun (立正 / 课代表立正) — MAKE WHAT LASTS"
-            : "立正（孙煜征，课代表立正）｜学点真本事，做点真东西",
+        name: HOME_PAGE_META[lang].title,
         isPartOf: { "@id": WEBSITE_ID },
         about: { "@id": PERSON_ID },
         mainEntity: { "@id": PERSON_ID },

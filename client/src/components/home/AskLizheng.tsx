@@ -360,7 +360,7 @@ export default function AskLizheng({ lang, children, example }: { lang: Lang; ch
   const about = (
     <details className="lz-ask-about" onToggle={event => { if ((event.currentTarget as HTMLDetailsElement).open) warm(); }}>
       <summary id="ask-public-notice">
-        {keepTail ? lastSentence[1] : qa.notice}
+        {keepTail ? <Phrases text={lastSentence[1]} /> : qa.notice}
         <span className={keepTail ? "keep" : undefined}>
           {keepTail && lastSentence[2]}
           <span className="open">{c.privacy}</span>

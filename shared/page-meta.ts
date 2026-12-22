@@ -1,4 +1,5 @@
 import { guestsFigure, guestsZh } from "./guest-facts";
+import { HOME_OG_IMAGE } from "./home-og";
 
 export interface PageMeta {
   title: string;
@@ -35,19 +36,19 @@ export function languageAlternates(
 
 export const HOME_PAGE_META: Record<SiteLang, PageMeta> = {
   en: {
-    title: "Yuzheng Sun (立正 / 课代表立正) — MAKE WHAT LASTS",
+    title: "Yuzheng Sun (课代表立正) — AI will bring a second Renaissance",
     description:
       `Yuzheng Sun (立正), Cornell Economics PhD, founder of Superlinear Academy. Conversations with ${guestsFigure()} guests, AI researchers and founders among them; three books; dated calls on AI.`,
     canonical: "https://www.lizheng.ai/en",
-    ogImage: "https://www.lizheng.ai/og/home-en.jpg",
-    lastModified: "2026-12-17",
+    ogImage: HOME_OG_IMAGE.en,
+    lastModified: "2026-12-21",
   },
   zh: {
-    title: "立正（孙煜征，课代表立正）｜学点真本事，做点真东西",
+    title: "课代表立正（孙煜征）｜AI会带来第二次文艺复兴，我们需要自己的佛罗伦萨",
     description:
       `立正（孙煜征，课代表立正），康奈尔经济学博士，超线性学院创始人，《真本事》作者。和AI研究者、创业者等${guestsZh()}嘉宾做了深度对话，关于AI的判断先写下来，再让时间检验。`,
     canonical: "https://www.lizheng.ai/",
-    ogImage: "https://www.lizheng.ai/og/home-zh.jpg",
+    ogImage: HOME_OG_IMAGE.zh,
     lastModified: "2026-12-21",
   },
 };

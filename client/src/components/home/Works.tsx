@@ -35,7 +35,9 @@ export default function Works({ lang }: { lang: Lang }) {
       <div className="about">
         <div className="meta">{t.flp.meta}</div>
         <h3 lang="en">{t.flp.title}</h3>
-        <p>{t.flp.body}</p>
+        <p>
+          <Phrases text={t.flp.body} />
+        </p>
         <span className="go lz-link">
           {t.flp.go} <Arrow />
         </span>
@@ -70,7 +72,9 @@ export default function Works({ lang }: { lang: Lang }) {
             <Phrases text={t.zbs.title} />
           </h3>
         )}
-        <p>{t.zbs.body}</p>
+        <p>
+          <Phrases text={t.zbs.body} />
+        </p>
         <span className="go lz-link">
           {t.zbs.go} <Arrow />
         </span>
@@ -101,7 +105,9 @@ export default function Works({ lang }: { lang: Lang }) {
         {/* An English title in both languages: tagged so it is set in the same Latin face as the
             other English title on the shelf, not in the Chinese face's Latin letters. */}
         <h3 lang="en">{t.growth.title}</h3>
-        <p>{t.growth.body}</p>
+        <p>
+          <Phrases text={t.growth.body} />
+        </p>
         <span className="go lz-link">
           {t.growth.go} <Arrow />
         </span>
@@ -131,7 +137,6 @@ export default function Works({ lang }: { lang: Lang }) {
         {/* One shelf: the three covers stand on one line, the newest a size larger, each with its
             words under it. */}
         <div className="shelf">{books}</div>
-        {lang==="zh" && <p className="read-across" data-evidence="home">一款 App 有 99 次首次下载、3 笔自然购买。能直接相除算转化率吗？读<a href="/book/growth-data-analytics-playbook/7">《Growth Data Analytics Playbook》第 7 章</a>，再看<a href="/wall/p/relay-voice-3">作者的记录 →</a></p>}
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import type { Lang } from "@/contexts/LanguageContext";
 import Wall from "./Wall";
-import { HOME_COPY, SECTION } from "./content";
+import { HOME_COPY, LINKS, SECTION } from "./content";
 import { Phrases, RichText } from "./parts";
 import { ext } from "@/lib/outbound";
 
@@ -37,25 +37,18 @@ export default function City({ lang }: { lang: Lang }) {
             </h2>
           </div>
           <div className="city-lede">
-            {t.why.length > 0 && (
-              <p>
-                <RichText value={t.why} phrases />
-              </p>
-            )}
+            <p>
+              <RichText value={t.why} phrases />
+              {/* On a phone the first screen is the sentence alone; its essay is linked here. */}
+              <a className="city-florence" {...ext(LINKS.florence)}>
+                {HOME_COPY[lang].hero.why} <i aria-hidden="true">→</i>
+              </a>
+            </p>
           </div>
         </div>
       </div>
       <Wall lang={lang} />
       <div className="wrap">
-        {lang === "zh" && (
-          <nav className="home-project" aria-label="成员的项目复盘">
-            <span>Robin Niu做了一款合并录音的小工具。</span>
-            <a href="/wall/p/20-ios-app-5-1-99">第5天，赚到1.99美元 →</a>
-            <a href="/wall/p/1-100-ios-app-80-100">第80天，付费下载过百 →</a>
-            <a href="/wall/t/retros">更多项目复盘 →</a>
-            <a href="/wall/makers">按作者看作品 →</a>
-          </nav>
-        )}
         <ul className="city-inside" aria-label={t.insideLabel}>
           {t.inside.map(place => (
             <li key={place.title}>

@@ -16,15 +16,17 @@ import { Arrow } from "./parts";
 
 // Homepage selections and public review portraits from ai-builders.com/reviews.
 // Keep this list independent of the other pages' selections. Affiliations
-// identify the individual learners who wrote the reviews.
+// identify the individual learners who wrote the reviews. Shuyang (OpenAI) stood here until the
+// quotation moved up beside the photograph (Introduction, 2026-12-21); EZ's words are the excerpt
+// the course page already carries (CourseReviews).
 const learners = [
   {
-    name: "Shuyang",
-    company: "OpenAI",
-    role: "Member of Technical Staff",
-    avatar: "/avatars/maven-shuyang.webp",
-    en: "There are many courses teaching you specific tricks but this course helps you build the right mindset and empower you to teach yourself more effectively.",
-    zh: "很多课程教具体技巧；这门课帮你建立正确的思维方式，也让你更有效地继续自学。",
+    name: "EZ",
+    company: "Anthropic",
+    role: "Engineer",
+    avatar: "/avatars/ez-anthropic.webp",
+    en: "I love how the course is being structured, it not only use live demo, but also include lots of principles to help build mental models how we can best leverage AI to build!",
+    zh: "我很喜欢这门课的设计：既有现场演示，也讲了很多原理，帮助我们建立如何更好地用AI做东西的思维模型。",
   },
   {
     name: "Chairy",

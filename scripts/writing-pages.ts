@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEAL } from "../shared/ask-seal.ts";
+import { JOIN_STYLE, joinEntry } from "../shared/join-entry.ts";
 import { addCompanion } from "./library/companions.ts";
 import { pageKey, tagAnchors } from "../shared/outbound.ts";
 
@@ -92,6 +93,7 @@ a{color:inherit;text-decoration:none}h1,h2,h3,h4,p,ol,ul,figure,blockquote{margi
 .brand{display:inline-flex;align-items:center;gap:10px;font:700 16px/1 var(--serif);letter-spacing:.06em;color:var(--on-forest)}
 .brand svg{width:38px;height:auto;fill:var(--on-forest)}
 .bar nav{display:flex;gap:20px;color:var(--on-forest-2)}.bar nav a:hover{color:var(--on-forest)}
+${JOIN_STYLE}
 .head{padding:clamp(44px,7vw,88px) 0 clamp(40px,6vw,72px)}
 .kicker{font-size:13.5px;color:var(--on-forest-3)}
 .kicker a:hover{color:var(--on-forest)}
@@ -192,7 +194,7 @@ function frame(collection: Collection, page: { title: string; description: strin
 <header class="stage">
 <div class="stage-inner">
 <div class="bar"><a class="brand" href="/" aria-label="孙煜征 · 课代表立正，回到首页">${SEAL}<span>孙煜征</span></a>
-<nav aria-label="这组文章"><a href="${index}">全部文章</a><a href="/about">关于我</a><a class="wide-only" href="/books">书</a></nav></div>
+<nav aria-label="这组文章"><a href="${index}">全部文章</a><a class="wide-only" href="/about">关于我</a><a class="wide-only" href="/books">书</a>${joinEntry()}</nav></div>
 ${page.head}
 </div>
 </header>

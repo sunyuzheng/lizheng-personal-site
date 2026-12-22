@@ -29,6 +29,28 @@ export function Lines({ lines }: { lines: readonly string[] }) {
 }
 
 /**
+ * What never parts at the end of a line, however narrow it is: a figure and what it counts
+ * (260多篇, 2020年), and a short title in its marks (《真本事》).
+ */
+export function Whole({ text }: { text: string }) {
+  const parts = text.split(/(\d+(?:多万字|多.|年)|《[^》]{1,8}》)/);
+  if (parts.length < 2) return <>{text}</>;
+  return (
+    <>
+      {parts.map((part, index) =>
+        index % 2 ? (
+          <span key={index} className="nobr">
+            {part}
+          </span>
+        ) : (
+          part
+        )
+      )}
+    </>
+  );
+}
+
+/**
  * Chinese titles break anywhere by default, which can split a word across
  * lines. Phrases keeps each phrase together: it breaks after Chinese
  * punctuation or at an explicit "|" in the copy. A phrase longer than the line
@@ -44,13 +66,13 @@ export function Phrases({ text }: { text: string }) {
     .flatMap(
       part => part.match(/[^，：；、？！。]+[，：；、？！。]*/g) ?? [part]
     );
-  if (parts.length < 2) return <>{text.split("|").join("")}</>;
+  if (parts.length < 2) return <Whole text={text.split("|").join("")} />;
   return (
     <>
       {lead}
       {parts.map((part, index) => (
         <span key={index} className="phrase">
-          {part}
+          <Whole text={part} />
         </span>
       ))}
     </>

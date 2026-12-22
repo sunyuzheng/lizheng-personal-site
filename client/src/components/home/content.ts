@@ -94,6 +94,12 @@ export interface Guest {
 const GUEST_IMAGE = (file: string) => `/home/guests/${file}.webp`;
 
 const GUESTS = {
+  diamond: {
+    slug: "jared-diamond",
+    image: GUEST_IMAGE("g-diamond"),
+    zh: ["贾雷德·戴蒙德", "普利策奖得主 · 《枪炮、病菌与钢铁》作者"],
+    en: ["Jared Diamond", "Pulitzer winner · Author of Guns, Germs, and Steel"],
+  },
   tian: {
     slug: "tian-yuandong",
     image: GUEST_IMAGE("g-tian"),
@@ -121,8 +127,8 @@ const GUESTS = {
   xin: {
     slug: "reynold-xin",
     image: GUEST_IMAGE("g-xin"),
-    zh: ["Reynold Xin", "Databricks联合创始人、首席架构师"],
-    en: ["Reynold Xin", "Co-founder & Chief Architect, Databricks"],
+    zh: ["Reynold Xin", "Databricks联合创始人 · 首席架构师"],
+    en: ["Reynold Xin", "Co-founder, Databricks · Chief Architect"],
   },
   raji: {
     slug: "vijaye-raji",
@@ -412,6 +418,8 @@ const zh = {
   // caption that says what it is and how many people are in it.
   hero: {
     thesis: ["AI会带来第二次文艺复兴，", "我们需要自己的佛罗伦萨。"],
+    // Under the sentence, to the essay it is the title of.
+    why: "为什么是佛罗伦萨",
     founder: "超线性学院创始人",
     former: "前腾讯数据与AI副总监",
     degree: "康奈尔经济学博士",
@@ -427,6 +435,9 @@ const zh = {
       second: "、普利策奖得主",
       third: "、中美大厂高管",
       count: `等${guestsFigure()}嘉宾`,
+      // The same in the fewest words, where a phone's line has no room for `first` and `second`
+      // together. Chinese fits as it is.
+      short: "",
     },
     primary: "免费加入超线性学院",
     secondary: "我的经历",
@@ -611,14 +622,14 @@ const zh = {
     zbs: {
       meta: "著 · 人民邮电出版社 · 2026",
       title: "真本事：从会工作到会赚钱",
-      body: "拿掉证书、职位和公司名以后，你还真正会什么？一本讲能力、主动性和收入的书。",
+      body: "拿掉证书、职位和公司名，你还有什么真本事？一本讲能力、主动性和收入的书。",
       go: "了解这本书",
       alt: "《真本事：从会工作到会赚钱》封面",
     },
     growth: {
       meta: "合著 · 入选2025年WSJ CIO Journal书单",
       title: "Growth Data Analytics Playbook",
-      body: "讲产品市场匹配、增长与实验的实战书。与Mengying Li、Joe Kumar合著。中文版可以免费读。",
+      body: "产品有人用了，怎么知道真的找到了市场？讲增长与实验的实战书。与Mengying Li、Joe Kumar合著。中文版可以免费读。",
       go: "免费读中文版",
       alt: "《Growth Data Analytics Playbook》封面",
     },
@@ -628,14 +639,18 @@ const zh = {
     eyebrow: "访谈节目",
     title: ["课代表立正"],
     intro: `从2020年开始，我和研究者、创业者、投资人等${guestsZh()}嘉宾长谈。聊他们看见了什么，为什么敢下注，现实又怎样改写了答案。`,
-    // Six faces, one row (Yuzheng's choice, 2026-10-12); everyone else is a name in the strip below.
-    guests: guestsFor("zh", ["tian", "vernal", "evans", "xu", "wei", "yang"]),
+    // Six faces, one row; everyone else is a name in the strip below. The first two are the ones
+    // the first screen speaks of (普利策奖得主, Databricks联合创始人), so a reader who came down for
+    // them finds them here (2026-12-21). The other four are in both of Yuzheng's own choices: the
+    // six of 2026-10-12 (with Ethan Evans and 魏慧, now names below) and the roster of 2026-12-19.
+    guests: guestsFor("zh", ["diamond", "xin", "tian", "vernal", "xu", "yang"]),
     alsoLabel: "还聊过",
     alsoAria: "更多对话嘉宾",
     also: [
       also("毕树超", "shuchao-bi"),
-      also("Reynold Xin", "reynold-xin"),
       also("Vijaye Raji", "vijaye-raji"),
+      also("Ethan Evans", "ethan-evans"),
+      also("魏慧", "wei-manfredi"),
       also("刘嘉", "liu-jia"),
       also("Gergely Orosz", "https://www.youtube.com/watch?v=-WvvJBd3hDI"),
       also("周楠", "zhou-nan"),
@@ -768,10 +783,7 @@ const zh = {
     // first sentence is the title, and the members' projects right under it are the answer to
     // 「事情还能做到什么程度」.
     title: ["你需要有人让你看见，", "事情还能做到什么程度。"],
-    why: [
-      "和这样的人待久了，你对自己的要求也会变。",
-      { link: "为什么是佛罗伦萨 ↗", href: LINKS.florence },
-    ] as Inline[],
+    why: ["和这样的人待久了，你对自己的要求也会变。"] as Inline[],
     intro: ["全球一线AI从业者的中文社区"] as Inline[],
     insideLabel: "超线性学院里有什么",
     inside: [
@@ -881,8 +893,8 @@ const zh = {
       {
         kind: "免费社区",
         title: "从这里开始",
-        // The academy chapter already lists what is inside; this card points back to it.
-        body: "就是上面那座城。先进来看看，再决定要不要往深里走。",
+        // The academy chapter already lists what is inside; this card says what to come and see.
+        body: "先进来看看大家在用AI做什么，再决定要不要往深里走。",
         stats: [
           [membersFigure(), "成员"],
           [PROJECTS_FIGURE, "项目分享"],
@@ -906,7 +918,7 @@ const zh = {
       {
         kind: "年度会员",
         title: "Stay Superlinear",
-        body: "每天Deep News拆AI热点，鸭哥和我每月直播答疑，每年12+场闭门大师课。带着你自己的问题来。",
+        body: "每天有拆解AI热点的Deep News，鸭哥和我每月直播答疑，每年12+场闭门大师课。带着你自己的问题来。",
         stats: [["12+", "场大师课/年"]],
         cta: "了解会员",
         href: LINKS.stay,
@@ -924,7 +936,7 @@ const zh = {
     },
   },
   invite: {
-    // Echoes the hero (学点真本事，做点真东西), as the English closing echoes MAKE WHAT LASTS.
+    // The project wall's words (做点真东西), as the English closing echoes MAKE WHAT LASTS.
     title: ["做点真东西，", "从一件小事开始。"],
     body: "选一件你能负责到底的事，做出来，拿给真实的人看，哪怕被拒绝。",
     primary: "免费加入超线性学院",
@@ -943,6 +955,7 @@ const en: HomeCopy = {
       "AI will bring a second Renaissance.",
       "We need a Florence of our own.",
     ],
+    why: "Why Florence? (in Chinese)",
     founder: "Founder of Superlinear Academy",
     former: "Former Vice Director of Data & AI, Tencent",
     degree: "PhD in Economics, Cornell",
@@ -951,6 +964,7 @@ const en: HomeCopy = {
       second: "and a Pulitzer winner",
       third: ", plus Big Tech executives",
       count: `· ${guestsFigure()} in all`,
+      short: `${guestsFigure()} guests, incl. a Pulitzer winner`,
     },
     // The site's own English for the free way in, as the academy and join chapters say it.
     primary: "Join the free community",
@@ -1097,13 +1111,14 @@ const en: HomeCopy = {
     title: [`Long conversations with ${guestsFigure()} guests`],
     intro:
       "Since 2020. Researchers, founders, and investors on what they saw, why they were willing to bet, and how reality rewrote the answer. Mostly in Chinese, some in English.",
-    guests: guestsFor("en", ["tian", "vernal", "evans", "xu", "wei", "yang"]),
+    guests: guestsFor("en", ["diamond", "xin", "tian", "vernal", "xu", "yang"]),
     alsoLabel: "Also with",
     alsoAria: "More guests",
     also: [
       also("Shuchao Bi", "shuchao-bi"),
-      also("Reynold Xin", "reynold-xin"),
       also("Vijaye Raji", "vijaye-raji"),
+      also("Ethan Evans", "ethan-evans"),
+      also("Wei Manfredi", "wei-manfredi"),
       also("Gergely Orosz", "https://www.youtube.com/watch?v=-WvvJBd3hDI"),
       also("Liu Jia", "liu-jia"),
       also("Kevin Chen", "kevin-chen"),
@@ -1214,7 +1229,6 @@ const en: HomeCopy = {
     title: ["You need people who show you", "how good the work can be."],
     why: [
       "Spend enough time with them and you start expecting more of yourself. ",
-      { link: "Why Florence? (in Chinese) ↗", href: LINKS.florence },
     ],
     intro: ["A Chinese-language community for AI practitioners worldwide"],
     insideLabel: "What’s inside Superlinear Academy",
@@ -1324,7 +1338,7 @@ const en: HomeCopy = {
       {
         kind: "Free community",
         title: "Start here",
-        body: "The city above. Come in and look around, then decide how far you want to go.",
+        body: "Come in and see what people are making with AI, then decide how far you want to go.",
         stats: [
           [membersFigure(), "members"],
           [PROJECTS_FIGURE, "project posts"],

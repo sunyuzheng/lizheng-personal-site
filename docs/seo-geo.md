@@ -62,7 +62,8 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 
 ## 首页（2026-09-30改版后）
 
-- 分享图：`/og/home-zh.jpg`与`/og/home-en.jpg`，1200×630 JPG，取自新版hero（标题、介绍、肖像与立正印章）。WebP在LinkedIn、微信等平台显示不稳定，分享图一律用JPG。
+- 标题：用首屏那句话（2026-12-21起），名字在前。首屏的话换了，`shared/page-meta.ts` 里的标题和分享图一起换；`tests/home-share.test.ts` 会查标题里有没有那句话。
+- 分享图：`/og/home-zh.jpg`与`/og/home-en.jpg`，1200×630 JPG，由 `pnpm home:og` 按首屏的字画出来（`scripts/home-og.ts`）：肖像、名字、头衔、那句话、城和水里的佛罗伦萨，不印嘉宾数。地址在 `shared/home-og.ts`，重画一次就把 `?v=` 加一：各平台按网址存图，网址不变，可能一直用旧图。没有自己分享图的页面（课程、专题、问答等）也用这两张。WebP在LinkedIn、微信等平台显示不稳定，分享图一律用JPG。
 - JSON-LD：首页图谱除人物与机构外，还包含三本书（《Feels Like Progress》《Growth Data Analytics Playbook》《真本事》）、主页「代表文章」里的每一篇（`Article`，中文页8篇、英文页7篇）和`立正 · Open Context`（Dataset）。文章这一组直接读主页自己的列表（`client/src/components/home/content.ts` 的 `writing.essays`），主页换了文章，结构化数据跟着换，不用再改 `shared/structured-data.ts`。2026-12-03之前这里手写着一本书、两篇文章，主页早已换成三本书、八篇。
 - 公开语料：首页问问立正卡片下方链接[`lizheng-open-context`](https://github.com/sunyuzheng/lizheng-open-context)（「想自己做一个？」），`llms.txt`有单独一节。
 - 社区地图的数据在Vercel Blob上，由浏览器读取，不进初始HTML，也不产生成员主页的可抓取链接。

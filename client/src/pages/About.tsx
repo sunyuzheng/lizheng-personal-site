@@ -428,7 +428,6 @@ export default function About() {
               <h2>{copy.currentTitle}</h2>
               <div>
                 <p className="say first">{copy.currentIntro}</p>
-                {lang==="zh" && <p className="say" data-evidence="profile">早年做数据分析，立正遇到过人人点头、会后却没有下文的汇报。后来自己做问答产品，有一次解决故障，删掉了刚做好的功能。<a style={{textDecoration:"underline",textUnderlineOffset:4}} href="/ideas">从对谈、讲稿和项目记录里看他怎么做决定 →</a></p>}
                 <ul className="work-rows">
                   {currentWork[lang].map(item => {
                     const label =

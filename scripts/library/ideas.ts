@@ -1,5 +1,7 @@
 import { ideas } from "../../content/ideas.ts";
 import { SEAL } from "../../shared/ask-seal.ts";
+import { HOME_OG_IMAGE } from "../../shared/home-og.ts";
+import { joinEntry } from "../../shared/join-entry.ts";
 import { esc, reviewed } from "../../shared/library/reading.ts";
 import { tagAnchors } from "../../shared/outbound.ts";
 import { style } from "../reading-pages.ts";
@@ -41,7 +43,7 @@ export function renderIdeas() {
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><link rel="canonical" href="${url}"><meta name="description" content="${intro}">
 <meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${title}">
-<meta property="og:description" content="${intro}"><meta property="og:image" content="${site}/og/home-zh.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="${intro}"><meta property="og:image" content="${HOME_OG_IMAGE.zh}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.jpg"><link rel="stylesheet" href="/fonts/serif.css">
 <style>${style}
 article h3{font:600 15px/1.6 system-ui;color:var(--green);margin:28px 0 6px}
@@ -49,7 +51,7 @@ article p{margin-top:6px}.refs{margin-top:9px}article small{margin-bottom:9px}.r
 </style><script type="application/ld+json">${JSON.stringify(page).replace(/</g, "\\u003c")}</script>
 <script defer src="/_vercel/insights/script.js"></script></head>
 <body><header><div class="wrap"><div class="bar"><a class="logo" href="/">${SEAL}孙煜征</a>
-<nav><a href="/guests">访谈</a><a href="/decks">讲稿</a><a href="/wall">项目墙</a></nav></div>
+<nav><a href="/guests">访谈</a><a href="/decks">讲稿</a><a href="/wall">项目墙</a>${joinEntry()}</nav></div>
 <div class="hero"><small>2021 — 2026　/　对谈与实践</small><h1>${heading}</h1><p>${intro}</p></div></div></header>
 <main class="wrap"><div class="layout">
 <aside><nav aria-label="本页目录"><small>从哪一题读起</small>${ideas.map(({ id, name }, i) => `<a href="#${id}"><i>${no(i)}</i>${name}</a>`).join("")}</nav></aside>

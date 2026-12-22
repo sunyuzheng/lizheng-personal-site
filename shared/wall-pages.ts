@@ -18,6 +18,7 @@ import {
 import { projectDetails, projectStyles, collections, collectionPath, logNote } from "./library/project-details.js";
 import { projectIndex } from "./library/projects.generated.js";
 import { reviewed } from "./library/reading.js";
+import { joinEntry } from "./join-entry.js";
 import { scopeOf, wallLinks, wallReading } from "./wall-reading.js";
 import { hubByKey, linkLabel, WALL_HUBS, type WallHub } from "./wall-hubs.js";
 
@@ -151,6 +152,7 @@ h2{font:900 clamp(21px,2.1vw,27px)/1.35 var(--serif)}
 .item a{grid-template-columns:112px minmax(0,1fr);gap:14px;padding-block:18px}
 .top nav{font-size:14px}
 }
+@media (max-width:640px){.join-name{display:none}}
 `;
 
 interface Head {
@@ -202,7 +204,7 @@ ${json}
 <header class="wrap top">
 <a class="logo" href="/">立正</a>
 <nav><a href="/wall">项目墙</a>　<a href="/wall/makers">按作者阅读</a></nav>
-<a class="join" href="https://www.superlinear.academy/">免费加入社区</a>
+${joinEntry()}
 </header>
 ${body}
 <footer class="wrap foot">

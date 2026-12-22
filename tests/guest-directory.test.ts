@@ -1,4 +1,7 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { HOME_COPY } from "../client/src/components/home/content";
+import { KEY_GUESTS, guestStill } from "../shared/guest-cards";
 import { guestCatalog } from "../shared/guest-catalog-snapshot";
 import { guestDirectory, guestLatestDate, guestNeighbours, guestsByYear, guestsNewestFirst, type GuestProfile } from "../shared/guest-data";
 import { chapterUrl, episodeNotes } from "../shared/guest-episode-notes";
@@ -211,5 +214,23 @@ describe("the shortcuts under the search box", () => {
       expect(item.count).toBe(guests.filter(guest => guestMatchesFilter(guest, item.key)).length);
     }
     expect(new Set(GUEST_FILTERS.map(item => item.key)).size).toBe(GUEST_FILTERS.length);
+  });
+});
+
+describe("the first row and the cards that show a still", () => {
+  const guests = guestDirectory();
+
+  it("opens with the first four faces of the homepage, all of them in the directory", () => {
+    for (const slug of KEY_GUESTS) expect(guests.some(guest => guest.slug === slug), slug).toBe(true);
+    for (const lang of ["zh", "en"] as const) {
+      expect(HOME_COPY[lang].talks.guests.slice(0, KEY_GUESTS.length).map(guest => guest.slug)).toEqual([...KEY_GUESTS]);
+    }
+  });
+
+  it("has the picture on disk for a card that does not show its cover", () => {
+    const stills = guests.flatMap(guest => guestStill(guest.slug) ?? []);
+    expect(stills).toHaveLength(2);
+    for (const still of stills) expect(existsSync(`client/public${still}`), still).toBe(true);
+    expect(guestStill("constructor")).toBeUndefined();
   });
 });

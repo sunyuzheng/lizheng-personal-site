@@ -9,6 +9,7 @@
  * generated pages, this text lives in this file: when the talk changes, edit it here too.
  */
 import { SEAL } from "../../shared/ask-seal.ts";
+import { JOIN_STYLE, joinEntry } from "../../shared/join-entry.ts";
 
 type Lang = "en" | "zh";
 
@@ -767,6 +768,8 @@ a{color:inherit;text-decoration:none}h1,h2,h3,p,ol,ul,figure,blockquote{margin:0
 .brand{display:inline-flex;align-items:center;gap:10px;font:700 16px/1 var(--serif);letter-spacing:.06em;color:var(--on-forest)}
 .brand svg{width:38px;height:auto;fill:var(--on-forest)}
 .bar nav{display:flex;gap:20px;color:var(--on-forest-2)}.bar nav a:hover{color:var(--on-forest)}
+${JOIN_STYLE}
+@media (max-width:640px){.bar nav a.wide-only{display:none}}
 .hero{padding:clamp(56px,9vw,120px) 0 clamp(48px,7vw,92px)}
 .kicker{font-size:14px;color:var(--on-forest-3)}.kicker span+span::before{content:"·";margin:0 8px}
 .hero h1{margin-top:18px;font:900 clamp(44px,7.4vw,92px)/1.08 var(--serif);letter-spacing:-.01em;font-feature-settings:"palt"}
@@ -994,7 +997,7 @@ ${s.body}
 <header class="stage">
 <div class="wrap">
 <div class="bar"><a class="brand" href="${t.home}" aria-label="${t.homeLabel}">${SEAL}<span>${t.name}</span></a>
-<nav aria-label="${t.allDecks}"><a href="${t.decks}">${t.allDecks}</a><a href="${t.aboutHref}">${t.about}</a></nav></div>
+<nav aria-label="${t.allDecks}"><a href="${t.decks}">${t.allDecks}</a><a class="wide-only" href="${t.aboutHref}">${t.about}</a>${joinEntry(ctx.lang)}</nav></div>
 <div class="hero">
 <p class="kicker">${t.kicker.map(k => `<span>${k}</span>`).join("")}</p>
 <h1>${t.h1}</h1>

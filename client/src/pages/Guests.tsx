@@ -1,4 +1,5 @@
 import { displayImage } from "@shared/display-images";
+import { KEY_GUESTS, guestStill } from "@shared/guest-cards";
 import GuestsLayout from "@/components/guests/GuestsLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useGuestDirectory } from "@/hooks/useGuestDirectory";
@@ -25,6 +26,8 @@ const COPY = {
     people: (n: number) => `${n}位`,
     episodes: (n: number) => `${n}个视频`,
     cover: (name: string) => `${name}的访谈封面`,
+    still: (name: string) => `${name}在节目里`,
+    first: "先看这几位",
   },
   en: {
     title: "Guests & conversations",
@@ -39,6 +42,8 @@ const COPY = {
     people: (n: number) => `${n} guest${n === 1 ? "" : "s"}`,
     episodes: (n: number) => `${n} video${n === 1 ? "" : "s"}`,
     cover: (name: string) => `Interview cover — ${name}`,
+    still: (name: string) => `${name} on the show`,
+    first: "Start with these",
   },
 } as const;
 
@@ -52,15 +57,16 @@ function GuestItem({ guest, lang, underYear, eager }: { guest: GuestProfile; lan
   // Under a year's heading the year is already said; only a span of years adds something.
   const years = underYear && guest.first_year === guest.last_year ? "" : guestYears(guest);
   const intro = guestLine(guest);
+  const still = guestStill(guest.slug);
   return (
     <Link href={withLanguage(`/guests/${guest.slug}`, lang)} className="lz-guest">
       <span className="lz-guest-thumb">
         <img
           {...displayImage(
-            guest.primary_episode.thumbnailUrl,
+            still ?? guest.primary_episode.thumbnailUrl,
             "(max-width: 639px) 124px, (max-width: 860px) 44vw, (max-width: 1120px) 30vw, 264px"
           )}
-          alt={copy.cover(name)}
+          alt={still ? copy.still(name) : copy.cover(name)}
           loading={eager ? "eager" : "lazy"}
           width={320}
           height={180}
@@ -91,6 +97,7 @@ export default function Guests() {
   }, [guests, lang]);
 
   const years = useMemo(() => guestsByYear(guests), [guests]);
+  const first = useMemo(() => KEY_GUESTS.flatMap(slug => guests.find(guest => guest.slug === slug) ?? []), [guests]);
   const shortcuts = useMemo(() => guestFilters(guests), [guests]);
   const programmes = useMemo(() => new Set(guests.flatMap(guest => guest.episodes.map(episode => episode.url))).size, [guests]);
   const since = Math.min(...guests.map(guest => guest.first_year ?? Infinity));
@@ -146,20 +153,30 @@ export default function Guests() {
             )}
           </>
         ) : (
-          years.map((group, groupIndex) => (
-            <section key={group.year ?? "undated"} className="lz-guests-year" aria-labelledby={`guests-${group.year ?? "undated"}`}>
-              {group.year !== null && (
-                <h2 id={`guests-${group.year}`}>
-                  {group.year}<span>{copy.people(group.guests.length)}</span>
-                </h2>
-              )}
+          <>
+            <section className="lz-guests-first" aria-labelledby="guests-first">
+              <h2 id="guests-first">{copy.first}</h2>
               <ul className="lz-guests-grid">
-                {group.guests.map((guest, index) => (
-                  <li key={guest.slug}><GuestItem guest={guest} lang={lang} underYear={group.year !== null} eager={groupIndex === 0 && index < 8} /></li>
+                {first.map(guest => (
+                  <li key={guest.slug}><GuestItem guest={guest} lang={lang} underYear={false} eager /></li>
                 ))}
               </ul>
             </section>
-          ))
+            {years.map((group, groupIndex) => (
+              <section key={group.year ?? "undated"} className="lz-guests-year" aria-labelledby={`guests-${group.year ?? "undated"}`}>
+                {group.year !== null && (
+                  <h2 id={`guests-${group.year}`}>
+                    {group.year}<span>{copy.people(group.guests.length)}</span>
+                  </h2>
+                )}
+                <ul className="lz-guests-grid">
+                  {group.guests.map((guest, index) => (
+                    <li key={guest.slug}><GuestItem guest={guest} lang={lang} underYear={group.year !== null} eager={groupIndex === 0 && index < 4} /></li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </>
         )}
       </div>
     </GuestsLayout>

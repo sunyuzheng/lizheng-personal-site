@@ -19,6 +19,8 @@
 import { sourceDetail, evidenceTrail, editorialTitle } from "./library/answer.js";
 import { noteCss } from "./library/reading.js";
 import { SEAL } from "./ask-seal.js";
+import { HOME_OG_IMAGE } from "./home-og.js";
+import { JOIN_STYLE, joinEntry } from "./join-entry.js";
 import { readingForAsk, type ReadingLink } from "./reading.js";
 import { sourceAttributionLabel } from "./ask-source-attribution.js";
 import { checkCourseSources, validCourseSource } from "./ask-course-source.js";
@@ -31,7 +33,6 @@ const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export const ASK_APP = "https://ask.lizheng.ai/";
 export const ASK_INDEX = `${SITE_URL}/ask`;
-export const OG_IMAGE = `${SITE_URL}/og/home-zh.jpg`;
 /** A question's page here: /ask/<day>/<word>, the same address as its own page in 问问立正
  * (ask.lizheng.ai/s/<day>/<word>, its share_url), since 2026-10-14; /ask/<public_id> for one without. */
 export function wwwPagePath(card: { public_id: string; share_url?: string }): string {
@@ -266,6 +267,7 @@ a{color:inherit;text-decoration:none}h1,h2,h3,p,ol,ul{margin:0}
 .brand{display:inline-flex;align-items:center;gap:10px;font:700 16px/1 var(--serif);letter-spacing:.06em;color:var(--on-forest)}
 .brand svg{width:38px;height:auto;fill:var(--on-forest)}
 .bar nav{display:flex;gap:20px;color:var(--on-forest-2)}.bar nav a:hover{color:var(--on-forest)}
+${JOIN_STYLE}
 .head{padding:clamp(48px,8vw,96px) 0 clamp(40px,6vw,72px)}
 .kicker{font-size:13.5px;color:var(--on-forest-3);font-variant-numeric:tabular-nums}
 .kicker span+span::before{content:"·";margin:0 8px}
@@ -364,7 +366,7 @@ function frame(options: { title: string; description: string; canonical: string;
 <meta property="og:title" content="${escapeHtml(options.title)}">
 <meta property="og:description" content="${escapeHtml(options.description)}">
 <meta property="og:url" content="${escapeHtml(options.canonical)}">
-<meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image" content="${HOME_OG_IMAGE.zh}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f3d23">
 <link rel="icon" href="/favicon.jpg">
@@ -395,7 +397,7 @@ ${json}
 <header class="stage">
 <div class="stage-inner">
 <div class="bar"><a class="brand" href="${ASK_APP}" data-to="ask">${SEAL}<span>问问立正</span></a>
-<nav aria-label="问问立正"><a href="/ask" data-to="index">所有问题</a><a href="${ASK_APP}" data-to="ask">去提问</a></nav></div>
+<nav aria-label="问问立正"><a href="/ask" data-to="index">所有问题</a><a href="${ASK_APP}" data-to="ask">去提问</a>${joinEntry("zh", 'data-to="community"')}</nav></div>
 ${options.head}
 </div>
 </header>

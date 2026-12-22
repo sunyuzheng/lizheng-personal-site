@@ -118,11 +118,6 @@ export default function Courses() {
                   <h3 lang="en">{course.name}</h3>
                   <p className="role">{course.role}</p>
                   <p>{course.body}</p>
-                  {lang==="zh" && <p data-evidence="course" style={{marginTop:16,textDecoration:"underline",textUnderlineOffset:4}}>
-                    {course.id==="ai-coding" ? <a href="/wall/p/5-voice-to-ai-workflow-ios-app-testflight">从每天重复的动作开始，看看 Robin 怎样把语音输入做成了自己的工具 →</a>
-                      : course.id==="ai-builders" ? <a href="/ideas#builder">同样是资源不够，为什么一次换实现，一次删功能？ →</a>
-                      : <a href="/decks/what-ai-cant-give#slide-13">同一批 1,556 次检索，怎样检查改完的应用还能给出原来的结果？ →</a>}
-                  </p>}
                 </article>
               ))}
             </div>

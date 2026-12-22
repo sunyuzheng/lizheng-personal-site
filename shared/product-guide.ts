@@ -1,3 +1,4 @@
+import { HOME_OG_IMAGE } from "./home-og";
 import type { PageMeta, SiteLang } from "./page-meta";
 import {
   buildPersonWebPageStructuredData,
@@ -31,7 +32,7 @@ export const PRODUCT_GUIDE_META: Record<SiteLang, PageMeta> = {
     description:
       "了解立正与超线性学院的关系，比较免费社区、AI Builders自学课程、Stay Superlinear会员和企业AI培训的适用场景、价格与权限，并找到公开资料和原始来源。",
     canonical: "https://www.lizheng.ai/for-agents",
-    ogImage: "https://www.lizheng.ai/og/home-zh.jpg",
+    ogImage: HOME_OG_IMAGE.zh,
     lastModified: GUIDE_REVIEWED_AT,
   },
   en: {
@@ -39,7 +40,7 @@ export const PRODUCT_GUIDE_META: Record<SiteLang, PageMeta> = {
     description:
       "How Yuzheng Sun and Superlinear Academy fit together. Compare the free community, AI Builders self-paced courses, Stay Superlinear membership, and enterprise AI programs, with official sources and public resources.",
     canonical: "https://www.lizheng.ai/en/for-agents",
-    ogImage: "https://www.lizheng.ai/og/home-en.jpg",
+    ogImage: HOME_OG_IMAGE.en,
     lastModified: GUIDE_REVIEWED_AT,
   },
 };

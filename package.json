@@ -15,6 +15,7 @@
     "community:prints": "node scripts/print-harbour.mjs",
     "community:graph": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/build-community-graph.ts",
     "community:og": "tsx scripts/community-og.ts",
+    "home:og": "tsx scripts/home-og.ts",
     "wall:og": "tsx scripts/wall-og.ts",
     "affiliate:pdf": "tsx scripts/affiliate-one-pager.ts",
     "wall:pages": "tsx scripts/wall-pages-preview.ts",

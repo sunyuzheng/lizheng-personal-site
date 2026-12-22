@@ -2,7 +2,6 @@ import type { Lang } from "@/contexts/LanguageContext";
 import { ext } from "@/lib/outbound";
 import { membersFigure } from "@shared/community-facts";
 import { useRef } from "react";
-import LizhengMark from "../site/LizhengMark";
 import CityWindow from "./CityWindow";
 import { HOME_COPY, LINKS, SECTION } from "./content";
 import { Arrow, SectionLink } from "./parts";
@@ -12,17 +11,18 @@ const PRIORITY = { fetchpriority: "high" } as Record<string, string>;
 
 /**
  * The first screen says one thing: what Yuzheng believes about AI, and the city he is building
- * for it. Above, who is speaking (his name, his field and level in one line) and the sentence;
- * below, the academy itself: the same skyline the map draws, alive, a member's name at a time,
- * with a caption saying what it is and how many people are in it. The homepage has one skyline,
- * and it is this one.
+ * for it. Above, who is speaking (his name, his field and level in one line), then the sentence,
+ * the largest thing on the page (2026-12-21; until then the 立正 mark was, at twice its height),
+ * with the essay it comes from under it; below, the academy itself: the same skyline the map
+ * draws, alive, a member's name at a time, with a caption saying what it is and how many people
+ * are in it. The homepage has one skyline, and it is this one.
  */
 export default function Hero({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const t = HOME_COPY[lang].hero;
   const city = HOME_COPY[lang].city;
-  // A member's card opened in the city below never covers the sentence.
-  const thesis = useRef<HTMLParagraphElement>(null);
+  // A member's card opened in the city below never covers the sentence or the link under it.
+  const thesis = useRef<HTMLDivElement>(null);
   return (
     <section className="hero" id={SECTION.hero} aria-labelledby="hero-name">
       <div className="hero-lead">
@@ -38,7 +38,6 @@ export default function Hero({ lang }: { lang: Lang }) {
           />
           <div className="hero-copy">
             <h1 id="hero-name">
-              <LizhengMark />
               <span className="sr-only" lang="zh-CN">
                 立正{" "}
               </span>
@@ -53,7 +52,10 @@ export default function Hero({ lang }: { lang: Lang }) {
             </p>
             {/* Under who he is, who he talks with: see `guests` in the copy. */}
             <p className="hero-guests">
-              <span>{t.guests.first}</span>
+              {t.guests.short && (
+                <span className="hero-guests-short">{t.guests.short}</span>
+              )}
+              <span className="hero-guests-first">{t.guests.first}</span>
               {en ? " " : null}
               {/* What moves down together where the line wraps; a narrow screen leaves out the
                 count, and a narrower one the third kind of guest. */}
@@ -73,14 +75,21 @@ export default function Hero({ lang }: { lang: Lang }) {
         </div>
         {/* What he believes: under the whole unit, over the city it is about. */}
         <div className="hero-say">
-          <p className="hero-thesis" ref={thesis}>
-            {t.thesis.map((line, index) => (
-              <span key={line}>
-                {index > 0 && en ? " " : null}
-                {line}
-              </span>
-            ))}
-          </p>
+          <div className="hero-claim" ref={thesis}>
+            <p className="hero-thesis">
+              {t.thesis.map((line, index) => (
+                <span key={line}>
+                  {index > 0 && en ? " " : null}
+                  {line}
+                </span>
+              ))}
+            </p>
+            {/* The essay the sentence is the title of. A phone's first screen keeps to the
+                sentence alone, and there the academy chapter has this link (City). */}
+            <a className="hero-why" {...ext(LINKS.florence)}>
+              {t.why} <Arrow />
+            </a>
+          </div>
           {/* The way into the academy is under the city, with the way to its map (立正,
               2026-12-20: 「挪到城市的下面…可以打开社区地图，然后可以免费加入」). Only a phone on
               its side, where the water carries no caption, keeps both links here. */}

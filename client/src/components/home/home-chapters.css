@@ -32,11 +32,11 @@
   display: block;
   padding-bottom: 20px;
   color: var(--lz-green-text);
-  font-size: 15px;
+  font-size: var(--action);
   line-height: 1.7;
 }
 
-.lz-home .ask .ask-reference span {
+.lz-home .ask .ask-reference span:not(.nobr) {
   margin-right: 8px;
   color: var(--lz-muted);
   font-size: var(--note);
@@ -158,7 +158,7 @@
   display: block;
   margin-top: 6px;
   color: var(--lz-muted);
-  font-size: 15px;
+  font-size: var(--note);
   line-height: 1.5;
 }
 

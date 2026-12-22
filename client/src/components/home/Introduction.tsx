@@ -23,14 +23,14 @@ export default function Introduction({ lang }: { lang: Lang }) {
           `${guestsFigure()} guests`,
           "400K+ followers across platforms",
         ],
-        ["AI Engineer", "Shanghai co-organizer"],
+        ["AI Engineer", "Shanghai co‑organizer"],
         ["AI Builders", "Co-instructor", "3,000+ paying students"],
       ]
     : [
         // The first screen calls him the academy's founder; the list of what he does now says so too.
         ["超线性学院", "创始人", `${membersFigure()}成员`],
         ["课代表立正", `对话${guestsZh()}嘉宾`, "40万+粉丝"],
-        ["AI Engineer", "上海站联合主办人", "中国首届"],
+        ["AI Engineer大会", "上海站联合主办人", "第一次来中国"],
         ["AI Builders", "联合主讲", "3,000+付费学员"],
       ];
   const career = en
@@ -113,7 +113,11 @@ export default function Introduction({ lang }: { lang: Lang }) {
             <dl className="bio-highlights">
               {rows.map(([title, role, detail]) => (
                 <div key={title}>
-                  <dt>{title}</dt>
+                  <dt>
+                    {/* Where the column is narrow, what kind of thing it is goes under its name. */}
+                    {title.replace(/大会$/, "")}
+                    {title.endsWith("大会") && <span>大会</span>}
+                  </dt>
                   <dd>
                     {role}
                     {detail && <span>{detail}</span>}
@@ -146,17 +150,34 @@ export default function Introduction({ lang }: { lang: Lang }) {
             {en ? " · Analytics AI workshop" : " 数据分析团队AI培训"}
           </span>
           <span>{en ? "Seattle" : "西雅图"}</span>
-          {/* Two sentences, his wording (2026-12-19). The words that make each claim are its
-              link: the reviews are on the course site, the trainings on his page for companies. */}
+          {/* A student's own words, then the trainings in his (2026-12-19). Until 2026-12-21 the
+              first was a sentence of ours saying the courses were well reviewed. The way to the
+              other reviews, all under real names, stands beside the student's name; the three
+              under 「展开个人介绍」 are by other students. */}
           <span className="bio-training">
+            <span className="bio-quote">
+              <q>
+                {en ? (
+                  "There are many courses teaching you specific tricks but this course helps you build the right mindset and empower you to teach yourself more effectively."
+                ) : (
+                  <>
+                    <span>很多课程教具体技巧；</span>
+                    <span>这门课帮你建立正确的思维方式，</span>
+                    <span>也让你更有效地继续自学。</span>
+                  </>
+                )}
+              </q>
+              <cite>
+                <span>
+                  Shuyang · OpenAI · AI Builders{en ? " student" : "学员"}
+                </span>
+                <a {...ext(LINKS.aiBuilders)}>
+                  {en ? "More reviews of our courses" : "更多具名评价"}
+                </a>
+              </cite>
+            </span>
             {en ? (
               <>
-                <span>
-                  Our courses have earned{" "}
-                  <a {...ext(LINKS.aiBuilders)}>praise under real names</a> from
-                  engineers at OpenAI, Anthropic, Google and elsewhere, and from
-                  people in many other lines of work.
-                </span>
                 <span>
                   I’ve also{" "}
                   <Link href={withLanguage("/collab/enterprise", lang)}>
@@ -170,16 +191,6 @@ export default function Introduction({ lang }: { lang: Lang }) {
             ) : (
               // One span a phrase: on a wide line a sentence breaks between them, not in a word.
               <>
-                <span>
-                  {/* The first sentence breaks at its comma. */}
-                  <span>
-                    我们的课程受到OpenAI、Anthropic、Google等公司工程师，
-                  </span>
-                  <span>
-                    以及各行各业人士的
-                    <a {...ext(LINKS.aiBuilders)}>具名好评</a>。
-                  </span>
-                </span>
                 <span>
                   <span>我还给腾讯的研发负责人、</span>
                   <span>美团的技术和业务团队、</span>

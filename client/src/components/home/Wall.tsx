@@ -136,12 +136,12 @@ export default function Wall({
             </a>
             {onFind ? (
               <button className="lz-link" type="button" onClick={onFind}>
-                {lang === "en" ? "Find makers in the city" : "在城里找作者"} ↑
+                {lang === "en" ? "Find makers in the city" : "在社区地图里找作者"} ↑
               </button>
             ) : (
               // The skyline on this page has no lenses: the full map lights the makers' windows.
               <a className="lz-link" {...ext(map + memberHash("makers"))}>
-                {lang === "en" ? "Find makers in the city" : "在城里找作者"}{" "}
+                {lang === "en" ? "Find makers in the city" : "在社区地图里找作者"}{" "}
                 <Arrow />
               </a>
             )}

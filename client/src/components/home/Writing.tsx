@@ -64,12 +64,21 @@ export default function Writing({ lang }: { lang: Lang }) {
           </details>
         )}
         {lang === "zh" && (
-          <><p className="read-across" data-evidence="home">哪些事可以亲手试一遍？从<a href="/ideas#publishing">立正做的五条视频</a>，读到<a href="/decks/zimeiti#slide-24">怎么拿结果练手艺 →</a></p>
           <a className="independent-invite" href="/independent?from=home">
             <span>立正的自媒体挑战</span>
-            <strong><span>年薪几十万的本事，</span><span>发到网上只有三个赞</span></strong>
-            <span>了解挑战<span aria-hidden="true"> →</span></span>
-          </a></>
+            <strong>
+              <span>年薪几十万的本事，</span>
+              <span>发到网上只有三个赞</span>
+            </strong>
+            {/* What the four weeks hold, from the page itself (docs/independent.md). */}
+            <span className="what">
+              <span>四周，露脸发20条视频，</span>
+              <span>大家一起从头做到尾。</span>
+            </span>
+            <span>
+              了解挑战<span aria-hidden="true"> →</span>
+            </span>
+          </a>
         )}
       </div>
     </section>

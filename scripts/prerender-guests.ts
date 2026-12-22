@@ -45,6 +45,7 @@ import {
 } from "../shared/structured-data.ts";
 import { COURSES_PAGE_META, buildCoursesStructuredData } from "../shared/courses.ts";
 import App from "../client/src/App.tsx";
+import { HOME_COPY } from "../client/src/components/home/content.ts";
 import { setPrerenderRoute } from "../client/src/lib/outbound.ts";
 import { bookSitemapUrls } from "./book-pages.ts";
 import { guestPageModified } from "../shared/guest-reading.ts";
@@ -499,7 +500,7 @@ const staticPages: StaticPage[] = [
     jsonLd: buildHomeStructuredData("en", HOME_PAGE_META.en.canonical),
     alternates: homeAlternates,
     ogType: "profile",
-    imageAlt: "Yuzheng Sun (立正): MAKE WHAT LASTS.",
+    imageAlt: `Yuzheng Sun (立正): ${HOME_COPY.en.hero.thesis.join(" ")}`,
     imageWidth: 1200,
     imageHeight: 630,
     preloadImages: HOME_IMAGE_PRELOADS,
@@ -511,7 +512,7 @@ const staticPages: StaticPage[] = [
     jsonLd: buildHomeStructuredData("zh", HOME_PAGE_META.zh.canonical),
     alternates: homeAlternates,
     ogType: "profile",
-    imageAlt: "立正（孙煜征）：学点真本事，做点真东西。",
+    imageAlt: `立正（孙煜征）：${HOME_COPY.zh.hero.thesis.join("")}`,
     imageWidth: 1200,
     imageHeight: 630,
     preloadImages: HOME_IMAGE_PRELOADS,

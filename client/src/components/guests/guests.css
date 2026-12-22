@@ -233,12 +233,24 @@
   cursor: pointer;
 }
 
+/* A few to begin with, in one row whatever the width: where the directory runs three across the
+   fourth is left to its year below, and a phone lists them all. */
+.lz-guests-first {
+  container-type: inline-size;
+}
+
+@container (min-width: 752px) and (max-width: 1011.98px) {
+  .lz-guests-first li:nth-child(4) {
+    display: none;
+  }
+}
+
 /* The directory by year, newest first: the year is the chapter, the count a note beside it. */
-.lz-guests-year + .lz-guests-year {
+.lz-guests-year {
   margin-top: clamp(48px, 6vw, 72px);
 }
 
-.lz-guests-year h2 {
+:is(.lz-guests-first, .lz-guests-year) h2 {
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -346,7 +358,7 @@
   }
 
   /* The rows carry their own rules on a phone; the year needs none of its own. */
-  .lz-guests-year h2 {
+  :is(.lz-guests-first, .lz-guests-year) h2 {
     margin-bottom: 12px;
     padding-bottom: 0;
     border-bottom: 0;

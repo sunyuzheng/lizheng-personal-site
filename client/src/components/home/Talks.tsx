@@ -56,7 +56,7 @@ const interview = {
   href: "https://www.youtube.com/watch?v=-WvvJBd3hDI",
   image: "/english-network/gergely-orosz.webp",
   title: "Yuzheng Sun with Gergely Orosz: Engineering Careers and AI",
-  zh: "AI会怎样改变工程师的职业路径？",
+  zh: "AI会怎样改变|工程师的职业路径？",
   en: "How is AI changing careers in engineering?",
 };
 
@@ -103,7 +103,8 @@ export default function Talks({ lang }: { lang: Lang }) {
               <span>{lang === "zh" ? "英文对谈" : "In English"}</span>
             </div>
             <h3>
-              {interview[lang]}&nbsp;
+              <Phrases text={interview[lang]} />
+              &nbsp;
               <Arrow />
             </h3>
             <span>
@@ -132,10 +133,6 @@ export default function Talks({ lang }: { lang: Lang }) {
               <AlsoName key={guest.name} guest={guest} lang={lang} />
             ))}
         </div>
-        {lang==="zh" && <p className="read-across" data-evidence="home">
-          <a href="/guests/leon#video-9LKJ8JdLtfI">2021 年，立正和 Leon 聊到有底气离开的好处。</a>
-          <a href="/ideas#career">两年后，他们又谈起了错过晋升的风险。这次，立正换了个问题。 →</a>
-        </p>}
       </div>
     </section>
   );

@@ -76,11 +76,18 @@ export default function SiteFooter() {
                   <Link href={withLanguage(item.href, lang)}>{item[lang]}</Link>
                 </li>
               ))}
+              {/* Static pages outside the React app, so plain links. The reading pages have this
+                  one way in from the homepage: the rows that led to them inside the chapters
+                  were taken out on 2026-12-21. */}
               {lang === "zh" && (
-                <li>
-                  {/* A static page outside the React app, so a plain link. */}
-                  <a href={STATSIG_WRITING_PATH}>Statsig文章</a>
-                </li>
+                <>
+                  <li>
+                    <a href="/topics">按问题阅读</a>
+                  </li>
+                  <li>
+                    <a href={STATSIG_WRITING_PATH}>Statsig文章</a>
+                  </li>
+                </>
               )}
               <li>
                 <a {...ext(SHOP_URL)}>

@@ -1,6 +1,8 @@
 import { guides } from "../content/reading.ts";
 import { READING, readingDate, questions, topics, topicIds, topicLink, type Topic } from "../shared/reading.ts";
 import { SEAL } from "../shared/ask-seal.ts";
+import { HOME_OG_IMAGE } from "../shared/home-og.ts";
+import { JOIN_STYLE, joinEntry } from "../shared/join-entry.ts";
 import { tagAnchors } from "../shared/outbound.ts";
 
 const site = "https://www.lizheng.ai";
@@ -59,7 +61,8 @@ footer nav{padding:34px 0;font-size:15px}
  .entries a{display:block;position:relative;padding:25px 0}.entries h2{margin-top:7px}.entries .arrow{position:absolute;top:15px;right:0}
  .hero{padding:36px 0 42px}.hero p{margin-top:14px}
 }
-@media(max-width:420px){.bar,.bar nav{gap:12px}.bar a{font-size:14px}.bar nav a:last-child{display:none}}
+${JOIN_STYLE}
+@media(max-width:420px){.bar,.bar nav{gap:12px}.bar a{font-size:14px}.bar nav a:nth-last-child(2){display:none}}
 `;
 
 function body(id: Topic) {
@@ -95,12 +98,12 @@ export function renderReading(id?: Topic): string {
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)}</title><link rel="canonical" href="${url}"><meta name="description" content="${e(intro)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${e(title)}">
-<meta property="og:description" content="${e(intro)}"><meta property="og:image" content="${site}/og/home-zh.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="${e(intro)}"><meta property="og:image" content="${HOME_OG_IMAGE.zh}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.jpg"><link rel="stylesheet" href="/fonts/serif.css"><style>${style}</style>
 <script type="application/ld+json">${JSON.stringify(page).replace(/</g,"\\u003c")}</script>
 <script defer src="/_vercel/insights/script.js"></script></head>
 <body><header><div class="wrap"><div class="bar"><a class="logo" href="/">${SEAL}孙煜征</a>
-<nav>${id ? '<a href="/topics">按问题阅读</a>' : '<a href="/guests">访谈</a>'}<a href="/wall">项目墙</a><a href="/ask">问问立正</a></nav></div>
+<nav>${id ? '<a href="/topics">按问题阅读</a>' : '<a href="/guests">访谈</a>'}<a href="/wall">项目墙</a><a href="/ask">问问立正</a>${joinEntry()}</nav></div>
 <div class="hero"><small>${id ? topics[id][0]+"　/　材料导读" : "课代表立正　/　超线性学院"}</small><h1>${e(heading)}</h1><p>${e(intro)}</p></div></div></header>
 <main class="wrap">${id ? body(id) : index()}</main>
 <footer><div class="wrap"><nav><a href="/about">关于孙煜征</a><a href="/ideas">立正的八个问题</a><a href="/topics">按问题阅读</a><a href="/guests">全部访谈</a><a href="/decks">公开课件</a><a href="/wall">项目墙</a><a href="https://github.com/sunyuzheng/lizheng-open-context">Open Context ↗</a></nav></div></footer>

@@ -8,7 +8,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 32px;
-  font-size: 15px;
+  font-size: var(--action);
   font-weight: 500;
   border-left: 3px solid var(--lz-green);
 }
@@ -17,11 +17,15 @@
 }
 .independent-invite strong {
   color: var(--lz-ink);
-  font: 700 23px/1.5 var(--lz-serif-zh);
-  flex: 1;
+  font: 700 var(--beat) / 1.5 var(--lz-serif-zh);
 }
-.independent-invite strong span {
+.independent-invite :is(strong, .what) span {
   display: inline-block;
+}
+.independent-invite .what {
+  flex: 1;
+  color: var(--lz-ink-2);
+  font-weight: 400;
 }
 .independent {
   background: var(--lz-paper);
@@ -946,12 +950,16 @@
     grid-template-columns: 1fr auto;
     gap: 6px;
     padding: 18px;
-    font-size: 14px;
+    font-size: var(--note);
   }
   .independent-invite strong {
     grid-column: 1/-1;
     grid-row: 2;
-    font-size: 20px;
+  }
+  .independent-invite .what {
+    grid-column: 1/-1;
+    grid-row: 3;
+    font-size: var(--body-copy);
   }
   .independent {
     font-size: 16px;

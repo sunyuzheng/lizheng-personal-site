@@ -47,7 +47,7 @@ export const SITE_COPY = {
     brandLabel: "孙煜征 · 课代表立正，回到首页",
     navLabel: "主导航",
     more: "更多",
-    join: "免费加入社区",
+    join: "免费加入超线性学院",
     menuOpen: "打开菜单",
     menuClose: "关闭菜单",
     homeGroup: "首页",

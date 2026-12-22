@@ -1,3 +1,4 @@
+import { HOME_OG_IMAGE } from "./home-og";
 import type { PageMeta, SiteLang } from "./page-meta";
 import {
   buildPersonWebPageStructuredData,
@@ -18,7 +19,7 @@ export const COURSES_PAGE_META: Record<SiteLang, PageMeta> = {
     description:
       "课代表立正（孙煜征）与鸭哥（王言）共同主讲的AI Builders 2027：从AI Coding入门、AI Builders实战到AI Architect项目课。了解三门课的学习顺序、适合人群、自学与英文直播方式，前往课程官网查看大纲与报名。",
     canonical: "https://www.lizheng.ai/courses",
-    ogImage: "https://www.lizheng.ai/og/home-zh.jpg",
+    ogImage: HOME_OG_IMAGE.zh,
     lastModified: "2026-12-21",
   },
   en: {
@@ -26,7 +27,7 @@ export const COURSES_PAGE_META: Record<SiteLang, PageMeta> = {
     description:
       "AI Builders 2027, co-taught by Yuzheng Sun (立正) and Yage (Yan Wang): AI Coding, AI Builders, and AI Architect. Find the learning path, prerequisites, self-paced courses, and English live cohorts.",
     canonical: "https://www.lizheng.ai/en/courses",
-    ogImage: "https://www.lizheng.ai/og/home-en.jpg",
+    ogImage: HOME_OG_IMAGE.en,
     lastModified: "2026-12-03",
   },
 };

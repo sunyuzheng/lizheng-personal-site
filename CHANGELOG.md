@@ -1,5 +1,10 @@
 # 更新记录
 
+## 2026-12-21 履历：Meta 那一行加上 Tech Lead
+
+- 立正说：「Meta 数据科学家 加上 Tech Lead」。首页「此前」那张表和「关于」页的经历路径（首页文案里备用的那份一起改了），现在都写「数据科学家 · Tech Lead」，英文「Data Scientist · Tech Lead」，写法跟腾讯那行（职位 · 补充）一样。
+- 没动的：《真本事》页面里引的书中原话（「Meta数据科学家」）和 AI Engineer 上海站那套演示里的介绍，那是当时的原文。
+
 ## 2026-12-21 依赖漏洞的最后一条：zod 4.1.11→4.6.7
 
 - 12-20留下的那条补上了。`@vercel/cli-config`把zod锁在4.1.11；当时的修法要把`@vercel/blob`和`@vercel/functions`各升一个大版本，所以没动。这次在`package.json`的`pnpm.overrides`里只给它指定`^4.6.6`（它自己的新版也用这个范围），两个Vercel库不动。

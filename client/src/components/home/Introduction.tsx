@@ -43,13 +43,13 @@ const BEFORE: Record<Lang, Row[]> = {
   zh: [
     ["Statsig", "早期成员", "公司后被OpenAI收购"],
     ["腾讯", "数据与AI副总监", "带领30人团队"],
-    ["Meta", "数据科学家"],
+    ["Meta", "数据科学家", "Tech Lead"],
     ["Amazon", "经济学家"],
   ],
   en: [
     ["Statsig", "Principal Data Scientist", "Company later acquired by OpenAI"],
     ["Tencent", "Vice Director, Data & AI", "Led a team of 30"],
-    ["Meta", "Data Scientist"],
+    ["Meta", "Data Scientist", "Tech Lead"],
     ["Amazon", "Economist"],
   ],
 };

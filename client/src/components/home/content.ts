@@ -506,7 +506,7 @@ const zh = {
     steps: [
       { org: "康奈尔大学", latin: false, role: ["经济学博士"] },
       { org: "Amazon", latin: true, role: ["经济学家"] },
-      { org: "Meta", latin: true, role: ["数据科学家"] },
+      { org: "Meta", latin: true, role: ["数据科学家", "Tech Lead"] },
       {
         org: "腾讯IEG",
         latin: false,
@@ -1024,7 +1024,7 @@ const en: HomeCopy = {
     steps: [
       { org: "Cornell University", latin: true, role: ["PhD, Economics"] },
       { org: "Amazon", latin: true, role: ["Economist"] },
-      { org: "Meta", latin: true, role: ["Data Scientist"] },
+      { org: "Meta", latin: true, role: ["Data Scientist", "Tech Lead"] },
       {
         org: "Tencent IEG",
         latin: true,

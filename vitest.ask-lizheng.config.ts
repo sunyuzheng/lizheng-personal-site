@@ -34,6 +34,7 @@ export default defineConfig({
       "tests/ask-source-labels.test.ts",
       "tests/ask-report.test.ts",
       "tests/ask-conversation.test.ts",
+      "tests/ask-originals*.test.ts",
     ],
     pool: "forks",
     maxWorkers: 1,

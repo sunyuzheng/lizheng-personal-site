@@ -109,13 +109,21 @@ describe("public read and browser vote gateway", () => {
     expect(result.headers).toMatchObject({ "x-robots-tag": "noindex, nofollow, noarchive" });
   });
   it.each([`/detail?public_id=not-a-uuid`, `/detail?public_id=${ID}&public_id=${ID}`, `/detail?public_id=${ID}&url=https%3A%2F%2Fevil.example`,
-    "/detail", "/detail?maxid=1",
-    // The older paged list, gone on 2026-10-15 with Ops' list: no page read it.
-    "/questions", "/questions?window=all&sort=recent&limit=10"])(
+    "/detail", "/detail?maxid=1"])(
     "rejects extra or invalid reads %s", async path => {
       expect((await call(discovery, `/api/ask-lizheng/discovery${path}`)).status).toBe(400); expect(fetch).not.toHaveBeenCalled();
     }
   );
+  it("answers the iPhone widget at the older list's address, from 最常问, and shows no question in mainland China", async () => {
+    vi.mocked(fetch).mockImplementation(async () => Response.json({ frequent: [{ topic_label: "话题", question: "问题", summary: "总结", public_id: ID }], recent: [] }));
+    const path = "/api/ask-lizheng/discovery/questions?window=all&sort=frequent&limit=20";
+    const abroad = await call(discovery, path, { headers: { "x-vercel-ip-country": "US" } });
+    expect(abroad).toMatchObject({ status: 200, body: { items: [{ topic_label: "话题", question: "问题", summary: "总结" }] } });
+    expect(abroad.headers["cache-control"]).toContain("no-store");
+    vi.mocked(fetch).mockClear();
+    const mainland = await call(discovery, path, { headers: { "x-vercel-ip-country": "CN" } });
+    expect(mainland).toMatchObject({ status: 200, body: { items: [] } }); expect(fetch).not.toHaveBeenCalled();
+  });
   it("reads 最近问 and 最常问 in one fixed call, and lets the CDN share them and each answer for a minute", async () => {
     vi.mocked(fetch).mockImplementation(async () => Response.json({ ok: true }));
     const lists = await call(discovery, "/api/ask-lizheng/discovery/lists", { headers: { cookie: "synthetic-cookie" } });

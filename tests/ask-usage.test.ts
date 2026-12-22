@@ -31,6 +31,9 @@ describe("what a page may send", () => {
     // The homepage's chapters, as they come into view.
     const chapters = ["c_works", "c_city", "c_talks", "c_calls", "c_writing", "c_join"];
     expect(usageEvent(event({ surface: "home", marks: chapters })).marks).toEqual(chapters);
+    // What ask.lizheng.ai's page sends since 2026-12-21, all in one count.
+    const asking = ["ask_v2", "editor", "first", "first_5_15", "abandon", "quota", "retry", "followup", "failed", "shared_view", "shared_ask", "ask_home", "client_ios"];
+    expect(usageEvent(event({ marks: asking })).marks).toEqual(asking);
     for (const bad of [
       event({ question: "synthetic text" }), event({ marks: ["typed:hello"] }), event({ marks: ["t10", "t10"] }),
       event({ surface: "admin" }), event({ view: 2 }), event({ engaged_ms: -1 }), event({ engaged_ms: 1.5 }),

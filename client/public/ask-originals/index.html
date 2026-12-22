@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f5ee">
+<meta name="robots" content="noindex">
+<title>问问立正</title>
+<link rel="icon" href="https://www.lizheng.ai/favicon.jpg">
+<link rel="stylesheet" href="/s/fonts.css">
+<!-- What the iPhone app shows in mainland China (docs/ask-originals.md): Lizheng's own words on a topic,
+     found by ask-lizheng's /api/originals. No answer is written, and nothing chosen or ordered, by a model, no one
+     else's questions are shown, and nothing leads to the pages that do either. -->
+<style>
+:root{--paper:#fbf9f5;--paper-2:#f3efe5;--ink:#141714;--ink-2:#3b3f3a;--muted:#6b6e67;--rule:#e6e0d4;--green:#238343;--green-text:#1c6b37;--on-forest:#f8f1e4;--on-forest-2:rgb(248 241 228/.78);--forest-rule:rgb(248 241 228/.3);--mint:#8fd4a4;--serif:"Noto Serif SC","Songti SC","STSong",serif;--gut:clamp(20px,5vw,56px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 "PingFang SC","Hiragino Sans GB",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-break:strict}
+h1,h2,h3,p,ol{margin:0;padding:0}
+.wrap{max-width:760px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
+header{border-bottom:1px solid var(--rule);background:#f8f5ee}
+header .wrap{display:flex;align-items:center;gap:10px;height:56px}
+header svg{width:36px;color:var(--green);fill:currentColor}
+header span{font:700 17px/1 var(--serif);letter-spacing:.08em}
+.stage{background:radial-gradient(110% 90% at 92% -10%,#1a5132 0%,rgb(26 81 50/0) 60%),linear-gradient(180deg,#0f3d23,#0b2f1b);color:var(--on-forest);padding:clamp(28px,5svh,56px) 0 34px}
+h1{font:900 clamp(44px,12.4vw,72px)/1.1 var(--serif);letter-spacing:-.01em}
+.intro{margin-top:16px;color:var(--on-forest-2)}
+form{display:flex;gap:8px;margin-top:22px;padding:7px;border-radius:14px;background:#fffefb}
+input{flex:1;min-width:0;height:46px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:17px;outline-offset:-2px}
+input::placeholder{color:#81847b}
+input::-webkit-search-cancel-button{display:none}
+button{font:inherit;cursor:pointer}
+.go{flex:none;height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:600}
+.go[disabled]{opacity:.6}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.topics button{min-height:40px;padding:0 14px;border:1px solid var(--forest-rule);border-radius:20px;background:none;color:var(--on-forest);font-size:15px}
+.topics button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+.note{margin-top:18px;font-size:13.5px;line-height:1.7;color:var(--on-forest-2)}
+main{padding-top:30px;padding-bottom:26px;min-height:46svh}
+h2{font:700 21px/1.4 var(--serif)}
+h2 small{display:block;margin-bottom:2px;font:400 13.5px/1.6 "PingFang SC",system-ui,sans-serif;color:var(--muted)}
+ol{list-style:none}
+li{padding:24px 0 20px;border-bottom:1px solid var(--rule)}
+.from{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+h3{margin-top:2px;font:700 17.5px/1.5 var(--serif);text-wrap:pretty}
+.words{margin-top:10px;color:var(--ink-2);font-size:16.5px;line-height:1.85;overflow-wrap:anywhere;white-space:pre-line}
+.acts{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px}
+.acts>*{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--green-text);font-size:15px;font-weight:600;text-decoration:none}
+.say{padding:22px 0;color:var(--ink-2)}
+.say button{display:block;min-height:44px;padding:0;border:0;background:none;color:var(--green-text);font-weight:600}
+footer{padding:18px 0 calc(34px + env(safe-area-inset-bottom));font-size:14px;color:var(--muted)}
+footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:20px;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.stage :focus-visible{outline-color:var(--mint)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><svg viewBox="0 0 1219.04 649.23" aria-hidden="true"><g transform="translate(-17.98,953.72) scale(0.1,-0.1)"><path d="M2555 9534c-148-22-200-45-219-98-11-30 108-234 195-334 116-134 197-334 234-582 28-187 91-280 233-348 213-101 471-15 724 241 163 164 193 243 176 467-21 269-409 563-838 635-91 16-440 29-505 19z"/><path d="M10920 8853c-22-4-96-31-295-108-283-110-1112-277-1830-370-297-39-319-42-460-65-71-11-161-24-200-29-89-11-118-25-150-72-88-126-14-261 334-610 189-189 255-206 516-134 368 102 423 116 510 134 49 11 92 18 96 15 22-13 50-179 71-429 13-148 20-2857 8-2868-3-2-106-14-230-26-124-12-236-24-249-27l-24-5 7 403c4 222 9 437 11 478 3 41 9 170 15 285 6 116 15 271 21 345 26 320 6 408-119 535-240 243-590 357-797 261-137-64-162-143-95-296 111-254 142-398 165-775 12-203 5-1336-9-1352-3-3-192-30-411-58-238-31-491-43-550-26-76 22-226 26-282 7-128-42-197-158-168-281 21-90 87-185 294-419 231-261 324-293 594-202 573 193 1180 330 1772 400 348 41 333 40 810 61 178 8 647 5 760-5 306-27 432-50 714-131 334-97 479-72 565 99 94 185 70 372-67 533-172 203-618 493-714 465-10-2-76-23-148-45-259-81-442-112-855-147-36-3-71-7-78-10-14-4-10 960 4 1211l6 100 76 1c43 1 154 13 247 28 94 15 303 40 465 56 367 36 404 46 512 148 114 106 162 275 110 379-34 66-170 182-352 298-203 130-271 133-516 24-187-83-506-190-522-175-9 10 16 379 38 548 48 383 0 504-266 672-128 81-118 75-113 80 21 21 595 102 964 136 375 35 415 45 507 135 117 115 162 313 94 416-69 103-199 196-465 331-182 92-213 100-321 81z"/><path d="M4090 8234c-30-8-104-31-164-50-235-76-471-128-1036-228-847-150-1321-208-1522-186-173 19-276-4-351-77-124-120-103-231 84-444 374-424 509-513 694-459 39 12 91 27 116 34 25 7 104 36 175 63 628 244 1608 430 2224 422 295-4 290-4 350 16 133 44 222 207 200 365-23 163-126 272-434 458-167 102-223 116-336 86z"/><path d="M3583 7060c-137-29-177-94-138-226 81-277-22-784-308-1519-133-341-387-874-448-941-16-17-44-24-152-38-72-10-240-33-372-52-132-19-409-59-615-89-608-88-927-115-1014-86-131 44-312-41-346-163-27-97-3-179 89-296 28-36 70-90 93-120 23-30 95-119 161-198 224-270 355-332 542-258 99 39 165 66 200 81 17 7 71 28 120 45 50 17 101 36 115 41 80 29 438 129 535 149 22 4 108 22 190 39 491 102 1123 161 1729 161 438 0 689-24 986-93 188-44 320-45 399-4 128 68 231 232 239 382 8 146-56 242-328 494-312 289-369 303-815 206-124-27-365-62-690-99-121-15-242-29-270-32l-50-7 76 84c314 350 594 792 749 1184 17 42 44 82 90 130 298 317 236 607-211 976-268 222-402 282-556 249z"/><path d="M1692 6530c-39-16-74-119-121-359-118-591-35-1006 272-1363 323-374 673-205 657 317-14 436 12 540 246 1015 74 150 134 276 134 281 0 34-42 9-177-106-191-164-309-259-407-329l-80-57-72 144c-170 342-332 505-452 457z"/></g></svg><span>问问立正</span></div></header>
+<section class="stage"><div class="wrap">
+  <h1>卡住的时候<br>问问立正</h1>
+  <p class="intro">说一个话题，读立正自己讲过、写过的原话。</p>
+  <form role="search" action="/originals">
+    <input id="q" type="search" enterkeyhint="search" maxlength="300" autocomplete="off" placeholder="比如：辞职创业" aria-label="话题">
+    <button class="go">找原话</button>
+  </form>
+  <div class="topics" role="group" aria-label="话题"></div>
+  <p class="note">这里只列原文，不用AI写回答。你搜的话我们不保存。</p>
+</div></section>
+<main class="wrap" aria-live="polite"></main>
+<footer class="wrap"><a href="https://www.lizheng.ai/ask/privacy">隐私政策</a><a href="https://www.lizheng.ai/ask/support">联系我们</a></footer>
+<script>
+(() => {
+  const TOPICS = ['手艺', '良质', '假工作', '做自媒体', '跳槽', '创业', '赚钱', '内耗'];
+  const KINDS = {'video-transcript': '视频', 'video-excerpt': '视频', 'audio-transcript': '播客', 'community-post': '社区文章', 'knowledge-bank': '文章', 'course-lesson': '《真本事》课程'};
+  const $ = s => document.querySelector(s);
+  const input = $('#q'), go = $('.go'), main = $('main'), topics = $('.topics');
+  let turn = 0;
+  const make = (tag, text, props = {}) => Object.assign(document.createElement(tag), text == null ? {} : {textContent: text}, props);
+  const clock = t => t.replace(/^00:/, '');
+
+  function card(item) {
+    const li = make('li');
+    li.append(make('p', [KINDS[item.source_type] || '原文', item.date, item.timecode && clock(item.timecode)].filter(Boolean).join(' · '), {className: 'from'}), make('h3', item.title));
+    const words = make('p', item.excerpt, {className: 'words'}), acts = make('div', null, {className: 'acts'});
+    li.append(words, acts);
+    if (item.whole) {
+      const more = make('button', '读前后文', {type: 'button'});
+      more.setAttribute('aria-expanded', 'false');
+      more.onclick = () => {
+        const open = more.getAttribute('aria-expanded') !== 'true';
+        more.setAttribute('aria-expanded', String(open));
+        more.textContent = open ? '收起' : '读前后文';
+        words.textContent = open ? item.whole : item.excerpt;
+      };
+      acts.append(more);
+    }
+    if (/^https:\/\//.test(item.url)) acts.append(make('a', /youtube\.com/.test(item.url) ? 'YouTube原片 ↗' : '看出处 ↗', {href: item.url, target: '_blank', rel: 'noreferrer'}));
+    return li;
+  }
+
+  async function ask(question) {
+    for (let tries = 0; ; tries++) {
+      try {
+        const reply = await fetch('/api/originals', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question}), signal: AbortSignal.timeout(20000)});
+        if (!reply.ok) throw new Error(reply.status);
+        return (await reply.json()).originals;
+      } catch (error) {
+        if (tries) throw error;
+        await new Promise(done => setTimeout(done, 1500)); // The service may be waking.
+      }
+    }
+  }
+
+  async function show(question, label) {
+    const mine = ++turn;
+    for (const chip of topics.children) chip.setAttribute('aria-pressed', String(chip.textContent === question));
+    go.disabled = true;
+    main.replaceChildren(make('p', '正在找原话…', {className: 'say'}));
+    try {
+      const found = await ask(question);
+      if (mine !== turn) return;
+      const head = make('h2');
+      if (label) head.append(make('small', label));
+      head.append(question);
+      const list = make('ol');
+      list.append(...found.map(card));
+      main.replaceChildren(head, found.length ? list : make('p', '没找到直接讲这个的原话。换几个字试试，或者点上面的话题。', {className: 'say'}));
+    } catch {
+      if (mine !== turn) return;
+      const say = make('div', null, {className: 'say'}), again = make('button', '再试一次', {type: 'button'});
+      again.onclick = () => show(question, label);
+      say.append(make('p', '暂时没连上。'), again);
+      main.replaceChildren(say);
+    } finally {
+      if (mine === turn) go.disabled = false;
+    }
+  }
+
+  const reach = () => main.getBoundingClientRect().top > innerHeight * .5 && main.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  // The app offers pull-to-refresh only while nothing typed would be lost.
+  const tell = () => window.webkit?.messageHandlers?.askApp?.postMessage({canRefresh: !input.value.trim()});
+  topics.append(...TOPICS.map(topic => make('button', topic, {type: 'button', onclick: () => { input.value = ''; tell(); show(topic); reach(); }})));
+  input.addEventListener('input', tell);
+  $('form').addEventListener('submit', event => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question) return input.focus();
+    input.blur();
+    show(question);
+    reach();
+  });
+  // A topic a day, by the day in Beijing.
+  show(TOPICS[Math.floor((Date.now() + 8 * 3600000) / 86400000) % TOPICS.length], '今天的话题');
+  tell();
+})();
+</script>
+</body>
+</html>

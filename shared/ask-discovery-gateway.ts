@@ -53,6 +53,15 @@ export function discoveryReadPath(url: URL, action: string): string {
   } else invalid();
   return `/api/discovery?${out}`;
 }
+/** What the iPhone app's widget shows (AskLizhengWidget/QuestionWidget.swift): the older list's address
+ * and shape, from the 最常问 list. Installed widgets ask for it by that address and cannot be changed
+ * without an app update; it went on 2026-10-15 and they had shown one empty line since. */
+export function widgetQuestions(lists: unknown): { items: { topic_label: string | null; question: string; summary: string | null }[] } {
+  const rows = (lists as { frequent?: unknown } | null)?.frequent;
+  const text = (value: unknown) => (typeof value === "string" && value ? value : null);
+  return { items: (Array.isArray(rows) ? rows : []).filter(row => text(row?.question)).slice(0, 20)
+    .map(row => ({ topic_label: text(row.topic_label), question: row.question, summary: text(row.summary) })) };
+}
 export function discoveryVoteBody(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) invalid();
   const r = value as Record<string, unknown>;

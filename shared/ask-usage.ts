@@ -19,6 +19,13 @@ export const USAGE_MARKS = [
   "t10", "t30", "t60", "t180", "t600", "s25", "s50", "s75", "s100",
   "h_seen", "d_shown", "d_seen", "d_open", "d_similar", "d_more", "d_share", "ask", "answer", "source", "export",
   "c_works", "c_city", "c_talks", "c_calls", "c_writing", "c_join",
+  // ask.lizheng.ai's page since 2026-12-21 (ask-lizheng src/ask-metrics.js): the box touched, the first
+  // words of an answer in view and how many seconds that took, left while waiting, out of questions,
+  // tried again, followed up, failed, a shared page read and asked from, where a question came from,
+  // and which app. A mark not on this list refuses the whole count, so add it here first.
+  "ask_v2", "editor", "first", "first_lt5", "first_5_15", "first_15_30", "first_ge30",
+  "abandon", "quota", "retry", "followup", "failed", "shared_view", "shared_ask", "ask_home", "ask_typed",
+  "ask_page", "ask_followup", "ask_clarify", "ask_card", "client_ios", "client_android", "client_mini",
 ] as const;
 // Also counted as distinct browsers, for the funnel.
 export const USAGE_UNIQUE_MARKS = ["h_seen", "d_seen", "d_open", "ask", "answer"] as const;

@@ -17,7 +17,7 @@
 import { ASK_APP, chineseDate, clip, escapeHtml, pageUrl, paragraphs, phrases, plainText, SITE_URL, sourceKind, STYLE, type PublicDetail, type PublicSource } from "./ask-public-page.js";
 import { ASK_APP_HTML } from "./ask-app-shell.js";
 import { SEAL } from "./ask-seal.js";
-import { sourceAttributionLabel } from "./ask-source-attribution.js";
+import { sourceAttributionLabel, withoutExcerpt } from "./ask-source-attribution.js";
 import { checkCourseSources } from "./ask-course-source.js";
 import { SHARE_ORIGIN, shareUrl, type SharedAnswer } from "./ask-share-link.js";
 
@@ -108,12 +108,10 @@ ${options.body}
 }
 
 /** What ask.lizheng.ai's page needs of an answer to show it as its asker saw it: everything but the
- * transcript excerpts, which no page search engines read carries (as /ask/<id> and these pages). */
+ * transcript excerpts, which no page search engines read carries (as /ask/<id> and these pages);
+ * who speaks in each is kept. */
 function pageAnswer(answer: PageAnswer) {
-  return { status: "answered", clarifying_questions: [], ...answer, sources: answer.sources.map(source => {
-    const { excerpt: _excerpt, ...rest } = source as Record<string, unknown>;
-    return rest;
-  }) };
+  return { status: "answered", clarifying_questions: [], ...answer, sources: answer.sources.map(source => withoutExcerpt(source)) };
 }
 /** The conversation for ask.lizheng.ai's page: the first question's answer, and `turns` after it. */
 function pageData(page: AppPage) {

@@ -9,3 +9,6 @@ export type AskSource = {
   participant_metadata_basis?: string; speech_act?: string; content_origin?: string; generation_method?: string;
 };
 export function sourceAttributionLabel(source: Partial<AskSource> | null | undefined): string;
+export function shownSpeakers(source: Partial<AskSource> | null | undefined): { names: string[]; gap: boolean };
+export function withoutExcerpt<T extends object>(source: T): Omit<T, "excerpt"> & { speaker_name?: string };
+export function sourceCredit(source: Partial<AskSource> | null | undefined): string;

@@ -130,6 +130,7 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
   scroll-margin-top: var(--lz-header-h);
 }
 
+.lz-home .guests[id],
 .lz-home .ent[id] {
   scroll-margin-top: calc(var(--lz-header-h) + 24px);
 }
@@ -447,7 +448,24 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
   color: #c6d6cb;
   font: 450 clamp(14.5px, min(1.32vw, 2.18svh), 24px)/1.45 var(--sans);
 }
-.lz-home .hero-guests > span { display: inline-block }
+.lz-home .hero-guests > a > span { display: inline-block }
+/* The line goes to the guests' portraits. At rest it is a plain line (立正, 2026-12-21: no
+   underline); under the pointer it takes the colour of the links around it, and an arrow comes
+   out in the empty space after it, so nothing moves. */
+.lz-home .hero-guests > a { position: relative; color: inherit; text-decoration: none; cursor: pointer; transition: color .16s }
+.lz-home .hero-guests > a::before { content: ""; position: absolute; inset: -4px -8px }
+.lz-home .hero-guests > a::after {
+  content: "→" / "";
+  position: absolute;
+  margin-left: .45em;
+  opacity: 0;
+  transform: translateX(-.35em);
+  transition: opacity .16s, transform .16s;
+}
+.lz-home .hero-guests > a:is(:hover, :focus-visible) { color: #f6dca4 }
+@media (hover: hover) {
+  .lz-home .hero-guests > a:hover::after { opacity: 1; transform: none }
+}
 /* The sentence: the title of his essay, a line to each half, and under it the essay. */
 .lz-home .hero-thesis {
   font: 700 clamp(34px, min(4.35vw, 7svh), 86px)/1.24 var(--serif);
@@ -962,11 +980,15 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
 @media (min-width: 861px) and (max-height: 510px) {
   .lz-home.l-en .hero { padding-bottom: calc(var(--panorama) - 5.5svh) }
 }
+/* One thing he does, one proof of it: two short lists and the photograph. A phone has the
+   photograph right under the first list, whose last line (his trainings) it proves; a wide window
+   has it beside both. */
 .lz-home .home-intro {
   display: grid;
   grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   grid-template-areas:
-    "facts photo"
+    "now photo"
+    "before photo"
     "links photo";
   align-items: center;
   column-gap: min(5vw, 86px);
@@ -975,77 +997,49 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
   color: #102f24;
   -webkit-font-smoothing: auto;
 }
-.lz-home .bio-summary {
-  grid-area: facts;
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  column-gap: .85em;
-  container-type: inline-size;
+.lz-home .bio-facts {
   min-width: 0;
   /* The page's lead size; on a small laptop a little less, so each row stays one line. */
   font-size: clamp(16px, 1.32vw, 19px);
 }
+.lz-home .bio-now { grid-area: now }
+.lz-home .bio-before { grid-area: before; margin-top: clamp(24px, 2.25vw, 35px) }
 .lz-home .home-intro h2 {
-  grid-column: 1 / -1;
   font-size: clamp(24px, 2.08vw, 34px);
   line-height: 1.4;
 }
-.lz-home .bio-summary dl + h2 { margin-top: clamp(24px, 2.25vw, 35px) }
-.lz-home .bio-highlights {
-  grid-column: 1 / -1;
-  margin: clamp(13px, 1.3vw, 22px) 0 0;
+.lz-home .bio-facts dl {
   display: grid;
-  grid-template-columns: subgrid;
-  row-gap: .55em;
+  /* As wide as the longest thing on the left, the same in both lists. */
+  grid-template-columns: 4.2em minmax(0, 1fr);
+  gap: .55em .85em;
   align-items: baseline;
+  margin: clamp(13px, 1.3vw, 22px) 0 0;
   line-height: 1.48;
 }
-.lz-home .bio-highlights > div {
-  display: contents;
+.lz-home.l-en .bio-facts dl { grid-template-columns: 5.6em minmax(0, 1fr); column-gap: .65em }
+@media (min-width: 981px) {
+  .lz-home.l-en .home-intro { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) }
 }
-.lz-home .bio-highlights dt {
-  font: 700 1em/1.35 var(--serif);
+.lz-home .bio-facts dl > div { display: contents }
+.lz-home .bio-facts dt { font: 700 1em/1.35 var(--serif) }
+.lz-home .bio-facts dd { margin: 0; color: #31483b }
+/* The proof stays in one piece: with no room beside the thing it takes the next line whole, and
+   the dot between them falls outside the box and is not drawn. */
+.lz-home .bio-facts dd { display: flex; flex-wrap: wrap; column-gap: 1.1em; overflow: hidden }
+.lz-home .bio-facts .bio-proof { position: relative; color: #45554a }
+.lz-home .bio-facts .bio-proof::before {
+  content: "·";
+  position: absolute;
+  left: -1.1em;
+  width: 1.1em;
+  text-align: center;
 }
-.lz-home .bio-highlights dd {
-  margin: 0;
-  color: #31483b;
-}
-.lz-home .bio-highlights dd span {
-  display: block;
-  color: #45554a;
-}
-/* Keep each Chinese organization and responsibility on one line when
-   the column permits. Below that, align the details on a second line. */
 @media (max-width: 430px) {
-  .lz-home:not(.l-en) .bio-summary {
-    font-size: clamp(15px, 3.8vw, 16px);
-  }
+  .lz-home .bio-facts { font-size: clamp(15px, 3.8vw, 16px) }
 }
 @media (min-width: 981px) and (max-width: 1070px) {
-  .lz-home:not(.l-en) .bio-summary {
-    font-size: clamp(15px, 1.47vw, 16px);
-  }
-}
-@container (max-width: 22.5em) {
-  .lz-home .bio-highlights dt {
-    font-size: 1em;
-  }
-}
-@container (min-width: 21.9em) {
-  .lz-home:not(.l-en) .bio-highlights dd span {
-    display: inline;
-  }
-  .lz-home:not(.l-en) .bio-highlights dd span::before {
-    content: " · ";
-    white-space: pre;
-  }
-}
-/* The conference has the longest name and the longest line: where the two do not fit side by
-   side, each takes a second line, and the other rows keep to one. */
-@container (max-width: 24.35em) {
-  .lz-home .bio-highlights dt > span { display: block }
-  .lz-home:not(.l-en) .bio-highlights dt:has(> span) + dd span { display: block }
-  .lz-home:not(.l-en) .bio-highlights dt:has(> span) + dd span::before { content: none }
+  .lz-home .bio-facts { font-size: clamp(15px, 1.47vw, 16px) }
 }
 .lz-home .home-intro .bio-lead {
   grid-area: photo;
@@ -1075,6 +1069,16 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
   color: #45554a;
   line-height: 1.5;
 }
+.lz-home .bio-lead figcaption a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  min-height: 44px;
+  color: #14583a;
+  font-weight: 600;
+}
+.lz-home .bio-lead figcaption a:hover { text-decoration: underline; text-underline-offset: .3em }
+.lz-home .bio-lead figcaption i { font-style: normal }
 .lz-home .bio-toggle,
 .lz-home .bio-sources button {
   display: inline-flex;
@@ -1421,65 +1425,6 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
   font: 600 clamp(18px, 1.38vw, 23px) / 1.68 var(--serif);
 }
 
-.lz-home .bio-training {
-  display: block;
-  flex-basis: 100%;
-  margin-top: 12px;
-  border-top: 1px solid #c4c9b7;
-  padding-top: 12px;
-  line-height: 1.7;
-}
-/* A sentence a line of its own, each balanced by itself. */
-.lz-home .bio-training > span {
-  display: block;
-  text-wrap: balance;
-}
-.lz-home .bio-training > span + span {
-  margin-top: 0.3em;
-}
-@media (min-width: 720px) {
-  .lz-home .bio-training > span > span {
-    white-space: nowrap;
-  }
-}
-/* The words that make the claim are the way to what backs it: underlined, since nothing else
-   in the sentence says they can be followed. */
-.lz-home .bio-training a {
-  color: #14583a;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-}
-/* A student's words, the one thing here in the serif: then who said it, and beside the name the
-   way to the rest of them. */
-.lz-home .bio-quote q {
-  display: block;
-  position: relative;
-  quotes: "“" "”" "‘" "’";
-  color: #102f24;
-  font: 700 1em/1.62 var(--serif);
-}
-/* The opening mark hangs in the margin, so the words keep the edge. */
-.lz-home .bio-quote q::before { position: absolute; right: 100% }
-.lz-home .bio-quote q > span { display: inline-block }
-.lz-home .bio-quote cite {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 1.1em;
-  margin-top: .15em;
-  color: #526356;
-  font-size: var(--note);
-  font-style: normal;
-}
-/* Four Chinese characters stay on one line at any width; the English ones may wrap. */
-.lz-home .bio-training > span > span a {
-  white-space: nowrap;
-}
-.lz-home .bio-training a:hover {
-  text-decoration-thickness: 2px;
-}
 .lz-home .bio-endorsements header {
   display: flex;
   flex-wrap: wrap;
@@ -1501,19 +1446,8 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
   }
 }
 @media (min-width: 981px) {
-  .lz-home .home-intro .bio-lead {
-    align-self: start;
-  }
   .lz-home .bio-photo {
-    aspect-ratio: 1.96;
-  }
-  .lz-home.l-en .bio-photo {
-    aspect-ratio: 1.85;
-  }
-  .lz-home.l-en .bio-highlights {
-    font-size: var(--body-copy);
-    line-height: 1.35;
-    row-gap: 0.45em;
+    aspect-ratio: 1.6;
   }
 }
 @media (min-width: 720px) and (max-width: 960px) {
@@ -1546,14 +1480,9 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
   }
 }
 @media (max-width: 719px) {
-  /* A little less ceiling, so the chapter with the quote in it is still one phone screen. */
+  /* A little less ceiling, so the chapter is one phone screen. */
   .lz-home .bio-photo {
     aspect-ratio: 2.35;
-  }
-  .lz-home .bio-training {
-    margin: 9px 0 4px;
-    padding: 9px 0 0;
-    font-size: 15px;
   }
   .lz-home .bio-teaching-copy,
   .lz-home .bio-voices,
@@ -1697,7 +1626,7 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
   .lz-home .home-intro {
     grid-template-columns: minmax(0, 1fr);
     justify-content: center;
-    grid-template-areas: "facts" "photo" "links";
+    grid-template-areas: "now" "photo" "before" "links";
     padding-block: clamp(40px, 8vw, 72px);
   }
   .lz-home .home-intro h2 {
@@ -1711,15 +1640,12 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
   }
 }
 @media (min-width: 720px) and (max-width: 980px) {
-  .lz-home .bio-summary {
-    grid-template-columns: auto max-content minmax(0, 1fr);
+  .lz-home .bio-facts {
+    display: grid;
+    grid-template-columns: 8em minmax(0, 1fr);
     align-items: baseline;
-    row-gap: 30px;
   }
-  .lz-home .bio-summary h2 { grid-column: 1; padding-right: 2vw }
-  .lz-home .bio-summary dl + h2 { margin-top: 0 }
-  .lz-home .bio-summary .bio-highlights { grid-column: 2 / -1; margin-top: 0 }
-  .lz-home .bio-photo { margin-top: 30px }
+  .lz-home .bio-facts dl { margin-top: 0 }
 }
 @media (max-width: 660px) {
   .lz-home .home-intro .bio-lead {
@@ -5006,6 +4932,19 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
   color: var(--lz-on-forest-2);
 }
 
+/* What a student says of the course, by the course. */
+.lz-home .path blockquote {
+  margin-top: 14px;
+  font: 600 var(--body-copy)/1.7 var(--serif);
+  color: var(--lz-on-forest);
+}
+.lz-home .path cite {
+  display: block;
+  margin-top: 2px;
+  font: 400 var(--note)/1.6 var(--sans);
+  color: var(--lz-on-forest-2);
+}
+
 .lz-home .path .s {
   display: flex;
   flex-wrap: wrap;
@@ -5887,7 +5826,7 @@ body:has(.lz-home:not(.lz-site) > .is-overlay.solid) {
     display: inline;
   }
 }
-.lz-home:not(.lz-sub) :is(.city-inside a > span, .path p, .head p, .book p, .essay p, .lz-ask-explain p, .ent .note, .city-description, .bio-highlights dd) {
+.lz-home:not(.lz-sub) :is(.city-inside a > span, .path p, .head p, .book p, .essay p, .lz-ask-explain p, .ent .note, .city-description, .bio-facts dd) {
   text-wrap: balance;
 }
 .lz-home:not(.lz-sub) .lz-footer {

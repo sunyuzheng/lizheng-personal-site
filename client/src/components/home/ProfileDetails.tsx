@@ -16,8 +16,8 @@ import { Arrow } from "./parts";
 
 // Homepage selections and public review portraits from ai-builders.com/reviews.
 // Keep this list independent of the other pages' selections. Affiliations
-// identify the individual learners who wrote the reviews. Shuyang (OpenAI) stood here until the
-// quotation moved up beside the photograph (Introduction, 2026-12-21); EZ's words are the excerpt
+// identify the individual learners who wrote the reviews. Shuyang (OpenAI) stands on the course's
+// own card (`join` in content.ts, 2026-12-21); EZ's words are the excerpt
 // the course page already carries (CourseReviews).
 const learners = [
   {

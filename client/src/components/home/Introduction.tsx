@@ -4,52 +4,87 @@ import { withLanguage } from "@/lib/language-url";
 import { ext } from "@/lib/outbound";
 import { scrollToSection } from "@/lib/scroll";
 import { membersFigure } from "@shared/community-facts";
-import { guestsFigure, guestsZh } from "@shared/guest-facts";
+import { guestsFigure } from "@shared/guest-facts";
 import { track } from "@vercel/analytics";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "wouter";
 import { LINKS, SECTION } from "./content";
-import { Arrow } from "./parts";
+import { Arrow, Phrases } from "./parts";
+
+/**
+ * One thing he does, one proof of it (立正, 2026-12-21: 「一件事 一个证据这样的排布」). The proof is a
+ * name or a figure a stranger can check; a role already said on the first screen (创始人) is not
+ * repeated. The trainings come last, because the photograph under them on a phone is their proof;
+ * only companies whose sessions may be named stand here (docs/enterprise-training-offer.md).
+ */
+type Row = [thing: string, what: string, proof?: string];
+const NOW: Record<Lang, () => Row[]> = {
+  zh: () => [
+    ["办学院", "超线性学院", `${membersFigure()}成员`],
+    ["教课程", "AI Builders", "3,000+付费学员"],
+    ["做访谈", "课代表立正", "40万+粉丝"],
+    ["办大会", "AI Engineer首次来中国", "联合主办"],
+    ["讲内训", "腾讯、美团、小红书、|LinkedIn、Amazon、|DoorDash、Pinterest"],
+  ],
+  en: () => [
+    ["Community", "Superlinear Academy", `${membersFigure()} members`],
+    ["Courses", "AI Builders", "3,000+ paying students"],
+    ["Interviews", `${guestsFigure()} guests`, "400K+ followers"],
+    ["Conference", "AI Engineer Shanghai", "Co-organizer"],
+    [
+      "Training",
+      "Tencent, Meituan, Xiaohongshu, LinkedIn, Amazon, DoorDash, Pinterest",
+    ],
+  ],
+};
+const BEFORE: Record<Lang, Row[]> = {
+  zh: [
+    ["Statsig", "早期成员", "公司后被OpenAI收购"],
+    ["腾讯", "数据与AI副总监", "带领30人团队"],
+    ["Meta", "数据科学家"],
+    ["Amazon", "经济学家"],
+  ],
+  en: [
+    ["Statsig", "Principal Data Scientist", "Company later acquired by OpenAI"],
+    ["Tencent", "Vice Director, Data & AI", "Led a team of 30"],
+    ["Meta", "Data Scientist"],
+    ["Amazon", "Economist"],
+  ],
+};
+
+function Facts({
+  id,
+  title,
+  rows,
+}: {
+  id: string;
+  title: string;
+  rows: Row[];
+}) {
+  return (
+    <div className={`bio-facts bio-${id}`}>
+      <h2 id={id === "now" ? "intro-title" : undefined}>{title}</h2>
+      <dl>
+        {rows.map(([thing, what, proof]) => (
+          <div key={thing}>
+            <dt>{thing}</dt>
+            <dd>
+              <span>
+                <Phrases text={what} />
+              </span>{" "}
+              {proof && <span className="bio-proof">{proof}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 export default function Introduction({ lang }: { lang: Lang }) {
   const en = lang === "en";
-  const current = en
-    ? [
-        ["Superlinear Academy", "Founder", `${membersFigure()} members`],
-        [
-          "Interviews",
-          `${guestsFigure()} guests`,
-          "400K+ followers across platforms",
-        ],
-        ["AI Engineer", "Shanghai co‑organizer"],
-        ["AI Builders", "Co-instructor", "3,000+ paying students"],
-      ]
-    : [
-        // The first screen calls him the academy's founder; the list of what he does now says so too.
-        ["超线性学院", "创始人", `${membersFigure()}成员`],
-        ["课代表立正", `对话${guestsZh()}嘉宾`, "40万+粉丝"],
-        ["AI Engineer大会", "上海站联合主办人", "第一次来中国"],
-        ["AI Builders", "联合主讲", "3,000+付费学员"],
-      ];
-  const career = en
-    ? [
-        [
-          "Statsig",
-          "Principal Data Scientist",
-          "Company later acquired by OpenAI",
-        ],
-        ["Tencent", "Vice Director, Data & AI", "Led a team of 30"],
-        ["Meta", "Data Scientist"],
-        ["Amazon", "Economist"],
-      ]
-    : [
-        ["Statsig", "早期成员", "公司后被OpenAI收购"],
-        ["腾讯", "数据与AI副总监", "带领30人团队"],
-        ["Meta", "数据科学家"],
-        ["Amazon", "经济学家"],
-      ];
   const toggle = useRef<HTMLButtonElement>(null);
   const originalTop = useRef<number | null>(null);
   const [open, setOpen] = useState(false);
@@ -103,31 +138,11 @@ export default function Introduction({ lang }: { lang: Lang }) {
       id={SECTION.introduction}
       aria-labelledby="intro-title"
     >
-      <div className="bio-summary">
-        {[
-          { heading: en ? "What I do now" : "现在做的事", rows: current },
-          { heading: en ? "Previously" : "此前", rows: career },
-        ].map(({ heading, rows }, i) => (
-          <Fragment key={heading}>
-            <h2 id={i === 0 ? "intro-title" : undefined}>{heading}</h2>
-            <dl className="bio-highlights">
-              {rows.map(([title, role, detail]) => (
-                <div key={title}>
-                  <dt>
-                    {/* Where the column is narrow, what kind of thing it is goes under its name. */}
-                    {title.replace(/大会$/, "")}
-                    {title.endsWith("大会") && <span>大会</span>}
-                  </dt>
-                  <dd>
-                    {role}
-                    {detail && <span>{detail}</span>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Fragment>
-        ))}
-      </div>
+      <Facts
+        id="now"
+        title={en ? "What I do now" : "现在做的事"}
+        rows={NOW[lang]()}
+      />
       <figure className="bio-lead">
         <div className="bio-photo">
           <img
@@ -146,69 +161,20 @@ export default function Introduction({ lang }: { lang: Lang }) {
         </div>
         <figcaption>
           <span>
-            <b>DoorDash</b>
-            {en ? " · Analytics AI workshop" : " 数据分析团队AI培训"}
+            {en
+              ? "DoorDash Analytics, Seattle"
+              : "DoorDash数据分析团队 · 西雅图"}
           </span>
-          <span>{en ? "Seattle" : "西雅图"}</span>
-          {/* A student's own words, then the trainings in his (2026-12-19). Until 2026-12-21 the
-              first was a sentence of ours saying the courses were well reviewed. The way to the
-              other reviews, all under real names, stands beside the student's name; the three
-              under 「展开个人介绍」 are by other students. */}
-          <span className="bio-training">
-            <span className="bio-quote">
-              <q>
-                {en ? (
-                  "There are many courses teaching you specific tricks but this course helps you build the right mindset and empower you to teach yourself more effectively."
-                ) : (
-                  <>
-                    <span>很多课程教具体技巧；</span>
-                    <span>这门课帮你建立正确的思维方式，</span>
-                    <span>也让你更有效地继续自学。</span>
-                  </>
-                )}
-              </q>
-              <cite>
-                <span>
-                  Shuyang · OpenAI · AI Builders{en ? " student" : "学员"}
-                </span>
-                <a {...ext(LINKS.aiBuilders)}>
-                  {en ? "More reviews of our courses" : "更多具名评价"}
-                </a>
-              </cite>
-            </span>
-            {en ? (
-              <>
-                <span>
-                  I’ve also{" "}
-                  <Link href={withLanguage("/collab/enterprise", lang)}>
-                    run AI training
-                  </Link>{" "}
-                  for R&D leaders at Tencent, engineering and business teams at
-                  Meituan, non-engineers at Xiaohongshu, data scientists at
-                  Pinterest, and other companies in China and the US.
-                </span>
-              </>
-            ) : (
-              // One span a phrase: on a wide line a sentence breaks between them, not in a word.
-              <>
-                <span>
-                  <span>我还给腾讯的研发负责人、</span>
-                  <span>美团的技术和业务团队、</span>
-                  <span>小红书非技术岗位的员工、</span>
-                  <span>Pinterest数据科学家等</span>
-                  <span>
-                    中美公司
-                    <Link href={withLanguage("/collab/enterprise", lang)}>
-                      培训过AI
-                    </Link>
-                    。
-                  </span>
-                </span>
-              </>
-            )}
-          </span>
+          <Link href={withLanguage("/collab/enterprise", lang)}>
+            {en ? "For your team" : "企业合作"} <Arrow />
+          </Link>
         </figcaption>
       </figure>
+      <Facts
+        id="before"
+        title={en ? "Previously" : "此前"}
+        rows={BEFORE[lang]}
+      />
       <div
         id="intro-reading"
         className={open ? "bio-switch reading" : "bio-switch"}
@@ -250,7 +216,11 @@ export default function Introduction({ lang }: { lang: Lang }) {
           <Link href={withLanguage("/about", lang)}>
             {en ? "Profile" : "完整履历"} <Arrow />
           </Link>
-          {!en && <a href="/ideas">立正的八个问题 <Arrow /></a>}
+          {!en && (
+            <a href="/ideas">
+              立正的八个问题 <Arrow />
+            </a>
+          )}
           <Link href={withLanguage("/decks", lang)}>
             {en ? "Slides" : "演讲资料"} <Arrow />
           </Link>

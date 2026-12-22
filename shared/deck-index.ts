@@ -405,7 +405,7 @@ export const DECK_LIBRARY: DeckEntry[] = [
       zh: "Data Science团队分享",
     },
     title: "Augmenting Data Science in the AI Era",
-    date: "2025-01-16",
+    date: "2026-01-16",
     language: "en",
     audience: { en: "Data scientists", zh: "数据科学家" },
     takeaway: {

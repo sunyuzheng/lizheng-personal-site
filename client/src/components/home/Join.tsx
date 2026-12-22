@@ -26,15 +26,20 @@ export default function Join({ lang }: { lang: Lang }) {
 
         <div className="paths">
           {t.paths.map(path => (
-            <div
-              key={path.title}
-              className={path.main ? "path main" : "path"}
-            >
+            <div key={path.title} className={path.main ? "path main" : "path"}>
               <div className="t">{path.kind}</div>
               <h3>{path.title}</h3>
-              <p>
-                <Phrases text={path.body} />
-              </p>
+              <div>
+                <p>
+                  <Phrases text={path.body} />
+                </p>
+                {"review" in path && path.review && (
+                  <blockquote>
+                    <Phrases text={`“${path.review[0]}”`} />
+                    <cite>{path.review[1]}</cite>
+                  </blockquote>
+                )}
+              </div>
               <div className="s">
                 {path.stats.map(([value, label]) => (
                   <span key={label}>
@@ -82,7 +87,10 @@ export default function Join({ lang }: { lang: Lang }) {
             </p>
             <p className="note">{t.enterprise.photo.caption}</p>
           </div>
-          <Link className="lz-link" href={withLanguage("/collab/enterprise", lang)}>
+          <Link
+            className="lz-link"
+            href={withLanguage("/collab/enterprise", lang)}
+          >
             {t.enterprise.cta} <Arrow />
           </Link>
         </div>

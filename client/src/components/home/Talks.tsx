@@ -124,7 +124,7 @@ export default function Talks({ lang }: { lang: Lang }) {
           </a>
         </div>
 
-        <ul className="guests">
+        <ul className="guests" id={SECTION.guests}>
           {t.guests.map(guest => (
             <li key={guest.name}>
               <GuestCard guest={guest} lang={lang} />

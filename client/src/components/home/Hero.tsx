@@ -50,21 +50,24 @@ export default function Hero({ lang }: { lang: Lang }) {
               <span>{t.founder}</span> <span>{t.former}</span>{" "}
               <span>{t.degree}</span>
             </p>
-            {/* Under who he is, who he talks with: see `guests` in the copy. */}
+            {/* Under who he is, who he talks with (see `guests` in the copy); the line goes to their
+                portraits further down. Nothing underlines it: it answers the pointer instead. */}
             <p className="hero-guests">
-              {t.guests.short && (
-                <span className="hero-guests-short">{t.guests.short}</span>
-              )}
-              <span className="hero-guests-first">{t.guests.first}</span>
-              {en ? " " : null}
-              {/* What moves down together where the line wraps; a narrow screen leaves out the
-                count, and a narrower one the third kind of guest. */}
-              <span className="hero-guests-more">
-                {t.guests.second}
-                <span className="hero-guests-third">{t.guests.third}</span>
+              <SectionLink to={SECTION.guests}>
+                {t.guests.short && (
+                  <span className="hero-guests-short">{t.guests.short}</span>
+                )}
+                <span className="hero-guests-first">{t.guests.first}</span>
                 {en ? " " : null}
-                <span className="hero-guests-count">{t.guests.count}</span>
-              </span>
+                {/* What moves down together where the line wraps; a narrow screen leaves out the
+                count, and a narrower one the third kind of guest. */}
+                <span className="hero-guests-more">
+                  {t.guests.second}
+                  <span className="hero-guests-third">{t.guests.third}</span>
+                  {en ? " " : null}
+                  <span className="hero-guests-count">{t.guests.count}</span>
+                </span>
+              </SectionLink>
             </p>
             {/* The way on to his own story closes his own unit. A phone on its side, with no
                 line to spare, has it beside the button below. */}

@@ -65,6 +65,8 @@ export const SECTION = {
   works: "works",
   books: "books",
   talks: "conversations",
+  // The two rows of portraits inside it: where the first screen's line about his guests goes.
+  guests: "guests",
   // 「先把判断写下来」 joined the essays on 2026-12-03; its anchor still lands on that chapter.
   calls: "judgment",
   writing: "thinking",
@@ -934,6 +936,7 @@ const zh = {
           ["3,000+", "付费学员"],
           ["5.0", "Maven评分"],
         ],
+        review: ["这门课帮你建立正确的思维方式，也让你更有效地继续自学。", "Shuyang · OpenAI"],
         cta: "了解课程",
         href: LINKS.aiBuilders,
       },
@@ -1386,6 +1389,7 @@ const en: HomeCopy = {
           ["3,000+", "paying learners"],
           ["5.0", "on Maven"],
         ],
+        review: ["…this course helps you build the right mindset and empower you to teach yourself more effectively.", "Shuyang · OpenAI"],
         cta: "Explore the courses",
         href: LINKS.aiBuilders,
       },

@@ -6,7 +6,10 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 // same for everyone, so the edge keeps this function's answer an hour and then serves it stale while
 // one request refreshes it: the map draws at once even while Builder sleeps. (Vercel does not keep
 // Builder's own answer when vercel.json passes the request straight through.)
+// ask.lizheng.ai's /api/answer-map/names comes here too (?file=names): each light's title, original
+// and nearest materials, read once a reader opens the map.
 export const ANSWER_MAP_SOURCE = "https://ask-lizheng.ai-builders.space/api/answer-map";
+export const ANSWER_MAP_NAMES_SOURCE = `${ANSWER_MAP_SOURCE}/names`;
 export const ANSWER_MAP_CACHE = "public, max-age=600, s-maxage=3600, stale-while-revalidate=604800";
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
@@ -18,12 +21,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     res.end();
     return;
   }
+  const names = new URL(req.url || "/", "https://ask.lizheng.ai").searchParams.get("file") === "names";
   try {
-    const response = await fetch(ANSWER_MAP_SOURCE, { signal: AbortSignal.timeout(25_000), headers: { Accept: "application/json" } });
+    const response = await fetch(names ? ANSWER_MAP_NAMES_SOURCE : ANSWER_MAP_SOURCE, { signal: AbortSignal.timeout(25_000), headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error(`answer map ${response.status}`);
     const body = await response.text();
-    const layout = JSON.parse(body);
-    if (!Array.isArray(layout?.keys) || typeof layout?.kinds !== "string") throw new Error("answer map shape");
+    const read = JSON.parse(body);
+    if (names ? !Array.isArray(read?.k) || !Array.isArray(read?.t) : !Array.isArray(read?.keys) || typeof read?.kinds !== "string") throw new Error("answer map shape");
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", ANSWER_MAP_CACHE);

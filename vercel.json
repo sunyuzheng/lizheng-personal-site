@@ -90,6 +90,7 @@
     { "src": "^/robots\\.txt$", "has": [{ "type": "host", "value": "ask\\.lizheng\\.ai" }], "dest": "/ask-app/robots.txt" },
     { "src": "^/llms\\.txt$", "has": [{ "type": "host", "value": "ask\\.lizheng\\.ai" }], "dest": "/ask-app/llms.txt" },
     { "src": "^/api/answer-map$", "has": [{ "type": "host", "value": "ask\\.lizheng\\.ai" }], "dest": "/api/ask-lizheng-answer-map" },
+    { "src": "^/api/answer-map/names$", "has": [{ "type": "host", "value": "ask\\.lizheng\\.ai" }], "dest": "/api/ask-lizheng-answer-map?file=names" },
     {
       "src": "/(.*)",
       "has": [{ "type": "host", "value": "ask\\.lizheng\\.ai" }],

@@ -320,3 +320,7 @@ ask-lizheng 同日改了回答页（那边 `docs/PRODUCT.md` 同一天那一节�
 - **公开问答页**（`/ask/<日期>/<词>`）：结论下面列出用到的原文，整行可点，超过四份先列三份、其余指到下面的「出处」；引用两份以上时，每段末尾写出这一段用到的原文名；角标有底色、更大。`sourceTitles` 和 `sectionSources` 在 `shared/ask-public-page.ts`，类名和 ask-lizheng 的样式一致，回答页给搜索引擎的那份文字（`shared/ask-share-page.ts`）用同一套。
 - 段末原来的「出处 1 2」（正文没有角标时才有）由原文名代替。
 - 回答页的地图现在在正文后面，三份以上才显示；分享按钮在回答顶部也有一个。都来自同步过来的页面文件。
+
+### 同一天：回答页的地图改成跟着走的时间线
+
+ask-lizheng 那边 `docs/PRODUCT.md`「一条时间线，从提问跟到读完」。本站只多一个地址：`ask.lizheng.ai/api/answer-map/names`（每道细线的标题、原文和相近的几份），`vercel.json` 转到同一个函数 `api/ask-lizheng-answer-map.ts`（`?file=names`），缓存方式不变。上面「地图现在在正文后面，三份以上才显示」由这条代替。

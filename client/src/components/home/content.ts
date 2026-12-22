@@ -93,11 +93,12 @@ export interface Guest {
 
 const GUEST_IMAGE = (file: string) => `/home/guests/${file}.webp`;
 
+// ` · ` starts a new line under the name; `|` is where a Chinese title may break when it is narrow.
 const GUESTS = {
   diamond: {
     slug: "jared-diamond",
     image: GUEST_IMAGE("g-diamond"),
-    zh: ["贾雷德·戴蒙德", "普利策奖得主 · 《枪炮、病菌与钢铁》作者"],
+    zh: ["贾雷德·戴蒙德", "普利策奖得主 · 《枪炮、病菌|与钢铁》作者"],
     en: ["Jared Diamond", "Pulitzer winner · Author of Guns, Germs, and Steel"],
   },
   tian: {
@@ -105,7 +106,7 @@ const GUESTS = {
     image: GUEST_IMAGE("g-tian"),
     zh: [
       "田渊栋",
-      "Recursive Superintelligence联合创始人 · 前Meta FAIR研究总监",
+      "Recursive Superintelligence|联合创始人 · 前Meta FAIR|研究总监",
     ],
     en: [
       "Yuandong Tian",
@@ -117,7 +118,7 @@ const GUESTS = {
     image: GUEST_IMAGE("g-bi"),
     zh: [
       "毕树超",
-      "Meta超级智能实验室成员 · YouTube Shorts联合创始人 · 前OpenAI多模态后训练负责人",
+      "Meta超级智能|实验室成员 · YouTube Shorts|联合创始人 · 前OpenAI多模态|后训练负责人",
     ],
     en: [
       "Shuchao Bi",
@@ -127,14 +128,17 @@ const GUESTS = {
   xin: {
     slug: "reynold-xin",
     image: GUEST_IMAGE("g-xin"),
-    zh: ["Reynold Xin", "Databricks联合创始人 · 首席架构师"],
+    zh: ["Reynold Xin", "Databricks|联合创始人 · 首席架构师"],
     en: ["Reynold Xin", "Co-founder, Databricks · Chief Architect"],
   },
   raji: {
     slug: "vijaye-raji",
     image: GUEST_IMAGE("g-raji"),
-    zh: ["Vijaye Raji", "OpenAI应用CTO · Statsig创始人"],
-    en: ["Vijaye Raji", "CTO of Applications, OpenAI · Founder, Statsig"],
+    zh: ["Vijaye Raji", "OpenAI应用CTO · Statsig创始人 · 前Facebook|副总裁"],
+    en: [
+      "Vijaye Raji",
+      "CTO of Applications, OpenAI · Founder, Statsig · Former Facebook VP",
+    ],
   },
   liu: {
     slug: "liu-jia",
@@ -145,7 +149,7 @@ const GUESTS = {
   xu: {
     slug: "howie-xu",
     image: GUEST_IMAGE("g-xu"),
-    zh: ["硅谷徐老师", "Howie Xu · Gen首席AI与创新官"],
+    zh: ["硅谷徐老师", "Howie Xu · Gen首席AI|与创新官"],
     en: ["Howie Xu", "Chief AI & Innovation Officer, Gen"],
   },
   yang: {
@@ -157,23 +161,42 @@ const GUESTS = {
   wei: {
     slug: "wei-manfredi",
     image: GUEST_IMAGE("g-wei"),
-    zh: ["魏慧", "洲际酒店集团AI与架构高级副总裁"],
+    zh: ["魏慧", "洲际酒店集团|AI与架构|高级副总裁"],
     en: ["Wei Manfredi", "SVP, AI & Architecture, IHG Hotels & Resorts"],
   },
   vernal: {
     slug: "mike-vernal",
     image: GUEST_IMAGE("g-vernal"),
-    zh: ["Mike Vernal", "Conviction合伙人 · 前红杉合伙人、Facebook副总裁"],
+    zh: ["Mike Vernal", "前Facebook|副总裁 · 前红杉合伙人 · Conviction|合伙人"],
     en: [
       "Mike Vernal",
-      "Partner, Conviction · Former Sequoia partner & Facebook VP",
+      "Former Facebook VP · Former Sequoia partner · Partner, Conviction",
     ],
   },
   evans: {
     slug: "ethan-evans",
     image: GUEST_IMAGE("g-evans"),
-    zh: ["Ethan Evans", "前Amazon副总裁 · 高管教练"],
-    en: ["Ethan Evans", "Former Amazon VP · Executive coach"],
+    zh: ["Ethan Evans", "前Amazon副总裁 · 参与创办|Prime Video"],
+    en: ["Ethan Evans", "Former Amazon VP · Helped start Prime Video"],
+  },
+  marco: {
+    slug: "marco-casalaina",
+    image: GUEST_IMAGE("g-marco"),
+    zh: ["Marco Casalaina", "微软CoreAI|产品副总裁"],
+    en: ["Marco Casalaina", "VP Products, Core AI, Microsoft"],
+  },
+  ryo: {
+    slug: "ryo-lu",
+    image: GUEST_IMAGE("g-ryo"),
+    zh: ["Ryo Lu", "Cursor设计负责人"],
+    en: ["Ryo Lu", "Design Lead, Cursor · Formerly Notion and Stripe"],
+  },
+  acquired: {
+    // Two hosts, no guest page: the episode on his channel, public since 2026-12-19.
+    href: "https://www.youtube.com/watch?v=NtWfaMXs1x0",
+    image: GUEST_IMAGE("g-acquired"),
+    zh: ["Acquired", "主持人Ben Gilbert、|David Rosenthal"],
+    en: ["Acquired", "Hosts Ben Gilbert and David Rosenthal"],
   },
   orosz: {
     // No guest page yet; the English conversation is on YouTube.
@@ -185,7 +208,7 @@ const GUESTS = {
   zhou: {
     slug: "zhou-nan",
     image: GUEST_IMAGE("g-zhou"),
-    zh: ["周楠", "硅谷科技投资人 · Cerebras早期投资人"],
+    zh: ["周楠", "硅谷科技投资人 · Cerebras|早期投资人"],
     en: [
       "Nan Zhou",
       "Silicon Valley tech investor · Early investor in Cerebras",
@@ -639,26 +662,36 @@ const zh = {
     eyebrow: "访谈节目",
     title: ["课代表立正"],
     intro: `从2020年开始，我和研究者、创业者、投资人等${guestsZh()}嘉宾长谈。聊他们看见了什么，为什么敢下注，现实又怎样改写了答案。`,
-    // Six faces, one row; everyone else is a name in the strip below. The first two are the ones
-    // the first screen speaks of (普利策奖得主, Databricks联合创始人), so a reader who came down for
-    // them finds them here (2026-12-21). The other four are in both of Yuzheng's own choices: the
-    // six of 2026-10-12 (with Ethan Evans and 魏慧, now names below) and the roster of 2026-12-19.
-    guests: guestsFor("zh", ["diamond", "xin", "tian", "vernal", "xu", "yang"]),
+    // Two rows of six, by stature (Yuzheng, 2026-12-21: 总之就是两排 综合咖位很强 就对了; 周楠 and 魏慧 are his picks); everyone
+    // else is a name in the strip below. The first two are the ones the first screen speaks of
+    // (普利策奖得主, Databricks联合创始人). The second row opens with the four from big tech, side by
+    // side in both languages (亚马逊VP、微软VP、Facebook VP、VJ 可以bundle在一起). The English page has
+    // its own set (英文的嘉宾可以和中文完全不一样): the people its readers know.
+    guests: guestsFor("zh", [
+      "diamond",
+      "xin",
+      "bi",
+      "tian",
+      "zhou",
+      "wei",
+      "raji",
+      "vernal",
+      "evans",
+      "marco",
+      "xu",
+      "yang",
+    ]),
     alsoLabel: "还聊过",
     alsoAria: "更多对话嘉宾",
     also: [
-      also("毕树超", "shuchao-bi"),
-      also("Vijaye Raji", "vijaye-raji"),
-      also("Ethan Evans", "ethan-evans"),
-      also("魏慧", "wei-manfredi"),
+      also("Acquired", ACQUIRED_EPISODE),
       also("刘嘉", "liu-jia"),
+      also("戴雨森", "dai-yusen"),
       also("Gergely Orosz", "https://www.youtube.com/watch?v=-WvvJBd3hDI"),
-      also("周楠", "zhou-nan"),
       also("樊登", "fan-deng"),
       also("Leon", "leon"),
       also("尚书", "https://www.youtube.com/watch?v=vCzj0Fth_8A"),
       also("郭宇", "guo-yu"),
-      also("戴雨森", "dai-yusen"),
       also("杜磊", "du-lei"),
       also("Indigo", "indigo"),
       also("Ryo Lu", "ryo-lu"),
@@ -1111,19 +1144,28 @@ const en: HomeCopy = {
     title: [`Long conversations with ${guestsFigure()} guests`],
     intro:
       "Since 2020. Researchers, founders, and investors on what they saw, why they were willing to bet, and how reality rewrote the answer. Mostly in Chinese, some in English.",
-    guests: guestsFor("en", ["diamond", "xin", "tian", "vernal", "xu", "yang"]),
+    guests: guestsFor("en", [
+      "diamond",
+      "xin",
+      "bi",
+      "tian",
+      "acquired",
+      "orosz",
+      "raji",
+      "vernal",
+      "evans",
+      "marco",
+      "ryo",
+      "zhou",
+    ]),
     alsoLabel: "Also with",
     alsoAria: "More guests",
     also: [
-      also("Shuchao Bi", "shuchao-bi"),
-      also("Vijaye Raji", "vijaye-raji"),
-      also("Ethan Evans", "ethan-evans"),
+      also("Howie Xu", "howie-xu"),
       also("Wei Manfredi", "wei-manfredi"),
-      also("Gergely Orosz", "https://www.youtube.com/watch?v=-WvvJBd3hDI"),
       also("Liu Jia", "liu-jia"),
       also("Kevin Chen", "kevin-chen"),
-      also("Nan Zhou", "zhou-nan"),
-      also("Ryo Lu", "ryo-lu"),
+      also("Yang Ying", "yang-ying"),
       also(
         "Chang She",
         "https://www.superlinear.academy/c/ai-resources/lancedb"

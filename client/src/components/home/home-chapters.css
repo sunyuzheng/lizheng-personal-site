@@ -129,7 +129,7 @@
   background: linear-gradient(transparent, rgb(5 22 15 / 0.76));
 }
 
-.lz-home .episode-photo span::before {
+.lz-home .episode-photo .is-video::before {
   content: "";
   border-block: 5px solid transparent;
   border-left: 8px solid;

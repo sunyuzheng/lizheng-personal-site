@@ -10,8 +10,8 @@
 export const KEY_GUESTS = [
   "jared-diamond",
   "reynold-xin",
+  "shuchao-bi",
   "tian-yuandong",
-  "mike-vernal",
 ] as const;
 
 /**

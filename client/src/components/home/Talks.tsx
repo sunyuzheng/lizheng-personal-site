@@ -25,7 +25,7 @@ function GuestCard({ guest, lang }: { guest: Guest; lang: Lang }) {
       <b>{guest.name}</b>
       {guest.role.split(" · ").map(role => (
         <span key={role} className="guest-role">
-          {role}
+          <Phrases text={role} />
         </span>
       ))}
     </>
@@ -50,18 +50,30 @@ function AlsoName({ guest, lang }: { guest: AlsoGuest; lang: Lang }) {
   );
 }
 
-// The archived Engineering Careers and AI conversation is the link the
-// guest list already used for Gergely (docs/reviews/conversations-2026-09-10.md).
-const interview = {
-  href: "https://www.youtube.com/watch?v=-WvvJBd3hDI",
-  image: "/english-network/gergely-orosz.webp",
-  title: "Yuzheng Sun with Gergely Orosz: Engineering Careers and AI",
-  zh: "AI会怎样改变|工程师的职业路径？",
-  en: "How is AI changing careers in engineering?",
+// The featured conversation. It was recorded in Chinese, so the English page opens his English
+// write-up of it instead of the video. The note says what came of it, investment first: he
+// promises to name such ties wherever they apply (/collab).
+const ORCA = {
+  image: "/home/orca-interview.webp",
+  zh: {
+    href: "https://www.youtube.com/watch?v=LZlbXApG60E",
+    label: "完整访谈",
+    title: "400多个AI任务，|一个人怎么管得过来？",
+    guest: "梁津晶 · Orca联合创始人兼CEO",
+    note: "访谈之后，|我投资了Orca，|后来也帮他们做宣传、|办直播。",
+  },
+  en: {
+    href: "https://yuzheng.substack.com/p/when-twenty-ai-agents-need-one-human",
+    label: "Interview write-up",
+    title: "When 400 AI agents need one human",
+    guest: "Jinjing Liang · Co-founder and CEO, Orca",
+    note: "After this interview I invested in Orca. I have since helped promote it and hosted a livestream with the team.",
+  },
 };
 
 export default function Talks({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang].talks;
+  const orca = ORCA[lang];
   return (
     <section className="sec talks" id={SECTION.talks}>
       <div className="wrap">
@@ -86,32 +98,28 @@ export default function Talks({ lang }: { lang: Lang }) {
               </a>
             </div>
           </div>
-          <a
-            className="talks-episode"
-            title={interview.title}
-            {...ext(interview.href)}
-          >
+          <a className="talks-episode" {...ext(orca.href)}>
             <div className="episode-photo">
               <img
-                src={interview.image}
+                src={ORCA.image}
                 alt=""
                 width={1280}
-                height={720}
+                height={624}
                 loading="lazy"
                 decoding="async"
               />
-              <span>{lang === "zh" ? "英文对谈" : "In English"}</span>
+              <span className={lang === "zh" ? "is-video" : undefined}>
+                {orca.label}
+              </span>
             </div>
             <h3>
-              <Phrases text={interview[lang]} />
+              <Phrases text={orca.title} />
               &nbsp;
               <Arrow />
             </h3>
+            <span>{orca.guest}</span>
             <span>
-              Gergely Orosz ·{" "}
-              {lang === "zh"
-                ? "The Pragmatic Engineer创始人"
-                : "Founder, The Pragmatic Engineer"}
+              <Phrases text={orca.note} />
             </span>
           </a>
         </div>
@@ -127,11 +135,9 @@ export default function Talks({ lang }: { lang: Lang }) {
         {/* Everyone else, as names: a still list (it drifted past in a strip until 2026-11-09). */}
         <div className="names" role="group" aria-label={t.alsoAria}>
           <span className="lab">{t.alsoLabel}</span>
-          {t.also
-            .filter(guest => guest.href !== interview.href)
-            .map(guest => (
-              <AlsoName key={guest.name} guest={guest} lang={lang} />
-            ))}
+          {t.also.map(guest => (
+            <AlsoName key={guest.name} guest={guest} lang={lang} />
+          ))}
         </div>
       </div>
     </section>

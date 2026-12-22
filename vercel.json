@@ -174,6 +174,8 @@
     { "src": "/decks/ask-lizheng-one-day", "status": 307, "headers": { "Location": "/decks/ask-lizheng-one-day/slides" } },
     { "src": "/decks/ask-lizheng-one-day/slides", "dest": "https://ask-lizheng-one-day-2026.vercel.app/" },
     { "src": "/decks/ask-lizheng-one-day/(.+)", "dest": "https://ask-lizheng-one-day-2026.vercel.app/$1" },
+    { "src": "/decks/enough-hands", "dest": "https://enough-hands-deck-2026.vercel.app/" },
+    { "src": "/decks/enough-hands/(.+)", "dest": "https://enough-hands-deck-2026.vercel.app/$1" },
     { "src": "/decks/hicap-aie-2026", "status": 307, "headers": { "Location": "/decks/hicap-aie-2026/slides" } },
     { "src": "/decks/hicap-aie-2026/slides", "dest": "https://hicap-aie-2026.vercel.app/" },
     { "src": "/decks/hicap-aie-2026/(.+)", "dest": "https://hicap-aie-2026.vercel.app/$1" },

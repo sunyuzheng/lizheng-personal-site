@@ -63,17 +63,9 @@
   </head>
   <body>
     <header class="top">
-      <a class="logo" id="logo" href="https://www.lizheng.ai/"
+      <a class="logo" href="https://www.lizheng.ai/"
         >立正<small>孙煜征 · 超线性学院</small></a
       >
-      <!-- Opened from the community (?from=academy): the page is signed by the community and leads back to it. -->
-      <script>
-        if (new URLSearchParams(location.search).get("from") === "academy") {
-          const logo = document.getElementById("logo");
-          logo.textContent = "超线性学院";
-          logo.href = "https://www.superlinear.academy/";
-        }
-      </script>
       <a class="join" href="https://www.superlinear.academy/"
         >免费加入超线性学院</a
       >
@@ -107,6 +99,14 @@
       <section class="wall" id="wall" aria-label="全部项目">
         <div class="bar">
           <a class="logo" href="https://www.lizheng.ai/">立正</a>
+      <!-- Opened from the community (?from=academy): both logos are signed by the community and lead back to it. -->
+      <script>
+        if (new URLSearchParams(location.search).get("from") === "academy")
+          for (const logo of document.querySelectorAll(".logo")) {
+            logo.textContent = "超线性学院";
+            logo.href = "https://www.superlinear.academy/";
+          }
+      </script>
           <div
             class="filters"
             id="filters"

@@ -10,6 +10,10 @@
 
 入口在 `client/community-app/city-wall.ts`。项目墙显示「全部作品」「已有付费」。分类、成员、搜索都可直接分享，例如 `#projects/paid`、`#projects/makers/452cd000`、`#projects?q=其中一盏是你`。旧链接 `#projects/open-source` 和 `#projects/retros` 仍打开对应分类。网站的 `/wall` 大图版和各个项目页仍可独立访问。
 
+## 从社区进来
+
+社区主页的链接带 `?from=academy`。这时页头写「超线性学院」，点了回社区；`/wall` 在 `client/wall-app/index.html` 里换，其他页在 `shared/wall-pages.ts` 的 `signedByAcademy()` 里换，并让页面之间的链接接着带标记（2026-12-23）。
+
 ## 在个人主页找作者
 
 从首页的「在社区地图里找作者」回到楼群，自动选中「发过项目」。首页和 City 地图都有相同的[成员筛选](./community-graph.md)。点一扇金色的窗能看到这位作者的项目，作品页通往原帖和完整地图中的同一位成员。也可以按名字查找，或用键盘切换作者。

@@ -11,6 +11,7 @@ import {
   renderProjectPage,
   renderSitemap,
   renderYearPage,
+  signedByAcademy,
   WALL_SLUG,
 } from "../shared/wall-pages";
 import { candidates, fingerprint, score } from "../scripts/wall/pictures";
@@ -301,6 +302,20 @@ describe("the pages search engines read", () => {
     expect(html).toContain('href="/wall/p/project-3"');
     expect(html).not.toContain('href="/wall/p/project-1"');
     expect(renderYearPage(file, "2026")).toContain('href="/wall/p/project-1"');
+  });
+
+  it("is signed by the community for a visitor who came from there, on every wall page they go on to", () => {
+    const plain = renderHubPage(file, hubByKey("english")!);
+    const html = signedByAcademy(plain);
+    expect(plain).toContain('<a class="logo" href="/">立正</a>');
+    expect(html).toContain(
+      '<a class="logo" href="https://www.superlinear.academy/">超线性学院</a>'
+    );
+    expect(html).toContain('href="/wall/p/project-3?from=academy"');
+    expect(html).not.toMatch(/<a [^>]*href="\/wall[^"?]*"/);
+    expect(html).toContain(
+      '<link rel="canonical" href="https://www.lizheng.ai/wall/t/english">'
+    );
   });
 
   it("name every address in the sitemap", () => {

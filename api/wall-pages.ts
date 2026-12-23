@@ -8,6 +8,7 @@ import {
 } from "../shared/project-wall.js";
 import { hubByKey } from "../shared/wall-hubs.js";
 import {
+  FROM_ACADEMY,
   PER_PAGE,
   renderHubPage,
   renderMissingPage,
@@ -15,6 +16,7 @@ import {
   renderMakerPage,
   renderSitemap,
   renderYearPage,
+  signedByAcademy,
   WALL_SLUG,
 } from "../shared/wall-pages.js";
 
@@ -74,6 +76,8 @@ export default async function handler(
   const url = new URL(req.url || "/", "https://www.lizheng.ai");
   const route = url.searchParams.get("__route") || "";
   const html = "text/html; charset=utf-8";
+  const signed = (body: string) =>
+    url.searchParams.get("from") === FROM_ACADEMY ? signedByAcademy(body) : body;
   // Only www.lizheng.ai is the pages' address; copies on deployment hosts stay out of search.
   const own: Record<string, string> =
     req.headers.host === "www.lizheng.ai" ? {} : { "X-Robots-Tag": "noindex" };
@@ -114,7 +118,7 @@ export default async function handler(
       if (route === "maker" && !key) return missing();
       const body = renderMakerPage(file,key || "");
       if (!body) return missing();
-      send(res,200,html,body,page);
+      send(res,200,html,signed(body),page);
       return;
     }
     if (route === "project") {
@@ -123,7 +127,7 @@ export default async function handler(
         ? file.pages.find(item => item.s === slug)
         : undefined;
       if (!found) return missing();
-      send(res, 200, html, renderProjectPage(file, found), page);
+      send(res, 200, html, signed(renderProjectPage(file, found)), page);
       return;
     }
     if (route === "topic" || route === "year") {
@@ -140,9 +144,11 @@ export default async function handler(
         res,
         200,
         html,
-        hub
-          ? renderHubPage(file, hub, number)
-          : renderYearPage(file, key, number),
+        signed(
+          hub
+            ? renderHubPage(file, hub, number)
+            : renderYearPage(file, key, number)
+        ),
         page
       );
       return;

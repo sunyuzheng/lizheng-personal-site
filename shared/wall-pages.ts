@@ -215,6 +215,24 @@ ${body}
 </html>`;
 }
 
+/**
+ * The same page for a visitor who came from the community (?from=academy): signed by the
+ * community, leading back to it, and keeping the mark on every link to another wall page. The
+ * page's own address for search (canonical, og:url) stays without the mark.
+ */
+export const FROM_ACADEMY = "academy";
+export function signedByAcademy(html: string) {
+  return html
+    .replace(
+      '<a class="logo" href="/">立正</a>',
+      '<a class="logo" href="https://www.superlinear.academy/">超线性学院</a>'
+    )
+    .replace(/(<a [^>]*?href=")(\/wall[^"#]*)(#[^"]*)?"/g, (_, open, path, hash) => {
+      const mark = `${path.includes("?") ? "&amp;" : "?"}from=${FROM_ACADEMY}`;
+      return `${open}${path}${mark}${hash ?? ""}"`;
+    });
+}
+
 const breadcrumbs = (trail: [string, string][]) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",

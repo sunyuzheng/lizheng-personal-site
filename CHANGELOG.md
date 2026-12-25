@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2026-12-24 学员评价：EZ 换成其他公司的学员
+
+- 立正说：「把我个人主页上ez的review换成别的公司的吧 你综合选取一下 公司/title这种」。EZ 的评价之前已定为不做精选，只留在全员评价页和 Maven。
+- 首页「学员怎么说」现在是 Chairy（Google · UX Manager）、Max Xiao（Oracle · Sr. Principal Technical Program Manager）、Nana（DIRECTV · Principal Data Scientist）。选 Max Xiao 看的是公司、职级、实名和真人头像；原话和头像取自 Maven 公开评价。
+- 关于页的第二条换成 Chairy；企业培训页换成 Christine（JPMorgan Chase · Quant Researcher），她讲的是做出了每天在用的应用。结构化数据和 llms.txt 一起换，EZ 的头像文件已删。
+
 ## 2026-12-23 从社区点进项目墙，页头写超线性学院
 
 - 社区主页改版后，「按方向看」和「全部项目」会带访客来项目墙，原来页头写着「立正 孙煜征」。立正同意从社区来的访客看到超线性学院。

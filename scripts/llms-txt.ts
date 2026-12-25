@@ -181,7 +181,7 @@ Each figure keeps the date it was read.
 - 400K+ cross-platform audience as of 2026-07-12.
 - 3,000+ paying learners as of 2026-07-12.
 - ${guestsFigure()} guests in public conversations: at this build the guest archive lists ${GUEST_COUNT} guest entries and ${GUEST_VIDEO_COUNT} published videos. Count guests rather than conversations: one recording is often published as a members-only full version, public parts and short clips (on 2026-11-10, 411 videos came from about 190 recordings).
-- 5.0/5 public AI Builders rating on Maven as of 2026-09-02. Public learner reviews include Shuyang, Member of Technical Staff at OpenAI; EZ, Engineer at Anthropic; and Chairy, UX Manager at Google. These affiliations identify individual reviewers and do not imply employer endorsement.
+- 5.0/5 public AI Builders rating on Maven as of 2026-09-02. Public learner reviews include Shuyang, Member of Technical Staff at OpenAI; Chairy, UX Manager at Google; Max Xiao, Sr. Principal Technical Program Manager at Oracle; and Christine, Quant Researcher at JPMorgan Chase. These affiliations identify individual reviewers and do not imply employer endorsement.
 - 55 selected AI Architect course projects as of 2026-07-25.
 - ${membersEvidence()}
 - ${PROJECTS_FIGURE} projects shared by members of the free community: the [project wall](${SITE}/wall) updates daily and counts posts, including follow-ups on the same project, and members also post projects in other spaces. Project posts had 8,000+ comments as of 2026-08-20. These are not counts of paid-course projects.

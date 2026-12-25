@@ -3,7 +3,7 @@ import { Quotation } from "@/components/home/Peers";
 import { ext } from "@/lib/outbound";
 
 // Public Maven learner reviews; Chinese text translates the selected excerpts.
-// EZ: use the opening course evaluation, not the following general view about tools.
+// EZ's review is not for selections like this one (docs/content-system.md, 2026-12-24).
 // Source: course-marketing-system/05_assets/proof-library/processed/maven-review-shortlist.json
 // Employer names identify the individual reviewers, not institutional endorsements.
 const reviews = [
@@ -16,12 +16,12 @@ const reviews = [
     zh: "很多课程教具体技巧；这门课帮你建立正确的思维方式，也让你更有效地继续自学。",
   },
   {
-    name: "EZ",
-    company: "Anthropic",
-    role: "Engineer",
-    avatar: "/avatars/ez-anthropic.webp",
-    en: "I love how the course is being structured, it not only use live demo, but also include lots of principles to help build mental models how we can best leverage AI to build!",
-    zh: "我很喜欢这门课的设计：既有现场演示，也讲了很多原理，帮助我们建立如何更好地用AI做东西的思维模型。",
+    name: "Chairy",
+    company: "Google",
+    role: "UX Manager",
+    avatar: "/avatars/maven-chairy.webp",
+    en: "Despite I was working on AI tools day-to-day, I find myself learning something new and in a deeper level, and be able to more effectively leverage AI to build solutions to solve my problems.",
+    zh: "即使我的日常工作就是做AI工具，我仍然学到了新的、更深一层的东西，也能更有效地用AI解决自己的问题。",
   },
 ];
 

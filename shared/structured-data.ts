@@ -596,10 +596,10 @@ export function buildEnterpriseTrainingStructuredData(lang: SiteLang) {
       body: "There are many courses teaching you specific tricks but this course helps you build the right mindset and empower you to teach yourself more effectively.",
     },
     {
-      name: "EZ",
-      jobTitle: "Engineer",
-      company: "Anthropic",
-      body: "There can be different new tools coming, but principles remain!",
+      name: "Christine",
+      jobTitle: "Quant Researcher",
+      company: "JPMorgan Chase",
+      body: "I actually used [genAI] to build an application I use daily that I never thought I can build so easily.",
     },
     {
       name: "Chairy",

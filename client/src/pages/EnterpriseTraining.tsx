@@ -140,10 +140,10 @@ const copy = {
       },
       {
         quote:
-          "There can be different new tools coming, but principles remain!",
-        name: "EZ",
-        role: "Engineer",
-        company: "Anthropic",
+          "I actually used [genAI] to build an application I use daily that I never thought I can build so easily.",
+        name: "Christine",
+        role: "Quant Researcher",
+        company: "JPMorgan Chase",
       },
       {
         quote:
@@ -402,10 +402,11 @@ const copy = {
         note: "前Uber高级AI经理",
       },
       {
-        quote: "新工具会不断出现，但原理不变！",
-        name: "EZ",
-        role: "Engineer",
-        company: "Anthropic",
+        quote:
+          "我真的用生成式AI做出了一个每天都在用的应用，从没想过能这么轻松就做出来。",
+        name: "Christine",
+        role: "Quant Researcher",
+        company: "JPMorgan Chase",
       },
       {
         quote: "内容和讲授都很出色，也很吸引人。",

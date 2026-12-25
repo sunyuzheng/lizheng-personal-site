@@ -17,17 +17,9 @@ import { Arrow } from "./parts";
 // Homepage selections and public review portraits from ai-builders.com/reviews.
 // Keep this list independent of the other pages' selections. Affiliations
 // identify the individual learners who wrote the reviews. Shuyang (OpenAI) stands on the course's
-// own card (`join` in content.ts, 2026-12-21); EZ's words are the excerpt
-// the course page already carries (CourseReviews).
+// own card (`join` in content.ts, 2026-12-21). EZ's review is not for selections like this one
+// (see docs/content-system.md, 2026-12-24).
 const learners = [
-  {
-    name: "EZ",
-    company: "Anthropic",
-    role: "Engineer",
-    avatar: "/avatars/ez-anthropic.webp",
-    en: "I love how the course is being structured, it not only use live demo, but also include lots of principles to help build mental models how we can best leverage AI to build!",
-    zh: "我很喜欢这门课的设计：既有现场演示，也讲了很多原理，帮助我们建立如何更好地用AI做东西的思维模型。",
-  },
   {
     name: "Chairy",
     company: "Google",
@@ -35,6 +27,14 @@ const learners = [
     avatar: "/avatars/maven-chairy.webp",
     en: "Despite I was working on AI tools day-to-day, I find myself learning something new and in a deeper level, and be able to more effectively leverage AI to build solutions to solve my problems.",
     zh: "即使我的日常工作就是做AI工具，我仍然学到了新的、更深一层的东西，也能更有效地用AI解决自己的问题。",
+  },
+  {
+    name: "Max Xiao",
+    company: "Oracle",
+    role: "Sr. Principal Technical Program Manager",
+    avatar: "/avatars/maven-max-xiao.webp",
+    en: "What I love this course, is that it does not only teaches you practical skills, but also training your mind and establish a builder's mindset.",
+    zh: "我喜欢这门课的地方在于，它不只教你实用的技能，还训练你的头脑，建立起Builder思维。",
   },
   {
     name: "Nana",

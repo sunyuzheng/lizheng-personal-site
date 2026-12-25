@@ -257,7 +257,7 @@ Creator页面可以讨论`Strong opinions, weakly held`等主持人真正关心�
 
 主线是让访客容易找到内容，并从实际作品、经历和第三方反应形成判断。各页不重复宣讲主页母题：关于页用第一人称介绍经历与学院，书页先区分两本书各自回答的问题，合作页解释团队需要改变什么，课件页尽早进入列表，访谈目录同时支持人名与单集话题搜索。详细取舍见`subpage-review-2026-09-04.md`。
 
-`CourseReviews.tsx`的两条AI Builders学员短评位于关于页的当前工作之后，保留Maven来源。首页的介绍用同样两条：Shuyang那条在后面AI Builders一栏，EZ那条在展开的介绍里（2026-12-21）。EZ采用原评开头直接评价课程设计、现场演示、原理与思维模型的完整第一句，中文忠实翻译；不单摘后一句关于工具变化的观点来代替课程评价。公司名属于个人署名背景，不构成雇主背书。刘嘉、Wei Manfredi、Vijaye Raji和戴雨森统一由`PeerEndorsements.tsx`承接：首页显示忠实摘句，关于页保留四条全文及各自语境。省略的分句用省略号标明，不重写为新的推荐语。
+`CourseReviews.tsx`的两条AI Builders学员短评位于关于页的当前工作之后，保留Maven来源。2026-12-24起是Shuyang（OpenAI）和Chairy（Google）。首页：Shuyang那条在后面AI Builders一栏，展开的介绍里是Chairy（Google）、Max Xiao（Oracle）、Nana（DIRECTV）。企业培训页是Shuyang、Christine（JPMorgan Chase）、Chairy。EZ的评价只留在ai-builders.com/reviews的全员评价页和Maven，不放进本站任何精选位置，头像也已移除。公司名属于个人署名背景，不构成雇主背书。刘嘉、Wei Manfredi、Vijaye Raji和戴雨森统一由`PeerEndorsements.tsx`承接：首页显示忠实摘句，关于页保留四条全文及各自语境。省略的分句用省略号标明，不重写为新的推荐语。
 
 ### 2026年12月子页面这一轮
 
@@ -336,7 +336,7 @@ Creator页面可以讨论`Strong opinions, weakly held`等主持人真正关心�
 - 3,000+付费学员（数据截至2026-07-12）
 - 150多位公开对话的嘉宾（2026-11-10：目录里 157 位；见上）
 - AI Builders Maven公开评分5.0/5（数据截至2026-09-02）；当前高层页面不把聚合评分数量当主proof
-- 可公开引用的学员评价包括Shuyang（OpenAI Member of Technical Staff）、EZ（Anthropic Engineer）与Chairy（Google UX Manager）；公司只说明评价者背景，不代表雇主背书
+- 可公开引用的学员评价包括Shuyang（OpenAI Member of Technical Staff）、Chairy（Google UX Manager）、Max Xiao（Oracle Sr. Principal Technical Program Manager）与Christine（JPMorgan Chase Quant Researcher）；EZ的评价不在本站精选（2026-12-24）；公司只说明评价者背景，不代表雇主背书
 - 55个入选展示的AI Architect课程项目（数据截至2026-07-25）
 - Superlinear Academy免费社区700+公开项目帖、8,000+条项目评论、250+篇项目帖获得至少10条评论（数据截至2026-08-20）
 - Superlinear Academy免费社区21,686名完成资料设置的成员（数据截至2026-08-20；公开表达`20,000+成员`，不表达为付费会员或行为活跃人数）

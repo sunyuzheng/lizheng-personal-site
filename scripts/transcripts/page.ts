@@ -12,7 +12,7 @@ import { englishEditions, hasEnglishEdition } from "../../shared/english-guests.
 import { guestSchemaType } from "../../shared/guest-identity.ts";
 import { chapterUrl } from "../../shared/guest-episode-notes.ts";
 import { fitDescription, fitTitle } from "../../shared/search-text.ts";
-import { sectionsOf, type Section } from "./text.ts";
+import { sectionsOf, type Section, type Turn } from "./text.ts";
 import type { TranscriptPage } from "./plan.ts";
 
 const SITE = "https://www.lizheng.ai";
@@ -67,6 +67,7 @@ h2{font:700 clamp(21px,2.1vw,25px)/1.5 var(--serif);text-wrap:pretty}
 h2+.t{display:inline-block;margin-top:4px}
 .t{font-size:14px;color:var(--green-text)}.t:hover{text-decoration:underline;text-underline-offset:3px}
 .turn{margin-top:24px}
+.voices{margin:28px 0 -8px;font-size:14.5px;line-height:1.7;color:var(--muted)}
 .by{display:flex;align-items:baseline;gap:10px;font-size:14.5px;line-height:1.6}
 .by b{color:var(--ink)}.guest .by b{color:var(--green-text)}.by i{font-style:normal;color:var(--muted)}
 .turn p{margin-top:6px;color:var(--ink-2);overflow-wrap:anywhere}.turn p+p{margin-top:14px}
@@ -141,35 +142,53 @@ function time(page: TranscriptPage, seconds: number): string {
   return `<a class="t" data-at="${seconds}" href="${e(chapterUrl(page.episode.url, seconds))}" target="_blank" rel="noopener" aria-label="${COPY[page.lang].from(clock(seconds))}">${clock(seconds)}</a>`;
 }
 
+/** How far the voice match got: every line's speaker is worth marking, only a few are known, or none is. */
+function speakers(sections: Section[]): "most" | "few" | "none" {
+  const turns = sections.flatMap(section => section.turns);
+  const said = (list: Turn[]) => list.reduce((sum, turn) => sum + turn.paragraphs.join("").length, 0);
+  const known = turns.filter(turn => turn.speaker);
+  return !known.length ? "none" : said(known) * 2 < said(turns) ? "few" : "most";
+}
+
 function body(page: TranscriptPage, sections: Section[]): string {
-  const named = sections.some(section => section.turns.some(turn => turn.speaker));
+  const known = speakers(sections);
   const copy = COPY[page.lang];
   return sections.map(({ chapter, turns }) => {
     const heading = chapter ? `<h2${page.spoken === "en" && page.lang === "zh" ? ' lang="zh-CN"' : ""}>${e(chapter.title)}</h2>\n` : "";
     return `<section${chapter ? ` id="t${chapter.seconds}"` : ""}>${heading}${turns.map(turn => {
       const host = turn.speaker === "立正";
-      const who = turn.speaker ? `<b>${e(host ? copy.host : turn.speaker)}</b>` : named ? `<i>${copy.unknown}</i>` : "";
+      const who = turn.speaker ? `<b>${e(host ? copy.host : turn.speaker)}</b>` : known === "most" ? `<i>${copy.unknown}</i>` : "";
       return `<div class="turn${turn.speaker && !host ? " guest" : ""}"><div class="by">${who}${time(page, turn.seconds)}</div>${turn.paragraphs.map(text => `<p>${e(text)}</p>`).join("")}</div>`;
     }).join("\n")}</section>`;
   }).join("\n");
 }
 
+/** Said before the first line, where a reader would otherwise wonder whose words these are. */
+function voices(page: TranscriptPage, sections: Section[]): string {
+  const known = speakers(sections);
+  if (known === "most") return "";
+  const text = page.lang === "en"
+    ? (known === "few" ? "Most lines in this one couldn’t be matched to a voice. Those show only the time." : "This one doesn’t say who is speaking.")
+    : (known === "few" ? "这一期大部分话没能确认是谁说的，这些地方只写了时间。" : "这一期没有标出每句话是谁说的。");
+  return `<p class="voices">${text}</p>`;
+}
+
 function note(page: TranscriptPage, sections: Section[]): string {
-  const named = sections.some(section => section.turns.some(turn => turn.speaker));
+  const known = speakers(sections);
   const reviewed = page.transcript.transcript_quality === "ai-text-reviewed";
   if (page.lang === "en") {
     return [
       reviewed ? "This text comes from the video’s captions, which were checked with AI." : "This text comes from the video’s captions, which haven’t been checked. Some words may have been misheard.",
       "Paragraph breaks were added by software, and spoken phrasing is left as it was.",
-      named ? "Speakers were identified by comparing voices. A word or two of interjection may appear under the previous speaker." : "This one doesn’t say who is speaking.",
+      known === "most" ? "Speakers were identified by comparing voices. A word or two of interjection may appear under the previous speaker." : "",
       "Before you quote a line, click the time beside it and listen.",
-    ].join(" ");
+    ].filter(Boolean).join(" ");
   }
   return [
     reviewed
       ? "这份文字稿来自节目字幕，字幕由AI校对过。标点和分段是程序加的，口头语也照原样保留。"
       : "这份文字稿来自节目字幕，还没有校对过。标点和分段是程序加的，难免有听错的字。",
-    named ? "说话人根据声音比对标出，一两个字的插话可能归在上一位名下。" : "这一期没有标出每句话是谁说的。",
+    known === "most" ? "说话人根据声音比对标出，一两个字的插话可能归在上一位名下。" : "",
     "要引用，请点旁边的时间，听一遍原声。",
   ].join("");
 }
@@ -255,7 +274,7 @@ export function renderTranscript(page: TranscriptPage, siblings: TranscriptPage[
 <article>
 ${summary.length ? `<div class="brief">${summary.map(text => `<p>${e(text)}</p>`).join("")}</div>` : ""}
 ${toc && `<details class="toc-m"><summary>${copy.chapterCount(listed.length)}</summary><nav class="toc" aria-label="${copy.chapters}">${toc}</nav></details>`}
-<div${inLanguage === "en" && lang === "zh" ? ' lang="en"' : ""}>${body(page, sections)}</div>
+${voices(page, sections)}<div${inLanguage === "en" && lang === "zh" ? ' lang="en"' : ""}>${body(page, sections)}</div>
 <p class="about">${note(page, sections)}</p>
 <div class="more">${others.length ? `<h2>${e(copy.others(nameOf(guest, lang)))}</h2><ol>${others.map(other => `<li><a href="${other.path}"><time>${day(other).replaceAll("-", ".")}</time><b>${e(other.episode.title)}</b></a></li>`).join("")}</ol>` : ""}
 <p class="links">${page.twin ? `<a href="${page.twin}" hreflang="${lang === "en" ? "zh-CN" : "en"}" lang="${lang === "en" ? "zh-CN" : "en"}">${copy.twin}</a>` : ""}<a href="${homeOf(guest, lang)}">${e(copy.profile(nameOf(guest, lang)))}</a><a href="${e(guestAskLink(guest))}">${copy.ask}</a><a href="/guests">${copy.all}</a></p></div>

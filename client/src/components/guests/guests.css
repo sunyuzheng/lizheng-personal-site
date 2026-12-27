@@ -540,6 +540,24 @@
   background: var(--lz-green-2);
 }
 
+.lz-guest-read {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgb(248 241 228 / 0.46);
+  color: var(--lz-on-forest);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lz-guest-read:hover {
+  background: var(--lz-on-forest);
+  color: var(--lz-green-text);
+}
+
 .lz-guest-ask,
 .lz-guest-links a {
   color: var(--lz-mint);
@@ -671,6 +689,20 @@
 
 .lz-episode:hover .lz-episode-title {
   color: var(--lz-green-text);
+}
+
+/* The whole conversation in words (scripts/transcripts/): one line, before the summary. */
+.lz-episode-read {
+  display: inline-block;
+  margin: -8px 0 16px 198px;
+  color: var(--lz-green-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lz-episode-read:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /*
@@ -821,6 +853,11 @@
 
   .lz-episodes .lz-episode-notes {
     margin: 0 0 14px;
+  }
+
+  .lz-episode-read {
+    margin: 0 0 12px;
+    padding-block: 6px;
   }
 
   .lz-episode-notes:has(> details:not([open])) > p {

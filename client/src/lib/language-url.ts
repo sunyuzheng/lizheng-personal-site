@@ -5,7 +5,6 @@ import type { Lang } from "@/contexts/LanguageContext";
 // under /en. Old /zh/… addresses redirect to the plain paths (vercel.json).
 const ZH_TO_EN_PATH: Record<string, string> = {
   "/": "/en",
-  "/guests/jinjing-liang": "/en/guests/jinjing-liang",
   "/about": "/en/about",
   "/courses": "/en/courses",
   "/for-agents": "/en/for-agents",
@@ -16,6 +15,11 @@ const ZH_TO_EN_PATH: Record<string, string> = {
   "/experiment/vercel": "/en/experiment/vercel",
   "/experiment/emil": "/en/experiment/emil",
   "/decks": "/en/decks",
+  // Kept in step with englishSlugs (shared/english-guests.ts) by tests/transcripts.test.ts, without
+  // pulling the guest pages' text into every page.
+  "/guests/jinjing-liang": "/en/guests/jinjing-liang",
+  "/guests/ethan-evans": "/en/guests/ethan-evans",
+  "/guests/marco-casalaina": "/en/guests/marco-casalaina",
 };
 
 const EN_TO_ZH_PATH = Object.fromEntries(

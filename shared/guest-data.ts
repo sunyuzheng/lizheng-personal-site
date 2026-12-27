@@ -1,7 +1,8 @@
 import { guestCatalog, guestArticleCatalog, guestNameTable } from "./guest-catalog-snapshot";
 import { catalogGuestDirectory } from "./guest-catalog";
 import type { EpisodeNotes } from "./guest-episode-notes";
-import { liang, orcaMeta } from "./orca";
+import { editionMeta } from "./english-guests";
+import type { LanguageAlternate } from "./page-meta";
 import type { PageMeta } from "./page-meta";
 import type { GuestEntityType } from "./guest-identity";
 import { interviews } from "./guest-interviews";
@@ -189,7 +190,7 @@ export function guestSearchTitle(guest: Pick<GuestProfile, "guest_name" | "guest
   ]);
 }
 
-export function getGuestPageMeta(guest: GuestProfile, en = false): PageMeta & { alternates?: ReturnType<typeof orcaMeta>["alternates"]; locale?: string } {
+export function getGuestPageMeta(guest: GuestProfile, en = false): PageMeta & { alternates?: LanguageAlternate[]; locale?: string } {
   const latest = guest.introductions?.[0];
   const about = guestIntro(guest);
   const years = guestYears(guest);
@@ -212,7 +213,7 @@ export function getGuestPageMeta(guest: GuestProfile, en = false): PageMeta & { 
     title: guestSearchTitle(guest),
     description: interviews[guest.slug]?.description ?? description,
     canonical: guest.share_url,
-    ...(guest.slug === liang ? orcaMeta(guest, en) : {}),
+    ...editionMeta(guest, en),
     ogImage: new URL(
       guest.primary_episode.thumbnailUrl || guest.thumbnail_url,
       SITE_URL

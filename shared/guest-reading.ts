@@ -2,6 +2,7 @@ import { guestIndex } from "./library/guests.generated.js";
 import { listen } from "./library/listen.js";
 import { features, highlights } from "./guest-discovery.js";
 import { relatedTopics } from "./reading.js";
+import { transcriptLinks } from "./transcript-links.generated.js";
 import { guestLatestDate, type GuestProfile } from "./guest-data.js";
 
 // Public speaker-checked excerpt files in the 2026-12-20 Open Context snapshot.
@@ -36,7 +37,9 @@ export const readings: Record<string, Passage[]> = {
 // A reading note updates the page, not the programme or the directory's episode order.
 export function guestPageModified(guest: Pick<GuestProfile, "slug" | "episodes">) {
   const latest = guestLatestDate(guest);
-  if ((features[guest.slug] || highlights[guest.slug]) && latest < "2026-12-27") return "2026-12-27";
+  // 2026-12-27: these pages began to link to the whole conversation in words.
+  const hasText = guest.episodes.some(episode => episode.videoId && transcriptLinks[episode.videoId]);
+  if ((hasText || features[guest.slug] || highlights[guest.slug]) && latest < "2026-12-27") return "2026-12-27";
   const hasNote = listen[guest.slug] || guestIndex[guest.slug] || readings[guest.slug] || relatedTopics("/guests/" + guest.slug).length;
   return hasNote && latest < "2026-12-21" ? "2026-12-21" : latest;
 }

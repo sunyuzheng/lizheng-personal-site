@@ -2,11 +2,11 @@ import { useState } from "react";
 import type { GuestProfile } from "@shared/guest-data";
 import { chapterUrl } from "@shared/guest-episode-notes";
 import { chapterId } from "@shared/guest-chapters";
-import { interviews, passageSource } from "@shared/guest-interviews";
+import { passageSource, type Interview } from "@shared/guest-interviews";
+import type { Lang } from "@/contexts/LanguageContext";
 import { ext, extNew } from "@/lib/outbound";
 import { CopySource } from "./GuestChapters";
 
-type Story = NonNullable<(typeof interviews)[string]>;
 
 function OddSquares() {
   const [side, setSide] = useState(4);
@@ -116,17 +116,43 @@ function SalesMeeting() {
   );
 }
 
-function ChangeOfMind() {
+const REPLY = {
+  zh: {
+    title: "回到办公室，你先说哪一句？",
+    note: "模拟情境 · 两个团队在争论要不要重写一个接口",
+    group: "选择汇报的开头",
+    options: [
+      "他们的首席工程师不同意重写。我跟他谈了一个小时，还是没谈下来。",
+      "我建议先不重写。对方给我看了慢请求的记录，时间都花在等数据库上。",
+    ],
+    after: [
+      "老板只知道谁不同意，还不知道该不该坚持。去掉对方的头衔和开会时长，剩下什么证据能帮老板做决定？",
+      "你交代了哪条新证据改变了判断。还可以再往前走一步，先用同一批慢请求试一处数据库改动，约好看什么结果再决定要不要重写。",
+    ],
+  },
+  en: {
+    title: "Back at your desk, which one do you say first?",
+    note: "A made-up case · Two teams disagree about rewriting an API",
+    group: "Choose how to open",
+    options: [
+      "Their principal engineer is against the rewrite. We talked for an hour and I couldn’t change their mind.",
+      "I’d hold off on the rewrite. They showed me the slow requests, and nearly all the time goes to waiting on the database.",
+    ],
+    after: [
+      "Your boss knows who disagrees, and still can’t tell whether to push. Take out the job title and the length of the meeting. What evidence is left?",
+      "You named the evidence that changed your mind. You could go one step further: try one database fix on the same slow requests, and agree on the result that would settle the question.",
+    ],
+  },
+};
+function ChangeOfMind({ lang }: { lang: Lang }) {
+  const copy = REPLY[lang];
   const [reply, setReply] = useState<number>();
   return (
     <figure className="lz-exhibit">
-      <figcaption>回到办公室，你先说哪一句？</figcaption>
-      <small>模拟情境 · 两个团队在争论要不要重写一个接口</small>
-      <div className="lz-answers" role="group" aria-label="选择汇报的开头">
-        {[
-          "他们的首席工程师不同意重写。我跟他谈了一个小时，还是没谈下来。",
-          "我建议先不重写。对方给我看了慢请求的记录，时间都花在等数据库上。",
-        ].map((s, i) => (
+      <figcaption>{copy.title}</figcaption>
+      <small>{copy.note}</small>
+      <div className="lz-answers" role="group" aria-label={copy.group}>
+        {copy.options.map((s, i) => (
           <button
             key={i}
             type="button"
@@ -139,47 +165,65 @@ function ChangeOfMind() {
         ))}
       </div>
       <div aria-live="polite">
-        {reply === 0 && (
-          <p>
-            老板只知道谁不同意，还不知道该不该坚持。去掉对方的头衔和开会时长，剩下什么证据能帮老板做决定？
-          </p>
-        )}
-        {reply === 1 && (
-          <p>
-            你交代了哪条新证据改变了判断。还可以再往前走一步，先用同一批慢请求试一处数据库改动，约好看什么结果再决定要不要重写。
-          </p>
-        )}
+        {reply !== undefined && <p>{copy.after[reply]}</p>}
       </div>
     </figure>
   );
 }
 
 const rents = [
-  ["一居", 1800, 1810],
-  ["两居", 2400, 2390],
-  ["三居", 3000, 2100],
+  [1800, 1810],
+  [2400, 2390],
+  [3000, 2100],
 ] as const;
-function ReviewSheet() {
+const SHEET = {
+  zh: {
+    title: "一张表，两种验收方法",
+    note: "演示用虚构月租，单位为美元。假设同类房源已经选好。",
+    rooms: ["一居", "两居", "三居"],
+    head: ["户型", "Agent报价", "同类参考价"],
+    check: ["有报价", "偏差"],
+    filled: "有",
+    button: ["拿同类房源比一比", "只看有没有填完"],
+    after: [
+      "三套房，三个报价。按有没有填完来验收，三行全过。",
+      "三居室低了30%。如果事先约好偏差超过10%就请经理复核，这一行会被挑出来。10%是这道练习设的门槛。",
+    ],
+  },
+  en: {
+    title: "One sheet, two ways to check it",
+    note: "Made-up monthly rents in US dollars. Assume the comparable units have been chosen.",
+    rooms: ["1 bedroom", "2 bedrooms", "3 bedrooms"],
+    head: ["Unit", "Agent’s price", "Comparable"],
+    check: ["Filled in", "Difference"],
+    filled: "Yes",
+    button: ["Compare with similar units", "Only check it’s filled in"],
+    after: [
+      "Three units, three prices. If all you check is whether the sheet is filled in, every row passes.",
+      "The three-bedroom is 30% too low. Had you agreed that anything more than 10% off goes to the manager, this row would be flagged. The 10% is this exercise’s own threshold.",
+    ],
+  },
+};
+function ReviewSheet({ lang }: { lang: Lang }) {
+  const copy = SHEET[lang];
   const [review, setReview] = useState(false);
   return (
     <figure className="lz-exhibit lz-rent">
-      <figcaption>一张表，两种验收方法</figcaption>
-      <small>演示用虚构月租，单位为美元。假设同类房源已经选好。</small>
+      <figcaption>{copy.title}</figcaption>
+      <small>{copy.note}</small>
       <table>
         <thead>
           <tr>
-            <th scope="col">户型</th>
-            <th scope="col">Agent报价</th>
-            <th scope="col">同类参考价</th>
-            <th scope="col">{review ? "偏差" : "有报价"}</th>
+            {copy.head.map(text => <th scope="col" key={text}>{text}</th>)}
+            <th scope="col">{copy.check[review ? 1 : 0]}</th>
           </tr>
         </thead>
         <tbody>
-          {rents.map(([name, price, bid]) => {
+          {rents.map(([price, bid], i) => {
             const error = (bid - price) / price;
             return (
-              <tr key={name}>
-                <th scope="row">{name}</th>
+              <tr key={price}>
+                <th scope="row">{copy.rooms[i]}</th>
                 <td>{bid}</td>
                 <td>{review ? price : "—"}</td>
                 <td
@@ -189,7 +233,7 @@ function ReviewSheet() {
                 >
                   {review
                     ? (error > 0 ? "+" : "") + (100 * error).toFixed(1) + "%"
-                    : "有"}
+                    : copy.filled}
                 </td>
               </tr>
             );
@@ -202,28 +246,26 @@ function ReviewSheet() {
           aria-pressed={review}
           onClick={() => setReview(!review)}
         >
-          {review ? "只看有没有填完" : "拿同类房源比一比"}
+          {copy.button[review ? 1 : 0]}
         </button>
       </div>
       <p aria-live="polite">
-        {review
-          ? "三居室低了30%。如果事先约好偏差超过10%就请经理复核，这一行会被挑出来。10%是这道练习设的门槛。"
-          : "三套房，三个报价。按有没有填完来验收，三行全过。"}
+        {copy.after[review ? 1 : 0]}
       </p>
     </figure>
   );
 }
 
-function Illustration({ id }: { id: string }) {
+function Illustration({ id, lang }: { id: string; lang: Lang }) {
   switch (id) {
     case "representation":
       return <OddSquares />;
     case "pricing":
-      return <ReviewSheet />;
+      return <ReviewSheet lang={lang} />;
     case "azure":
       return <SalesMeeting />;
     case "ambassador":
-      return <ChangeOfMind />;
+      return <ChangeOfMind lang={lang} />;
     case "grokking":
       return (
         <div className="lz-note-reference">
@@ -247,7 +289,18 @@ function Illustration({ id }: { id: string }) {
   }
 }
 
-function FurtherReading({ slug }: { slug: string }) {
+function FurtherReading({ slug, lang }: { slug: string; lang: Lang }) {
+  if (lang === "en") {
+    return slug === "marco-casalaina" ? (
+      <a href="/en/guests/ethan-evans#note-ambassador">
+        Sent to persuade another team? See what Ethan Evans wants to hear back →
+      </a>
+    ) : (
+      <a href="/en/guests/marco-casalaina#note-pricing">
+        The agent filled in every price. See what Marco Casalaina would check →
+      </a>
+    );
+  }
   switch (slug) {
     case "tian-yuandong":
       return (
@@ -278,23 +331,31 @@ function FurtherReading({ slug }: { slug: string }) {
   }
 }
 
+const COPY = {
+  zh: { label: "访谈伴读", title: "对谈里的追问", jump: "跳到一段对谈", about: "人物经历 ↓", video: "看精选节目 ↓", chapters: "本期章节 ↓" },
+  en: { label: "Interview notes", title: "From the conversations", jump: "Jump to a passage", about: "About the guest ↓", video: "Featured episode ↓", chapters: "Chapters ↓" },
+};
+
 export function InterviewNotes({
   guest,
   notes,
+  lang = "zh",
 }: {
   guest: GuestProfile;
-  notes: Story;
+  notes: Interview;
+  lang?: Lang;
 }) {
+  const copy = COPY[lang];
   return (
     <section
       id="guest-feature"
       className="lz-guest-feature lz-interview"
-      aria-label="访谈伴读"
+      aria-label={copy.label}
     >
       <div className="wrap">
         <aside>
-          <h2>对谈里的追问</h2>
-          <nav aria-label="跳到一段对谈">
+          <h2>{copy.title}</h2>
+          <nav aria-label={copy.jump}>
             {notes.passages.map((p, i) => (
               <a key={p.id} href={"#note-" + p.id}>
                 <span>0{i + 1}</span>
@@ -318,8 +379,8 @@ export function InterviewNotes({
         </aside>
         <div className="lz-note-body">
           <div className="lz-note-mobile">
-            <a href="#guest-profile">人物经历 ↓</a>
-            <a href={"#video-" + guest.primary_episode.videoId}>看精选节目 ↓</a>
+            <a href="#guest-profile">{copy.about}</a>
+            <a href={"#video-" + guest.primary_episode.videoId}>{copy.video}</a>
           </div>
           {notes.passages.map((p, i) => {
             const source = passageSource(guest, p);
@@ -329,9 +390,9 @@ export function InterviewNotes({
             const id = "note-" + p.id;
             const copied = [
               guest.guest_name +
-                "与课代表立正 · " +
+                (lang === "en" ? " and Yuzheng Sun · " : "与课代表立正 · ") +
                 episode.publishedAt?.slice(0, 10),
-              "《" + episode.title + "》",
+              lang === "en" ? episode.title : "《" + episode.title + "》",
               chapter.time + "　" + chapter.title,
               guest.share_url + "#" + id,
               href,
@@ -341,13 +402,17 @@ export function InterviewNotes({
                 <small>
                   <span>0{i + 1}</span>
                   <span>
-                    {episode.publishedAt?.slice(0, 10).replaceAll("-", ".")}发布
+                    {lang === "en" && "Published "}
+                    {episode.publishedAt?.slice(0, 10).replaceAll("-", ".")}
+                    {lang === "zh" && "发布"}
                   </span>
                   <span>
-                    {guest.slug === "marco-casalaina" ||
-                    guest.slug === "ethan-evans"
-                      ? "英文访谈整理"
-                      : "访谈整理"}
+                    {lang === "en"
+                      ? "Interview notes"
+                      : guest.slug === "marco-casalaina" ||
+                          guest.slug === "ethan-evans"
+                        ? "英文访谈整理"
+                        : "访谈整理"}
                   </span>
                 </small>
                 <h3>{p.title}</h3>
@@ -359,15 +424,15 @@ export function InterviewNotes({
                   <a {...ext(href)}>
                     {chapter.time}　{p.listen} ↗
                   </a>
-                  <a href={"#" + chapterId(episode, chapter)}>本期章节 ↓</a>
-                  <CopySource lang="zh" text={copied} />
+                  <a href={"#" + chapterId(episode, chapter)}>{copy.chapters}</a>
+                  <CopySource lang={lang} text={copied} />
                 </div>
-                <Illustration id={p.id} />
+                <Illustration id={p.id} lang={lang} />
               </article>
             );
           })}
           <footer data-evidence="parallel">
-            <FurtherReading slug={guest.slug} />
+            <FurtherReading slug={guest.slug} lang={lang} />
           </footer>
         </div>
       </div>

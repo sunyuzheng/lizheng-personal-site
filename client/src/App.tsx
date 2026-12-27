@@ -95,9 +95,11 @@ function Router() {
         <Route path={"/en/courses"} component={Courses} />
         <Route path={"/for-agents"} component={ProductGuide} />
         <Route path={"/en/for-agents"} component={ProductGuide} />
-        <Route path="/en/guests/jinjing-liang">
-          <GuestDetail slug="jinjing-liang" />
-        </Route>
+        {["jinjing-liang", "ethan-evans", "marco-casalaina"].map(slug => (
+          <Route key={slug} path={`/en/guests/${slug}`}>
+            <GuestDetail slug={slug} />
+          </Route>
+        ))}
         <Route path={"/guests/:slug"}>
           {params => <GuestDetail slug={params.slug} />}
         </Route>

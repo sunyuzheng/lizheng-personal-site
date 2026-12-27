@@ -17,6 +17,24 @@ The featured programme is an explicit editorial choice. Programmes are listed ne
 
 Page code lives in `client/src/pages/Guests.tsx` and `GuestDetail.tsx`; shared selectors in `shared/guest-data.ts` and `guest-insights.ts`; static output in `scripts/prerender-guests.ts`. Generated snapshots are replaced by the sync command.
 
+## Interview transcripts
+
+`content/transcripts/youtube-<id>.json` is a reading copy of the public captions in Open Context (`corpus/dialogues`). Captions carry almost no punctuation, so `scripts/transcripts/punctuate.py` asks a local model which mark, if any, follows each caption line. The model never writes text, and the script stops if a letter differs from the captions. A conversation captioned in both languages yields a second file, `youtube-<id>.en.json`.
+
+```sh
+# After Open Context publishes captions for a new programme. Finished files whose captions have not changed are skipped.
+uv run --no-project --with mlx-lm --with opencc-python-reimplemented python scripts/transcripts/punctuate.py \
+  --context /absolute/path/to/open-context --out content/transcripts --scores /somewhere/outside/the/repo
+```
+
+It needs an Apple silicon Mac and about 3 GB of memory. The build does not run it: a programme without a file simply has no transcript page. To change how marks are chosen, edit `choose()` and rerun with `--retune`, which reuses the kept scores.
+
+- `plan.ts` decides addresses, language and which clips point at a full recording. `text.ts` groups lines into turns and chapters. `page.ts` is the page.
+- `links.ts` writes `shared/transcript-links.generated.ts`, which the guest pages read. The build and the half-hourly catalog sync both regenerate it, and the sync commits it.
+- Addresses come from the guest's slug and the programme's date. If either changes after publication, add a redirect.
+- Correct a caption in Open Context, then rerun the script. `text.ts` only fixes the programme's own name and removes two editor's notes.
+- English editions live in `shared/english-guests.ts` (Jinjing Liang's in `shared/orca.ts`). A new one also needs its line in `client/src/lib/language-url.ts` and its route in `client/src/App.tsx`; `pnpm test:transcripts` fails when they disagree.
+
 ## Guest appearance archive
 
 The creator page imports `shared/guest-appearances-snapshot.ts`, generated from Open Context's `catalog/guest-appearances.jsonl`. That catalog owns dates, shows, titles, links and formats. The website's guest directory consumes only the guest entities from the shared name table; external hosts remain in the upstream name table without acquiring guest pages here.

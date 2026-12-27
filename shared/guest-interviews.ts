@@ -11,7 +11,7 @@ type Passage = {
   paragraphs: string[];
   quote?: string;
 };
-type Interview = {
+export type Interview = {
   label: string;
   title: string;
   action: string;

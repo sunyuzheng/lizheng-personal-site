@@ -1,0 +1,13 @@
+{"id":"youtube-ENPjw5Hxums","source_sha256":"cb394ffd5983d64020bb9c5e82d2083f041491352a0d57c0e269176b9b4cdefe","language":"en","transcript_quality":"source-unverified","lines":[[0.1,"Marco Casalaina","So I give the agent a spreadsheet of my new apartment complex that gives me a spreadsheet back. "],
+[5.4,"Marco Casalaina","And task completion will be like, You're good. "],
+[8.5,"Marco Casalaina","But then I open the spreadsheet, I look at the spreadsheet, "],
+[10.8,"Marco Casalaina","and I'm like, well, the one and two bedrooms, those are pretty good, "],
+[13.1,"Marco Casalaina","but those three bedrooms, man, they're way off. "],
+[14.8,"Marco Casalaina","Like something here is not right. "],
+[16.8,"Marco Casalaina","But task completion as a metric would not know this because it's generic. "],
+[20.1,"Marco Casalaina","It doesn't know how to price apartments. "],
+[23.5,"Marco Casalaina","Now, fast forward to today, now we have these rubric-based evaluations. "],
+[29.4,"Marco Casalaina","And so in a rubric, you define the metric yourself, and you define these metrics in natural language. "],
+[36.2,"Marco Casalaina","And you can't just say, This price is wrong. "],
+[39.3,"Marco Casalaina","You have to say, This price is wrong and here's why, because "],
+[42.4,"Marco Casalaina","that why, that's what goes into the rubric down the line."]]}

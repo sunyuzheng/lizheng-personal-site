@@ -5,6 +5,7 @@ import { guestIntro, guestLatestDate, type GuestProfile } from "./guest-data.ts"
 import { guestIndex } from "./library/guests.generated.ts";
 import { context, readings, guestPageModified } from "./guest-reading.ts";
 import { liang, ycProfile } from "./orca.ts";
+import { hasEnglishEdition } from "./english-guests.ts";
 import { interviews } from "./guest-interviews.ts";
 import { alternateNames } from "./guest-discovery.ts";
 import { guestSchemaType } from "./guest-identity.ts";
@@ -73,13 +74,13 @@ export function buildGuestStructuredData(
     "@context": "https://schema.org",
     "@type": guestSchemaType(guest) === "Person" ? "ProfilePage" : "CollectionPage",
     name: en ? `${guest.guest_en_name} · Yuzheng Sun` : `${guest.guest_name} · 课代表立正`,
-    ...(guest.slug === liang ? {inLanguage: en ? "en" : "zh-CN"} : {}),
+    ...(hasEnglishEdition(guest.slug) ? {inLanguage: en ? "en" : "zh-CN"} : {}),
     description,
     url: guest.share_url,
     isPartOf: WEBSITE_REF,
     // The same programme or editorial update as in the sitemap.
     ...(latest ? { dateModified: latest } : {}),
-    mainEntity: en ? { ...guestEntity(guest), name: guest.guest_en_name, alternateName: "梁津晶" } : guestEntity(guest),
+    mainEntity: en ? { ...guestEntity(guest), name: guest.guest_en_name, ...(guest.slug === liang ? { alternateName: "梁津晶" } : {}) } : guestEntity(guest),
     ...(guestIndex[guest.slug]?.refs.length ? {
       relatedLink: guestIndex[guest.slug].refs.map(r=>SITE_URL+r.q)
     } : {}),

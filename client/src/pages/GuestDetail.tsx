@@ -10,12 +10,15 @@ import { withLanguage } from "@/lib/language-url";
 import { applyPageSeo } from "@/lib/seo";
 import { getGuestPageMeta, guestAskLink, guestIntro, guestNeighbours, guestYears, introductionSource, type GuestEpisode, type GuestPersonLink, type GuestProfile } from "@shared/guest-data";
 import { EpisodeNotesBlock, GuestChapterSearch, GuestHashTarget, searchableChapterCount } from "@/components/guests/GuestChapters";
-import { GuestOpening, GuestFeature } from "@/components/guests/GuestFeatures";
+import { GuestOpening, GuestFeature, EnglishOpening } from "@/components/guests/GuestFeatures";
 import { guestSpelling } from "@shared/guest-discovery";
 import { resolveGuestProfile } from "@shared/guest-identity";
 import { getGuestEnglishInsights, type GuestInsight } from "@shared/guest-insights";
 import { buildGuestStructuredData } from "@shared/guest-structured-data";
-import { liang, englishLiang } from "@shared/orca";
+import { englishTranscriptLinks, transcriptLinks } from "@shared/transcript-links.generated";
+import { liang } from "@shared/orca";
+import { englishEditions, englishGuest, hasEnglishEdition } from "@shared/english-guests";
+import { InterviewNotes } from "@/components/guests/InterviewNotes";
 import { OrcaOpening, OrcaProfile } from "@/components/guests/OrcaProfile";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -37,6 +40,8 @@ const COPY = {
     separator: "、",
     watch: "观看精选的一期 ↗",
     watchCircle: "在超线性学院观看 ↗",
+    read: "读访谈全文",
+    readEnglish: "读英文访谈全文",
     ask: "在问问立正里查这位嘉宾聊过什么 ↗",
     askGroup: "在问问立正里查他们聊过什么 ↗",
     xiaohongshu: "小红书 ↗",
@@ -64,6 +69,8 @@ const COPY = {
     separator: ", ",
     watch: "Watch the featured episode ↗",
     watchCircle: "Watch on Superlinear ↗",
+    read: "Read the full transcript",
+    readEnglish: "Read the full transcript",
     ask: "Ask Lizheng what they talked about ↗",
     askGroup: "Ask Lizheng what they talked about ↗",
     xiaohongshu: "Xiaohongshu ↗",
@@ -142,8 +149,9 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
   const { guests } = useGuestDirectory();
   const profile = resolveGuestProfile(guests, slug);
   const orca = profile?.slug === liang;
-  const englishEdition = orca && lang === "en";
-  const guest = useMemo(() => profile && englishEdition ? englishLiang(profile) : profile, [profile, englishEdition]);
+  const englishEdition = !!profile && hasEnglishEdition(profile.slug) && lang === "en";
+  const edition = englishEdition ? englishEditions[slug] : undefined;
+  const guest = useMemo(() => profile && englishEdition ? englishGuest(profile) : profile, [profile, englishEdition]);
   const [reviewInsights, setReviewInsights] = useState<GuestInsight[]>([]);
   const insights = [
     ...getGuestEnglishInsights(slug),
@@ -185,11 +193,21 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
 
   const name = lang === "en" && guest.guest_en_name ? guest.guest_en_name : guest.guest_name;
   const spelling = guestSpelling(guest);
-  const otherName = englishEdition ? "梁津晶" : lang === "zh" ? spelling?.name : guest.guest_name;
+  const otherName = orca && englishEdition ? "梁津晶" : lang === "zh" ? spelling?.name : guest.guest_name;
   const count = searchableChapterCount(guest);
   const introduceYC = guest.slug === "davin-dong" && lang === "zh";
   const featured = guest.primary_episode;
   const isCircle = featured.sourceType === "circle";
+  // The whole conversation in words has its own static page, outside the app: a plain link.
+  const textOf = (episode: GuestEpisode) => {
+    if (!episode.videoId) return undefined;
+    const [here, english] = [transcriptLinks[episode.videoId], englishTranscriptLinks[episode.videoId]];
+    return lang === "en" ? english ?? here : here;
+  };
+  // A conversation held in English is read in English, whichever page it is opened from.
+  const readLabel = (episode: GuestEpisode) =>
+    lang === "zh" && episode.videoId && textOf(episode) === englishTranscriptLinks[episode.videoId] ? copy.readEnglish : copy.read;
+  const featuredText = textOf(featured);
   const bio = lang === "en" ? guest.guest_bio_en : guest.guest_bio;
   const intro = guestIntro(guest);
   const years = guestYears(guest);
@@ -223,7 +241,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
               </p>
               {!!guest.members?.length && <p className="lz-guest-members"><span>{copy.members}</span><PersonLinks people={guest.members} lang={lang} /></p>}
               {!!guest.member_of?.length && <p className="lz-guest-members"><span>{copy.memberOf}</span><PersonLinks people={guest.member_of} lang={lang} /></p>}
-              {orca ? <OrcaOpening lang={lang} /> : lang === "zh" && <GuestOpening guest={guest} />}
+              {orca ? <OrcaOpening lang={lang} /> : edition ? <EnglishOpening guest={guest} interview={edition.interview} /> : lang === "zh" && <GuestOpening guest={guest} />}
               {!englishEdition && !!guest.introductions?.length && (
                 <details id="guest-introductions" className="lz-guest-introductions" key={guest.slug}>
                   <summary className="lz-guest-introductions-label">{copy.introduced}</summary>
@@ -242,6 +260,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
                 <a className="lz-guest-watch" {...ext(featured.url)}>
                   {isCircle ? copy.watchCircle : copy.watch}
                 </a>
+                {featuredText && <a className="lz-guest-read" href={featuredText}>{readLabel(featured)}</a>}
                 <a className="lz-guest-ask" {...ext(guestAskLink(guest))}>{guest.entity_type === "group" ? copy.askGroup : copy.ask}</a>
               </div>
               {!!(guest.xiaohongshu_url || guest.linkedin_url || guest.youtube_playlist_url || guest.community_resources?.length) && (
@@ -262,7 +281,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
         </div>
       </section>
 
-      {orca ? <OrcaProfile guest={guest} lang={lang} /> : lang === "zh" && <GuestFeature guest={guest} key={guest.slug} />}
+      {orca ? <OrcaProfile guest={guest} lang={lang} /> : edition ? <InterviewNotes guest={guest} notes={edition.interview} lang="en" /> : lang === "zh" && <GuestFeature guest={guest} key={guest.slug} />}
       <div className="lz-guests-body wrap">
         {lang === "zh" && <GuestReading guest={guest} />}
         {insights.map(article => (
@@ -277,7 +296,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
         {!only && (
           <section className="lz-guest-section">
             <h2>{copy.all}</h2>
-            <p className="lz-guest-section-note">{englishEdition ? "Mandarin recordings with English chapter guides · Newest first" : copy.allNote}</p>
+            <p className="lz-guest-section-note">{englishEdition ? (orca ? "Mandarin recordings with English chapter guides · Newest first" : "Recorded in English · Newest first") : copy.allNote}</p>
             <GuestChapterSearch guest={guest} lang={lang} />
             <ol className="lz-episodes">
               {guest.episodes.map(episode => (
@@ -289,6 +308,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
                       <span className="lz-episode-title">{episode.title}</span>
                     </span>
                   </a>
+                  {textOf(episode) && <a className="lz-episode-read" href={textOf(episode)}>{readLabel(episode)} →</a>}
                   {episode.notes && <EpisodeNotesBlock guest={guest} episode={episode} notes={episode.notes} lang={lang} />}
                 </li>
               ))}

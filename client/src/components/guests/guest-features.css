@@ -342,6 +342,32 @@
   line-height: 1.45;
   text-wrap: pretty;
 }
+.lz-orca-story blockquote {
+  border-left: 3px solid var(--lz-mint);
+  margin: 18px 0;
+  padding-left: 16px;
+  font: 600 19px/1.6 var(--lz-serif-zh);
+}
+.lz-orca-story blockquote a {
+  display: block;
+  width: fit-content;
+  padding-top: 4px;
+  font: 14px/1.6 var(--lz-sans-zh);
+}
+.lz-orca-path {
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+.lz-orca-path li {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  gap: 12px;
+  border-top: 1px solid var(--lz-line);
+  padding: 9px 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
 @media (max-width: 810px) {
   .lz-orca .lz-counts,
   .lz-orca-story {

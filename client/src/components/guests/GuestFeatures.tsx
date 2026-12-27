@@ -5,7 +5,7 @@ import { topicLink, type Topic } from "@shared/reading";
 import { ext, extNew } from "@/lib/outbound";
 import { CopySource } from "./GuestChapters";
 import { GuestGuide } from "./GuestReading";
-import { interviews, passageSource } from "@shared/guest-interviews";
+import { interviews, passageSource, type Interview } from "@shared/guest-interviews";
 import { InterviewNotes } from "./InterviewNotes";
 
 const hiring =
@@ -62,6 +62,21 @@ export function GuestOpening({ guest }: { guest: GuestProfile }) {
             </a>
           </>
         )
+      )}
+    </div>
+  );
+}
+
+export function EnglishOpening({ guest, interview }: { guest: GuestProfile; interview: Interview }) {
+  const first = passageSource(guest, interview.passages[0]);
+  return (
+    <div className="lz-opening-question">
+      <small>{interview.label}</small>
+      <h2>{interview.title}</h2>
+      <p>{interview.intro}</p>
+      <a className="lz-read-case" href="#guest-feature">{interview.action} ↓</a>
+      {first && (
+        <a {...ext(chapterUrl(first.episode.url, first.chapter.seconds))}>{first.chapter.time}　Listen ↗</a>
       )}
     </div>
   );

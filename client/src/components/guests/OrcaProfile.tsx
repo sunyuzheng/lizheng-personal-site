@@ -3,6 +3,7 @@ import {
   august,
   december,
   liangNotes,
+  liangPath,
   orcaTopic,
   ycProfile,
 } from "@shared/orca";
@@ -197,6 +198,23 @@ export function OrcaProfile({
                   {text.map(p => (
                     <p key={p}>{p}</p>
                   ))}
+                  <blockquote>
+                    {en ? `“${note.quote.en}”` : `「${note.quote.zh}」`}
+                    <a {...extNew(url(note.video, note.quote.at))}>
+                      {clock(note.quote.at)}
+                      {en ? " · Translated from Mandarin" : ""} ↗
+                    </a>
+                  </blockquote>
+                  {note.id === "founder" && (
+                    <ol className="lz-orca-path" aria-label={en ? "Career path" : "经历"}>
+                      {liangPath.map(([when, zh, english]) => (
+                        <li key={when}>
+                          <b>{when}</b>
+                          <span>{en ? english : zh}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                   {note.id === "testing" && !en && (
                     <p>
                       <a href="/guests/marco-casalaina#note-rubric">

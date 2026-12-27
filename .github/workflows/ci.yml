@@ -33,5 +33,6 @@ jobs:
       - run: pnpm check
       - run: pnpm test:ask-lizheng
       - run: pnpm test:guests
+      - run: pnpm test:transcripts
       - run: pnpm test:decks
       - run: pnpm build

@@ -137,12 +137,27 @@ export function englishLiang(guest: GuestProfile): GuestProfile {
   };
 }
 
-// Times below use the two public YouTube edits, never the livestream clock.
+// Years come from the August interview (32:50) and her Y Combinator profile.
+export const liangPath = [
+  ["2016", "从康奈尔大学毕业，先去做量化投资。", "Graduates from Cornell and starts out in quantitative investing."],
+  ["Google", "做Chrome的测试和发版系统。", "Builds the testing and release systems behind Chrome."],
+  ["2022", "带着婚礼直播平台Lovecast进了YC冬季班。", "Joins Y Combinator’s winter batch with Lovecast, a wedding livestreaming platform."],
+  ["2025", "7月发布Stably，用AI做软件测试。", "Launches Stably in July to test software with AI."],
+  ["2026", "从Stably里拆出Orca。8月访谈时，团队4个人，GitHub上有5万颗星。", "Spins Orca out of Stably. By the August interview, four people had built it to 50,000 GitHub stars."],
+] as const;
+
+// Times below use the two public YouTube edits, never the livestream clock. Quotations were checked
+// against the captions; the English ones are translations.
 export const liangNotes = [
   {
     id: "founder",
     video: august,
     at: 1970,
+    quote: {
+      at: 2058,
+      zh: "你的增长都要来自于我不停的去外面吸收新用户，那是一个非常危险的境况。",
+      en: "All your growth has to come from me constantly going out to find new users. That’s a very dangerous position to be in.",
+    },
     zh: [
       "婚礼直播有了收入，为什么还要换方向？",
       "离开Google后，梁津晶和搭档做了婚礼直播平台Lovecast。就算每对新人都特别满意，下个月要做同样多的生意，还是得再找一批新人。",
@@ -160,6 +175,11 @@ export const liangNotes = [
     id: "triage",
     video: december,
     at: 1785,
+    quote: {
+      at: 2308,
+      zh: "如果有什么理由没办法相信它的话，就找到那个理由，然后解决掉，然后之后就开始相信这个AI。",
+      en: "If there’s some reason you can’t trust it, find that reason and fix it. After that, start trusting the AI.",
+    },
     zh: [
       "早上8点24分，谁挑出了今天最急的6件事？",
       "8月，梁津晶讲过一个每小时检查发版进度的Agent。12月，她给立正看了一张晨会前的截图。一个叫Team Triage的机器人把X上的反馈、GitHub上的问题和Slack里报的bug放在一起，挑出了6件下次发版前必须解决的事。",
@@ -175,6 +195,11 @@ export const liangNotes = [
     id: "review",
     video: december,
     at: 2815,
+    quote: {
+      at: 2875,
+      zh: "我觉得这是我个人绝对不能让步的一件事情。",
+      en: "For me personally, this is something I absolutely won’t give way on.",
+    },
     zh: [
       "AI把方案都做出来了，哪一步还得她自己来？",
       "直播时，梁津晶点开一个机器人，侧栏里还有134件事等着她。就拿一个不够显眼的「添加到聊天」按钮来说。AI问她要不要直接做G方案，她让它把G的改进版也拿来。",
@@ -190,6 +215,11 @@ export const liangNotes = [
     id: "testing",
     video: december,
     at: 3815,
+    quote: {
+      at: 3869,
+      zh: "到了最后就发现，诶，其实下一个model它变得更好了，你甚至都不需要人review了。",
+      en: "In the end we found that, well, the next model had simply gotten better. You didn’t even need a person to review it.",
+    },
     zh: [
       "最费劲的是验收，Orca为什么不替人把这一步做完？",
       "鸭哥追着问，能同时审100份代码，就说明效率高了100倍吗？如果卡住人的地方是验收，为什么Orca花这么多精力管工作区？",

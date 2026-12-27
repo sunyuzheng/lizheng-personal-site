@@ -48,11 +48,13 @@ import App from "../client/src/App.tsx";
 import { HOME_COPY } from "../client/src/components/home/content.ts";
 import { setPrerenderRoute } from "../client/src/lib/outbound.ts";
 import { bookSitemapUrls } from "./book-pages.ts";
-import { englishLiang, liang } from "../shared/orca.ts";
+import { englishGuest, englishSlugs, hasEnglishEdition } from "../shared/english-guests.ts";
 import { guestPageModified } from "../shared/guest-reading.ts";
 import { readingSitemap } from "./reading-pages.ts";
 import { writingSitemapUrls } from "./writing-pages.ts";
 import { deckSitemapUrls } from "./deck-pages.ts";
+import { planTranscripts } from "./transcripts/plan.ts";
+import { modified as transcriptModified } from "./transcripts/page.ts";
 import { displayImages, displayPath } from "../shared/display-images.ts";
 import sharp from "sharp";
 import fs from "node:fs";
@@ -276,10 +278,14 @@ function buildSitemapXml(guests: GuestProfile[]) {
     ...writingSitemapUrls(),
     ...readingSitemap,
     { loc: "https://www.lizheng.ai/ideas", lastmod: "2026-12-21" },
-    { loc: `${SITE_URL}/en/guests/${liang}`, lastmod: guestPageModified(guests.find(g=>g.slug===liang)!) },
+    ...englishSlugs.map(slug => ({ loc: `${SITE_URL}/en/guests/${slug}`, lastmod: guestPageModified(guests.find(guest => guest.slug === slug)!) })),
     ...guests.map(guest => ({
       loc: guest.share_url,
       lastmod: guestPageModified(guest),
+    })),
+    ...planTranscripts().pages.filter(page => page.indexed).map(page => ({
+      loc: SITE_URL + page.path,
+      lastmod: transcriptModified(page),
     })),
   ];
 
@@ -831,8 +837,8 @@ for (const guest of guests) {
     jsonLd: buildGuestStructuredData(guest, guestPageMeta.description),
   });
 
-  if (guest.slug === liang) {
-    const translated = englishLiang(guest);
+  if (hasEnglishEdition(guest.slug)) {
+    const translated = englishGuest(guest);
     const meta = getGuestPageMeta(translated, true);
     const route = new URL(meta.canonical).pathname;
     const target = path.join(ROOT, "dist", "public", route);

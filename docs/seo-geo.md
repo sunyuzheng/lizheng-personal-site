@@ -32,6 +32,8 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 | `/for-agents`        | `/en/for-agents`        | 产品与资料指南：机构关系、四个产品、公开资料入口 |
 | `/zbs`               | （只有中文）            | 《真本事》                               |
 | `/guests`、`/guests/<slug>` | （一个地址，页内切换语言） | 嘉宾目录与每位嘉宾一页            |
+| `/guests/<slug>`（梁津晶、Ethan Evans、Marco Casalaina） | `/en/guests/<slug>` | 有独立英文版的嘉宾页 |
+| `/guests/<slug>/<日期>` | `/en/guests/<slug>/<日期>`（有英文版的嘉宾用英文谈的那几期） | 一期访谈的全文，一次录音一个地址 |
 | `/wall`、`/wall/p/<slug>`、`/wall/t/<主题>`、`/wall/<年>` | （只有中文） | 成员项目墙，每篇公开记录、主题、年份各一页 |
 | `/topics`、`/topics/<slug>` | （只有中文） | 按问题阅读，连接讲稿、对谈、公开问答与成员项目记录 |
 | `/ask`、`/ask/<日期>/<slug>` | （只有中文）     | 问问立正的公开问答：列表和每段对话一页   |
@@ -78,12 +80,24 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 - 发布后先走一遍 `/ask/2026-10-09/choose-coding-agent` → 梁津晶访谈 → RoyceLee的项目 → 多Agent专题，再从AI副业讲稿第18页核对两个项目日期。检查问答能否沿原有出处继续阅读。
 - 在 Search Console 按 `/topics/`、`/guests/`、`/ask/20`、`/wall/` 分开看同一批网址。先核对抓取与收录，再对比发布前后各28天的非姓名搜索词、展示和点击。Google 的生成式AI展示和普通网页报告有重叠。Vercel 的站外来源只反映传入来源的访问。两者都不能证明某句话被哪个平台采用。
 
+## 访谈全文
+
+`/guests/<slug>/<YYYY-MM-DD>` 是一期访谈的全文，2026-12-27起。标题就是那期节目的问题，正文按章节分段，标出说话人，每段的时间能点回原视频。全文在初始HTML里，不靠脚本；构建时由 `scripts/prerender-transcripts.ts` 写成静态页，所以站内链接用普通 `<a>`，不走前端路由。
+
+- 一次录音只有一个地址。短片段和完整访谈内容重合时，链接指到完整访谈那一页，不另做一页。同一天有两期的，后一期加 `-2`。
+- 不到900字的页面 `noindex`，也不进sitemap。
+- 用英文谈的，正文是英文。嘉宾有英文版时放在 `/en/guests/` 下；中英字幕都有的（Marco Casalaina）各一页，互相用hreflang指向。
+- 今后访谈全文放在这里，社区放提要和讨论，两边互相链接。社区里已经有排名的旧帖不搬。
+
+文字怎么来、新节目怎么补，见 [guests-maintenance.md](guests-maintenance.md) 的 Interview transcripts。
+
 ## 构建与发布检查
 
 产品与资料指南位于`/for-agents`与`/en/for-agents`，为人和AI助手提供机构关系、产品适用场景、价格与权限摘要，以及公开资料入口。两页直接预渲染完整正文，使用self-canonical、双向hreflang和CollectionPage / ItemList结构化数据；从共用导航、页脚、sitemap与`llms.txt`可发现。产品事实owner、核对日期与维护方式见[product-guide.md](product-guide.md)。
 
 - `pnpm check`
 - `pnpm build`
+- `pnpm test:transcripts`（英文页的引语在字幕里找得到、时间对得上章节、全文页链接都有对应页面）
 - `pnpm test:discovery`（`llms.txt`、`/for-agents` 的价格只在一处、子域名页头）与 `pnpm test:decks`（标题和描述的宽度）
 - `vercel build --yes`
 - 标题不超过70列、描述不超过约300列（一个汉字算2列，`scripts/search-text.ts`）。

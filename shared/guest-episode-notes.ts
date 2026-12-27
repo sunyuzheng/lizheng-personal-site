@@ -118,9 +118,17 @@ function chapterOf(line: string): EpisodeChapter | null {
   return { seconds: total, time, title: title.trim() };
 }
 
+/** A chapter line that lost its line breaks: "38:02 两条建议 39:45 FDE 42:07 总结" is three chapters. */
+function unjoined(line: string): string[] {
+  if (!chapterOf(line)) return [line];
+  const parts = line.trim().split(/\s+(?=(?:\d{1,2}:)?\d{1,3}:\d{2}\s+\S)/u);
+  const times = parts.map(part => chapterOf(part)?.seconds ?? -1);
+  return times.every((time, index) => time >= 0 && (index === 0 || time > times[index - 1])) ? parts : [line];
+}
+
 export function episodeNotes(description: string | undefined): EpisodeNotes | null {
   if (!description) return null;
-  const lines = description.replace(/\r\n?/gu, "\n").split("\n");
+  const lines = description.replace(/\r\n?/gu, "\n").split("\n").flatMap(unjoined);
   const chapters = lines.flatMap(line => chapterOf(line) ?? []);
   // Times that do not run forward are not a chapter list (a schedule, a list of durations).
   const ordered = chapters.every((chapter, index) => index === 0 || chapter.seconds > chapters[index - 1].seconds);

@@ -76,8 +76,8 @@ export const paths: Record<Topic, string[]> = {
     "/wall/p/putfinder", "/wall/p/putfinder-5k-marketing", "/wall/t/paid", "/wall/t/side",
     "/guests/xiao-lu", "/guests/newton",
   ],
-  "data-science-interview": ["/guests/liu-ruoxi", "/guests/zou-xin", "/guests/davin-dong"],
-  "startup-funding": ["/guests/zhou-nan", "/guests/davin-dong"],
+  "data-science-interview": ["/guests/liu-ruoxi", "/guests/zou-xin", "/guests/davin-dong", "/guests/chen-lu", "/guests/xiong-li", "/guests/guang", "/guests/ethan-evans"],
+  "startup-funding": ["/guests/zhou-nan", "/guests/davin-dong", "/guests/mengying-li", "/guests/wang-ran"],
   "coding-agents": ["/guests/jinjing-liang", "/guests/ryo-lu", "/guests/shi-yang", "/wall/p/matt-pocock-skill-orca", "/wall/t/agents"],
   "personal-website": [
     "/wall/p/https-lizheng-ai", "/wall/p/coding-ai", "/wall/p/personal-homepage-with-opus-5-5",

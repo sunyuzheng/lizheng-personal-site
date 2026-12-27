@@ -35,3 +35,10 @@ pnpm sync:guest-appearances --check
 ```
 
 An unchanged display payload produces the same snapshot bytes when its draft provenance is promoted to a committed release. The sync command defaults to dry-run and does not commit, push or deploy.
+
+## Finding and citing interviews
+
+- Profile spellings are selected from the pinned public catalog. Keep the display name and slug stable. A spelling marked 拼音 is a reading aid. The professional-name selector only returns a name if that exact alias remains on that person. Do not extrapolate from a slug, group or pseudonym.
+- The original listening guide lives in one place. An editorial question or exercise may precede it. Keep the featured programme, historical introductions, outbound timestamps, old video fragments and language switch working. For an update to a previous interview, keep the date, source, attribution and disclosure with each claim. Distinguish a new recording from an edit of an older one.
+- The chapter fragment uses the original video ID and start in seconds. A shared chapter always includes the canonical profile and the direct timestamp. Test a cold open, directory search, reload, clipboard denial and Back. Verify source dates and availability before promoting a link. Add topics only where the material supports a separate task for the reader. Include the original source and the link back in the reading registry.
+- Read the fixed-action Guest Reading events in the existing analytics alongside the Search Console checks in seo-geo.md. Count copy only on successful clipboard writes, and a click to YouTube as a link click. Never send search text, clipboard text or an inferred playback duration. Separate independent editorial references from syndicated copies, name searches from questions, and changes on the guest page from changes on related pages.

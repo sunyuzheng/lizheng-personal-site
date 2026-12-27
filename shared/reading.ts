@@ -1,7 +1,10 @@
 // Small, public routing table. Only these exact paths participate in editorial links.
 // The topic renderer, public Ask pages, deck pages and guest archive share these IDs.
 export const READING = "/topics";
-export const readingDate = "2026-12-21";
+export function readingDate(id?: Topic) {
+  return !id || ["coding-agents", "data-science-interview", "startup-funding"].includes(id)
+    ? "2026-12-27" : "2026-12-21";
+}
 export interface ReadingLink { href: string; title: string }
 export const topics = {
   "ai-side-income": ["AI副业", "做AI副业，第一笔钱能证明什么？"],
@@ -10,6 +13,8 @@ export const topics = {
   "fake-work": ["假工作", "一件事做完了，怎么判断它是不是假工作？"],
   "learning-with-ai": ["AI与学习", "AI帮你做对了，怎么知道自己学会了？"],
   "first-product": ["第一个产品", "用AI做出原型以后，第一版该删什么？"],
+  "data-science-interview": ["数据科学面试", "数据科学面试，怎么听出面试官想让你做哪个决定？"],
+  "startup-funding": ["创业融资", "产品还没上线，第一轮融资拿什么说服投资人？"],
 } as const;
 export type Topic = keyof typeof topics;
 export const topicIds = Object.keys(topics) as Topic[];
@@ -48,6 +53,14 @@ export const questions: Record<Topic, ReadingLink[]> = {
   "first-product": [
     { href: "/ask/2026-11-22/agent-portfolio", title: "做Agent开发，解决过什么问题最能说明能力？" },
   ],
+  "data-science-interview": [
+    { href: "/ask/2026-10-12/interview-answer-structure", title: "没有做过标准答案里的那套流程，面试怎么答？" },
+    { href: "/ask/2026-10-24/interview-questions", title: "面试结束，怎么向副总裁反问？" },
+  ],
+  "startup-funding": [
+    { href: "/ask/2026-11-22/investor-ai-diligence", title: "投资人怎样核实创业者的技术说法？" },
+    { href: "/ask/2026-10-16/alexandr-wang", title: "投资人如何看Alexandr Wang？" },
+  ],
 };
 export const chapters = {
   sale: "/decks/ai-side-income-commercial-gates",
@@ -63,7 +76,9 @@ export const paths: Record<Topic, string[]> = {
     "/wall/p/putfinder", "/wall/p/putfinder-5k-marketing", "/wall/t/paid", "/wall/t/side",
     "/guests/xiao-lu", "/guests/newton",
   ],
-  "coding-agents": ["/guests/jinjing-liang", "/wall/p/matt-pocock-skill-orca", "/wall/t/agents"],
+  "data-science-interview": ["/guests/liu-ruoxi", "/guests/zou-xin", "/guests/davin-dong"],
+  "startup-funding": ["/guests/zhou-nan", "/guests/davin-dong"],
+  "coding-agents": ["/guests/jinjing-liang", "/guests/ryo-lu", "/guests/shi-yang", "/wall/p/matt-pocock-skill-orca", "/wall/t/agents"],
   "personal-website": [
     "/wall/p/https-lizheng-ai", "/wall/p/coding-ai", "/wall/p/personal-homepage-with-opus-5-5",
     "/wall/p/city-data-visualization", "/wall/p/community-city",

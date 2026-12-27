@@ -9,7 +9,9 @@ import { useGuestDirectory } from "@/hooks/useGuestDirectory";
 import { withLanguage } from "@/lib/language-url";
 import { applyPageSeo } from "@/lib/seo";
 import { getGuestPageMeta, guestAskLink, guestIntro, guestNeighbours, guestYears, introductionSource, type GuestEpisode, type GuestPersonLink, type GuestProfile } from "@shared/guest-data";
-import { chapterUrl, type EpisodeNotes } from "@shared/guest-episode-notes";
+import { EpisodeNotesBlock, GuestChapterSearch, GuestHashTarget, searchableChapterCount } from "@/components/guests/GuestChapters";
+import { GuestOpening, GuestFeature } from "@/components/guests/GuestFeatures";
+import { guestSpelling } from "@shared/guest-discovery";
 import { resolveGuestProfile } from "@shared/guest-identity";
 import { getGuestEnglishInsights, type GuestInsight } from "@shared/guest-insights";
 import { buildGuestStructuredData } from "@shared/guest-structured-data";
@@ -41,9 +43,6 @@ const COPY = {
     all: "全部视频",
     allNote: "按时间从新到旧",
     covered: "这期聊了什么",
-    more: (chapters: number, paragraphs: number) => (paragraphs ? `看简介全文和${chapters}个章节` : `看${chapters}个章节`),
-    less: "收起",
-    chapters: "章节",
     others: "其他嘉宾",
     newer: "上一位",
     older: "下一位",
@@ -71,9 +70,6 @@ const COPY = {
     all: "All videos",
     allNote: "Newest first",
     covered: "What this conversation covers",
-    more: (chapters: number, paragraphs: number) => (paragraphs ? `Read the full description and ${chapters} chapters` : `See the ${chapters} chapters`),
-    less: "Show less",
-    chapters: "Chapters",
     others: "Other guests",
     newer: "Previous",
     older: "Next",
@@ -128,40 +124,6 @@ function episodeMeta(episode: GuestEpisode, lang: "en" | "zh"): string {
   return [formatDate(episode.publishedAt, lang), views && COPY[lang].views(views)].filter(Boolean).join(" · ");
 }
 
-/**
- * What a programme's own description says it covers: the first paragraph in view, the rest and the
- * chapters behind one line. Each chapter opens the video at its moment.
- */
-function EpisodeNotesBlock({ episode, notes, lang }: { episode: GuestEpisode; notes: EpisodeNotes; lang: "en" | "zh" }) {
-  const copy = COPY[lang];
-  const [first, ...rest] = notes.summary;
-  // The opening paragraph is cut to a few lines while folded (guests.css), so a long one has more
-  // to read behind the line even when it is the only paragraph.
-  const more = rest.length + (first && (first.length > 100 || first.includes("\n")) ? 1 : 0);
-  return (
-    <div className="lz-episode-notes">
-      {first && <Paragraph text={first} />}
-      <details>
-        <summary><span className="closed">{copy.more(notes.chapters.length, more)}</span><span className="opened">{copy.less}</span></summary>
-        {rest.map(paragraph => <Paragraph key={paragraph} text={paragraph} />)}
-        <ol className="lz-episode-chapters" aria-label={copy.chapters}>
-          {notes.chapters.map(chapter => (
-            <li key={chapter.seconds}>
-              <a {...ext(chapterUrl(episode.url, chapter.seconds))}><span>{chapter.time}</span>{chapter.title}</a>
-            </li>
-          ))}
-        </ol>
-      </details>
-    </div>
-  );
-}
-
-/** A paragraph of a description; its own line breaks (a list of questions) are kept. */
-function Paragraph({ text }: { text: string }) {
-  const lines = text.split("\n");
-  return <p>{lines.map((line, index) => <span key={index}>{index > 0 && <br />}{line}</span>)}</p>;
-}
-
 function Neighbour({ guest, label, lang, side }: { guest: GuestProfile; label: string; lang: "en" | "zh"; side: "newer" | "older" }) {
   const name = lang === "en" && guest.guest_en_name ? guest.guest_en_name : guest.guest_name;
   return (
@@ -204,7 +166,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
       <GuestsLayout>
         <section className="lz-guests-stage">
           <div className="wrap">
-            <Link href={withLanguage("/guests", lang)} className="lz-guest-back">{copy.back}</Link>
+              <Link href={withLanguage("/guests", lang)} className="lz-guest-back">{copy.back}</Link>
             <h1 className="lz-guests-title" style={{ marginTop: 18 }}>{copy.missingTitle}</h1>
             <p className="lz-guests-lede">{copy.missingBody}</p>
           </div>
@@ -217,6 +179,10 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
   }
 
   const name = lang === "en" && guest.guest_en_name ? guest.guest_en_name : guest.guest_name;
+  const spelling = guestSpelling(guest);
+  const otherName = lang === "zh" ? spelling?.name : guest.guest_name;
+  const count = searchableChapterCount(guest);
+  const introduceYC = guest.slug === "davin-dong" && lang === "zh";
   const featured = guest.primary_episode;
   const isCircle = featured.sourceType === "circle";
   const bio = lang === "en" ? guest.guest_bio_en : guest.guest_bio;
@@ -228,20 +194,34 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
 
   return (
     <GuestsLayout>
-      <section className="lz-guests-stage">
+      <GuestHashTarget slug={guest.slug} />
+      <section className="lz-guests-stage lz-profile">
         <div className="wrap">
-          <Link href={withLanguage("/guests", lang)} className="lz-guest-back">{copy.back}</Link>
+          <div className="lz-guest-nav">
+            <Link href={withLanguage("/guests", lang)} className="lz-guest-back">{copy.back}</Link>
+            {count > 0 && <a href="#find-chapters">{lang === "zh" ? `查找${count}个章节 ↓` : `Search ${count} chapters ↓`}</a>}
+          </div>
           <div className="lz-guest-head">
             <div>
               <h1>{name}</h1>
               {/* Who this is comes first; what each programme said about them follows, with its year. */}
               {intro && <p className="lz-guest-introduction"><span>{copy.about}</span><Phrases text={phrased(intro)} /></p>}
-              <p className="lz-guest-facts">{copy.episodes(guest.episode_count)}{years ? ` · ${years}` : ""}</p>
+              {otherName && !name.includes(otherName) && (
+                <p className="lz-spelling">
+                  {lang === "zh" && spelling?.pinyin && <span>拼音　</span>}
+                  {introduceYC ? <>节目里也叫他YC。{otherName}</> : otherName}
+                </p>
+              )}
+              <p className="lz-guest-facts">
+                {copy.episodes(guest.episode_count)}{years ? ` · ${years}` : ""}
+                {introduceYC && " · 另有2026年社区回顾"}
+              </p>
               {!!guest.members?.length && <p className="lz-guest-members"><span>{copy.members}</span><PersonLinks people={guest.members} lang={lang} /></p>}
               {!!guest.member_of?.length && <p className="lz-guest-members"><span>{copy.memberOf}</span><PersonLinks people={guest.member_of} lang={lang} /></p>}
+              {lang === "zh" && <GuestOpening guest={guest} />}
               {!!guest.introductions?.length && (
-                <div className="lz-guest-introductions">
-                  <p className="lz-guest-introductions-label">{copy.introduced}</p>
+                <details id="guest-introductions" className="lz-guest-introductions" key={guest.slug}>
+                  <summary className="lz-guest-introductions-label">{copy.introduced}</summary>
                   <ul>
                     {guest.introductions.slice(0, 4).map(item => (
                       <li key={item.url}>
@@ -250,7 +230,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </details>
               )}
               {bio && <p className="lz-guest-bio">{bio}</p>}
               <div className="lz-guest-actions">
@@ -277,6 +257,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
         </div>
       </section>
 
+      {lang === "zh" && <GuestFeature guest={guest} key={guest.slug} />}
       <div className="lz-guests-body wrap">
         {lang === "zh" && <GuestReading guest={guest} />}
         {insights.map(article => (
@@ -285,13 +266,14 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
         {only?.notes && (
           <section className="lz-guest-section">
             <h2>{copy.covered}</h2>
-            <EpisodeNotesBlock episode={only} notes={only.notes} lang={lang} />
+            <EpisodeNotesBlock guest={guest} episode={only} notes={only.notes} lang={lang} />
           </section>
         )}
         {!only && (
           <section className="lz-guest-section">
             <h2>{copy.all}</h2>
             <p className="lz-guest-section-note">{copy.allNote}</p>
+            <GuestChapterSearch guest={guest} lang={lang} />
             <ol className="lz-episodes">
               {guest.episodes.map(episode => (
                 <li key={episode.url} id={episode.videoId ? `video-${episode.videoId}` : undefined}>
@@ -302,7 +284,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
                       <span className="lz-episode-title">{episode.title}</span>
                     </span>
                   </a>
-                  {episode.notes && <EpisodeNotesBlock episode={episode} notes={episode.notes} lang={lang} />}
+                  {episode.notes && <EpisodeNotesBlock guest={guest} episode={episode} notes={episode.notes} lang={lang} />}
                 </li>
               ))}
             </ol>

@@ -4,6 +4,7 @@ import { SITE_URL, PERSON_ID, WEBSITE_ID } from "./structured-data.ts";
 import { guestIntro, guestLatestDate, type GuestProfile } from "./guest-data.ts";
 import { guestIndex } from "./library/guests.generated.ts";
 import { context, readings, guestPageModified } from "./guest-reading.ts";
+import { alternateNames } from "./guest-discovery.ts";
 import { guestSchemaType } from "./guest-identity.ts";
 import { getGuestEnglishInsights } from "./guest-insights.ts";
 
@@ -22,7 +23,7 @@ function guestEntity(guest: GuestProfile) {
   return {
     "@type": guestSchemaType(guest),
     name: guest.guest_name,
-    ...(guest.guest_en_name ? { alternateName: guest.guest_en_name } : {}),
+    ...alternateNames(guest),
     ...(about ? { description: about } : {}),
     ...(guest.linkedin_url ? { sameAs: [guest.linkedin_url] } : {}),
   };
@@ -51,7 +52,7 @@ export function buildGuestsListStructuredData(
         item: {
           "@type": guestSchemaType(guest),
           name: guest.guest_name,
-          ...(guest.guest_en_name ? { alternateName: guest.guest_en_name } : {}),
+          ...alternateNames(guest),
           url: guest.share_url,
         },
       })),

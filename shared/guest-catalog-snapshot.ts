@@ -1,8 +1,8 @@
 // Generated from the pinned Open Context release. Do not edit by hand.
-// Manifest SHA256: 03fc5dbd66a96c70d26c7160bcdcf27fcf453e9a5dd44f3f950ee0aecaa8faf6
-// guests.json SHA256: 023a64e66a4c708004b8a1f88751b435dd470721a9950054c8bbbed0e080820f
+// Manifest SHA256: 19d8655ee4d7d4d90b0f73778c3ca36c543847ad4af245ae165a3046314d62c9
+// guests.json SHA256: 682de98694844ce1ff12c726e879dd17d9cc96ca6a3daf5a9330fd3370c84dec
 // guest-articles.json SHA256: dd45794f82e396cb7d2eed5c0fab6ad8d4d64742e3b691f08d5ceb0191cd21ac
-// guest-names.json SHA256: 042d635a2bdde1580a77794a8a998d759357a95b66fc72c300c0cfcf93e5d456
+// guest-names.json SHA256: 0e2b401285d9b7c24dbc88e00d7281054a19a2a1be717469db50862bd967720a
 // guest-appearances.jsonl SHA256: 14080fe2cb7afb6e7bef934adb94e59eccf50c95a654c84cbba305dd47ceeca8
 import type { GuestCatalog, GuestArticleCatalog, GuestNameTable } from "./guest-catalog";
 
@@ -508,7 +508,8 @@ export const guestCatalog: GuestCatalog = {
       "display_name": "Davin Dong 董有超",
       "aliases": [
         "Davin Dong 董有超",
-        "Davin Dong"
+        "Davin Dong",
+        "Davin YC Dong"
       ],
       "slug": "davin-dong",
       "alias_slugs": [
@@ -666,7 +667,8 @@ export const guestCatalog: GuestCatalog = {
           ],
           "start_seconds": 94
         }
-      ]
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/ycd/"
     },
     {
       "entity_id": "guest:du-lei",
@@ -822,7 +824,8 @@ export const guestCatalog: GuestCatalog = {
       "display_name": "田渊栋",
       "aliases": [
         "田渊栋",
-        "Tian Yuandong"
+        "Tian Yuandong",
+        "Yuandong Tian"
       ],
       "slug": "tian-yuandong",
       "alias_slugs": [
@@ -1946,7 +1949,8 @@ export const guestCatalog: GuestCatalog = {
       "display_name": "俞舟 Zhou Yu",
       "aliases": [
         "俞舟 Zhou Yu",
-        "Yu Zhou"
+        "Yu Zhou",
+        "Zhou Yu"
       ],
       "slug": "yu-zhou",
       "alias_slugs": [
@@ -4114,7 +4118,8 @@ export const guestCatalog: GuestCatalog = {
       "display_name": "刘佳科",
       "aliases": [
         "刘佳科",
-        "Liu Jiake"
+        "Liu Jiake",
+        "Jiake Liu"
       ],
       "slug": "liu-jiake",
       "alias_slugs": [
@@ -14043,6 +14048,16 @@ export const guestNameTable: GuestNameTable = {
       ]
     },
     {
+      "name": "Davin YC Dong",
+      "key": "davinycdong",
+      "entity_ids": [
+        "guest:devin-dong"
+      ],
+      "kinds": [
+        "alias"
+      ]
+    },
+    {
       "name": "Deb Liu",
       "key": "debliu",
       "entity_ids": [
@@ -14411,6 +14426,16 @@ export const guestNameTable: GuestNameTable = {
       ],
       "kinds": [
         "display"
+      ]
+    },
+    {
+      "name": "Jiake Liu",
+      "key": "jiakeliu",
+      "entity_ids": [
+        "guest:liu-jiake"
+      ],
+      "kinds": [
+        "alias"
       ]
     },
     {
@@ -15702,6 +15727,16 @@ export const guestNameTable: GuestNameTable = {
       ]
     },
     {
+      "name": "Yuandong Tian",
+      "key": "yuandongtian",
+      "entity_ids": [
+        "guest:tian-yuandong"
+      ],
+      "kinds": [
+        "alias"
+      ]
+    },
+    {
       "name": "Yujian",
       "key": "yujian",
       "entity_ids": [
@@ -15808,6 +15843,7 @@ export const guestNameTable: GuestNameTable = {
         "guest:yu-zhou"
       ],
       "kinds": [
+        "alias",
         "appearance-participant"
       ]
     },

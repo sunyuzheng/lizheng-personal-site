@@ -11,8 +11,10 @@ const e = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").repl
 const n = (i: number) => String(i + 1).padStart(2, "0");
 const to = (href: string, label: string) =>
   `<a href="${e(href)}">${e(label)}<span aria-hidden="true"> ${href.startsWith("https://") ? "↗" : "→"}</span></a>`;
-export const readingSitemap = [READING, ...topicIds.map(k => topicLink(k).href)]
-  .map(path => ({loc: site + path, lastmod: readingDate}));
+export const readingSitemap = [
+  {loc: site + READING, lastmod: readingDate()},
+  ...topicIds.map(id => ({loc: site + topicLink(id).href, lastmod: readingDate(id)})),
+];
 
 export const style = `
 :root{--paper:#fbf9f5;--ink:#18201a;--b:#dedfd5;--soft:#626b63;--green:#116637;--serif:"Noto Serif SC","Songti SC","STSong",serif}
@@ -46,6 +48,9 @@ aside a{display:flex;gap:11px;margin:17px 0;color:#435248}
 aside i{font:italic 16px Georgia;color:var(--green)}
 article section{padding:42px 0;scroll-margin-top:10px}
 article p{margin-top:16px;font-size:18px}
+.rehearse{margin-top:20px;padding:16px 20px;background:#edf0e6}
+.rehearse summary{color:var(--green);font-weight:600;cursor:pointer}
+.rehearse p{margin-top:10px;font-size:16px}
 .refs{gap:8px 23px;margin-top:18px;color:var(--green);font-size:15px;line-height:1.7}
 .refs a{padding:3px 0}
 .try{background:#edf0e6;padding:28px 30px;margin-bottom:40px;border-left:3px solid var(--green)}
@@ -70,7 +75,7 @@ function body(id: Topic) {
   return `<div class="layout">
 <aside><nav aria-label="本页目录"><small>这一页</small>${guide.sections.map((s,i) => `<a href="#part-${i+1}"><i>${n(i)}</i>${e(s.title)}</a>`).join("")}<a href="#questions">相关问答 ↓</a></nav></aside>
 <article>
-${guide.sections.map((s,i) => `<section id="part-${i+1}"><h2>${e(s.title)}</h2><p>${e(s.text)}</p><div class="refs">${s.sources.map(([href,name])=>to(href,name)).join("")}</div></section>`).join("\n")}
+${guide.sections.map((s,i) => `<section id="part-${i+1}"><h2>${e(s.title)}</h2><p>${e(s.text)}</p>${s.exercise ? `<details class="rehearse"><summary>${e(s.exercise[0])}</summary><p>${e(s.exercise[1])}</p></details>` : ""}<div class="refs">${s.sources.map(([href,name])=>to(href,name)).join("")}</div></section>`).join("\n")}
 <div class="try"><small>不妨一试</small><p>${e(guide.try)}</p></div>
 <div class="ask" id="questions"><h2>问问立正</h2><p>以下是公开问答。回答由AI根据所列资料整理。</p>${questions[id].map(q=>to(q.href,q.title)).join("")}${to("/ask","浏览全部问答")}</div>
 <div class="next"><small>接下来读</small><h2>${to(topicLink(guide.next).href,topicLink(guide.next).title)}</h2></div>
@@ -85,7 +90,7 @@ export function renderReading(id?: Topic): string {
   const items = id ? guides[id].sections.flatMap(s=>s.sources) : topicIds.map(k => [topicLink(k).href, topics[k][1]]);
   const page = {
     "@context":"https://schema.org", "@type":"CollectionPage", url, name:heading, description:intro,
-    inLanguage:"zh-CN", dateModified:readingDate, publisher:{"@id":site+"/#person", "@type":"Person",name:"孙煜征"}, isPartOf:{"@id":site+"/#website"},
+    inLanguage:"zh-CN", dateModified:readingDate(id), publisher:{"@id":site+"/#person", "@type":"Person",name:"孙煜征"}, isPartOf:{"@id":site+"/#website"},
     about:id ? topics[id][0] : "立正的讲稿、对谈与超线性学院项目",
     mainEntity:{"@type":"ItemList",itemListElement:items.map(([href,label],i) => ({
       "@type":"ListItem", position:i+1, url:new URL(href,site).href, name:label,

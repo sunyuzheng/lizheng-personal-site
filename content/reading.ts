@@ -5,7 +5,7 @@ import { chapters, type Topic } from "../shared/reading.ts";
 type Source = [href: string, label: string];
 interface Guide {
   intro: string;
-  sections: { title: string; text: string; sources: Source[] }[];
+  sections: { title: string; text: string; exercise?: [prompt: string, response: string]; sources: Source[] }[];
   try: string;
   next: Topic;
 }
@@ -44,6 +44,10 @@ export const guides: Record<Topic, Guide> = {
       { title: "回到访谈，听听工具设计者怎么分工",
         text: "立正和Orca联合创始人梁津晶的对谈里，有两个问题值得连着听。先听一个工具如何接手多个编程任务，再听这些任务同时需要人时，注意力该怎么分配。立正也投资了Orca。",
         sources: [["/guests/jinjing-liang","梁津晶的访谈和章节"],["https://www.youtube.com/watch?v=LZlbXApG60E&t=480s","08:00 · 人的注意力怎么分配"],["https://www.youtube.com/watch?v=LZlbXApG60E&t=1277s","21:17 · 怎样不用逐个盯"],["/about","立正的投资说明"]]},
+      { title: "多加一个提醒按钮，谁会被打断？",
+        text: "假设你的编程工具刚做完通知功能。设计稿上看，一个任务结束，右上角亮一个点，很清楚。现在让十个任务在一分钟里先后结束，其中只有一个在等你决定是否发布。你能马上找到它吗？先听Cursor的Ryo Lu讲静态设计稿里看不到什么，再听Trae的石扬讲怎样砍需求。",
+        exercise: ["试完再看，哪些通知可以删掉？", "给同事两次机会，第一次让他看所有完成提醒，第二次只显示需要他决定的事项。看他多久能找到要发布的任务，再问他担心错过了什么。要是他担心找不回已经跑完的工作，可以保留历史记录，关掉弹窗。"],
+        sources: [["/guests/ryo-lu#video-BnL5qaBzmR0-at-1155s","Ryo Lu · 从Figma到可操作的原型"],["/guests/shi-yang#video-UTDLS_T2Ra4-at-276s","石扬 · 需求取舍"],["/guests/jinjing-liang#guest-feature","梁津晶 · 400多个工作区怎么管"]]},
     ],
     try: "下次一个任务停住，先看它在等什么。等你复制上一份结果，可以交给程序。等你决定哪一种结果值得做，就把两个选项和代价一起送到你面前。",
     next: "learning-with-ai",
@@ -111,5 +115,45 @@ export const guides: Record<Topic, Guide> = {
     ],
     try: "关掉一个你认为少不了的功能，请第一次来的人做完最重要的那件事。记下他在哪一步停住，再决定要不要把功能放回来。",
     next: "ai-side-income",
+  },
+  "data-science-interview": {
+    intro: "DoorDash打算让商家自费做限时折扣。怎么知道商家有没有兴趣？先用英语说出你会问面试官的第一句话，再听刘若曦和立正的模拟面试。",
+    sections: [
+      { title: "去查商家的历史价格，能答这道题吗？",
+        text: "刘若曦想看看商家过去有没有自己降过价。假如你手里有一张表，每一行写着店名、商品、日期和价格。一碗面从15美元降到12美元，能证明这家店愿意给顾客做一次今晚到期的促销吗？",
+        exercise: ["说完你的判断，再听两个人怎么复盘", "价格表看得出便宜了3美元。顾客看到的是12美元，还是划掉的15美元、新价和一个倒计时？表里没写。还有一个更早该问的问题。团队还在决定要不要开发，还是功能已经做好，准备推给更多商家？刘若曦起初想的是前者，立正问的是后者。"],
+        sources: [["/guests/liu-ruoxi#video-CD3V4Z5hCgM-at-272s","04:32 · DoorDash英文原题"],["/guests/liu-ruoxi#video-CD3V4Z5hCgM-at-581s","09:41 · 历史价格能看出什么"],["/guests/liu-ruoxi#video-CD3V4Z5hCgM-at-2597s","43:17 · 两个人听成了两道题"]]},
+      { title: "100家店里有20家用了，采用率是多少？",
+        text: "换一组练习数字。平台给100家店开了权限，其中40家打开过功能入口，20家发出了折扣，8家在下一周又发了一次。假如有人回答50%，你会追问他什么？",
+        exercise: ["算完再对照三个分母", "20÷40是打开入口后发出折扣的比例。要决定给下一批商家开放权限，更想知道的是20÷100。至于第一次用过以后有多少家下周再用，分母换成了20家，8÷20是40%。这组数字没有告诉你打折有没有让商家多赚钱。"],
+        sources: [["/guests/liu-ruoxi#video-CD3V4Z5hCgM-at-2384s","39:44 · 立正谈采用和复用"],["/guests/liu-ruoxi#video-CD3V4Z5hCgM-at-3542s","59:02 · 商家和顾客分别得到什么"]]},
+      { title: "换你来打分，漏问这一句要扣几分？",
+        text: "一位候选人立刻列出了十个指标。另一位先确认功能在哪儿出现，最后只给了两个指标。你愿意招谁？邹昕和立正讨论过一个麻烦的地方。题目来自面试官熟悉的业务，怎么分清候选人缺的是公司内部的信息，还是解决问题的能力？",
+        exercise: ["给两人补充同一条信息，再打一次分", "告诉两人，这周商家在后台能看到的只有一个报名按钮，功能还不能用。谁会撤回刚才的指标？谁能说清楚点击报名和实际发出折扣的差别？把你亲眼看到的调整写下来，再和另一位面试官交换评分理由。"],
+        sources: [["/guests/zou-xin#video-UgbJOPtHfwg-at-821s","13:41 · 套框架为什么会漏掉重点"],["/guests/zou-xin#video-UgbJOPtHfwg-at-1881s","31:21 · 评分标准怎样校准"]]},
+      { title: "把模拟题换成简历上的真项目",
+        text: "挑出你自己写过的一个增长数字。试着解释当时有谁要做决定、看了这个数字以后改变了什么。再问自己，如果当初换个分母，他还会做同样的决定吗？",
+        sources: [["/guests/davin-dong#video-DW24krQCXM4-at-1220s","董有超 · 从面试官的角度复盘项目"]]},
+    ],
+    try: "找一个人给你出题。先用一句话复述你以为对方要做的决定，停下来，等他确认或纠正。把纠正前后的两个问题并排写下来。",
+    next: "learning-with-ai",
+  },
+  "startup-funding": {
+    intro: "董有超把准备第一轮融资，和他几年前讲过的求职面试放到了一起。两次坐到桌前，他都不希望对方刚问出口，自己才第一次想到这个问题。",
+    sections: [
+      { title: "第一场会，拿来练习是不是太贵了？",
+        text: "产品还没上线，董有超就开始见投资人。他回忆，最初有些会约得太早，自己还没把产品的短期、中期、长期想透，讲着讲着就得停下来现想。后来他反复练习，还会看谁最早愿意相信他、把钱打过来。立正也投资了他的公司Cookiy AI。",
+        sources: [["/guests/davin-dong#video-YFYKMbYpcvI-at-1205s","董有超 · 没有上线产品时怎么融资"],["/about","立正的投资说明"]]},
+      { title: "技术这么强，为什么五分钟就被拒了？",
+        text: "在另一场访谈里，周楠谈到，投资人未必比创始人懂技术细节，但追问几句，就能听出他有没有把关键假设想透。立正追问，凭什么相信一个投资人比初次创业的人更懂这事能不能成？",
+        exercise: ["拿你融资材料的第一页试一次", "把“市场很大”换成第一位顾客的名字或岗位。这个人上次碰到同样的问题，找谁解决，花了多少？明天他就能试你的产品，哪一步还得别人点头？标出哪些答案来自客户实际做过的事，哪些还是你的推测。"],
+        sources: [["/guests/zhou-nan#video-my_lMhlKLVk-at-1531s","周楠 · 投资人听完会追问什么"],["/guests/zhou-nan#video-ycof5TV2Z00-at-1846s","尽调Cerebras时要核实什么"]]},
+      { title: "如果一个人就能赚钱，为什么还要融资？",
+        text: "周楠举了AI Agent的例子。过去需要一个团队开发的产品，现在一个人也能做。多卖一份，可能也要多向模型厂商付一份推理费。算出自己做这门生意能挣钱之后，还有一个问题。多拿一笔钱，能不能把一件原来做不成的事做成？",
+        exercise: ["假设明天就收到投资，你会先花在哪儿？", "试着写两份未来三个月的计划，一份按账户里的现金来，一份加上这轮融资。圈出第二份里独有的结果。若只是提早三个月，写下这三个月里什么机会会消失。"],
+        sources: [["/guests/zhou-nan#video-my_lMhlKLVk-at-2680s","44:40 · 能赚钱的产品与VC回报"],["/guests/zhou-nan#video-my_lMhlKLVk-at-3641s","1:00:41 · 创业一定要拿VC的钱吗？"]]},
+    ],
+    try: "把第一页交给一个懂行的朋友，请他连问三个为什么。哪一句你只能靠猜，下次见投资人之前就先去核实哪一句。",
+    next: "first-product",
   },
 };

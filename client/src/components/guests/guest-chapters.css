@@ -1,0 +1,160 @@
+/* Clear the sticky site header when a result or a shared link opens on this page. */
+.lz-guests
+  :is(
+    #find-chapters,
+    #guest-feature,
+    #guest-guide,
+    #guest-introductions,
+    [id^="video-"]
+  ) {
+  scroll-margin-top: calc(
+    var(--lz-header-h) + env(safe-area-inset-top, 0px) + 22px
+  );
+}
+
+.lz-episode-chapters li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 14px;
+  align-items: start;
+  border-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.lz-episode-chapters li:is(:target, [data-current]),
+.lz-episodes > li:is(:target, [data-current]) > .lz-episode {
+  background: var(--lz-ivory);
+  box-shadow:
+    -6px 0 var(--lz-ivory),
+    -9px 0 var(--lz-green);
+}
+
+.lz-copy-source,
+.lz-chapter-field button {
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lz-green-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lz-copy-source:hover,
+.lz-chapter-field button:hover,
+.lz-chapter-hits a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The fallback textarea is hosted by the site-wide toaster outside .lz-guests. */
+.lz-source-manual {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.lz-chapter-search {
+  max-width: 40em;
+  margin-top: 22px;
+}
+
+.lz-chapter-search label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lz-chapter-field {
+  position: relative;
+  margin-top: 8px;
+}
+
+.lz-chapter-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 74px 0 14px;
+  border: 1px solid var(--lz-line-2);
+  border-radius: 8px;
+  background: var(--lz-ivory);
+  color: var(--lz-ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.lz-chapter-field input::placeholder {
+  color: var(--lz-muted);
+}
+
+.lz-chapter-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.lz-chapter-field button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  padding: 0 12px;
+  transform: translateY(-50%);
+  font-size: 14px;
+}
+
+.lz-chapter-search [role="status"]:not(:empty) {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--lz-muted);
+}
+
+.lz-chapter-hits {
+  max-height: min(60vh, 32rem);
+  overflow-y: auto;
+  margin: 8px 0 0;
+  padding: 4px 6px;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.lz-chapter-hits li + li {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--lz-line);
+}
+
+.lz-chapter-hits a {
+  display: block;
+  padding-block: 10px;
+  color: var(--lz-green-text);
+}
+
+.lz-chapter-hits a:first-child {
+  font-weight: 600;
+}
+
+.lz-chapter-hits a span {
+  display: inline-block;
+  min-width: 5.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 479px) {
+  /* Reclaim the timestamp column on every line after the first. */
+  .lz-episode-chapters a {
+    display: block;
+  }
+
+  .lz-episode-chapters a span {
+    margin-right: 10px;
+  }
+}

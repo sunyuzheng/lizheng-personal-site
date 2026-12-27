@@ -7,7 +7,7 @@ import { withLanguage } from "@/lib/language-url";
 import { applyPageSeo } from "@/lib/seo";
 import { getGuestsPageMeta, guestLine, guestYears, guestsByYear, guestsNewestFirst, type GuestProfile } from "@shared/guest-data";
 import { guestFilters, guestMatchesFilter } from "@shared/guest-filters";
-import { guestMatchesQuery } from "@shared/guest-search";
+import { guestQueryMatch, type GuestMatch } from "@shared/guest-search";
 import { buildGuestsListStructuredData } from "@shared/guest-structured-data";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -51,15 +51,16 @@ const COPY = {
 // Kept for the visit only; a fresh load starts from the whole directory, as the built page does.
 const remembered = { query: "", filter: "" };
 
-function GuestItem({ guest, lang, underYear, eager }: { guest: GuestProfile; lang: "en" | "zh"; underYear: boolean; eager: boolean }) {
+function GuestItem({ guest, lang, underYear, eager, match }: { match?: GuestMatch; guest: GuestProfile; lang: "en" | "zh"; underYear: boolean; eager: boolean }) {
   const copy = COPY[lang];
   const name = lang === "en" && guest.guest_en_name ? guest.guest_en_name : guest.guest_name;
   // Under a year's heading the year is already said; only a span of years adds something.
   const years = underYear && guest.first_year === guest.last_year ? "" : guestYears(guest);
   const intro = guestLine(guest);
+  const anchor = match?.target && (lang === "zh" || match.target.startsWith("video-")) ? "#" + match.target : "";
   const still = guestStill(guest.slug);
   return (
-    <Link href={withLanguage(`/guests/${guest.slug}`, lang)} className="lz-guest">
+    <Link href={withLanguage("/guests/" + guest.slug + anchor, lang)} className="lz-guest">
       <span className="lz-guest-thumb">
         <img
           {...displayImage(
@@ -74,6 +75,7 @@ function GuestItem({ guest, lang, underYear, eager }: { guest: GuestProfile; lan
       </span>
       <span className="lz-guest-name">{name}</span>
       {intro && <span className="lz-guest-intro">{intro}</span>}
+      {match?.title && <span className="lz-guest-match">{match.title} →</span>}
       <span className="lz-guest-meta">{copy.episodes(guest.episode_count)}{years ? ` · ${years}` : ""}</span>
     </Link>
   );
@@ -104,7 +106,11 @@ export default function Guests() {
 
   const narrowed = Boolean(query.trim() || filter);
   const found = narrowed
-    ? guestsNewestFirst(guests).filter(guest => guestMatchesQuery(guest, query) && (!filter || guestMatchesFilter(guest, filter)))
+    ? guestsNewestFirst(guests).flatMap(guest => {
+        if (filter && !guestMatchesFilter(guest, filter)) return [];
+        const match = guestQueryMatch(guest, query);
+        return match ? [{ guest, match }] : [];
+      })
     : [];
   const showAll = () => { setQuery(""); setFilter(""); };
 
@@ -136,6 +142,13 @@ export default function Guests() {
               ))}
             </ul>
           )}
+          {lang === "zh" && !narrowed && (
+            <nav className="lz-topic-nav" aria-label="按问题阅读">
+              <a href="/topics/data-science-interview">数据科学模拟面试 →</a>
+              <a href="/topics/startup-funding">创业融资 →</a>
+              <a href="/topics/coding-agents">多Agent协作 →</a>
+            </nav>
+          )}
         </div>
       </section>
 
@@ -148,7 +161,7 @@ export default function Guests() {
             </p>
             {found.length > 0 && (
               <ul className="lz-guests-grid">
-                {found.map((guest, index) => <li key={guest.slug}><GuestItem guest={guest} lang={lang} underYear={false} eager={index < 8} /></li>)}
+                {found.map(({ guest, match }, index) => <li key={guest.slug}><GuestItem guest={guest} match={match} lang={lang} underYear={false} eager={index < 8} /></li>)}
               </ul>
             )}
           </>

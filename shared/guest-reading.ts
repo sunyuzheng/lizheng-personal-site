@@ -1,5 +1,6 @@
 import { guestIndex } from "./library/guests.generated.js";
 import { listen } from "./library/listen.js";
+import { features, highlights } from "./guest-discovery.js";
 import { relatedTopics } from "./reading.js";
 import { guestLatestDate, type GuestProfile } from "./guest-data.js";
 
@@ -35,6 +36,7 @@ export const readings: Record<string, Passage[]> = {
 // A reading note updates the page, not the programme or the directory's episode order.
 export function guestPageModified(guest: Pick<GuestProfile, "slug" | "episodes">) {
   const latest = guestLatestDate(guest);
+  if ((features[guest.slug] || highlights[guest.slug]) && latest < "2026-12-27") return "2026-12-27";
   const hasNote = listen[guest.slug] || guestIndex[guest.slug] || readings[guest.slug] || relatedTopics("/guests/" + guest.slug).length;
   return hasNote && latest < "2026-12-21" ? "2026-12-21" : latest;
 }

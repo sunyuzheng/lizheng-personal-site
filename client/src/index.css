@@ -9,6 +9,8 @@
 @import "./components/site/subpages.css";
 @import "./pages/books.css";
 @import "./components/guests/guests.css";
+@import "./components/guests/guest-chapters.css";
+@import "./components/guests/guest-features.css";
 @import "./pages/product-guide.css";
 @import "./pages/courses.css";
 @import "./pages/independent.css";

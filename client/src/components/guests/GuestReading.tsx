@@ -1,3 +1,4 @@
+import { features, highlights } from "@shared/guest-discovery";
 import { relatedTopics } from "@shared/reading";
 import { extNew } from "@/lib/outbound";
 import { context, readings } from "@shared/guest-reading";
@@ -46,17 +47,10 @@ function Excerpt({
   );
 }
 
-export function GuestReading({ guest }: { guest: GuestProfile }) {
+export function GuestGuide({ guest }: { guest: GuestProfile }) {
   const { slug } = guest;
-  const links = relatedTopics("/guests/" + slug);
-  const passages = readings[slug];
-  const entry = guestIndex[slug];
   const guide = listen[slug];
-  if (!entry && !guide && !passages && !links.length) return null;
-  const episode = (key: string) =>
-    guest.episodes.find(e =>
-      e.videoId ? "yt:" + e.videoId === key : e.url === "https://" + key
-    );
+  if (!guide) return null;
   const times = listenAt[slug];
   const recorded =
     times &&
@@ -64,6 +58,36 @@ export function GuestReading({ guest }: { guest: GuestProfile }) {
   const start = recorded?.notes?.chapters.filter(c =>
     times[1].includes(c.seconds)
   );
+  return (
+    <div id="guest-guide" data-evidence="guide">
+      <h2>可以从这里听起</h2>
+      <p>{guide}</p>
+      {recorded && start?.length === 2 && (
+        <div data-evidence="passages">
+          {start.map(c => (
+            <a
+              key={c.seconds}
+              {...extNew(chapterUrl(recorded.url, c.seconds))}
+            >
+              {c.time}　{c.title} ↗
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function GuestReading({ guest }: { guest: GuestProfile }) {
+  const { slug } = guest;
+  const links = relatedTopics("/guests/" + slug);
+  const passages = readings[slug];
+  const entry = guestIndex[slug];
+  const keepGuide = features[slug] || highlights[slug];
+  const episode = (key: string) =>
+    guest.episodes.find(e =>
+      e.videoId ? "yt:" + e.videoId === key : e.url === "https://" + key
+    );
   const peer = nextTalk[slug];
   const project = caseStudy[slug];
   const questions = (entry?.refs ?? []).flatMap(ref => {
@@ -72,26 +96,10 @@ export function GuestReading({ guest }: { guest: GuestProfile }) {
     const chapter = e.notes?.chapters.find(c => c.seconds === ref.at);
     return [{ ref, e, chapter }];
   });
+  if (!keepGuide && !passages && !questions.length && !peer && !project && !links.length) return null;
   return (
     <section className="lz-guest-section guest-reading" aria-label="对谈导读">
-      {guide && (
-        <div data-evidence="guide">
-          <h2>可以从这里听起</h2>
-          <p>{guide}</p>
-          {recorded && start?.length === 2 && (
-            <div data-evidence="passages">
-              {start.map(c => (
-                <a
-                  key={c.seconds}
-                  {...extNew(chapterUrl(recorded.url, c.seconds))}
-                >
-                  {c.time}　{c.title} ↗
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {keepGuide && <GuestGuide guest={guest} />}
       {passages && (
         <div>
           <h2>立正在对谈中说过什么</h2>

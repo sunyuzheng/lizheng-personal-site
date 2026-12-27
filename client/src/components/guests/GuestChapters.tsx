@@ -318,11 +318,37 @@ export function GuestHashTarget({ slug }: { slug: string }) {
         reveal();
     }
     reveal();
+    // On reload Chromium can restore a pixel offset *after* pageshow. The
+    // search results above the chapter are gone, so that offset is stale.
+    // Reapply the same chapter on the next frame unless the reader moved.
+    const pending = new AbortController();
+    const initial = window.location.hash;
+    if (
+      /^#video-[\w-]+-at-\d+s$/.test(initial) &&
+      document.readyState !== "complete"
+    ) {
+      const signal = pending.signal;
+      for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+        window.addEventListener(type, () => pending.abort(), {
+          signal,
+          passive: true,
+        });
+      }
+      window.addEventListener(
+        "pageshow",
+        event => {
+          pending.abort();
+          if (!event.persisted && window.location.hash === initial) reveal();
+        },
+        { signal, once: true }
+      );
+    }
     window.addEventListener("hashchange", reveal);
     // Wouter dispatches pushState on in-app navigations that do not fire hashchange.
     window.addEventListener("pushState", reveal);
     document.addEventListener("click", repeat);
     return () => {
+      pending.abort();
       window.cancelAnimationFrame(frame);
       current?.removeAttribute("data-current");
       window.removeEventListener("hashchange", reveal);

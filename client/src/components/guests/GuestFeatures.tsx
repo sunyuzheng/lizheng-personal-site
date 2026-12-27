@@ -5,6 +5,8 @@ import { topicLink, type Topic } from "@shared/reading";
 import { ext, extNew } from "@/lib/outbound";
 import { CopySource } from "./GuestChapters";
 import { GuestGuide } from "./GuestReading";
+import { interviews, passageSource } from "@shared/guest-interviews";
+import { InterviewNotes } from "./InterviewNotes";
 
 const hiring =
   "https://www.superlinear.academy/c/recording/davin-dong-how-ai-companies-hire";
@@ -15,6 +17,9 @@ const orca = "https://www.youtube.com/watch?v=LZlbXApG60E";
 
 export function GuestOpening({ guest }: { guest: GuestProfile }) {
   const feature = features[guest.slug];
+  const interviewNotes = interviews[guest.slug];
+  const first =
+    interviewNotes && passageSource(guest, interviewNotes.passages[0]);
   const highlight = highlights[guest.slug];
   const episode =
     highlight && guest.episodes.find(e => e.videoId === highlight.video);
@@ -28,6 +33,7 @@ export function GuestOpening({ guest }: { guest: GuestProfile }) {
         <>
           <small>{feature.label}</small>
           <h2>{feature.title}</h2>
+          {interviewNotes && <p>{interviewNotes.intro}</p>}
           {guest.slug === "davin-dong" && (
             <p>
               2022年，董有超讲怎样让面试官一眼看出你的长处。四年后，他给自己的公司招人，让AI先写出至少两条拒绝理由。
@@ -36,6 +42,11 @@ export function GuestOpening({ guest }: { guest: GuestProfile }) {
           <a className="lz-read-case" href="#guest-feature">
             {feature.action} ↓
           </a>
+          {first && (
+            <a {...ext(chapterUrl(first.episode.url, first.chapter.seconds))}>
+              {first.chapter.time}　听原声 ↗
+            </a>
+          )}
           {guest.slug === "davin-dong" && (
             <a {...ext(chapterUrl(cv, 1380))}>23:00　听他拆简历 ↗</a>
           )}
@@ -203,6 +214,8 @@ function Practice({ permalink }: { permalink: string }) {
 
 export function GuestFeature({ guest }: { guest: GuestProfile }) {
   if (!features[guest.slug]) return null;
+  const notes = interviews[guest.slug];
+  if (notes) return <InterviewNotes guest={guest} notes={notes} />;
   const permalink = guest.share_url + "#guest-feature";
   return (
     <section id="guest-feature" className="lz-guest-feature">

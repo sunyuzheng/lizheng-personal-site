@@ -1,8 +1,8 @@
 // Generated from the pinned Open Context release. Do not edit by hand.
-// Manifest SHA256: 19d8655ee4d7d4d90b0f73778c3ca36c543847ad4af245ae165a3046314d62c9
-// guests.json SHA256: 682de98694844ce1ff12c726e879dd17d9cc96ca6a3daf5a9330fd3370c84dec
+// Manifest SHA256: 5a7b517b97f03ef55eb6c6dcbc85075475e88322f5d7a4257f3a199dba619e86
+// guests.json SHA256: d2af5db8ad0ad3ba7c373ade68c6471a3312e57f7d75e699716a8734039f94b3
 // guest-articles.json SHA256: dd45794f82e396cb7d2eed5c0fab6ad8d4d64742e3b691f08d5ceb0191cd21ac
-// guest-names.json SHA256: 0e2b401285d9b7c24dbc88e00d7281054a19a2a1be717469db50862bd967720a
+// guest-names.json SHA256: 24b9cec21621de54515859685e4c665c6d660d6dcb12c49f74b1ac71461e6eb9
 // guest-appearances.jsonl SHA256: 14080fe2cb7afb6e7bef934adb94e59eccf50c95a654c84cbba305dd47ceeca8
 import type { GuestCatalog, GuestArticleCatalog, GuestNameTable } from "./guest-catalog";
 
@@ -301,7 +301,8 @@ export const guestCatalog: GuestCatalog = {
       "entity_type": "person",
       "display_name": "Reynold Xin",
       "aliases": [
-        "Reynold Xin"
+        "Reynold Xin",
+        "辛湜"
       ],
       "slug": "reynold-xin",
       "alias_slugs": [
@@ -1618,7 +1619,7 @@ export const guestCatalog: GuestCatalog = {
       "introductions": [
         {
           "source_id": "youtube-RRSMjC_BF8Y",
-          "text": "前亚马逊VP，任职15年，曾参与创办Prime Video和Prime Gami",
+          "text": "前亚马逊VP，任职15年，曾参与创办Prime Video和Prime Gaming",
           "quote": "All of those things are true. Yeah, I worked fifteen years at Amazon from two thousand five to twenty twenty. Probably best known there for helping start Prime Video, and then also helping start Prime Gaming. And I spent twelve years in startups before that, though. So I also have startup experience, albeit. Kind of one generation back, and now I work for myself, teaching others what I learned. Cool. Yeah, we have learnings from successful people, but do those learnings still apply to today's working environment or to today's challenges? Yeah, so that's of course a hugely broad question. And if you, after I say a little bit about it, if you want to specialize or follow up, I invite you to.",
           "locator": [
             "youtube-RRSMjC_BF8Y#cue-15",
@@ -16785,6 +16786,16 @@ export const guestNameTable: GuestNameTable = {
       ],
       "kinds": [
         "display"
+      ]
+    },
+    {
+      "name": "辛湜",
+      "key": "辛湜",
+      "entity_ids": [
+        "guest:reynold-xin"
+      ],
+      "kinds": [
+        "alias"
       ]
     },
     {

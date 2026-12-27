@@ -1,5 +1,6 @@
 import type { GuestProfile } from "./guest-data";
 import { chapterId } from "./guest-chapters";
+import { interviews } from "./guest-interviews";
 import { features, highlights } from "./guest-discovery";
 import { listen } from "./library/listen";
 
@@ -76,6 +77,17 @@ export function guestQueryMatch(
         target: chapterId(episode, hit),
         title: hit.time + "　" + hit.title,
       };
+  }
+  const interview = interviews[guest.slug];
+  if (interview) {
+    const passage = interview.passages.find(p =>
+      covers([p.title, p.listen, p.quote, ...p.paragraphs].join(" "))
+    );
+    if (passage) return { target: "note-" + passage.id, title: passage.title };
+    if (covers(interview.note))
+      return { target: "guest-profile", title: interview.note };
+    if (covers(interview.intro))
+      return { target: "guest-feature", title: interview.title };
   }
   const feature = features[guest.slug];
   if (feature && covers(feature.title))

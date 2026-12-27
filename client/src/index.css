@@ -11,6 +11,7 @@
 @import "./components/guests/guests.css";
 @import "./components/guests/guest-chapters.css";
 @import "./components/guests/guest-features.css";
+@import "./components/guests/interview-notes.css";
 @import "./pages/product-guide.css";
 @import "./pages/courses.css";
 @import "./pages/independent.css";

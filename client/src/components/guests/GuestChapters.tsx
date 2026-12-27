@@ -272,7 +272,7 @@ export function GuestHashTarget({ slug }: { slug: string }) {
       const id = window.location.hash.slice(1);
       if (
         path !== window.location.pathname ||
-        !/^(?:video-[\w-]+|guest-feature|guest-guide|guest-introductions|find-chapters)$/.test(
+        !/^(?:video-[\w-]+|guest-feature|guest-profile|note-[a-z0-9-]+|guest-guide|guest-introductions|find-chapters)$/.test(
           id
         )
       )
@@ -291,7 +291,11 @@ export function GuestHashTarget({ slug }: { slug: string }) {
       frame = window.requestAnimationFrame(() => {
         if (id === "find-chapters")
           target.querySelector("input")?.focus({ preventScroll: true });
-        else if (target.matches(".lz-episode-chapters li"))
+        else if (
+          target.matches(
+            ".lz-episode-chapters li, .lz-note-part, .lz-note-profile"
+          )
+        )
           target.focus({ preventScroll: true });
         target.scrollIntoView({ block: "start" });
       });

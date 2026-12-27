@@ -3,6 +3,7 @@ import { catalogGuestDirectory } from "./guest-catalog";
 import type { EpisodeNotes } from "./guest-episode-notes";
 import type { PageMeta } from "./page-meta";
 import type { GuestEntityType } from "./guest-identity";
+import { interviews } from "./guest-interviews";
 import { DESCRIPTION_COLUMNS, columns, fitTitle } from "./search-text";
 
 export const SITE_URL = "https://www.lizheng.ai";
@@ -208,7 +209,7 @@ export function getGuestPageMeta(guest: GuestProfile): PageMeta {
 
   return {
     title: guestSearchTitle(guest),
-    description,
+    description: interviews[guest.slug]?.description ?? description,
     canonical: guest.share_url,
     ogImage: new URL(
       guest.primary_episode.thumbnailUrl || guest.thumbnail_url,

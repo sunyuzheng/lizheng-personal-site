@@ -3,6 +3,8 @@
   :is(
     #find-chapters,
     #guest-feature,
+    #guest-profile,
+    .lz-note-part,
     #guest-guide,
     #guest-introductions,
     [id^="video-"]

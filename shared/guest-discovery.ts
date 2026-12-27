@@ -1,3 +1,4 @@
+import { interviews } from "./guest-interviews";
 import type { GuestProfile } from "./guest-data";
 
 // Display decisions only. The names themselves must also be present on the
@@ -5,6 +6,7 @@ import type { GuestProfile } from "./guest-data";
 const professional: Record<string, string> = {
   "davin-dong": "Davin YC Dong",
   "tian-yuandong": "Yuandong Tian",
+  "reynold-xin": "辛湜",
   "liu-jiake": "Jiake Liu",
   "yu-zhou": "Zhou Yu",
   "changxi-zheng": "Changxi Zheng",
@@ -134,6 +136,7 @@ export const features: Record<
   string,
   { title: string; label: string; action: string }
 > = {
+  ...interviews,
   "davin-dong": {
     title: "AI先筛简历，项目经历怎么写？",
     label: "从写简历到筛简历 · 2022—2026",

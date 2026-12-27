@@ -4,6 +4,7 @@ import { SITE_URL, PERSON_ID, WEBSITE_ID } from "./structured-data.ts";
 import { guestIntro, guestLatestDate, type GuestProfile } from "./guest-data.ts";
 import { guestIndex } from "./library/guests.generated.ts";
 import { context, readings, guestPageModified } from "./guest-reading.ts";
+import { interviews } from "./guest-interviews.ts";
 import { alternateNames } from "./guest-discovery.ts";
 import { guestSchemaType } from "./guest-identity.ts";
 import { getGuestEnglishInsights } from "./guest-insights.ts";
@@ -20,12 +21,13 @@ const AUTHOR_REF = { "@type": "Person", "@id": PERSON_ID, name: "Yuzheng Sun", a
  */
 function guestEntity(guest: GuestProfile) {
   const about = guestIntro(guest);
+  const sameAs = [guest.linkedin_url, interviews[guest.slug]?.profile[1]].filter(Boolean);
   return {
     "@type": guestSchemaType(guest),
     name: guest.guest_name,
     ...alternateNames(guest),
     ...(about ? { description: about } : {}),
-    ...(guest.linkedin_url ? { sameAs: [guest.linkedin_url] } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
   };
 }
 

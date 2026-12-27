@@ -71,7 +71,7 @@ export const listen: Record<string, string> = {
     "读书订阅靠什么让人续费？再听樊登怎么讲内容选择，想想一段让人焦虑的话对第一次下单和第二年续订的影响。",
   "ke-xi":
     "为什么一件通常交给 E5 的事，会轮到一个 E3？往前听那些做不完的零碎工作，看看他从哪一步开始自己排先后。",
-  "devin-dong":
+  "davin-dong":
     "假如明天面试，最近做的项目经得住哪三句追问？把面试官会问的话提前半年，看看今天有哪些事值得主动去接。",
   "du-lei":
     "一个投资人要把哪些资料放进 Cursor？留意原来为了迁就软件，他得多做哪几步。",
@@ -321,7 +321,7 @@ export const listenAt: Record<string, [string, number[]]> = {
   terry: ["YbCmJJ2SZOE", [40, 131]],
   "fan-deng": ["pxgF4mgcxqo", [690, 960]],
   "ke-xi": ["HA57MsB30Zs", [300, 440]],
-  "devin-dong": ["DW24krQCXM4", [1001, 1220]],
+  "davin-dong": ["DW24krQCXM4", [1001, 1220]],
   "du-lei": ["KiJEjPlQlTA", [0, 132]],
   "tianqiang-liu": ["N7yFSOj3fRo", [0, 130]],
   "vivian-wang": ["2L9ReWu-sZc", [418, 617]],
@@ -455,7 +455,7 @@ const conversations = [
   ],
   [
     "升职之前，工作发生了什么变化",
-    "devin-dong",
+    "davin-dong",
     "ke-xi",
     "jingjing",
     "chaomin-yu",
@@ -548,7 +548,7 @@ export const caseStudy: Record<string, [string, string]> = {
     "ask-lizheng-not-just-a-wrapper",
     "另一个人的资料库怎么变成公开问答？",
   ],
-  "devin-dong": [
+  "davin-dong": [
     "5-voice-to-ai-workflow-ios-app-testflight",
     "试着用一个人亲手做的语音工具，演练一次项目复盘。",
   ],

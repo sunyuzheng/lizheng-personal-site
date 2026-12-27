@@ -133,7 +133,7 @@ export const comparisons: Record<string, [string, string, string]> = {
   ],
   "ai-resources/interview": [
     "把最近用 AI 做的一件事讲给面试官。对方追问你亲自决定了哪一步时，你手上有什么能拿出来演示？",
-    "/guests/devin-dong",
+    "/guests/davin-dong",
     "从面试官视角复盘项目",
   ],
   "main/unproductive": [

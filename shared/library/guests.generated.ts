@@ -19,7 +19,7 @@ export const guestIndex: Record<string, Entry> = {
 "clare":{"refs":[{"q":"/ask/2026-10-16/project-management","key":"yt:tx2sB8vrUEQ","tag":"","edition":false}],"count":1},
 "dai-yusen":{"refs":[{"q":"/ask/2026-11-02/ai-product-division","key":"yt:3t2I_BMG9gU","tag":"aiapp","at":2100},{"q":"/ask/2026-10-06/embedded-software-ai","key":"yt:fwlAB0P5ojw","tag":"begin"},{"q":"/ask/2026-11-15/career-risk","key":"yt:3t2I_BMG9gU","tag":"startup","at":2564}],"count":13},
 "daliana-liu":{"refs":[{"q":"/ask/2026-11-26/spoken-english","key":"yt:lQPavb89kpk","tag":"skills","at":20}],"count":4},
-"devin-dong":{"refs":[{"q":"/ask/2026-10-12/interview-answer-structure","key":"yt:3YGv34WZhNI","tag":"job","at":1520},{"q":"/ask/2026-10-12/yc-resume-video","key":"yt:4eYzTGxZazw","tag":"job","at":860},{"q":"/ask/2026-10-14/angel-fundraising","key":"yt:YFYKMbYpcvI","tag":"prototype","at":2255}],"count":68},
+"davin-dong":{"refs":[{"q":"/ask/2026-10-12/interview-answer-structure","key":"yt:3YGv34WZhNI","tag":"job","at":1520},{"q":"/ask/2026-10-12/yc-resume-video","key":"yt:4eYzTGxZazw","tag":"job","at":860},{"q":"/ask/2026-10-14/angel-fundraising","key":"yt:YFYKMbYpcvI","tag":"prototype","at":2255}],"count":68},
 "du-lei":{"refs":[{"q":"/ask/2026-11-02/agentic-workflow-moat","key":"yt:KiJEjPlQlTA","tag":"agent","at":830},{"q":"/ask/2026-11-02/ai-frontier-career","key":"yt:M1Sr-yBzbRY","tag":"skills","at":820},{"q":"/ask/2026-10-06/startup-directions","key":"yt:0hfrBADmH2M","tag":"startup"}],"count":24},
 "esther-restaurant":{"refs":[{"q":"/ask/2026-10-14/restaurant-location","key":"yt:67HgPNSeemE","tag":"","edition":false}],"count":1},
 "ethan-evans":{"refs":[{"q":"/ask/2026-10-07/amazon-vp-career-advice","key":"yt:NfQ_46PhyuM","tag":"career"}],"count":2},

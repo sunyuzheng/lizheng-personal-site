@@ -695,7 +695,7 @@ const zh = {
       also("夏淳", "https://www.superlinear.academy/c/posts/xiachun"),
       also("刘未末", "https://www.superlinear.academy/c/main/puppygraph"),
       also("Kevin Chen", "kevin-chen"),
-      also("董有超", "devin-dong"),
+      also("董有超", "davin-dong"),
       also("Vivian Wang", "vivian-wang"),
     ],
     // The chapter's picture: Yuzheng on the Significance Summit stage with Acquired's hosts. It sets the
@@ -1164,7 +1164,7 @@ const en: HomeCopy = {
       ),
       also("Richard Liu", "richard-liu"),
       also("Dai Yusen", "dai-yusen"),
-      also("Devin Dong", "devin-dong"),
+      also("Davin Dong", "davin-dong"),
       also("Vivian Wang", "vivian-wang"),
       also("Indigo", "indigo"),
       also("Fan Deng", "fan-deng"),

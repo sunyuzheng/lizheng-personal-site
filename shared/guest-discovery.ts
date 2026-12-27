@@ -1,3 +1,4 @@
+import { orcaTopic } from "./orca";
 import { interviews } from "./guest-interviews";
 import type { GuestProfile } from "./guest-data";
 
@@ -142,11 +143,7 @@ export const features: Record<
     label: "从写简历到筛简历 · 2022—2026",
     action: "看他怎么筛",
   },
-  "jinjing-liang": {
-    title: "一个人能同时管400个AI吗？",
-    label: "Orca · 多Agent协作",
-    action: "看工作区怎么运转",
-  },
+  "jinjing-liang": orcaTopic.zh,
   "liu-ruoxi": {
     title: "DoorDash想让商家自费打折，怎么判断他们愿不愿意用？",
     label: "数据科学面试 · Product Sense",

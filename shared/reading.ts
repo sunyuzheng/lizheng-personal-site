@@ -2,7 +2,7 @@
 // The topic renderer, public Ask pages, deck pages and guest archive share these IDs.
 export const READING = "/topics";
 export function readingDate(id?: Topic) {
-  return !id || ["coding-agents", "data-science-interview", "startup-funding"].includes(id)
+  return !id || ["coding-agents", "data-science-interview", "startup-funding", "first-product"].includes(id)
     ? "2026-12-27" : "2026-12-21";
 }
 export interface ReadingLink { href: string; title: string }

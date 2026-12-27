@@ -15,7 +15,9 @@ import { guestSpelling } from "@shared/guest-discovery";
 import { resolveGuestProfile } from "@shared/guest-identity";
 import { getGuestEnglishInsights, type GuestInsight } from "@shared/guest-insights";
 import { buildGuestStructuredData } from "@shared/guest-structured-data";
-import { useEffect, useState } from "react";
+import { liang, englishLiang } from "@shared/orca";
+import { OrcaOpening, OrcaProfile } from "@/components/guests/OrcaProfile";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { ext } from "@/lib/outbound";
 
@@ -138,7 +140,10 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
   const { lang } = useLanguage();
   const copy = COPY[lang];
   const { guests } = useGuestDirectory();
-  const guest = resolveGuestProfile(guests, slug);
+  const profile = resolveGuestProfile(guests, slug);
+  const orca = profile?.slug === liang;
+  const englishEdition = orca && lang === "en";
+  const guest = useMemo(() => profile && englishEdition ? englishLiang(profile) : profile, [profile, englishEdition]);
   const [reviewInsights, setReviewInsights] = useState<GuestInsight[]>([]);
   const insights = [
     ...getGuestEnglishInsights(slug),
@@ -157,9 +162,9 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
 
   useEffect(() => {
     if (!guest) return;
-    const meta = getGuestPageMeta(guest);
-    return applyPageSeo({ ...meta, type: guest.entity_type === "person" ? "profile" : "website", jsonLd: buildGuestStructuredData(guest, meta.description) });
-  }, [guest]);
+    const meta = getGuestPageMeta(guest, englishEdition);
+    return applyPageSeo({ ...meta, type: guest.entity_type === "person" ? "profile" : "website", jsonLd: buildGuestStructuredData(guest, meta.description, englishEdition) });
+  }, [guest, englishEdition]);
 
   if (!guest) {
     return (
@@ -180,7 +185,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
 
   const name = lang === "en" && guest.guest_en_name ? guest.guest_en_name : guest.guest_name;
   const spelling = guestSpelling(guest);
-  const otherName = lang === "zh" ? spelling?.name : guest.guest_name;
+  const otherName = englishEdition ? "梁津晶" : lang === "zh" ? spelling?.name : guest.guest_name;
   const count = searchableChapterCount(guest);
   const introduceYC = guest.slug === "davin-dong" && lang === "zh";
   const featured = guest.primary_episode;
@@ -194,7 +199,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
 
   return (
     <GuestsLayout>
-      <GuestHashTarget slug={guest.slug} />
+      <GuestHashTarget slug={guest.slug + lang} />
       <section className="lz-guests-stage lz-profile">
         <div className="wrap">
           <div className="lz-guest-nav">
@@ -213,13 +218,13 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
                 </p>
               )}
               <p className="lz-guest-facts">
-                {copy.episodes(guest.episode_count)}{years ? ` · ${years}` : ""}
+                {orca && (englishEdition ? "Two interviews · " : "两场对谈 · ")}{copy.episodes(guest.episode_count)}{years ? ` · ${years}` : ""}
                 {introduceYC && " · 另有2026年社区回顾"}
               </p>
               {!!guest.members?.length && <p className="lz-guest-members"><span>{copy.members}</span><PersonLinks people={guest.members} lang={lang} /></p>}
               {!!guest.member_of?.length && <p className="lz-guest-members"><span>{copy.memberOf}</span><PersonLinks people={guest.member_of} lang={lang} /></p>}
-              {lang === "zh" && <GuestOpening guest={guest} />}
-              {!!guest.introductions?.length && (
+              {orca ? <OrcaOpening lang={lang} /> : lang === "zh" && <GuestOpening guest={guest} />}
+              {!englishEdition && !!guest.introductions?.length && (
                 <details id="guest-introductions" className="lz-guest-introductions" key={guest.slug}>
                   <summary className="lz-guest-introductions-label">{copy.introduced}</summary>
                   <ul>
@@ -232,7 +237,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
                   </ul>
                 </details>
               )}
-              {bio && <p className="lz-guest-bio">{bio}</p>}
+              {bio && <p id={orca ? "guest-profile" : undefined} className="lz-guest-bio">{bio}</p>}
               <div className="lz-guest-actions">
                 <a className="lz-guest-watch" {...ext(featured.url)}>
                   {isCircle ? copy.watchCircle : copy.watch}
@@ -257,7 +262,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
         </div>
       </section>
 
-      {lang === "zh" && <GuestFeature guest={guest} key={guest.slug} />}
+      {orca ? <OrcaProfile guest={guest} lang={lang} /> : lang === "zh" && <GuestFeature guest={guest} key={guest.slug} />}
       <div className="lz-guests-body wrap">
         {lang === "zh" && <GuestReading guest={guest} />}
         {insights.map(article => (
@@ -272,7 +277,7 @@ export default function GuestDetail({ slug }: GuestDetailProps) {
         {!only && (
           <section className="lz-guest-section">
             <h2>{copy.all}</h2>
-            <p className="lz-guest-section-note">{copy.allNote}</p>
+            <p className="lz-guest-section-note">{englishEdition ? "Mandarin recordings with English chapter guides · Newest first" : copy.allNote}</p>
             <GuestChapterSearch guest={guest} lang={lang} />
             <ol className="lz-episodes">
               {guest.episodes.map(episode => (

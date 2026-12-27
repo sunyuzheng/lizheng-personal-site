@@ -1,5 +1,6 @@
 import type { GuestProfile } from "./guest-data";
 import { chapterId } from "./guest-chapters";
+import { liang, liangNotes, orcaTopic } from "./orca";
 import { interviews } from "./guest-interviews";
 import { features, highlights } from "./guest-discovery";
 import { listen } from "./library/listen";
@@ -77,6 +78,14 @@ export function guestQueryMatch(
         target: chapterId(episode, hit),
         title: hit.time + "　" + hit.title,
       };
+  }
+  if (guest.slug === liang) {
+    const part = liangNotes.find(n => covers(n.zh.join(" ")) || covers(n.en.join(" ")));
+    if (part) return { target: "note-" + part.id, title: part.zh[0] };
+    if (covers(guest.guest_bio || "") || covers(guest.guest_bio_en || ""))
+      return { target: "guest-profile", title: guest.guest_bio };
+    if (covers(orcaTopic.en.title) || covers(orcaTopic.zh.intro))
+      return { target: "guest-feature", title: orcaTopic.zh.title };
   }
   const interview = interviews[guest.slug];
   if (interview) {

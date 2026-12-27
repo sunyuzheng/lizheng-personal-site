@@ -1,3 +1,4 @@
+import { liang, liangNotes } from "../shared/orca";
 import { describe, expect, it } from "vitest";
 import { guestDirectory } from "../shared/guest-data";
 import { features, guestSpelling, highlights } from "../shared/guest-discovery";
@@ -76,7 +77,18 @@ describe("searchable guest sources", () => {
       if (!fragment) continue;
       if (fragment === "guest-feature")
         expect(features[slug], href).toBeTruthy();
-      else
+      else if (slug === liang && fragment.startsWith("note-")) {
+        const note = liangNotes.find(n => "note-" + n.id === fragment);
+        expect(note, href).toBeDefined();
+        expect(
+          guest.episodes.some(
+            e =>
+              e.videoId === note!.video &&
+              e.notes?.chapters.some(c => c.seconds === note!.at)
+          ),
+          href
+        ).toBe(true);
+      } else
         expect(
           guest.episodes.some(e =>
             e.notes?.chapters.some(c => chapterId(e, c) === fragment)

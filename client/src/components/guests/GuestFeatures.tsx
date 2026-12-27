@@ -10,10 +10,8 @@ import { InterviewNotes } from "./InterviewNotes";
 
 const hiring =
   "https://www.superlinear.academy/c/recording/davin-dong-how-ai-companies-hire";
-const workspaces = "https://www.superlinear.academy/c/recording/orca";
 const cv = "https://www.youtube.com/watch?v=4eYzTGxZazw";
 const interview = "https://www.youtube.com/watch?v=CD3V4Z5hCgM";
-const orca = "https://www.youtube.com/watch?v=LZlbXApG60E";
 
 export function GuestOpening({ guest }: { guest: GuestProfile }) {
   const feature = features[guest.slug];
@@ -49,9 +47,6 @@ export function GuestOpening({ guest }: { guest: GuestProfile }) {
           )}
           {guest.slug === "davin-dong" && (
             <a {...ext(chapterUrl(cv, 1380))}>23:00　听他拆简历 ↗</a>
-          )}
-          {guest.slug === "jinjing-liang" && (
-            <a {...ext(chapterUrl(orca, 1277))}>21:17　听原声 ↗</a>
           )}
           {guest.slug === "liu-ruoxi" && (
             <a {...ext(chapterUrl(interview, 272))}>04:32　听英文原题 ↗</a>
@@ -138,40 +133,6 @@ function Resume({ permalink }: { permalink: string }) {
   );
 }
 
-function Workspaces({ permalink }: { permalink: string }) {
-  const original = chapterUrl(orca, 1277);
-  return (
-    <>
-      <small>2026.08.19　梁津晶谈Orca · 访谈整理</small>
-      <h2>400多个，数的是代码工作区</h2>
-      <p>
-        梁津晶当时在Orca里积累了400多个独立代码工作区（Git
-        worktree），其中200多个已经变成定时运行的流程。比如负责发布的Agent每小时检查一次进度，遇到需要她做决定的事才来找她。
-      </p>
-      <p>
-        所以，400多个数的是积累下来的工作区。单凭这个数字，算不出某一刻有多少个Agent在跑，更算不出她得同时处理多少件事。
-      </p>
-      <div className="lz-source-line">
-        <a {...ext(original)}>21:17　听她讲怎样管理任务 ↗</a>
-        <a {...ext(workspaces)}>核对文字整理 ↗</a>
-        <CopySource
-          lang="zh"
-          text={[
-            "梁津晶与课代表立正，2026年8月19日访谈，21:17。400多个指积累的代码工作区，其中200多个已成为定时流程。",
-            permalink,
-            original,
-            workspaces,
-          ].join("\n")}
-        />
-      </div>
-      <small>
-        立正在这次访谈后投资了Orca。<a href="/about">查看投资关系 →</a>
-      </small>
-      <NextTopic id="coding-agents" />
-    </>
-  );
-}
-
 function Practice({ permalink }: { permalink: string }) {
   const prompt = chapterUrl(interview, 272);
   return (
@@ -221,7 +182,6 @@ export function GuestFeature({ guest }: { guest: GuestProfile }) {
     <section id="guest-feature" className="lz-guest-feature">
       <div className="wrap">
         {guest.slug === "davin-dong" && <Resume permalink={permalink} />}
-        {guest.slug === "jinjing-liang" && <Workspaces permalink={permalink} />}
         {guest.slug === "liu-ruoxi" && <Practice permalink={permalink} />}
       </div>
     </section>

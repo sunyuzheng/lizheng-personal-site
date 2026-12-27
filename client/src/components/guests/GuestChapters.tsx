@@ -293,7 +293,7 @@ export function GuestHashTarget({ slug }: { slug: string }) {
           target.querySelector("input")?.focus({ preventScroll: true });
         else if (
           target.matches(
-            ".lz-episode-chapters li, .lz-note-part, .lz-note-profile"
+            ".lz-episode-chapters li, .lz-note-part, .lz-note-profile, .lz-orca-story article"
           )
         )
           target.focus({ preventScroll: true });

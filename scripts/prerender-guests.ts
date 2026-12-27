@@ -48,6 +48,7 @@ import App from "../client/src/App.tsx";
 import { HOME_COPY } from "../client/src/components/home/content.ts";
 import { setPrerenderRoute } from "../client/src/lib/outbound.ts";
 import { bookSitemapUrls } from "./book-pages.ts";
+import { englishLiang, liang } from "../shared/orca.ts";
 import { guestPageModified } from "../shared/guest-reading.ts";
 import { readingSitemap } from "./reading-pages.ts";
 import { writingSitemapUrls } from "./writing-pages.ts";
@@ -275,6 +276,7 @@ function buildSitemapXml(guests: GuestProfile[]) {
     ...writingSitemapUrls(),
     ...readingSitemap,
     { loc: "https://www.lizheng.ai/ideas", lastmod: "2026-12-21" },
+    { loc: `${SITE_URL}/en/guests/${liang}`, lastmod: guestPageModified(guests.find(g=>g.slug===liang)!) },
     ...guests.map(guest => ({
       loc: guest.share_url,
       lastmod: guestPageModified(guest),
@@ -829,6 +831,20 @@ for (const guest of guests) {
     jsonLd: buildGuestStructuredData(guest, guestPageMeta.description),
   });
 
+  if (guest.slug === liang) {
+    const translated = englishLiang(guest);
+    const meta = getGuestPageMeta(translated, true);
+    const route = new URL(meta.canonical).pathname;
+    const target = path.join(ROOT, "dist", "public", route);
+    const html = injectDocument(baseHtml, {
+      head: buildHead({ ...meta, type: "profile", jsonLd: buildGuestStructuredData(translated, meta.description, true) }),
+      bodyHtml: await renderApp(route),
+      lang: "en-US",
+      hydrate: true,
+    });
+    fs.mkdirSync(target, {recursive:true});
+    fs.writeFileSync(path.join(target, "index.html"), html, "utf-8");
+  }
   // Literal historical slugs retain a local page with the canonical profile URL.
   for (const slug of guest.alias_slugs) {
     const guestHtml = injectDocument(baseHtml, {

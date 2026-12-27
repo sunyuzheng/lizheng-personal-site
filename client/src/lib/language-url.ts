@@ -5,6 +5,7 @@ import type { Lang } from "@/contexts/LanguageContext";
 // under /en. Old /zh/… addresses redirect to the plain paths (vercel.json).
 const ZH_TO_EN_PATH: Record<string, string> = {
   "/": "/en",
+  "/guests/jinjing-liang": "/en/guests/jinjing-liang",
   "/about": "/en/about",
   "/courses": "/en/courses",
   "/for-agents": "/en/for-agents",
@@ -27,11 +28,11 @@ export function langForPath(pathname: string): Lang {
 }
 
 /**
- * The guest directory and guest pages have one address for both languages:
+ * Guest profiles without a separate English edition have one address:
  * they keep the language the visitor was reading in and switch in place.
  */
 export function followsReaderLanguage(pathname: string): boolean {
-  return pathname === "/guests" || pathname.startsWith("/guests/");
+  return pathname === "/guests" || (pathname.startsWith("/guests/") && !ZH_TO_EN_PATH[pathname.replace(/\/$/, "")]);
 }
 
 /** The same page in the requested language, when both versions exist. */
@@ -42,6 +43,7 @@ export function withLanguage(href: string, lang: Lang): string {
   const url = new URL(href, "https://www.lizheng.ai");
   if (url.pathname === "/book") url.pathname = "/books";
   if (url.pathname === "/en/book") url.pathname = "/en/books";
+  if (/^\/(?:en\/)?guests\//.test(url.pathname)) url.pathname = url.pathname.replace(/\/$/, "");
   url.searchParams.delete("lang");
   const mapped =
     lang === "en" ? ZH_TO_EN_PATH[url.pathname] : EN_TO_ZH_PATH[url.pathname];

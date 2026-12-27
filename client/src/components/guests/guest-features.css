@@ -276,3 +276,90 @@
     grid-row: 3;
   }
 }
+
+/* Jinjing Liang compares workspaces with concurrent agents. */
+.lz-orca .lz-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 48px);
+}
+.lz-orca .lz-counts article {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--lz-forest);
+  padding-top: 16px;
+}
+.lz-orca .lz-counts strong {
+  display: block;
+  color: var(--lz-green-text);
+  font: 600 clamp(40px, 4vw, 60px) / 1.15 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.lz-orca .lz-counts h3 {
+  font-size: 17px;
+  margin: 8px 0 0;
+}
+.lz-orca .lz-counts p {
+  flex: 1;
+  font-size: 16px;
+  margin-top: 6px;
+}
+.lz-orca .lz-counts article > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.lz-orca .lz-source-line {
+  max-width: none;
+  margin-block: 20px 12px;
+  padding-top: 12px;
+}
+.lz-orca-story {
+  display: grid;
+  grid-template-columns: minmax(10em, 24%) minmax(0, 44em);
+  gap: 6%;
+  margin-top: 40px;
+}
+.lz-orca-story nav {
+  align-self: start;
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 16px;
+  border-top: 1px solid var(--lz-line);
+  padding-top: 22px;
+}
+.lz-orca-story article {
+  scroll-margin-top: 96px;
+  border-top: 1px solid var(--lz-line);
+  padding: 22px 0;
+}
+.lz-orca-story article:is(:target, [data-current]) {
+  border-color: var(--lz-green-text);
+}
+.lz-orca-story h3 {
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+@media (max-width: 810px) {
+  .lz-orca .lz-counts,
+  .lz-orca-story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .lz-orca .lz-counts strong {
+    display: inline;
+    margin-right: 6px;
+    font-size: 34px;
+  }
+  .lz-orca-story nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+  .lz-orca-story nav small {
+    flex-basis: 100%;
+  }
+}

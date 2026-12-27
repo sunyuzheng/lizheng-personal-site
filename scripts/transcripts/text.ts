@@ -21,7 +21,13 @@ const PARAGRAPH = 170;
 
 /** The programme's own name where the captions misheard it, and two notes an editor left in them. Nothing else is corrected. */
 const MISHEARD: Array<[string, string]> = [["科特威利症", "课代表立正"], ["（课代表：怎么拼？）", ""], ["（课代表说了什么）", ""]];
-const heard = (text: string) => MISHEARD.reduce((out, [wrong, right]) => out.replaceAll(wrong, right), text);
+/** Marks a caption file carries for a player, not words anyone said: speaker labels, ">>", "[music]". */
+const CAPTION_MARKS = /(?:\b(?:Yan Wang|(?:YZ )?Sun)[:：]|<\s*No Speech\s*>|\[(?:music|laughter|applause)\]|>>|\ufffd)\s*/giu;
+/** Speech recognition sometimes sticks on one word and writes it dozens of times. */
+const STUCK = /([^\s\d，。？！,.?!][^\d，。？！,.?!]{0,13}?)(?:[\s，。？！,.?!]*\1){7,}/gu;
+const heard = (text: string) => MISHEARD.reduce((out, [wrong, right]) => out.replaceAll(wrong, right), text)
+  .replace(CAPTION_MARKS, "").replaceAll("&amp;", "&")
+  .replace(STUCK, (_, word: string) => (/^\p{Script=Han}$/u.test(word) ? word.repeat(3) : word.trim()));
 
 /** Names for lines the voice match left open, only where the lines around them settle it. */
 export function settle(lines: readonly Line[]): Line[] {

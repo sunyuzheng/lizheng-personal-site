@@ -43,14 +43,24 @@ def two_languages(data):
     return sum(bool(BOTH.match(u["text"])) for u in data["units"]) > 0.8 * len(data["units"])
 
 
+def only_commas(data):
+    """Captions with a comma after nearly every phrase and hardly a full stop: the commas say nothing."""
+    text = " ".join(unit["text"] for unit in data["units"])
+    commas, stops = len(re.findall("[,，]", text)), len(re.findall(r"[。？！?!]|\.(?=\s|$)", text))
+    return commas > 0.04 * len(letters(text)) and stops < commas / 5
+
+
 def load_units(data, convert, side=None):
-    rows = []
+    rows, bare = [], only_commas(data)
     for unit in data["units"]:
         text = unit["text"]
         if side:
             both = BOTH.match(text)
             text = both[1 if side == "zh" else 2] if both else text
-        for part in pieces(convert(text)):
+        text = convert(text)
+        # Those commas come off, and each place where one stood is judged like any other pause.
+        parts = [q for p in re.split(r"[,，](?!\d)", text) for q in pieces(p)] if bare else pieces(text)
+        for part in parts:
             rows.append([part, unit["start_seconds"], unit["speaker_name"] if unit["speaker_id"] != "unknown" else ""])
     return rows
 

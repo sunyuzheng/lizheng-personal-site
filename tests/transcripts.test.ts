@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { planTranscripts } from "../scripts/transcripts/plan";
 import { renderTranscript } from "../scripts/transcripts/page";
+import { sectionsOf } from "../scripts/transcripts/text";
 import { getGuestPageMeta, guestDirectory } from "../shared/guest-data";
 import { englishEditions, englishGuest, englishSlugs } from "../shared/english-guests";
 import { passageSource } from "../shared/guest-interviews";
@@ -66,12 +67,21 @@ describe("transcript pages", () => {
     }
   });
 
+  it("leave out what a caption file says to a player, and words the recogniser got stuck on", () => {
+    const read = (...text: string[]) =>
+      sectionsOf(text.map((line, i) => [i, "", line] as [number, string, string]), [])[0].turns[0].paragraphs.join("");
+    expect(read("Yan Wang: 你需要理解这些。", "[music] >> 好的。")).toBe("你需要理解这些。好的。");
+    expect(read("他说", "哈哈哈哈哈哈哈哈哈哈。")).toBe("他说哈哈哈。");
+    expect(read("我一直在想，".repeat(9), "这件事。")).toBe("我一直在想，这件事。");
+    expect(read("对对对，一共100000000块。")).toBe("对对对，一共100000000块。");
+  });
+
   it("carry one title, one canonical and every word of the reading copy", () => {
-    for (const page of pages.slice(0, 40)) {
+    for (const page of pages) {
       const html = renderTranscript(page, []);
       expect(html.match(/<h1>/g)).toHaveLength(1);
       expect(html).toContain(`<link rel="canonical" href="https://www.lizheng.ai${page.path}">`);
-      const last = page.transcript.lines[page.transcript.lines.length - 1][2];
+      const last = page.transcript.lines[page.transcript.lines.length - 1][2].replace(/^YZ Sun: /, "");
       expect(letters(html.replace(/<[^>]+>/g, " ")).includes(letters(last.replace(/&/g, "&amp;")))).toBe(true);
     }
   });

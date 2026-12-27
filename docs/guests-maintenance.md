@@ -29,6 +29,8 @@ uv run --no-project --with mlx-lm --with opencc-python-reimplemented python scri
 
 It needs an Apple silicon Mac and about 3 GB of memory. The build does not run it: a programme without a file simply has no transcript page. To change how marks are chosen, edit `choose()` and rerun with `--retune`, which reuses the kept scores.
 
+Some captions put a comma after nearly every phrase and hardly ever a full stop. `only_commas()` spots them, takes the commas off, and lets the model judge each of those places. What a caption file says to a player (speaker labels, `[music]`, `>>`) and a word the recogniser repeated dozens of times are left out on the page, in `heard()` in `text.ts`; the reading copy keeps them.
+
 - `plan.ts` decides addresses, language and which clips point at a full recording. `text.ts` groups lines into turns and chapters. `page.ts` is the page.
 - `links.ts` writes `shared/transcript-links.generated.ts`, which the guest pages read. The build and the half-hourly catalog sync both regenerate it, and the sync commits it.
 - Addresses come from the guest's slug and the programme's date. If either changes after publication, add a redirect.

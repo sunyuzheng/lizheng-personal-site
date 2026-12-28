@@ -98,5 +98,7 @@ jobs:
         if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.part != 'map') }}
         run: pnpm community:wall --upload --max-admin-requests=40
         env:
+          # GitHub stars of the projects that open a topic page; public data, only a higher limit.
+          GITHUB_TOKEN: ${{ github.token }}
           CIRCLE_ADMIN_API: ${{ secrets.CIRCLE_ADMIN_API }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}

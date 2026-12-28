@@ -11,6 +11,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { projectLinks } from "../../shared/wall-links";
 import { displayName } from "../community/circle";
 
 const ADMIN_API = "https://app.circle.so/api/admin/v2";
@@ -58,7 +59,7 @@ export interface WallPost {
 }
 
 /** Raised when what is kept of a post changes, so an older cache is read again in full. */
-const CACHE_VERSION = 3;
+const CACHE_VERSION = 4;
 
 interface PostsCache {
   version?: number;
@@ -186,18 +187,7 @@ export function excerptOf(body: RawNode | null | undefined) {
 export function linksOf(body: RawNode | null | undefined) {
   const found: string[] = [];
   const add = (value?: string) => {
-    if (!value || found.length >= MAX_LINKS) return;
-    let url: URL;
-    try {
-      url = new URL(value.trim());
-    } catch {
-      return;
-    }
-    if (url.protocol !== "https:" && url.protocol !== "http:") return;
-    if (INTERNAL.test(url.hostname) || url.username || url.password) return;
-    url.hash = "";
-    const clean = url.toString();
-    if (clean.length <= 300 && !found.includes(clean)) found.push(clean);
+    if (value) found.push(value);
   };
   const walk = (node: RawNode | null | undefined) => {
     if (!node) return;
@@ -211,7 +201,16 @@ export function linksOf(body: RawNode | null | undefined) {
     for (const child of node.content ?? []) walk(child);
   };
   walk(body);
-  return found;
+  return projectLinks(
+    found.filter(link => {
+      try {
+        return !INTERNAL.test(new URL(link.trim()).hostname);
+      } catch {
+        return false;
+      }
+    }),
+    MAX_LINKS
+  );
 }
 
 export function toWallPost(raw: RawPost): WallPost | null {

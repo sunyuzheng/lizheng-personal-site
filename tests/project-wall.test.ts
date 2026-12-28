@@ -5,7 +5,9 @@ import {
   type WallPage,
   type WallPagesFile,
 } from "../shared/project-wall";
-import { hubByKey, hubsOf, linkLabel } from "../shared/wall-hubs";
+import { hubByKey, hubsOf, linkLabel, WALL_HUBS } from "../shared/wall-hubs";
+import { projectLinks } from "../shared/wall-links";
+import { STARS, WALL_TOPS } from "../shared/wall-picks";
 import {
   renderHubPage,
   renderProjectPage,
@@ -316,6 +318,101 @@ describe("the pages search engines read", () => {
     expect(html).toContain(
       '<link rel="canonical" href="https://www.lizheng.ai/wall/t/english">'
     );
+  });
+
+  it("open a topic with the projects worth reading first, then the whole list", () => {
+    const top = WALL_TOPS.english;
+    const picked = top.picks.map((pick, index) =>
+      page(pick.id, { d: `2026-10-${String(10 + index).padStart(2, "0")}` })
+    );
+    const full = { ...file, pages: [...file.pages, ...picked] };
+    const html = renderHubPage(full, hubByKey("english")!);
+    expect(html).toContain(`<title>${top.title}</title>`);
+    expect(html).toContain(
+      `<span class="keep">${top.heading}：</span><span class="keep">${top.ask}</span>`
+    );
+    expect(html).toContain(`下面${picked.length}个`);
+    expect(html).toContain(`全部${picked.length + 2}篇，从新到旧`);
+    expect(html).toContain("数字是作者发帖时写的，日期是发帖日期");
+    expect(html).not.toMatch(/\{(n|total)\}/);
+    // Structured data says what the page says, in the same order.
+    const list = JSON.parse(
+      html.match(/<script type="application\/ld\+json">(\{.*?\})<\/script>/)![1]
+    );
+    expect(list.name).toBe(`${top.heading}：${top.ask}`);
+    expect(
+      list.mainEntity.itemListElement.map((row: { name: string }) => row.name)
+    ).toEqual(top.picks.map(pick => pick.name));
+    expect(list.hasPart.numberOfItems).toBe(picked.length + 2);
+    // A post that has left the wall leaves the opening too, and the count follows.
+    const fewer = renderHubPage(
+      { ...full, pages: full.pages.filter(p => p.id !== top.picks[0].id) },
+      hubByKey("english")!
+    );
+    expect(fewer).toContain(`下面${picked.length - 1}个`);
+    // The second page of a long topic is the plain list.
+    expect(renderHubPage(full, hubByKey("english")!, 2)).not.toContain(
+      '<ol class="picks'
+    );
+  });
+
+  it("show GitHub stars from the daily file, and the last ones read by hand without it", () => {
+    const top = WALL_TOPS["open-source"];
+    const pages = top.picks.map(pick => page(pick.id, { h: ["open-source"] }));
+    const hub = hubByKey("open-source")!;
+    const repo = top.picks[0].repo!;
+    expect(renderHubPage({ ...file, pages }, hub)).toContain(
+      `${STARS[repo].n.toLocaleString("en-US")}<i>星</i>`
+    );
+    const html = renderHubPage(
+      {
+        ...file,
+        pages,
+        repos: { read: "2027-01-05", stars: { [repo]: { n: 3001, d: "2027-01-04" } } },
+      },
+      hub
+    );
+    expect(html).toContain("3,001<i>星</i>");
+    expect(html).toContain("2027年1月更新");
+    expect(html).toContain("星数和更新时间读自GitHub，2027年1月5日");
+  });
+
+  it("have an opening for every topic, each row with one fact", () => {
+    for (const hub of WALL_HUBS) {
+      const top = WALL_TOPS[hub.key];
+      expect(top, hub.key).toBeTruthy();
+      expect(top.lede).toContain("{n}");
+      expect(top.lede).toContain("{total}");
+      expect([...top.title].length).toBeLessThanOrEqual(36);
+      expect(new Set(top.picks.map(pick => pick.id)).size).toBe(
+        top.picks.length
+      );
+      for (const pick of top.picks) {
+        expect(Boolean(pick.fact) !== Boolean(pick.repo), pick.name).toBe(true);
+        if (pick.repo) expect(STARS[pick.repo], pick.repo).toBeTruthy();
+      }
+    }
+  });
+
+  it("leave out file names and private addresses Circle turned into links", () => {
+    expect(
+      projectLinks([
+        "http://claude.md/",
+        "http://build.py/",
+        "http://localhost:3000/",
+        "http://192.168.1.4/",
+        "http://claude.ai/",
+        "http://example.dev/",
+        "https://example.dev/",
+        "https://example.org/a)%EF%BC%8C%E6%9C%88",
+        "https://supaseo.xn--dev),-kg1hnewh862ay65mbw1a/",
+        "https://raw.example.com/docs/README.md",
+      ])
+    ).toEqual([
+      "https://example.dev/",
+      "https://example.org/a",
+      "https://raw.example.com/docs/README.md",
+    ]);
   });
 
   it("name every address in the sitemap", () => {

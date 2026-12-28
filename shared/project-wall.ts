@@ -111,6 +111,8 @@ export interface WallPagesFile {
   generatedAt: string;
   asOf: string;
   pages: WallPage[];
+  /** GitHub stars and last push of the projects that open a topic page (shared/wall-picks.ts). */
+  repos?: { read: string; stars: Record<string, { n: number; d: string }> };
 }
 
 export function isWallPagesFile(value: unknown): value is WallPagesFile {

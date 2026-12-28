@@ -24,6 +24,7 @@ import zlib from "node:zlib";
 import {
   isWallFile,
   WALL_BLOB_DIR,
+  WALL_BLOB_ORIGIN,
   WALL_JSON_PATH,
   WALL_PAGES_PATH,
   type WallFile,
@@ -32,6 +33,7 @@ import {
   type WallPagesFile,
 } from "../shared/project-wall";
 import { hubsOf } from "../shared/wall-hubs";
+import { STARS, STARS_READ, WALL_TOPS } from "../shared/wall-picks";
 import {
   publishFile,
   publishJson,
@@ -140,6 +142,57 @@ function pickHero(
     if (hero.length >= HERO_PICTURES) break;
   }
   return hero;
+}
+
+/**
+ * GitHub stars for the projects that open a topic page: one request each, a dozen at most. A day
+ * when any of them cannot be read keeps the numbers of the last good day, with that day's date.
+ */
+async function readStars(): Promise<NonNullable<WallPagesFile["repos"]>> {
+  const names = [
+    ...new Set(
+      Object.values(WALL_TOPS).flatMap(top =>
+        top.picks.flatMap(pick => (pick.repo ? [pick.repo] : []))
+      )
+    ),
+  ];
+  const token = process.env.GITHUB_TOKEN;
+  try {
+    const stars = Object.fromEntries(
+      await Promise.all(
+        names.map(async name => {
+          const response = await fetch(`https://api.github.com/repos/${name}`, {
+            headers: {
+              Accept: "application/vnd.github+json",
+              "User-Agent": "project-wall",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            signal: AbortSignal.timeout(15000),
+          });
+          const json = (await response.json()) as {
+            stargazers_count?: number;
+            pushed_at?: string;
+          };
+          if (!response.ok || !json.stargazers_count || !json.pushed_at)
+            throw new Error(`${name}: ${response.status}`);
+          return [
+            name,
+            { n: json.stargazers_count, d: json.pushed_at.slice(0, 10) },
+          ] as const;
+        })
+      )
+    );
+    console.log(`Stars: read for ${names.length} repositories`);
+    return { read: new Date().toISOString().slice(0, 10), stars };
+  } catch (error) {
+    console.warn(`Stars: kept as before (${(error as Error).message})`);
+    const before = await fetch(`${WALL_BLOB_ORIGIN}/${WALL_PAGES_PATH}`, {
+      signal: AbortSignal.timeout(15000),
+    })
+      .then(response => response.json() as Promise<WallPagesFile>)
+      .catch(() => null);
+    return before?.repos ?? { read: STARS_READ, stars: STARS };
+  }
 }
 
 async function main() {
@@ -332,6 +385,7 @@ async function main() {
     generatedAt: file.generatedAt,
     asOf: file.asOf,
     pages,
+    repos: await readStars(),
   };
   const pagesJson = JSON.stringify(pagesFile);
   fs.writeFileSync(path.join(outDir, "pages.json"), pagesJson);

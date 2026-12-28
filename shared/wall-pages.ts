@@ -21,6 +21,8 @@ import { reviewed } from "./library/reading.js";
 import { joinEntry } from "./join-entry.js";
 import { scopeOf, wallLinks, wallReading } from "./wall-reading.js";
 import { hubByKey, linkLabel, WALL_HUBS, type WallHub } from "./wall-hubs.js";
+import { projectLinks } from "./wall-links.js";
+import { STARS, STARS_READ, WALL_TOPS, type WallPick } from "./wall-picks.js";
 
 export const SITE = "https://www.lizheng.ai";
 export const WALL_SLUG = /^[A-Za-z0-9_-]{1,140}$/;
@@ -133,6 +135,21 @@ h2{font:900 clamp(21px,2.1vw,27px)/1.35 var(--serif)}
 .item .who i{font-style:normal;color:var(--ink-3);margin-left:8px}
 .item .x{margin-top:7px;font-size:14px;line-height:1.7;color:var(--ink-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .item a:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+/* what opens a topic page: a few projects worth opening first */
+.picks{list-style:none;margin:0 0 clamp(40px,5vw,64px);padding:0;border-bottom:1px solid var(--line)}
+.picks li{border-top:1px solid var(--line)}
+.picks a{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 7.5em 13em;gap:4px 24px;align-items:baseline;padding-block:15px}
+.picks.stars a{grid-template-columns:minmax(0,15em) minmax(0,1fr) 7em 6em 8.5em}
+.picks b{font:900 18px/1.5 var(--serif)}
+.picks .does{font-size:15.5px;color:var(--ink-2);text-wrap:pretty}
+.picks .maker,.picks .when{font-size:13.5px;line-height:1.5;color:var(--ink-3);overflow-wrap:anywhere}
+.picks .maker i{display:block;font-style:normal}
+.picks .fact{font:600 15px/1.6 var(--sans);color:var(--mint);text-align:right;text-wrap:balance}
+.picks.stars .fact{font:600 19px/1.4 var(--num)}
+.picks .fact i{font:400 13px var(--sans);margin-left:4px}
+.picks .when{text-align:right}
+.picks a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.all{margin-bottom:22px}
 .hubs{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:15px}
 .hubs a{color:var(--ink-2);border-bottom:1px solid var(--line)}
 .hubs a i{font:13px var(--num);font-style:normal;color:var(--ink-3);margin-left:5px}
@@ -151,6 +168,15 @@ h2{font:900 clamp(21px,2.1vw,27px)/1.35 var(--serif)}
 .items{grid-template-columns:1fr}
 .item a{grid-template-columns:112px minmax(0,1fr);gap:14px;padding-block:18px}
 .top nav{font-size:14px}
+.picks a,.picks.stars a{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.picks b{grid-area:1/1/2/-1}
+.picks .does{grid-area:2/1/3/-1}
+.picks .maker{grid-area:3/1/4/2}
+.picks .maker i{display:inline;margin-left:8px}
+.picks .fact{grid-area:3/2/4/3}
+.picks.stars b{grid-area:1/1/2/2}
+.picks.stars .fact{grid-area:1/2/2/3}
+.picks.stars .when{grid-area:3/2/4/3}
 }
 @media (max-width:640px){.join-name{display:none}}
 `;
@@ -322,6 +348,8 @@ export function renderProjectPage(file: WallPagesFile, page: WallPage) {
     .filter(other => !shown.has(other))
     .slice(0, 4);
   const scope = scopeOf(page);
+  // Again here, for the posts kept before the daily build learned to leave these out.
+  const links = projectLinks(page.k);
   const title = `${scope?.title ?? page.n}｜${page.a ? `${page.a}用AI做的项目` : "成员用AI做的项目"}`;
   // For the search result's snippet: the opening without its addresses.
   const opening = page.x
@@ -356,7 +384,7 @@ ${page.p ? `<div class="shot" style="background:${escapeHtml(page.col)}"><img sr
 <div class="say">
 ${page.x ? `<blockquote class="quote" cite="${escapeHtml(postUrl(page))}"><p>${escapeHtml(page.x)}</p><cite>${page.a ? `${escapeHtml(page.a)}在帖子开头写的` : "帖子的开头"}</cite></blockquote>` : ""}
 <p class="acts"><a class="btn" href="${escapeHtml(postUrl(page))}">读完整的帖子</a></p>
-${page.k.length ? `<p class="links">${page.k.map(link => `<a href="${escapeHtml(link)}" rel="ugc nofollow noopener" target="_blank">${escapeHtml(linkLabel(link))}</a>`).join("")}</p>` : ""}
+${links.length ? `<p class="links">${links.map(link => `<a href="${escapeHtml(link)}" rel="ugc nofollow noopener" target="_blank">${escapeHtml(linkLabel(link))}</a>`).join("")}</p>` : ""}
 ${hubs.length ? `<p class="tags">${hubs.map(hub => `<a href="${hubPath(hub)}">${escapeHtml(hub.name)}</a>`).join("")}</p>` : ""}
 </div>
 </article>
@@ -413,6 +441,48 @@ function madeWithAi(count: number, html = false) {
     : words.join("");
 }
 
+/** A topic's opening rows, for the posts still on the wall and on this topic. */
+function picksOf(file: WallPagesFile, hub: WallHub) {
+  const top = WALL_TOPS[hub.key];
+  if (!top) return null;
+  const read = file.repos ?? { read: STARS_READ, stars: STARS };
+  const rows = top.picks.flatMap(pick => {
+    const page = file.pages.find(
+      item => item.id === pick.id && item.h.includes(hub.key)
+    );
+    if (!page) return [];
+    const repo = pick.repo ? (read.stars[pick.repo] ?? STARS[pick.repo]) : null;
+    return [{ pick, page, repo }];
+  });
+  if (rows.length < 3) return null;
+  return { top, rows, read: read.read };
+}
+
+/** 「2,483星」, or the fact the author wrote. */
+const factOf = (pick: WallPick, repo: { n: number } | null, html = false) =>
+  repo
+    ? html
+      ? `${repo.n.toLocaleString("en-US")}<i>星</i>`
+      : `GitHub ${repo.n.toLocaleString("en-US")}星`
+    : html
+      ? escapeHtml(pick.fact ?? "")
+      : (pick.fact ?? "");
+
+const month = (value: string) => {
+  const [year, m] = value.split("-").map(Number);
+  return `${year}年${m}月`;
+};
+
+function pickList(picks: NonNullable<ReturnType<typeof picksOf>>) {
+  // When every row is a repository, its last update says more than the date of the post.
+  const stars = picks.rows.every(row => row.repo);
+  const rows = picks.rows.map(({ pick, page, repo }) => {
+    const maker = escapeHtml(page.a || "一位成员");
+    return `<li><a href="${projectPath(page)}"><b>${escapeHtml(pick.name)}</b><span class="does">${escapeHtml(pick.does)}</span><span class="maker">${maker}${stars ? "" : `<i>${month(page.d)}</i>`}</span><span class="fact">${factOf(pick, repo, true)}</span>${stars ? `<span class="when">${month(repo!.d)}更新</span>` : ""}</a></li>`;
+  });
+  return `<ol class="picks${stars ? " stars" : ""}">${rows.join("")}</ol>`;
+}
+
 /** How many projects a list page shows; longer lists continue on ?page=2. */
 export const PER_PAGE = 120;
 
@@ -428,6 +498,8 @@ function listPage(
     pages: WallPage[];
     number: number;
     except?: string;
+    /** What opens the first page of a topic, instead of the plain heading and count. */
+    picks?: ReturnType<typeof picksOf>;
   }
 ) {
   const { pages, number } = options;
@@ -435,22 +507,48 @@ function listPage(
   const shown = pages.slice((number - 1) * PER_PAGE, number * PER_PAGE);
   const link = (n: number) =>
     n > 1 ? `${options.path}?page=${n}` : options.path;
-  const description = clip(options.lede.replace(/<[^>]+>/g, ""), 120);
+  const picks = number === 1 ? options.picks : null;
+  const lede = picks
+    ? escapeHtml(
+        picks.top.lede
+          .replace("{n}", String(picks.rows.length))
+          .replace("{total}", String(pages.length))
+      )
+    : options.lede;
+  // The search result needs the answer, not how the page goes on.
+  const description = clip(
+    lede.replace(/<[^>]+>/g, "").replace(/再往下是全部[^。]*。/, ""),
+    120
+  );
+  const h1 = picks
+    ? `${picks.top.heading}：${picks.top.ask}`
+    : `${options.heading}：${madeWithAi(pages.length)}`;
+  const source = picks
+    ? picks.rows.every(row => row.repo)
+      ? `星数和更新时间读自GitHub，${day(picks.read)}`
+      : `数字是作者发帖时写的，日期是发帖日期${picks.rows.some(row => row.repo) ? `；星数读自GitHub，${day(picks.read)}` : ""}`
+    : `更新于${day(file.asOf)}${last > 1 ? ` · 第${number}页，共${last}页` : ""}`;
   const body = `<main class="wrap">
 <nav class="crumbs" aria-label="位置"><a href="/wall">项目墙</a><span>›</span>${escapeHtml(options.crumb)}</nav>
 <header class="hero">
 <p class="eyebrow">超线性学院 · 成员项目</p>
-<h1><span class="keep">${escapeHtml(options.heading)}：</span>${madeWithAi(pages.length, true)}</h1>
-<p class="lede">${options.lede}<small>更新于${day(file.asOf)}${last > 1 ? ` · 第${number}页，共${last}页` : ""}</small></p>
+<h1><span class="keep">${escapeHtml(picks ? picks.top.heading : options.heading)}：</span>${picks ? `<span class="keep">${escapeHtml(picks.top.ask)}</span>` : madeWithAi(pages.length, true)}</h1>
+<p class="lede">${lede}<small>${source}</small></p>
 </header>
+${picks ? pickList(picks) : ""}
 ${number === 1 ? readingNav(options.path) : ""}
+${picks ? `<h2 class="all">全部${pages.length}篇，从新到旧</h2>` : ""}
 <ul class="items">${shown.map(item).join("")}</ul>
 ${last > 1 ? `<nav class="pager" aria-label="翻页">${number > 1 ? `<a class="go" href="${link(number - 1)}">上一页</a>` : "<span></span>"}${number < last ? `<a class="go" href="${link(number + 1)}">下一页</a>` : ""}</nav>` : ""}
 <section class="band" style="margin-top:clamp(40px,5vw,64px)"><div class="head"><h2>换个主题看</h2></div>${hubLinks(file, options.except)}</section>
 </main>`;
   return layout(
     {
-      title: number > 1 ? `${options.title}（第${number}页）` : options.title,
+      title: picks
+        ? picks.top.title
+        : number > 1
+          ? `${options.title}（第${number}页）`
+          : options.title,
       description,
       path: link(number),
       noindex: number > 1,
@@ -458,13 +556,32 @@ ${last > 1 ? `<nav class="pager" aria-label="翻页">${number > 1 ? `<a class="g
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: `${options.heading}：${madeWithAi(pages.length)}`,
+          name: h1,
           url: SITE + link(number),
           description,
           inLanguage: "zh-CN",
           dateModified: file.asOf,
           about: ACADEMY,
-          mainEntity: {
+          // The rows that answer the heading, in their order; then the whole list.
+          ...(picks
+            ? {
+                mainEntity: {
+                  "@type": "ItemList",
+                  name: h1,
+                  numberOfItems: picks.rows.length,
+                  itemListElement: picks.rows.map(
+                    ({ pick, page, repo }, index) => ({
+                      "@type": "ListItem",
+                      position: index + 1,
+                      name: pick.name,
+                      description: `${pick.does}（${[page.a, factOf(pick, repo)].filter(Boolean).join("，")}）`,
+                      url: SITE + projectPath(page),
+                    })
+                  ),
+                },
+              }
+            : {}),
+          [picks ? "hasPart" : "mainEntity"]: {
             "@type": "ItemList",
             numberOfItems: pages.length,
             itemListElement: shown.map((page, index) => ({
@@ -496,6 +613,7 @@ export function renderHubPage(file: WallPagesFile, hub: WallHub, number = 1) {
     pages,
     number,
     except: hub.key,
+    picks: picksOf(file, hub),
   });
 }
 

@@ -73,6 +73,8 @@ describe("transcript pages", () => {
     expect(read("Yan Wang: 你需要理解这些。", "[music] >> 好的。")).toBe("你需要理解这些。好的。");
     expect(read("他说", "哈哈哈哈哈哈哈哈哈哈。")).toBe("他说哈哈哈。");
     expect(read("我一直在想，".repeat(9), "这件事。")).toBe("我一直在想，这件事。");
+    expect(read("好了,我们结束了, 感觉怎么样?")).toBe("好了，我们结束了，感觉怎么样？");
+    expect(read("我用Python, SQL, 对吧? Yes, sure.")).toBe("我用Python, SQL, 对吧？Yes, sure.");
     expect(read("对对对，一共100000000块。")).toBe("对对对，一共100000000块。");
   });
 

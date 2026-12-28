@@ -129,7 +129,8 @@ def table(data: dict) -> str:
         f'<tr><th scope="row">{html.escape(row[0])}</th>' + "".join(f"<td>{html.escape(c)}</td>" for c in row[1:]) + "</tr>"
         for row in rows
     )
-    kind = "data long" if max(len(row[0]) for row in rows) > 20 else "data"
+    # Five columns don't fit a phone: that table keeps its width and slides sideways.
+    kind = "data many" if len(head) > 4 else "data long" if max(len(row[0]) for row in rows) > 20 else "data"
     note = data["caption"] + (f"。{data['note']}" if data.get("note") else "")
     return (
         f'<figure class="{kind}"><div class="table"><table><thead><tr>{cells}</tr></thead>'

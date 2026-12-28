@@ -90,6 +90,7 @@ const STYLE = `
 .prose figure+p,.prose figure+ul,.prose figure+ol{margin-top:22px}
 @media(max-width:640px){.prose figure.data td{min-width:0}.prose figure.data th,.prose figure.data td{padding:9px 7px}.prose figure.data table{font-size:14px}}
 .prose tbody th{border-bottom:1px solid var(--rule);white-space:nowrap}.prose .long tbody th{width:38%;white-space:normal;vertical-align:top}
+.prose .many table{min-width:660px}.prose .many tbody th{width:21%;white-space:normal;vertical-align:top}.prose .many td{min-width:0}
 .prose pre{margin:16px 0 0;padding:14px 16px;border-radius:8px;background:#efe9dd;overflow-x:auto}
 .prose pre code{padding:0;background:none;font-size:13.5px}
 .also{margin-top:64px;padding-top:24px;border-top:2px solid var(--ink)}

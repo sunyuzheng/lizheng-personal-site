@@ -2,8 +2,8 @@
  "path": "/writing",
  "title": "文章",
  "kicker": "立正 · 孙煜征",
- "lede": "我写的长文：AI怎么改变工作，一项新技术值不值得追，内容怎么做，机器接过工作以后人做什么。",
- "description": "孙煜征（立正）写的长文：AI怎么改变工作、怎么判断一项新技术、怎么用AI做视频和播客，以及机器接过工作以后人做什么。另有19篇Statsig英文文章的中文版。",
+ "lede": "我写的长文：AI怎么改变工作，一项新技术值不值得追，怎么学、怎么用，做出来的东西怎么卖，机器接过工作以后人做什么。",
+ "description": "孙煜征（立正）写的50篇长文：AI怎么改变工作、怎么判断一项新技术、怎么学AI用AI、怎么做内容和生意，以及机器接过工作以后人做什么。另有19篇Statsig英文文章的中文版。",
  "dateModified": "2026-12-27",
  "groups": [
   {
@@ -15,8 +15,24 @@
    "title": "看懂AI"
   },
   {
+   "key": "learn",
+   "title": "怎么学AI、用AI"
+  },
+  {
+   "key": "build",
+   "title": "我用AI做的东西"
+  },
+  {
    "key": "make",
    "title": "我怎么用AI做内容"
+  },
+  {
+   "key": "business",
+   "title": "做生意"
+  },
+  {
+   "key": "quality",
+   "title": "良质和做事"
   },
   {
    "key": "people",
@@ -51,6 +67,93 @@
    ]
   },
   {
+   "slug": "community-map-three-models",
+   "title": "10万次互动，第一眼该看哪一条？我用三个AI模型接力做社区地图",
+   "post": "https://www.superlinear.academy/c/share-your-projects/city-data-visualization",
+   "date": "2026-12-11",
+   "group": "build",
+   "description": "三万人、十万次互动画成一张图，第一眼该让人看见什么？Opus、Fable、GPT接力改了几个月，每一版改在哪里，哪些还得人来看。",
+   "note": "这篇是我用GPT-6.3 Astra写的。",
+   "images": {
+    "1": "社区地图的两种看法：左边是全城的连线，右边只点亮两个人和他们之间的那条线",
+    "2": "数据怎么变成画面：每天从社区取数据，按两个人分组整理，生成文件，再由浏览器画出来",
+    "3": "9月和10月点开同一个人：9月看到他哪个月加入、发过多少帖子，10月看到他和谁有来往",
+    "4": "项目墙的三稿：满是文字的列表，用截图拼成的994，拼成“做点真东西”的项目墙",
+    "5": "同一张社区地图：左边是Fable 5.2做的整座城，右边是GPT-6.3点亮一条线、标出两个名字",
+    "6": "三张手机截图：个人主页的首屏，往下滑看到的第一稿，和改完以后的样子",
+    "7": "在项目墙搜「其中一盏是你」：左边是城里亮起来的一扇窗，右边是10月那张关系图的帖子"
+   },
+   "clips": {
+    "city-design": "社区地图50秒改版过程录屏",
+    "city-walk": "从项目墙的作品走到社区地图上作者那扇窗的录屏"
+   },
+   "replace": [
+    [
+     "看看咱们这个板块快有一千个项目了",
+     "看看社区的项目板块快有一千个项目了"
+    ],
+    [
+     "我10月发在这里的帖子",
+     "我10月发在社区的帖子"
+    ],
+    [
+     "欢迎把原句贴在评论里",
+     "欢迎把原句贴在<a href=\"@post\">原帖评论里</a>"
+    ]
+   ]
+  },
+  {
+   "slug": "chatgpt-ads",
+   "title": "ChatGPT做广告但豆包很克制，是因为字节跳动真的懂广告",
+   "post": "https://www.superlinear.academy/c/ai-resources/chatgpt-ads-banner",
+   "date": "2026-12-09",
+   "group": "ai",
+   "description": "广告变成几千亿美元的生意，靠的是排进内容里。聊天给你的是一个答案，广告只能挂在下面。字节把这件事想清楚了，OpenAI没有。",
+   "images": {
+    "1": "Alphabet 2025年报第60页的收入表：Google搜索及其他2245亿美元，Google Network 298亿美元",
+    "2": "Facebook 2012年的广告点击率：右侧栏0.083%，电脑信息流0.588%，手机信息流1.14%",
+    "3": "OpenAI帮助中心的两张示例图：广告在ChatGPT回答的下面，带Ad标签；点开能看到这条广告为什么出现",
+    "4": "四代广告的位置对比：网页banner在内容旁边，搜索广告和信息流广告排进内容，ChatGPT的广告挂在回答下面",
+    "5": "Google Network一年298亿美元，和OpenAI计划2030年做到的1000亿美元放在一起比",
+    "6": "两条路的对比：自己搜索、比较、点击，一路都有广告位；交给Agent，中间这段路没有了"
+   },
+   "captions": [
+    1,
+    3
+   ],
+   "cut": [
+    [
+     "<li><p><a href=\"https://www.superlinear.academy/c/news/chatgpt-ads-chatgpt\"",
+     "<li><p><a href=\"https://www.superlinear.academy/c/posts/anthropic-ipo-s1\"",
+     ""
+    ]
+   ],
+   "replace": [
+    [
+     "<a href=\"https://www.superlinear.academy/c/news/chatgpt-ads-chatgpt\" target=\"_blank\" rel=\"noopener noreferrer\">8月的文章</a> 但是百亿",
+     "但是百亿"
+    ],
+    [
+     "欢迎大家在评论里说说自己的看法",
+     "欢迎大家在<a href=\"@post\">原帖评论区</a>说说自己的看法"
+    ]
+   ]
+  },
+  {
+   "slug": "podcast-audio-rescue",
+   "title": "一期录坏的播客，Claude Code找来一个开源模型修好了",
+   "post": "https://www.superlinear.academy/c/share-your-projects/podcast-audio-rescue",
+   "date": "2026-12-08",
+   "group": "make",
+   "description": "录了两个小时才发现麦克风选错了，声音又闷又远。Claude Code找来开源语音修复模型Sidon，把人声重新合成一遍，声音还像我。附前后对比。",
+   "images": {
+    "1": "Riverside里选麦克风的两个选项：左边是直接进电脑的声卡，右边是从录机进来的采集卡"
+   },
+   "clips": {
+    "audio-restore-before-after": "30秒前后对比：前半段是原录音，后半段是修复后"
+   }
+  },
+  {
    "slug": "office-next-factory",
    "title": "写字楼是下一个工厂：AI拿走的，是人最薄的那层智能",
    "post": "https://www.superlinear.academy/c/ai-resources/office-next-factory",
@@ -81,6 +184,24 @@
     [
      "欢迎大家在评论里说说自己的看法，尤其是有孩子的朋友。",
      "欢迎在<a href=\"@post\">原帖的评论</a>里说说自己的看法，尤其是有孩子的朋友。"
+    ]
+   ]
+  },
+  {
+   "slug": "shape-of-traffic",
+   "title": "不要在沙漠里摆摊：看懂流量的「形状」",
+   "post": "https://www.superlinear.academy/c/posts/traffic-shape-location-vs-attention",
+   "date": "2026-11-25",
+   "group": "business",
+   "description": "东西做出来以后，客人从哪来？线下的客流跟着位置走，线上的跟着注意力走，还有一种跟着人走。每种都有好处和代价，选一种自己扛得住的。",
+   "images": {
+    "1": "课代表立正YouTube累计订阅曲线：2020年底1,776人，2026年11月12.3万人，83个月没有一个月净减少",
+    "2": "五种客流的形状：摊位是平稳的波浪，平台推荐冲高以后回落，搜索慢慢往上，关系几乎是平的，跟着人的每跳一次都留得住"
+   },
+   "replace": [
+    [
+     "欢迎在评论区聊聊",
+     "欢迎在<a href=\"@post\">原帖评论区</a>聊聊"
     ]
    ]
   },
@@ -156,6 +277,38 @@
    ]
   },
   {
+   "slug": "aie-shanghai-behind-the-scenes",
+   "title": "AIE上海幕后：50多位嘉宾、千人大会，小团队如何无感用AI接住几十轮改动？",
+   "post": "https://www.superlinear.academy/c/ai-resources/aie-shanghai-ai-workflow-retrospective",
+   "date": "2026-11-06",
+   "group": "build",
+   "description": "团队照常用微信和Notion，我人在西雅图，带着一个agent管官网、议程和物料：发布44次，上线66条修改，交付322张图。卡点在交接，不在工具。",
+   "images": {
+    "1": "AIE上海主会场，座位坐满，后排和侧面也站着观众",
+    "2": "换一位嘉宾要改的东西：首页、嘉宾目录、个人页、议程PDF、个人海报和大屏图",
+    "3": "协作方式示意图：微信里讨论，Notion里留一条需求，我和AI在后台修改、检查、发布，队友回到原处拿结果",
+    "4": "社区海报工具页面：左边填名称、Logo和优惠码，右边是实时生成的海报",
+    "5": "七张大屏串场图：四张超宽屏给主会场，三张给分会场",
+    "6": "11家社区的专属海报总览",
+    "7": "迭代记录：44次发布、67个预览、15个海报版本、322张图",
+    "8": "总账：62个页面、73条需求、30.32亿token",
+    "9": "AIE上海大会现场合影"
+   },
+   "captions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    9,
+    "aie-shanghai-summary"
+   ],
+   "clips": {
+    "aie-shanghai-summary": "AIE上海大会78秒现场回顾"
+   }
+  },
+  {
    "slug": "short-video-editing-with-ai",
    "title": "短视频剪辑，我已经全部交给AI了｜为什么不让AI去点剪映",
    "post": "https://www.superlinear.academy/c/ai-resources/short-video-editing-with-ai",
@@ -173,6 +326,67 @@
     [
      "欢迎把链接贴在评论区。",
      "欢迎把链接贴在<a href=\"@post\">原帖评论区</a>。"
+    ]
+   ]
+  },
+  {
+   "slug": "ask-lizheng",
+   "title": "复盘「问问立正」：放下对产品的执念，听AI的，反而找到了自己的价值",
+   "post": "https://www.superlinear.academy/c/share-your-projects/ask-lizheng-not-just-a-wrapper",
+   "date": "2026-10-04",
+   "group": "build",
+   "description": "一个只用我讲过、写过的东西来回答的AI问答，差点因为“不过是个套壳”没做。一天上线，靠的是攒了几年的材料；最受欢迎的功能是做着做着才有的。",
+   "images": {
+    "1": "问问立正的首页：「卡住的时候，问问立正」，左边是输入框，右边是别人刚问过的问题",
+    "2": "大家最常问什么：AI时代职业出路、自媒体起步该想清什么各7次，创业方向、该学什么各5次",
+    "3": "点开别人问答的比自己提问的多：看到146，点开过67，自己提过问题58",
+    "4": "数据库每小时的请求数，10月1日到4日从160涨到16,100，改完以后的10月5日降到5,300"
+   },
+   "cut": [
+    [
+     "<h2>背后的会员验证",
+     "<p>欢迎大家去<a",
+     ""
+    ],
+    [
+     "<li><p>这次背后用到的会员验证可以开放",
+     "</ul><h2>正文</h2>",
+     ""
+    ]
+   ],
+   "replace": [
+    [
+     "<a href=\"https://www.lizheng.ai/ask/337ff229-23d3-4445-a096-ebfd1db203f6\" target=\"_blank\" rel=\"noopener noreferrer\">「问问立正」开头就说</a>",
+     "「问问立正」开头就说"
+    ],
+    [
+     "<a href=\"https://www.superlinear.academy/c/main/ai-fa7fbb\" target=\"_blank\" rel=\"noopener noreferrer\">有位应届生发帖</a>",
+     "有位应届生发帖"
+    ]
+   ]
+  },
+  {
+   "slug": "homepage-with-opus",
+   "title": "建议每个人都用Opus 5.5做一下个人主页",
+   "post": "https://www.superlinear.academy/c/share-your-projects/personal-homepage-with-opus-5-5",
+   "date": "2026-09-30",
+   "group": "build",
+   "description": "用Opus 5.5一天重做lizheng.ai：为什么中间是一座能点开的城，为什么每个人都该有自己的主页，人负责什么，AI负责什么。",
+   "note": "这篇写的是2026年10月1日上线的那一版主页，之后又改过几次，图和现在看到的不完全一样。",
+   "images": {
+    "2": "上一版和这一版主页首屏的对比",
+    "3": "英文版主页里的那座城：两万四千多个点，每个点是一位社区成员",
+    "4": "中文版主页里的「我们在建一座城」",
+    "5": "主页里的问答正在回答「data scientist怎么转型」，每一段都标着出处",
+    "6": "主页的「先把判断写下来，再让时间检验」：每个判断都带日期和原文"
+   },
+   "drop_images": [
+    1
+   ],
+   "replace": [
+    [
+     "做好了，欢迎分享。",
+     "做好了，欢迎<a href=\"@post\">到原帖分享</a>。"
     ]
    ]
   },
@@ -277,6 +491,212 @@
    ]
   },
   {
+   "slug": "story-coffee-book-redemption",
+   "title": "让咖啡馆多卖一杯咖啡：我们用 AI 把这件小事做成了（GPT-6实测效果）",
+   "post": "https://www.superlinear.academy/c/share-your-projects/story-coffee-member-book-redemption-gpt6",
+   "date": "2026-09-04",
+   "group": "build",
+   "description": "会员到咖啡馆免费领书，店员不用学新系统，看一眼手机就行。过去开发和协调太贵、没人去做的小合作，现在终于值得做了。",
+   "images": {
+    "1": "Story Coffee店里的台面上摆着一排《真本事》，旁边立着领书的说明牌",
+    "2": "手机上的取书凭证：可以取书，《真本事》一本，日期，和精确到秒的时间"
+   },
+   "captions": [
+    2
+   ],
+   "drop_images": [
+    3
+   ],
+   "cut": [
+    [
+     "<p>在 Bellevue 的同学可以去",
+     "<h2>也想和更多有意思的地方合作",
+     ""
+    ]
+   ],
+   "replace": [
+    [
+     "也欢迎社区的小伙伴一起参与，推荐地点、联系店家，或者一起把当地的合作做起来。",
+     ""
+    ]
+   ]
+  },
+  {
+   "slug": "fake-work",
+   "title": "如何识别与消灭 fake work",
+   "post": "https://www.superlinear.academy/c/ai-resources/fake-work",
+   "date": "2026-08-28",
+   "group": "work",
+   "description": "fake work，是用可见的动作代替难以衡量的价值。创业公司也藏得住它，AI还能把它放大一百倍。怎么认出来，怎么一步步消灭。",
+   "images": {
+    "1": "黑色卫衣的背面，印着「做点真东西」"
+   }
+  },
+  {
+   "slug": "superlinear-shop",
+   "title": "我和AI做了13件周边，最后删掉了大部分AI的设计",
+   "post": "https://www.superlinear.academy/c/share-your-projects/shop",
+   "date": "2026-08-27",
+   "group": "build",
+   "description": "接近29小时，13件周边。AI搜索、计算、制图、上架，人决定什么留下、什么必须删。难的是想清楚：什么值得让别人穿在身上。",
+   "images": {
+    "1": "shop.lizheng.ai首页上的商品",
+    "2": "四件品牌主张款周边，价格在49到89美元",
+    "3": "卫衣和T恤的背面，同一套MAKE WHAT LASTS.排版"
+   },
+   "captions": [
+    1,
+    2,
+    3
+   ],
+   "cut": [
+    [
+     "<p>所以别只说“挺好看”",
+     "<p>实物sample还在后面",
+     ""
+    ]
+   ]
+  },
+  {
+   "slug": "werewolf-game-theory",
+   "title": "狼人杀的游戏本质：票要比狼刀快一轮",
+   "post": "https://www.superlinear.academy/c/posts/werewolf-vote-vs-wolf-knife",
+   "date": "2026-08-23",
+   "group": "quality",
+   "description": "预言家首日该不该跳？先看清狼人杀在比什么：好人的票和狼人的刀，哪个快一轮。预言家的存在和死亡，都是为了让好人更快形成有效票型。"
+  },
+  {
+   "slug": "codex-video-to-supermarket-ad",
+   "title": "我用 Codex 剪了 5 条口播，最后却做了一则超市广告",
+   "post": "https://www.superlinear.academy/c/share-your-projects/ai-5",
+   "date": "2026-08-14",
+   "group": "make",
+   "description": "连着剪了五条口播，练出来的做法最后变成华人超市门口的一则广告。新能力有没有用，看它接上了什么；通用工具用久了，会长成自己的软件。",
+   "images": {
+    "1": "立正站在华人超市门口，旁边的屏幕上正在放Superlinear Academy的广告"
+   },
+   "replace": [
+    [
+     "但我把这篇文章放在社区，不是想再讲一遍这个表面的故事。",
+     "但我写这篇文章，不是想再讲一遍这个表面的故事。"
+    ]
+   ]
+  },
+  {
+   "slug": "ai-native-talent",
+   "title": "到底什么才算AI Native人才？｜如何unlearn？",
+   "post": "https://www.superlinear.academy/c/ai-resources/ai-native",
+   "date": "2026-08-13",
+   "group": "work",
+   "description": "懂很多AI概念、烧很多token、年轻没包袱，都不等于AI Native。从工作本身出发，重新设计完成它的方式，并对结果负责，才算。"
+  },
+  {
+   "slug": "build-in-public",
+   "title": "我对Build in Public的反思",
+   "post": "https://www.superlinear.academy/c/ai-resources/build-in-public",
+   "date": "2026-08-04",
+   "group": "learn",
+   "description": "一个build有三本账：作品、故事、商业结果。Build in public容易让掌声顶替了作品。学会获得注意力以后，要把重心放回作品本身。",
+   "images": {
+    "1": "7月的用量截图：120.05亿token，21个Git项目，460次提交"
+   },
+   "drop_images": [
+    2
+   ],
+   "replace": [
+    [
+     "<a href=\"https://www.superlinear.academy/c/main/v101\" target=\"_blank\" rel=\"noopener noreferrer\">写成文章</a>",
+     "写成文章"
+    ]
+   ]
+  },
+  {
+   "slug": "dont-build",
+   "title": "Don't build: 看清demo和production之间的鸿沟",
+   "post": "https://www.superlinear.academy/c/ai-resources/dont-build",
+   "date": "2026-07-29",
+   "group": "learn",
+   "description": "AI没有填平demo到production的鸿沟，只是让人更快走到鸿沟边上。动手之前先问自己：做出来以后，我真的想长期拥有它的维护成本吗？",
+   "images": {
+    "1": "GitHub上README的版本列表，从v68一直改到v85"
+   }
+  },
+  {
+   "slug": "landing-page-69-versions",
+   "title": "69 个版本，99 次 commit后，我做好了Stay Superlinear的主页",
+   "post": "https://www.superlinear.academy/c/share-your-projects/landing-page-iteration",
+   "date": "2026-07-17",
+   "group": "build",
+   "description": "代码已经是最便宜的部分。花时间的是想清楚产品是什么、为谁服务、正在犹豫的人此刻最需要看到什么。69版里最值得留下的几条经验。",
+   "images": {
+    "1": "Stay Superlinear主页第69版的首屏：「AI时代，最贵的是不断走对下一步」，旁边是立正和鸭哥的合影"
+   },
+   "wide": [
+    1
+   ],
+   "cut": [
+    [
+     "<p>如果你愿意帮我们继续迭代",
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "slug": "expert-interview-notes",
+   "title": "用AI做访谈整理，且不加戏",
+   "post": "https://www.superlinear.academy/c/share-your-projects/expert-interview",
+   "date": "2026-06-27",
+   "group": "make",
+   "description": "AI整理访谈常犯三个错：急着下结论，急着包装成模型，急着抹平不确定。这个开源skill只做一件事：留下有判断力的部分，不替谈话加戏。",
+   "drop_images": [
+    1
+   ],
+   "replace": [
+    [
+     "文章下面有srt文件，和用这个skill做出来的笔记作为案例，也欢迎大家去尝试改进，提交PR。",
+     "<a href=\"@post\">社区原帖</a>里有srt文件，和用这个skill做出来的笔记作为案例，也欢迎大家去尝试改进，提交PR。"
+    ]
+   ]
+  },
+  {
+   "slug": "low-cost-is-optionality",
+   "title": "低成本，是保留选择权",
+   "post": "https://www.superlinear.academy/c/posts/4798a7",
+   "date": "2026-06-23",
+   "group": "business",
+   "description": "成本是一种权力关系。每增加一笔固定成本，都在出售未来的选择权。低成本，就是保留说不、转向，以及承认自己错了的权利。"
+  },
+  {
+   "slug": "ai-human-task-spectrum",
+   "title": "不要一上来就让 AI 判断一百万条数据｜AI与人协作的任务光谱",
+   "post": "https://www.superlinear.academy/c/ai-resources/spectrum",
+   "date": "2026-06-19",
+   "group": "learn",
+   "description": "要从一百万条数据里抓出可疑的，先用程序筛掉确定的，再让AI处理规则不够用的，最后把关键判断留给人。每次人审的结果，再回来改进前两步。",
+   "images": {
+    "1": "示意图：如何搭建一个抓可疑数据的AI工作流，从程序筛查、AI判断到人工确认",
+    "2": "鸭哥在Pinterest企业培训里演示Session Explorer：把要人看的内容做成一个网页"
+   },
+   "cut": [
+    [
+     "<blockquote><p>这篇文章的背景是",
+     "",
+     ""
+    ]
+   ],
+   "replace": [
+    [
+     "c/public/edit-lesson/sections/900177/lessons/4030640",
+     "c/public/sections/900177/lessons/4030640"
+    ],
+    [
+     "这是我们<a href=\"https://www.superlinear.academy/c/ai/sections/334459/lessons/1240536\" target=\"_blank\" rel=\"noopener noreferrer\">AI Builders课程第三节的核心内容</a>。理念在：",
+     "理念在："
+    ]
+   ]
+  },
+  {
    "slug": "video-post-production-skill",
    "title": "我的视频后期流水线skill",
    "post": "https://www.superlinear.academy/c/tools/post-production",
@@ -309,6 +729,18 @@
    ]
   },
   {
+   "slug": "intensity",
+   "title": "Intensity：成事的底层变量",
+   "post": "https://www.superlinear.academy/c/posts/intensity",
+   "date": "2026-06-07",
+   "group": "quality",
+   "description": "技能、资源、方法都好补，真正难补的是intensity。从拉面店里一撸袖子，到咖啡师擦桌子的动作，讲做事的密度为什么决定成不成。",
+   "images": {
+    "1": "纽约的拉面快闪店Boil Boil Ramen，夜里的摊位",
+    "2": "视频画面：文波做咖啡，字幕是「加练到了第五杯」"
+   }
+  },
+  {
    "slug": "one-year-one-thing",
    "title": "真正难懂的建议：把一年押在一件事上",
    "post": "https://www.superlinear.academy/c/posts/superlinear",
@@ -324,6 +756,208 @@
    "videos": {
     "1": "视频《三条反直觉公式讲透复利》"
    }
+  },
+  {
+   "slug": "taste-is-sensing-quality",
+   "title": "Taste是你感受quality的能力，是可以提高的",
+   "post": "https://www.superlinear.academy/c/posts/taste-quality",
+   "date": "2026-04-30",
+   "group": "quality",
+   "description": "AI给的东西每一项都没问题，你看一眼还是觉得不对。那个“不对”就是taste。它不是主观偏好，分三个层次，也练得出来：八个具体的办法。"
+  },
+  {
+   "slug": "ai-product-levels",
+   "title": "AI产品的六个层次",
+   "post": "https://www.superlinear.academy/c/ai-resources/ai-product",
+   "date": "2026-04-25",
+   "group": "ai",
+   "description": "会用AI coding做东西，不等于会做AI系统。看一个东西是不是AI产品，看用户用它的时候AI有没有在干活。从套壳到AI原生系统，一共六层。",
+   "images": {
+    "1": "能力阶梯图：L3 AI Consumer、L4 AI Tinkerer、L5 AI Builder、L6 AI Architect"
+   },
+   "tables": {
+    "2": {
+     "caption": "L3到L6的差别",
+     "rows": [
+      [
+       "层级",
+       "关键词",
+       "你在做什么",
+       "AI在系统里的角色",
+       "主要局限"
+      ],
+      [
+       "L3 AI Consumer",
+       "Chatting",
+       "问 AI、用 AI 回答",
+       "咨询师",
+       "依赖模型运气，不会稳定化"
+      ],
+      [
+       "L4 AI Tinkerer / Vibe Coder",
+       "One-off",
+       "用 AI 写代码、做 demo",
+       "外包 / 代码生成器",
+       "happy path 可以，edge cases 崩"
+      ],
+      [
+       "L5 AI Builder",
+       "Reliability & Iteration",
+       "构建可靠 workflow",
+       "逻辑引擎",
+       "主要处理可控流程，开放任务较难"
+      ],
+      [
+       "L6 AI Architect",
+       "Orchestration & Integration",
+       "设计 AI 系统架构",
+       "系统控制层 / 智能层",
+       "需要综合工程、产品、数据和评估能力"
+      ]
+     ]
+    }
+   },
+   "videos": {
+    "1": "视频《Vibe Coding红利即将结束，未来什么样的AI人才最稀缺？｜AI Architect》"
+   },
+   "cut": [
+    [
+     "<p>层级关键词你在做什么",
+     "<p>更锋利地说：",
+     "<img alt=\"L3到L6的差别\">"
+    ]
+   ],
+   "replace": [
+    [
+     "<h2>正文</h2>",
+     "<hr>"
+    ]
+   ]
+  },
+  {
+   "slug": "ai-anxiety",
+   "title": "AI焦虑的三种形态和解决方法：从《道德经》第三章说起",
+   "post": "https://www.superlinear.academy/c/ai-resources/anxiety",
+   "date": "2026-04-21",
+   "group": "learn",
+   "description": "尚贤、贵难得之货、见可欲，正好对应三种AI焦虑：身份、物质、信息。焦虑来自消费太多、生产太少，解法是动手做事、不追hype、弄懂底层。",
+   "drop_images": [
+    1
+   ],
+   "replace": [
+    [
+     "关于hype和背后的人性，我回头也会单独出一期视频。其实很神奇",
+     "其实很神奇"
+    ],
+    [
+     "<a href=\"https://www.superlinear.academy/c/news/everybody-talks-about-it-nobody-knows-what-it-is-harness-engineering\" target=\"_blank\" rel=\"noopener noreferrer\">极少有人能讲清楚它到底是什么</a>",
+     "极少有人能讲清楚它到底是什么"
+    ],
+    [
+     "底层问题：<a class=\"entity\" href=\"https://www.superlinear.academy/c/ai-resources\" target=\"_blank\" rel=\"noopener noreferrer\">#Knowledge Bank</a>",
+     "底层问题："
+    ],
+    [
+     "这也是我们<a class=\"entity\" href=\"https://www.superlinear.academy/c/news\" target=\"_blank\" rel=\"noopener noreferrer\">#Deep News</a> 这一板块的意义。如果你看里面的文章，我们都会对“新概念”提出更加底层的拆解。这些文章能帮助你不断打破砂锅问到底，建立一个稳固的根基。",
+     ""
+    ],
+    [
+     "：<a class=\"entity\" href=\"https://www.superlinear.academy/c/share-your-projects\" target=\"_blank\" rel=\"noopener noreferrer\">#Share Your Projects</a>",
+     ""
+    ],
+    [
+     "：<a class=\"entity\" href=\"https://www.superlinear.academy/c/ai-resources\" target=\"_blank\" rel=\"noopener noreferrer\">#Knowledge Bank</a> <a class=\"entity\" href=\"https://www.superlinear.academy/c/main\" target=\"_blank\" rel=\"noopener noreferrer\">#Main Community</a>",
+     ""
+    ],
+    [
+     "用理解代替追踪：<a class=\"entity\" href=\"https://www.superlinear.academy/c/news\" target=\"_blank\" rel=\"noopener noreferrer\">#Deep News</a>",
+     "用理解代替追踪"
+    ]
+   ]
+  },
+  {
+   "slug": "quality-and-ai",
+   "title": "良质与 AI：为什么人类最不可替代的能力，反而是「看一眼才知道好不好」？",
+   "post": "https://www.superlinear.academy/c/ai-resources/quality",
+   "date": "2026-04-15",
+   "group": "quality",
+   "description": "AI能处理已经被定义的好，人能感受还没被定义的好。从Pirsig的《禅与摩托车维修艺术》讲到人和AI怎样协作，每一轮都由人来判断。",
+   "images": {
+    "1": "《Zen and the Art of Motorcycle Maintenance》封面",
+    "2": "课程画面：Make something people want，发现问题、做出方案、克服困难、找到市场，再来一遍"
+   },
+   "videos": {
+    "1": "视频《做事想长久，「上心」是必备的态度》"
+   },
+   "replace": [
+    [
+     "但它不在经验之中。<a class=\"entity\" href=\"https://www.superlinear.academy/c/main/consciousness\" target=\"_blank\" rel=\"noopener noreferrer\">#AI在修“名相”而非“实相”，那能修出意识吗？</a>",
+     "但它不在经验之中。"
+    ]
+   ],
+   "drop": [
+    "长文一篇"
+   ]
+  },
+  {
+   "slug": "learn-verbs-not-nouns",
+   "title": "为什么所有人都在学名词，但真正拉开差距的是动词",
+   "post": "https://www.superlinear.academy/c/ai-resources/verb",
+   "date": "2026-04-14",
+   "group": "learn",
+   "description": "LangChain、RAG、Fine-tune是名词，好认、好考核，所以大家都在学。真正决定成败的是动词：怎么拆任务、怎么分工、怎么判断好坏。",
+   "drop_images": [
+    1
+   ]
+  },
+  {
+   "slug": "ai-user-vs-ai-builder",
+   "title": "AI User 与 AI Builder 的 5 个差距，和背后具体技术原因｜科技大厂打工人版",
+   "post": "https://www.superlinear.academy/c/ai-resources/ai-mastery",
+   "date": "2026-04-10",
+   "group": "learn",
+   "description": "同一个模型，有人只能写点“差不多”的东西，有人已经搭成稳定产出的工作系统。五个差距都在方法上，每一个都能讲清技术原因，也都补得上。",
+   "drop_images": [
+    1
+   ],
+   "replace": [
+    [
+     "<a href=\"https://www.superlinear.academy/c/ai-resources/context-infra\" target=\"_blank\" rel=\"noopener noreferrer\">更成体系的架构问题</a>",
+     "更成体系的架构问题"
+    ]
+   ],
+   "drop": [
+    "截图是我们",
+    "当然，这些方法在我们课程里都有教",
+    "如果你想为自己员工进行培训"
+   ]
+  },
+  {
+   "slug": "ai-native-organization",
+   "title": "AI Native 的组织形态：当执行成本下降，组织必须重写",
+   "post": "https://www.superlinear.academy/c/ai-resources/ai-native-orgs",
+   "date": "2026-03-25",
+   "group": "work",
+   "description": "AI让个人快了，公司却没有变快。瓶颈在激励和组织摩擦。三家公司怎样重建团队，AI Native组织的三条原则，和决策者现在该做的四步。",
+   "drop_images": [
+    1
+   ],
+   "videos": {
+    "1": "视频《2026年最重要的能力之一，AI原生思维》"
+   },
+   "replace": [
+    [
+     "<a href=\"https://www.superlinear.academy/c/news/meta-ai-builder-pods\" target=\"_blank\" rel=\"noopener noreferrer\">鸭哥今天的deep news文章中系统分析了 Meta 在 Reality Labs 的做法</a>",
+     "鸭哥系统分析过 Meta 在 Reality Labs 的做法"
+    ],
+    [
+     "详细分析见本文附件《Meta AI Builder Pods》。",
+     ""
+    ]
+   ],
+   "drop": [
+    "如果你对 AI Native 组织建设"
+   ]
   },
   {
    "slug": "one-person-company",
@@ -352,6 +986,63 @@
      "但比\"how\"更重要的其实是\"what\"和\"why\"。",
      "比\"how\"更重要的其实是\"what\"和\"why\"。"
     ]
+   ]
+  },
+  {
+   "slug": "ai-interview",
+   "title": "2026，如何在面试中证明自己\"真的懂AI\"",
+   "post": "https://www.superlinear.academy/c/ai-resources/interview",
+   "date": "2026-03-17",
+   "group": "work",
+   "description": "AI mindset正在变成一轮单独的面试。多数人只讲到“我会用AI”这一层。三层都讲出来，才证明你能把AI带回真实业务。",
+   "drop_images": [
+    1,
+    2
+   ]
+  },
+  {
+   "slug": "ai-transformation-without-layoffs",
+   "title": "2026，更多企业会用“裁掉一半人”的方式进行AI转型，但有更好的方法",
+   "post": "https://www.superlinear.academy/c/ai-resources/ai-transformation",
+   "date": "2026-02-18",
+   "group": "work",
+   "description": "企业AI转型有一个不可能三角：和谐、有效、普适，只能同时占两个。为什么“裁掉一半人”大概率有效，个人怎么应对，管理者有什么更好的办法。",
+   "drop_images": [
+    1
+   ],
+   "cut": [
+    [
+     "<p>过去一年，我和鸭哥除了教课",
+     "我相信人类生产力的提高是一个不可阻挡的趋势",
+     "<p>"
+    ]
+   ],
+   "replace": [
+    [
+     "我们 <a class=\"entity\" href=\"https://www.superlinear.academy/c/ai-resources\" target=\"_blank\" rel=\"noopener noreferrer\">#Knowledge Bank</a> 里有很多文章讲的都是落地方法，其中最新的一篇是<a href=\"https://www.superlinear.academy/c/ai-resources/openclaw\" target=\"_blank\" rel=\"noopener noreferrer\">如何做一个好用很多的OpenClaw</a>。这些文章里任何一篇能吃透、能做到位，都会给自己能力带来很大提升。",
+     "落地方法可以看<a href=\"https://www.superlinear.academy/c/ai-resources/openclaw\" target=\"_blank\" rel=\"noopener noreferrer\">如何做一个好用很多的OpenClaw</a>，能吃透、能做到位，会给自己能力带来很大提升。"
+    ]
+   ]
+  },
+  {
+   "slug": "how-to-learn-ai",
+   "title": "学AI的两大误区：找课本（只看不动手），抄作业（依赖tutorial）",
+   "post": "https://www.superlinear.academy/c/ai-resources/ai-tutorial",
+   "date": "2026-02-09",
+   "group": "learn",
+   "description": "AI是一门手艺，懂概念不等于能交付。找课本让人把“懂了”当成“会了”，跟着tutorial走又跳过了最难的那几步。真正有效的练法是什么。",
+   "drop_images": [
+    1
+   ],
+   "replace": [
+    [
+     "羊城依赖",
+     "养成依赖"
+    ]
+   ],
+   "drop": [
+    "如果大家感兴趣的话",
+    "如果大家认同我们的理念"
    ]
   },
   {
@@ -473,6 +1164,35 @@
    "note": "这篇是我和Gemini一起写的。"
   },
   {
+   "slug": "dynamic-quality",
+   "title": "Dynamic Quality — 世界的本质",
+   "post": "https://www.superlinear.academy/c/posts/dynamic-quality",
+   "date": "2025-06-02",
+   "group": "quality",
+   "description": "quality是主观和客观相遇的那一刹那，是我们能抓到的唯一真实。为什么它一定是动态的，平时为什么抓不住，怎样才能一次次回到真实的体验。"
+  },
+  {
+   "slug": "b2b-saas-sales-misconceptions",
+   "title": "B2B SaaS销售三大误区",
+   "post": "https://www.superlinear.academy/c/posts/b2b-saas-sales",
+   "date": "2025-04-13",
+   "group": "business",
+   "description": "B2B SaaS的决策链很长，想买的人没法当场掏信用卡。所以好产品也离不开销售，好销售不靠能说会道，成交也不是一锤子买卖。",
+   "replace": [
+    [
+     "https://statsig.com/?utm_campaign=evangelism-h1&amp;utm_source=linkedin&amp;utm_medium=ppc&amp;utm_content=nurture",
+     "https://statsig.com/"
+    ],
+    [
+     "<h2>结语</h2>",
+     ""
+    ]
+   ],
+   "drop": [
+    "这个话题说实话非常小众"
+   ]
+  },
+  {
    "slug": "high-value-work",
    "title": "如何抓住那10%真正有价值的工作？",
    "post": "https://www.superlinear.academy/c/posts/12-10",
@@ -502,6 +1222,144 @@
      "希望本课的思路能给你一些实际启发。欢迎在评论区留下你的实践心得和疑问，我们一起讨论、一起进步。",
      ""
     ]
+   ]
+  },
+  {
+   "slug": "customer-growth-economics",
+   "title": "经济学的bug所在，和商业的本质",
+   "post": "https://www.superlinear.academy/c/posts/bug",
+   "date": "2025-02-20",
+   "group": "business",
+   "description": "为什么更好更快更便宜，反而做不大？教科书假定公司在找利润最大化的点，真实的生意是一个一个客户卖出来的，规模由获客成本和客户终身价值决定。",
+   "images": {
+    "1": "课程画面：产品决定利润",
+    "2": "课程画面：利润驱动规模",
+    "3": "课程画面：效率决定成败",
+    "4": "随着规模扩大，边际获客成本上升、客户终身价值下降，两条线相交的地方就是增长的尽头",
+    "5": "课程画面：Contrarian ideas are fundamentally new，左边是散落的信息，右边是把信息连起来的知识"
+   },
+   "wide": [
+    1,
+    2,
+    3
+   ],
+   "replace": [
+    [
+     "Customer acquistion cost (CAC) 和 Lifetime Value (LTC)",
+     "Customer acquisition cost (CAC) 和 Lifetime Value (LTV)"
+    ]
+   ]
+  },
+  {
+   "slug": "five-questions-about-chatgpt",
+   "title": "关于ChatGPT最重要的五个问题",
+   "post": "https://www.superlinear.academy/c/ai-resources/chatgpt",
+   "date": "2024-12-28",
+   "group": "ai",
+   "description": "写于2023年3月，GPT-4刚发布。ChatGPT是不是范式突破，两年内会到什么水准，壁垒在哪，该怎么用，人和它的本质区别是什么。",
+   "note": "这篇写于2023年初，GPT-4发布前后；2024年12月放进社区，文末的后记写了两处看错的地方。",
+   "images": {
+    "3": "从GPT-3到ChatGPT的演变图：先后加入代码训练、指令微调和RLHF",
+    "4": "八张小图：模型规模过了某个门槛，算术、问答等任务的准确率突然上升",
+    "5": "Fine-tuning和In Context Learning的对比图，来自张俊林的知乎文章",
+    "6": "作者画的关系图：预训练大模型、传统机器学习、In-context learning、InstructGPT和ChatGPT、New Bing",
+    "9": "朱松纯文章里乌鸦的例子：乌鸦学会让路上的车压开坚果，再等行人绿灯亮了去吃",
+    "10": "和New Bing的对话：乌鸦和鹦鹉的智能，本质区别是什么",
+    "11": "机器之心的报道：朱松纯认为大语言模型像一只巨鹦鹉",
+    "12": "用四川火锅和日料做Winograd测试，问ChatGPT句子里的「它」指的是谁",
+    "16": "OpenAI Foundry的产品说明和价目表，2023年2月17日的版本，按三个月和一年报价",
+    "20": "作者画的关系图：预训练大模型、传统机器学习、In-context learning、InstructGPT和ChatGPT、New Bing",
+    "21": "十几个大语言模型的对比表：训练目标、参数量、是否开放，和各自适合的任务",
+    "26": "作者画的关系图：预训练大模型、传统机器学习、In-context learning、InstructGPT和ChatGPT、New Bing",
+    "27": "Microsoft 365 Copilot发布页上的产品介绍",
+    "28": "Microsoft 365 Copilot示意图：把回答和应用指令送回Word、Excel、PPT、Teams和Outlook",
+    "29": "Microsoft 365 Copilot示意图：从Microsoft Graph取到你的数据，改写提示以后交给大语言模型"
+   },
+   "captions": [
+    4
+   ],
+   "wide": [
+    3,
+    4,
+    5,
+    6,
+    9,
+    20,
+    21,
+    26,
+    28,
+    29
+   ],
+   "drop_images": [
+    1,
+    7,
+    8,
+    13,
+    14,
+    15,
+    17,
+    18,
+    19,
+    22,
+    23,
+    24,
+    25,
+    30,
+    31
+   ],
+   "tables": {
+    "2": {
+     "caption": "ChatGPT之前的里程碑，和它们的意义",
+     "rows": [
+      [
+       "事件",
+       "意义"
+      ],
+      [
+       "Transformer问世：让深度学习模型可以“自由吸收”数据中的知识",
+       "大语言模型突破了参数和算力限制，从此语言模型也进入参数越多，数据越大，模型效果越好的时代。"
+      ],
+      [
+       "LLM内战，逐渐吊打老NLP：Google的Bert路线和OpenAI的GPT路线各有所长",
+       "GPT通过“自然语言生成任务”，兼容了几乎所有NLP问题；但是Bert比GPT2表现好。此时大语言模型已经开始吊打传统NLP模型了"
+      ],
+      [
+       "GPT3问世：展示in-context learning能力，简单调教下就能吊打精调过的很多模型",
+       "一方面让GPT模式初现一统江湖的潜质，一方面GPT3的in-context learning能力，展示了和过往ML的fine-tuning模式的本质区别，我们在下面单独详细展开"
+      ],
+      [
+       "InstructGPT：ChatGPT的交互模式，让GPT的能力，更加贴近人类真实交互方式",
+       "在in-context learning基础之上，进一步降低了prompting的门槛；一定程度解决了GPT-3生成结果与用户期望不一致的非预期输出，大幅降低了有害的、错误或偏差的输出结果，让GPT更符合人类胃口"
+      ],
+      [
+       "GPT读代码：代码训练能力的提升是GPT3到GPT3.5的重要迭代之一，模型可从而可以生成代码和理解代码",
+       "Codex模型读了大量代码，之后的GPT3.5模型涌现出了“乌鸦”的能力（第一问详解）。不光能读懂和生成代码，对语言本身的理解和推理能力也解锁了"
+      ],
+      [
+       "RLHF：ChatGPT背后的核心技术之一，让模型学习人类的偏好",
+       "全称是reinforcement learning from human feedback，通过构建人类反馈数据集，训练一个reward模型，模仿人类偏好对结果打分，是GPT-3后时代LLM越来越像人类对话的核心技术"
+      ],
+      [
+       "ChatGPT：InstructGPT的亲戚，但一些优化方式也带来了ChatGPT的更泛化和准确能力，再次引爆了AIGC",
+       "ChatGPT总体来说和InstructGPT一样是使用RLHF进行训练，但模型是基于GPT3.5，而且数据设置上也不同。ChatGPT是一个输入，模型给出多个输出，然后人给结果排序，让模型可以学习人类的排序策略，即使是一本正经的胡说八道看起来也很合理的样子。"
+      ]
+     ]
+    }
+   },
+   "replace": [
+    [
+     "<a href=\"https://doc.weixin.qq.com/doc/w3_AY8AUwZnAEYTRZAGn43T6aLmSIqvM?scode=AJEAIQdfAAou8O2XDiAY8AUwZnAEY\" target=\"_blank\" rel=\"noopener noreferrer\">另外一篇文章</a>截取了大佬们的赞誉",
+     ""
+    ],
+    [
+     "<h2><strong>正文</strong></h2>",
+     "<hr>"
+    ]
+   ],
+   "drop": [
+    "通过Prompt催眠ChatGPT",
+    "来自M小姐的朋友圈",
+    "最后给自己频道"
    ]
   }
  ]

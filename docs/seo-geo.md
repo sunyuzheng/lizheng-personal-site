@@ -42,7 +42,7 @@ GEO 不是一套独立于 SEO 的标签或提示词。对这个站最重要的�
 
 `/book/growth-data-analytics-playbook` 是《Growth Data Analytics Playbook》中文版：目录页加每章一页（`/1`到`/10`、`/conclusion`），由 `scripts/book-pages.ts` 在构建时写成静态HTML，全文在初始HTML里，只有中文、没有英文对应页；`/books` 与首页代表作链接到这里。来源与重建方法见 `content/books/growth-data-analytics-playbook-zh/README.md`。这些章节和既有`/book/`静态资源地址保持不变。
 
-`/writing` 是立正写的16篇中文长文（2026-12-27起），先发在超线性学院，这里每篇一页全文（`/writing/<slug>`），由 `scripts/essay-pages.ts` 在构建时写成静态HTML，只有中文。社区原帖留着：Circle没有给帖子设canonical的地方，所以只选社区以外没有第二份、站上也没有同题页面的文章；JSON-LD的 `discussionUrl` 指向原帖。立正2026-12-27的原话：「是利用社区内容提升我个人主页权重 seo和aeo 因为社区内容我都是fully own的」。选文标准、没有放的几篇和重建方法见 `content/writing/essays/README.md`。
+`/writing` 是立正写的50篇中文长文（2026-12-27起，当天先放16篇，再加34篇），都发在超线性学院，这里每篇一页全文（`/writing/<slug>`），由 `scripts/essay-pages.ts` 在构建时写成静态HTML，只有中文。社区原帖留着：Circle没有给帖子设canonical的地方，所以只能靠内容和链接让搜索引擎认这一份；站上已有同题页面的不放；JSON-LD的 `discussionUrl` 指向原帖。立正2026-12-27的原话：「是利用社区内容提升我个人主页权重 seo和aeo 因为社区内容我都是fully own的」。选文标准、没有放的几篇和重建方法见 `content/writing/essays/README.md`。
 
 `/writing/statsig` 是立正在Statsig博客写的19篇文章的中文版：列表页加每篇一页（`/writing/statsig/<原文slug>`），由 `scripts/writing-pages.ts` 在构建时写成静态HTML，全文在初始HTML里，只有中文；每页链接英文原文，JSON-LD用 `translationOfWork` 指向原文。入口在 `/writing` 和关于页「经历」，首页不放。来源与重建方法见 `content/writing/statsig-blog-zh/README.md`。
 

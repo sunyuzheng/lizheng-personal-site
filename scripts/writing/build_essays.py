@@ -4,16 +4,16 @@
 The source is content/writing/essays/: source/<slug>.html is a post's body as Circle stores it, and
 essays.json holds the page's own words, one entry per essay (title, date, the line shown in lists and
 search results, a description of every picture) and the few changes a page outside the community needs
-(pictures left out, lines that only made sense there). Run this locally after changing any of it:
+(pictures left out, lines and stretches that only made sense there). Run this locally after changing any of it:
 
     python3 scripts/writing/build_essays.py [--no-share-images]
 
-It needs beautifulsoup4 and Pillow, ffmpeg for the one clip, and Node with Playwright for the share
+It needs beautifulsoup4 and Pillow, ffmpeg for the clips, and Node with Playwright for the share
 images (see scripts/books/render.mjs), and writes
 
     content/writing/essays/html/         each essay's body, plus articles.json, which
                                          scripts/essay-pages.ts wraps into pages during the build
-    client/public/writing/essays/        web images (WebP), the clip and the share images
+    client/public/writing/essays/        web images (WebP), the clips and the share images
 
 Commit both. The site build itself never runs this. A change that no longer finds its text stops the
 build, so an edited post cannot silently lose or keep a line.
@@ -51,6 +51,8 @@ HERE = {
     "recording/orca": "/guests/jinjing-liang",
     "recording/xiachun": "/guests/chun-xia",
     "recording/davin-dong-how-ai-companies-hire": "/guests/davin-dong",
+    "recording/cursor-ryo-builder": "/guests/ryo-lu",
+    "ai-resources/cursor-ryo-builder": "/guests/ryo-lu",
 }
 # These lists point at the written companions in the community on purpose.
 KEEP_COMMUNITY = {"video-podcast-workflow"}
@@ -127,9 +129,10 @@ def table(data: dict) -> str:
         f'<tr><th scope="row">{html.escape(row[0])}</th>' + "".join(f"<td>{html.escape(c)}</td>" for c in row[1:]) + "</tr>"
         for row in rows
     )
+    kind = "data long" if max(len(row[0]) for row in rows) > 20 else "data"
     note = data["caption"] + (f"。{data['note']}" if data.get("note") else "")
     return (
-        f'<figure class="data"><div class="table"><table><thead><tr>{cells}</tr></thead>'
+        f'<figure class="{kind}"><div class="table"><table><thead><tr>{cells}</tr></thead>'
         f"<tbody>{body}</tbody></table></div><figcaption>{html.escape(note)}</figcaption></figure>"
     )
 
@@ -160,6 +163,15 @@ def body_of(entry: dict, essays: dict[str, str]) -> tuple[str, dict]:
             raise SystemExit(f"{slug}: found {raw.count(old)} times, expected once: {old[:60]}")
         raw = raw.replace(old, new.replace("@post", entry["post"]))
     raw = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", raw)
+    # A stretch of the post, from one piece of its HTML up to another (or to the end), and what stands there instead.
+    for start, until, instead in entry.get("cut", []):
+        if raw.count(start) != 1:
+            raise SystemExit(f"{slug}: found {raw.count(start)} times, expected once: {start[:60]}")
+        begin = raw.index(start)
+        end = raw.find(until, begin) if until else raw.rindex("</div>")
+        if end < 0:
+            raise SystemExit(f"{slug}: nothing after the cut reads {until[:60]}")
+        raw = raw[:begin] + instead + raw[end:]
     soup = BeautifulSoup(raw, "html.parser")
     root = soup.div
 
@@ -202,7 +214,8 @@ def body_of(entry: dict, essays: dict[str, str]) -> tuple[str, dict]:
         with Image.open(target) as saved:
             width, height = saved.size
         share = re.search(r"width:\s*(\d+)%", img.get("style", ""))
-        small = height > width * 1.15 or (share and int(share.group(1)) < 80)
+        # `wide`: pictures whose text has to be read, shown at full width whatever the post did.
+        small = n not in entry.get("wide", []) and (height > width * 1.15 or (share and int(share.group(1)) < 80))
         address = f"/writing/essays/{slug}/{target.name}"
         first_image = first_image or address
         alt = html.escape(entry["images"][str(n)])
@@ -243,12 +256,20 @@ def body_of(entry: dict, essays: dict[str, str]) -> tuple[str, dict]:
             with tempfile.TemporaryDirectory() as tmp:
                 original = Path(tmp) / "clip.mp4"
                 original.write_bytes(fetch(anchor["href"]))
-                scale = "scale=540:-2"
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(original), "-vf", scale, "-c:v", "libx264", "-crf", "27", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-map_metadata", "-1", "-movflags", "+faststart", str(clip)], check=True)
+                scale = "scale='if(gt(iw,ih),min(1280,iw),540)':-2"
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(original), "-vf", scale, "-c:v", "libx264", "-crf", "27", "-maxrate", "1000k", "-bufsize", "2000k", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-map_metadata", "-1", "-movflags", "+faststart", str(clip)], check=True)
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1", "-i", str(clip), "-frames:v", "1", "-q:v", "4", str(clip.with_suffix(".jpg"))], check=True)
+        with Image.open(clip.with_suffix(".jpg")) as poster:
+            width, height = poster.size
         address = f"/writing/essays/{slug}/{name}"
-        block = figure(soup, f'<video controls playsinline preload="none" poster="{address}.jpg" width="540" height="960"><source src="{address}.mp4" type="video/mp4"></video>', "", "small")
+        label = entry.get("clips", {}).get(name)
+        named = f' aria-label="{html.escape(label)}"' if label else ""
+        block = figure(soup, f'<video controls playsinline preload="none" poster="{address}.jpg" width="{width}" height="{height}"{named}><source src="{address}.mp4" type="video/mp4"></video>', "", "small" if height > width else "")
         lift(anchor, block)
+        if name in entry.get("captions", []):
+            line = block.find_next_sibling("p")
+            block.append(BeautifulSoup(f"<figcaption>{line.decode_contents().strip()}</figcaption>", "html.parser").figcaption)
+            line.decompose()
 
     # Empty lines, empty headings and line breaks at the edges are layout of the old editor.
     for heading in root.find_all(["h2", "h3"]):
@@ -307,30 +328,47 @@ def phrases(title: str) -> str:
     return "".join(f"<span>{html.escape(part)}</span>" for part in re.findall(r"[^：，｜？]+[：，｜？]*", title))
 
 
-def share_image(title: str, line: str, target: Path) -> None:
+def share_page(title: str, line: str) -> str:
     head, _, tail = title.partition("｜")
     if not tail and "：" in title:
         head, _, tail = title.partition("：")
     size = 76 if len(head) <= 16 else 64 if len(head) <= 26 else 54
     second = f'<p>{html.escape(tail)}</p>' if tail else ""
-    page = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+    return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Serif+SC:wght@700;900&display=block" rel="stylesheet">
 <style>
 html,body{{margin:0;padding:0}}body{{width:1200px;height:630px;overflow:hidden}}
 .og{{width:1200px;height:630px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0 96px;color:#f8f1e4;
 background:radial-gradient(110% 90% at 92% -10%,#1a5132 0%,rgb(26 81 50/0) 60%),linear-gradient(180deg,#0f3d23 0%,#0b2f1b 100%)}}
-h1{{margin:0;font:900 {size}px/1.28 "Noto Serif SC",serif;letter-spacing:.01em;text-wrap:balance}}h1 span{{display:inline-block}}
+h1,p{{word-break:keep-all;overflow-wrap:anywhere}}h1{{margin:0;font:900 {size}px/1.28 "Noto Serif SC",serif;letter-spacing:.01em;text-wrap:balance}}h1 span{{display:inline-block}}
 p{{margin:24px 0 0;font:700 36px/1.45 "Noto Serif SC",serif;color:#8fd6a9;text-wrap:balance}}
 .meta{{margin-top:44px;font:500 26px/1.6 "Noto Sans SC",sans-serif;color:rgb(248 241 228/.72)}}
 </style></head><body><div class="og"><h1>{phrases(head)}</h1>{second}<div class="meta">{html.escape(line)}</div></div>
-<script>document.fonts.ready.then(()=>document.body.dataset.ready="1")</script></body></html>"""
+<script>
+// A line may end between words, not inside one.
+const words = new Intl.Segmenter("zh", {{ granularity: "word" }});
+for (const node of document.querySelectorAll("h1 span, p")) {{
+  const parts = [...words.segment(node.textContent)];
+  node.textContent = "";
+  for (const {{ segment, isWordLike }} of parts) {{ if (isWordLike && node.hasChildNodes() && !/[“‘「《（(]$/.test(node.textContent)) node.append(document.createElement("wbr")); node.append(segment); }}
+}}
+document.fonts.ready.then(()=>document.body.dataset.ready="1")</script></body></html>"""
+
+
+def share_images(wanted: list) -> None:
+    """Draw every share image with one browser; `wanted` holds (title, line under it, file)."""
     with tempfile.TemporaryDirectory() as tmp:
-        source = Path(tmp) / "og.html"
-        source.write_text(page, encoding="utf-8")
-        png = Path(tmp) / "og.png"
-        subprocess.run(["node", str(RENDER), "shot", str(source), str(png), "1200", "630"], check=True)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        Image.open(png).convert("RGB").save(target, "JPEG", quality=86, optimize=True, progressive=True)
+        pages = []
+        for n, (title, line, _) in enumerate(wanted):
+            source = Path(tmp) / f"{n}.html"
+            source.write_text(share_page(title, line), encoding="utf-8")
+            pages.append([str(source), str(source.with_suffix(".png"))])
+        listing = Path(tmp) / "pages.json"
+        listing.write_text(json.dumps(pages), encoding="utf-8")
+        subprocess.run(["node", str(RENDER), "shots", str(listing), "1200", "630"], check=True, timeout=300)
+        for (_, png), (_, _, target) in zip(pages, wanted):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            Image.open(png).convert("RGB").save(target, "JPEG", quality=86, optimize=True, progressive=True)
 
 
 def main() -> None:
@@ -343,10 +381,10 @@ def main() -> None:
         body, facts = body_of(entry, essays)
         (OUT_HTML / f"{entry['slug']}.html").write_text(body + "\n", encoding="utf-8")
         articles.append({k: entry[k] for k in ("slug", "title", "description", "date", "group", "post")} | ({"note": entry["note"]} if entry.get("note") else {}) | facts)
-        if "--no-share-images" not in sys.argv:
-            share_image(entry["title"], "孙煜征 · lizheng.ai", PUBLIC / entry["slug"] / "og.jpg")
     if "--no-share-images" not in sys.argv:
-        share_image(f"{collection['title']}：工作、AI、内容，和机器接过工作以后的人", "孙煜征 · lizheng.ai", PUBLIC / "og.jpg")
+        line = "孙煜征 · lizheng.ai"
+        share_images([(e["title"], line, PUBLIC / e["slug"] / "og.jpg") for e in collection["articles"]]
+                     + [(f"{collection['title']}：工作、AI、内容、生意，和做事的标准", line, PUBLIC / "og.jpg")])
     (OUT_HTML / "articles.json").write_text(json.dumps(articles, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(articles)} essays, {sum(a['figures'] for a in articles)} figures, {sum(a['characters'] for a in articles)} characters")
 

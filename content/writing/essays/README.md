@@ -1,12 +1,12 @@
 # 立正的文章（`/writing`）
 
-立正写的16篇中文长文，先发在超线性学院。2026-12-27起全文也放在个人站：列表页 `/writing`，每篇一页 `/writing/<slug>`。入口在关于页「经历」和中文页脚，首页不放。每页链接社区原帖，讨论仍在那边。
+立正写的50篇中文长文，都发在超线性学院。2026-12-27起全文也放在个人站：先放了16篇，同一天立正说「我社区里写了那么多文章 要不合适的都放到writing里？」，又加了34篇。列表页 `/writing`，每篇一页 `/writing/<slug>`。入口在关于页「经历」和中文页脚，首页不放。每页链接社区原帖，讨论仍在那边。
 
 ## 这里有什么
 
 | 路径 | 内容 |
 |---|---|
-| `essays.json` | 列表页的标题、介绍和分组；每篇的标题、原帖地址、首发日期（太平洋时间）、一句话介绍、图片说明，以及和原帖不同的地方：`drop_images`（不放的图）、`tables`（截图改成的表格）、`replace`、`drop`、`drop_after`（改掉或去掉的句子）、`note`（页面顶上的说明） |
+| `essays.json` | 列表页的标题、介绍和分组；每篇的标题、原帖地址、首发日期（太平洋时间）、一句话介绍、图片说明，以及和原帖不同的地方：`wide`（图里的字要读得清，放满宽度）、`drop_images`（不放的图）、`tables`（截图改成的表格）、`videos`和`clips`（嵌入的视频和视频片段的说明）、`replace`、`drop`、`drop_after`（改掉或去掉的句子）、`cut`（去掉的整段：从哪句到哪句，换成什么）、`note`（页面顶上的说明） |
 | `source/<slug>.html` | 原帖正文，从Circle读出。不放的图只留一个占位 |
 | `html/` | **生成的**正文和 `articles.json`。构建时由 `scripts/essay-pages.ts` 套上页面 |
 
@@ -25,9 +25,10 @@ python3 scripts/writing/build_essays.py
 ## 加一篇之前
 
 - 只放立正自己写的、社区里不登录就能看的帖子。会员专享的帖子不放。
-- 全文只有社区那一份。Substack、知乎、公众号上已有的，搜索引擎早就认了那边的地址，再放一份没有用。
+- 别处已有一份也可以放。社区里被搜到最多的几篇，知识库（knowledge.superlinear.academy）上都有第二份，那份三个月里没有带来一次点击，所以不挡路。真正有人从搜索点进去的地方，才需要想清楚哪一份为主。
+- 过两年还值得读。工具对比、某个版本的教程、当周的记录、招人和课程通知不放。
 - 站上还没有讲同一件事的页面。已有的，改成从社区帖链到那一页。
-- 只在社区里说得通的话（下期预告、评论区见、给学员的招呼）去掉，或者改成链到原帖。
+- 只在社区里说得通的话（下期预告、评论区见、给学员的招呼、课程广告和折扣码）去掉，或者改成链到原帖。链到会员专享帖子的，去掉链接。
 - AI参与写成的，在页面顶上说明。
 
 ## 2026-12-27看过、没有放的
@@ -41,3 +42,11 @@ python3 scripts/writing/build_essays.py
 | `sb-list-ai` | 大部分是Gemini的回答 |
 | `simplistic` | 没写完的笔记 |
 | `lizheng-context` | 帖子里写明是AI整理的 |
+| `ai-builders-redesign-2026-11` | AI写的，大部分是课程介绍 |
+| `200-codex`、`share-your-projects/podcast` | 当时的工作记录 |
+| `alice-priscilla-karant`、`posts/community` | 课程推荐和招人，有时效 |
+| `video-production` | 贴进来的提示词和设备清单 |
+| `o3-vs-cursor`、`deepseek-r1`、`coding-ai` | 讲的是当时的工具和版本，已经过时 |
+| `posts/ai-agents`、`competency` | `ai-product-levels` 讲得更完整 |
+| `posts/ego` | 没写完 |
+| `posts/recording` | AI整理的嘉宾分享 |

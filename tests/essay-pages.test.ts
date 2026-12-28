@@ -29,7 +29,7 @@ describe("Yuzheng's essays at /writing", () => {
       const html = page(essay.slug);
       const url = `https://www.lizheng.ai/writing/${essay.slug}`;
       expect(html.match(/<h1[ >]/g), essay.slug).toHaveLength(1);
-      expect(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)![1].replace(/<[^>]+>/g, "").replaceAll("&quot;", '"')).toBe(essay.title);
+      expect(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)![1].replace(/<[^>]+>/g, "").replaceAll("&quot;", '"').replaceAll("&#39;", "'")).toBe(essay.title);
       expect(html).toContain(`<link rel="canonical" href="${url}"`);
       const graph = jsonLd(html);
       const article = (graph["@graph"] ?? [graph]).find((node: { "@type": string }) => node["@type"] === "Article");
@@ -63,6 +63,10 @@ describe("Yuzheng's essays at /writing", () => {
     const llms = buildLlmsTxt();
     const sitemap = essaySitemapUrls().map(entry => entry.loc);
     expect(list).toContain('href="/writing/statsig"');
+    // The links at the top reach a group each, and every group they name has something in it.
+    const jumps = [...list.matchAll(/href="#([a-z]+)"/g)].map(match => match[1]).filter(key => key !== "main");
+    expect(jumps.length).toBeGreaterThan(1);
+    for (const key of jumps) expect(list, key).toMatch(new RegExp(`id="${key}">[^<]+</h2>\\n<ol class="posts">\\n<li>`));
     expect(sitemap).toContain("https://www.lizheng.ai/writing");
     for (const { slug } of essays) {
       expect(list).toContain(`href="/writing/${slug}"`);

@@ -1,0 +1,79 @@
+<section aria-label="这篇在讲什么" class="tldr"><h2>TL;DR</h2><ul><li><p>一个并不AI原生的小团队，照常用微信和Notion，怎样接住一场千人大会前前后后几十轮修改？AIE上海我做的不只是后台，还有排议程、请嘉宾、宣传卖票和联系社区；这篇只复盘后台这一段：我人在西雅图，带着一个agent负责官网、议程和物料。从10月22日官网上线到大会结束，官网发布44次，73条修改需求上线66条，交付322张海报和大屏图。</p></li><li><p><strong>AI native不是每个环节都用上AI，而是保留大家最顺手的工作方式，找到其中最卡的那个限制，用AI把它撑大。</strong> 这次最卡的是交接：一条修改要在官网、PDF、海报、大屏之间传好几手。我们把这一整段交给一个人加一个agent走完。</p></li><li><p><strong>工具不换，只定一个“算数”的地方。</strong> 微信里商量，Notion里定稿；agent定时读表，说清楚的直接做完上线。</p></li><li><p><strong>想让同事用好AI，与其培训，不如当面把一件他们熟悉的活做完。</strong> 二十分钟出完一批嘉宾海报以后，大家对什么贵、什么便宜重新有了估计。</p></li><li><p><strong>又快又稳，靠两件事：</strong> 只重做真正受影响的部分，别让AI把人忙死；检查最后交出去的成品，不听AI说“检查过了”。</p></li></ul></section>
+<p>11月5日至6日，硅谷的AI工程师大会<a href="https://ai.engineer/shanghai/2026?lang=cn" rel="noopener" target="_blank">AI Engineer</a>第一次来到中国，在上海办了两天。五十多位嘉宾，主会场、应用分会场，还有展位演示。按主办方会后的初步统计，约1,700人报名，两天到场约1,600人。</p>
+<p>先看一段<a href="https://linkloud.com/" rel="noopener" target="_blank">Linkloud</a>团队分享的78秒现场回顾。</p>
+<figure><video aria-label="AIE上海大会78秒现场回顾" controls="" height="720" playsinline="" poster="/writing/essays/aie-shanghai-behind-the-scenes/aie-shanghai-summary.jpg" preload="none" width="1280"><source src="/writing/essays/aie-shanghai-behind-the-scenes/aie-shanghai-summary.mp4" type="video/mp4"/></video><figcaption><em>AIE上海大会现场回顾，Linkloud团队提供。</em></figcaption></figure>
+<p>微软Core AI产品副总裁<a href="https://ai.engineer/shanghai/2026/speakers/marco-casalaina?lang=cn" rel="noopener" target="_blank">Marco Casalaina</a>带来现场Demo，World Labs联合创始人<a href="https://ai.engineer/shanghai/2026/speakers/christoph-lassner?lang=cn" rel="noopener" target="_blank">Christoph Lassner</a>讲世界模型，Manus的<a href="https://ai.engineer/shanghai/2026/speakers/fan-bin?lang=cn" rel="noopener" target="_blank">Fan Bin</a>讲团队怎样围绕Agent重建日常工作，前Cursor设计负责人<a href="https://ai.engineer/shanghai/2026/speakers/ryo-lu?lang=cn" rel="noopener" target="_blank">Ryo Lu</a>则问：<a href="https://www.youtube.com/watch?v=y9Sg--RDtks" rel="noopener" target="_blank">当我们什么都能做，还知道自己想做什么吗？</a>议程上还有来自Google、Meta、HeyGen、MiniMax、月之暗面、阶跃星辰、Harvey、Visa的嘉宾，以及真格基金、线性资本的投资人。</p>
+<p><a href="https://ai.engineer/shanghai/2026/speakers/ying-yang?lang=cn" rel="noopener" target="_blank">杨滢（屠龙的胭脂井）</a>讲的是“AGI是解码能力，编码能力是壁垒”。她的分享在现场很受欢迎，会后观众群的复盘里，还专门聊到了“编码才是护城河”。</p>
+<figure><img alt="AIE上海主会场，座位坐满，后排和侧面也站着观众" decoding="async" height="720" loading="lazy" src="/writing/essays/aie-shanghai-behind-the-scenes/01.webp" width="1280"/><figcaption><em>上海主会场实拍。座位之外，后排和侧面也站着不少观众。</em></figcaption></figure>
+<p>这次AIE上海，我的活不只在后台。从夏天开始，排议程、请嘉宾、宣传卖票、联系各家社区，我都在做。临近大会，因为二胎，我没能回上海：11月5日大会开幕，同一天，我家老二在西雅图出生。所以最后这段时间，我更多在线上支持，官网、议程和宣传物料这条后台线也由我来扛。</p>
+<p>这篇只复盘后台这一段；请嘉宾、宣传卖票、联系社区这些，这次不展开。大会能落地，靠的是另一位联合主办人<a href="https://www.linkedin.com/in/mengyingli/" rel="noopener" target="_blank">孟颖</a>、AIE团队、Linkloud等一起筹备的伙伴、各家合作方，还有现场的工作人员和志愿者。嘉宾联络、合作对接、场地设备、接待和临场协调，线下许多事必须有人在现场当场判断、当场处理，最辛苦，也最关键。</p>
+<p>我们这个团队并不AI原生，用的也不是AI原生的工具。大家照常在微信里聊，在Notion里提需求，不用学提示词，也不用知道网站怎么部署。</p>
+<p>比如10月27日晚上，孟颖发来消息：一位讲者演讲当天上午还有别的安排，能不能挪到下午3:30以后？我这边已经晚上11点了，就把聊天记录转给AI，补了一句：</p>
+<blockquote><p>我去睡觉了，你调整完直接上线。</p></blockquote>
+<p>我顺手提了一句，估计和另一场对调就行。但两场时长不一样，不能只换名字。最后这场排到15:30，另一场提前到14:15，中间三场各提前五分钟，所有人的演讲时长都没变。第二天上午，新排期上线：官网、中英文议程PDF、Drive里的资料包都换成了新版；个人海报上不写具体时刻，一张都没重做。</p>
+<p>这件事里，我负责判断可以怎么调，AI负责算清楚、改完整、检查并发布。</p>
+<p>这样的修改，从官网上线到大会结束有几十轮。做出第一版不难，难的是一版版改下去，每一处都跟上。</p>
+<h2>一、小团队最卡的，是交接</h2>
+<p>常见的修改是这样的：讲者换了但讲题不变，英文名要改但中文名别动，演讲从20分钟改成15分钟，本人终于发来照片、之前的占位图要撤下。</p>
+<p>比如11月4日，Zilliz原定的讲者换成<a href="https://ai.engineer/shanghai/2026/speakers/rentong-guo?lang=cn" rel="noopener" target="_blank">郭人通</a>，讲题和时段都不变。听起来只是“换一个人”，实际要改首页、嘉宾目录、个人详情页、<a href="https://ai.engineer/shanghai/2026/program?lang=cn" rel="noopener" target="_blank">完整议程</a>、<a href="https://ai.engineer/shanghai/AIE-Shanghai-2026-Program-ZH.pdf" rel="noopener" target="_blank">中文</a>和<a href="https://ai.engineer/shanghai/AIE-Shanghai-2026-Program-EN.pdf" rel="noopener" target="_blank">英文</a>两份PDF、四个版本的个人海报，还有Drive里的合集和索引。旧个人页的链接已经有人拿到了，还得让它自动跳到新页面。</p>
+<figure><img alt="换一位嘉宾要改的东西：首页、嘉宾目录、个人页、议程PDF、个人海报和大屏图" decoding="async" height="1374" loading="lazy" src="/writing/essays/aie-shanghai-behind-the-scenes/02.webp" width="1400"/><figcaption><em>同一位嘉宾，要出现在不同地方。上图是当时实际交付的页面和文件；大屏图是之后为同一位嘉宾做的。</em></figcaption></figure>
+<p>按过去常见的分工，这一句话要拆给维护网站的人、翻译、设计和整理资料的人。小团队没有这么多人，就是一个人挨个做，还得记着有没有漏。</p>
+<p>每一份活单独看都不难。难的是前面改了，后面得知道；一份做完，另一份得跟上；最后还得有人确认，交出去的是同一版。<strong>就算每个人都用AI把手上那段做快了，交接一次也没少，等待和反复交代都还在。</strong></p>
+<p>这次，我把这一整件事交给同一个agent。它能读资料、改代码、生成文件、跑检查，也能操作Drive。我的工作是告诉它什么已经确定、哪些地方不能动，看到不对劲就纠正它。嘉宾资料、模板、生成脚本和做过的修改都留在项目里，下一次来新需求，它接着用，不用每次都从“帮我做张海报”开始。</p>
+<p>做完的标准也跟着变了：<strong>一项修改有没有完成，要看下一个用这份资料的人会不会拿错。</strong> 只改完官网就说好了，负责发海报的同事手里可能还是旧名字。</p>
+<p>我理解的AI native就是这样：<strong>不是每个环节都用上AI，而是保留大家最顺手的工作方式，找到其中最卡的那个限制，用AI把它撑大。</strong> 这次最卡的，是一条修改定下来以后，要经过多少人、多少次转述，才能全部做完。这和我3月在<a href="/writing/ai-native-organization">《AI Native 的组织形态》</a>里写的是同一个判断：AI让个人快了，公司却没快，瓶颈不在工具，在组织。这次是它在一个小团队里的样子。</p>
+<p>要把这个限制撑大，光有AI还不够，得先把流程想清楚。</p>
+<h2>二、工具不换：微信里商量，Notion里定稿</h2>
+<p>要让AI一直改对，它首先得知道哪一条才是最新的要求。一开始，需求散在微信群、私聊、邮件和附件里。同一个人可能先发一条，晚一点再补一句；有人说“这个改一下”，指的是某张截图上的某个位置。AI能读很多消息，但它分不清哪句话已经定了，哪句还在商量。</p>
+<p>我没有先做一个新的需求系统，也没要求队友学怎么给agent写提示词。10月22日，我们在原来的Notion工作区里建了一张常驻的表：要改什么、谁提的、什么时候提的，照片和素材附上或贴链接。同一个需求有补充，就接着写在原来的条目里。</p>
+<p>微信还是照常聊。唯一的新要求是别只在群里或私聊里找我：<strong>聊完之后，把要执行的那一版放进Notion。</strong></p>
+<figure><img alt="协作方式示意图：微信里讨论，Notion里留一条需求，我和AI在后台修改、检查、发布，队友回到原处拿结果" decoding="async" height="1448" loading="lazy" src="/writing/essays/aie-shanghai-behind-the-scenes/03.webp" width="1400"/><figcaption><em>这次协作方式的示意图，不是产品截图。大家不需要进入我的AI工作环境，也不需要了解网站怎样部署。</em></figcaption></figure>
+<p>那为什么不换成飞书，或者做一套更完整的新系统？</p>
+<p>因为大家的工作本来就在微信上。联系嘉宾、找合作伙伴、处理临时情况，都不只是我们内部几个人的事。内部换了工具，外面的人还是会在微信发来消息，我们反而要多搬一次。再让每个人重新适应通知、找文件、提需求的方式，新系统的功能也许更整齐，整个团队却不一定更快。<strong>工具在谁手里用得顺，比工具本身多先进更重要。</strong></p>
+<p>我们也不是什么界面都不做。给合作社区做了一个<a href="https://ai.engineer/shanghai/2026/community-kit?lang=cn" rel="noopener" target="_blank">网页工具</a>：选上自己的Logo、填好名称和优惠码，浏览器里直接生成海报下载。这里值得做界面，因为对方要的就是一张能直接发的成品；每家都来找我们要，反而多一道交接。</p>
+<figure><img alt="社区海报工具页面：左边填名称、Logo和优惠码，右边是实时生成的海报" decoding="async" height="1140" loading="lazy" src="/writing/essays/aie-shanghai-behind-the-scenes/04.webp" width="1140"/><figcaption><em>社区海报工具的正式页面：左边填社区名称，选Logo、购票渠道和优惠码，右边实时出海报，直接下载PNG。</em></figcaption></figure>
+<p>后台也改成了定时读这张表：先是一天两次，大会前两天改成每四小时一次。明确、没有冲突、在授权范围内的修改，做完检查就上线；缺资料或有冲突的，在原条目里写清楚卡在哪，不挡着别的事往前走。10月22日这张表有14条，到大会结束是73条，66条已上线。大会一结束，定时任务就关了。</p>
+<p>对队友来说，他们不需要知道我用的是哪个模型，只需要能提交修改、找到新版资料、看见事情有没有做完。</p>
+<p>所以我们其实只改了两件事：<strong>先用流程，把“到处找最新要求”变成“在一个地方查已经定下来的修改”；再用AI，让一个人能从资料、代码、排版，一直处理到发布和文件同步。</strong> 两件事配在一起，大家才少等、少问、少漏。</p>
+<h2>三、先让大家看见，什么已经变便宜了</h2>
+<p>这套协作要跑起来，队友还得知道现在可以提什么要求。</p>
+<p>我记得有一次筹备会，大家提到要给每位嘉宾做一张海报。我说这个简单，二十分钟就能做出来。做出来以后，开会的同事很惊讶：几十个人的照片、姓名、职衔和讲题，要一个个放进版面，在他们过去的经验里，怎么看都是一件很花时间的事。对我来说，这是早就见过AI能做到的事情。</p>
+<p>这件事省下的不只是一批海报的时间。<strong>它让大家重新估计了：什么事情现在已经很便宜，什么事情仍然贵。</strong> 同一个模板批量出图，可以很快；但某位嘉宾的职衔到底是什么、哪张照片是本人同意用的，仍然要找到可靠的资料。会批量排版，不等于可以替嘉宾编一份简介。</p>
+<p>后来大家经手的实际交付越来越多，对工作量的估计也越来越准。要双语版本、要每家社区自己的版本、要现场另一种尺寸，不会一想到“几十份”就先觉得做不了；哪些要求得先补资料、哪些改动会牵动已经发出去的议程，也越来越清楚。</p>
+<p>比如开幕前一晚十点（北京时间），一位同事跟控台对好了规格，在群里提：最好让AI给每位讲者都出一张28:5超宽大屏用的串场图。两个半小时后，62张图已经在Drive里，覆盖58位登台嘉宾和swyx的远程开场。同一批里，官网还换了两位讲者、撤下一场、补上七家媒体的Logo和十一场展位演示。第二天发现分会场的屏幕其实是5:3，就只重排分会场那12张，主会场50张一点没动。</p>
+<figure class="small"><img alt="七张大屏串场图：四张超宽屏给主会场，三张给分会场" decoding="async" height="1808" loading="lazy" src="/writing/essays/aie-shanghai-behind-the-scenes/05.webp" width="1400"/><figcaption><em>62张里的7张：上面四张给主会场的超宽屏，下面三张给分会场。</em></figcaption></figure>
+<p><strong>讲“AI很强”没有这个效果。给同事看一件他们熟悉的工作怎样被做完，才会改变下一次大家怎么安排工作。</strong></p>
+<h2>四、快：别让AI把人忙死</h2>
+<p>队友这边顺了，接下来要管的是AI自己。它拖慢事情，最常见的是两种。</p>
+<p>一种是问个不停。明明说了检查好就上线，它还是发来一长串确认，里面是提交编号、文件数量和校验信息。需要我判断的内容没变，我却又得回来点一次头。11月1日我终于跟它说：</p>
+<blockquote><p>上线呀，别总是跟我确认。哪次我没让你上线的？你这样反复确认，有点耽误事情。</p></blockquote>
+<p>如果每一步都要我回来批准，“我去睡觉了”这句话就没有意义。后来规则讲清楚了：新的人、没确认的身份、有冲突的资料，必须问；已经批准的修改，修一个bug、重跑一次失败的检查，不再变成一次新的审批。</p>
+<p>另一种是活越干越多。只是一个小改动，它也可能重新翻历史、重新生成物料、重复下载大包。每一步单看都像认真负责，加起来却让上线迟迟结束不了。11月4日我跟它说：</p>
+<blockquote><p>我发现你每次修改上线耗时都很长，你也看看哪些check是必要的，哪些其实是浪费的。</p></blockquote>
+<p>之后每次动手前，先分清三件事：这次到底改了什么，哪些结果还有效，哪些完全不用重做。</p>
+<p>效果在大会当天最明显。11月5日上午11点，大会正在进行，现场同事提议取消11:25那段五分钟休息，让后面一场分享和午休一起提前，下午的安排不动。我11:11确认，中途又补了一条规矩：官网先上线，再做别的。11:39，官网和中英文PDF已经是新版，新的午休11:40开始；三分钟后，Drive里九份相关资料也同步完了。62张串场图上没写具体时刻，一张都不用重做。</p>
+<p><strong>用了AI以后，也得防着自己从“催人干活”，变成“等AI把不需要的活也干完”。</strong></p>
+<h2>五、稳：检查成品，不听AI说“没问题”</h2>
+<p>快，不能靠少检查。AI确实会出错：有一版公开议程PDF里带上了内部说明，网页的时间表也出现过不该有的五分钟空档。能生成一个文件，不等于这个文件可以交出去。</p>
+<p>所以检查要落在别人真正拿到的东西上。模型说一句“我检查过了”，不算数。</p>
+<p>比如11家社区各有自己的宣传海报，一共44张，每张两个二维码。我们让程序从最终导出的图片里，把88个码一个个扫出来，比对它们指向的地址。这样查的是读者手里的图片，不只是生成图片时写进去的链接。</p>
+<figure class="small"><img alt="11家社区的专属海报总览" decoding="async" height="1374" loading="lazy" src="/writing/essays/aie-shanghai-behind-the-scenes/06.webp" width="1116"/><figcaption><em>11家社区的专属海报，每家一张的总览（每家四种版本，共44张）。每张带社区自己的Logo，有的还带专属优惠码；两个二维码分别是购票和完整议程。</em></figcaption></figure>
+<p>议程也一样：每场几点开始、几点结束，下一场能不能接上，分会场能不能在17:00前清场，都逐项算一遍。官网发布以后，再打开正式页面，实际下载一次那份PDF。</p>
+<p>至于海报好不好看、手机上读起来费不费劲、一个单独的十分钟分享有没有必要硬套进“Rapid Fire”分组，还是得站在观众的角度看。程序能替我算时间，替不了我判断什么样的安排让人舒服。</p>
+<p><strong>我需要的不是一个永远说“没问题”的AI，而是把容易算清、容易漏的事情真的查好，让我有精力判断那些列不成算式的问题。</strong></p>
+<h2>六、回头数一数，这条线做了多少</h2>
+<p>大会结束后，我让AI回查了这段时间的对话、代码记录和交付文件。只算我这一条线：</p>
+<ul><li><p><strong>官网</strong>：从10月22日上线到大会结束，发布44次，进入预览的候选版本67个。页面包括首页、完整议程、嘉宾目录、社区海报工具4个主要页面，以及58个嘉宾和主办人资料页。</p></li><li><p><strong>物料</strong>：212张个人海报、44张社区海报、62张大屏图、4张圆桌海报，另有中英文议程PDF各一份。个人海报从v1改到v15，之后还有局部修改。</p></li><li><p><strong>需求</strong>：Notion里73条，66条已上线、6条在等资料、1条不做。</p></li><li><p><strong>代码</strong>：我名下的发布分支累计新增4,839行、删除2,103行；整个上海站连同队友和其他agent的贡献，累计新增10,185行、删除3,581行，都含数据和测试。</p></li></ul>
+<figure><img alt="迭代记录：44次发布、67个预览、15个海报版本、322张图" decoding="async" height="1208" loading="lazy" src="/writing/essays/aie-shanghai-behind-the-scenes/07.webp" width="1400"/></figure>
+<figure><img alt="总账：62个页面、73条需求、30.32亿token" decoding="async" height="1464" loading="lazy" src="/writing/essays/aie-shanghai-behind-the-scenes/08.webp" width="1400"/></figure>
+<p>token有一个特别容易误读的数：这条主会话累计约30.32亿token，但其中约29.49亿（97%）是缓存输入，也就是长对话里一遍遍重读已有的上下文；新读入的约7,539万，模型输出约832万（含推理）。</p>
+<p>这个数也提醒了我：一个会话从头做到尾很省心，代价是每一步都要把旧账再读一遍。下一次，我会更早把稳定的资料和已完成的结果整理成文件，让AI只读当前任务需要的部分。</p>
+<p>如果换成熟练的人，用现成的模板和批处理工具来做这些开发、反复修改、物料制作和核对，按工作清单估算大约要105–173人时，也就是13–22个人日。</p>
+<h2>七、一个人能扛下的，是一整条线</h2>
+<p>我的时间花在哪了？给资料、定优先级、看效果、纠错，还有管着AI别过度做事。不再花在每一处文字替换、每一种尺寸的导出、每一次文件上传上。</p>
+<p>变化在于，一个人可以负责比过去完整得多的一段工作。队友交来一句“换成这位嘉宾”，我不必把它拆成几份再到处找人，而是带着AI，从资料一直处理到大家真正拿得到的新版本。这还只是我这一条线，团队里其他人也各自在用AI做事，那些不在这篇的账里。</p>
+<p>如果你的团队也很小，成员各有各的习惯，不一定要先搞一次“全员AI转型”。先看看大家现在最容易卡在哪里：是资料找不到，是总在等某个人，还是同一件事要反复交代？然后再决定，哪里应该用AI，哪里只需要把流程理顺。想让大家动起来，就先挑一件他们熟悉的活，完整做给他们看。</p>
+<p>对我来说，这次AI最实际的价值，是我人在西雅图、家里刚添了老二，这条线也没有停。大家继续用微信和Notion，已经说清楚的修改，不会因为我离开电脑就停在那里。</p>
+<h2>看看现场</h2>
+<figure><img alt="AIE上海大会现场合影" decoding="async" height="934" loading="lazy" src="/writing/essays/aie-shanghai-behind-the-scenes/09.webp" width="1400"/><figcaption><em>大会现场合影，来自大会摄影相册。这场大会是很多人一起办成的。</em></figcaption></figure>
+<p>更多现场照片可以看<a href="https://live.photoplus.cn/live/68607598?accessFrom=qrcode#/live" rel="noopener" target="_blank">大会完整相册</a>。AIE官方已经发布了<a href="https://www.youtube.com/watch?v=y9Sg--RDtks" rel="noopener" target="_blank">Ryo Lu的完整演讲</a>：《When we can do anything, do we still know what we want?》。<a href="https://ai.engineer/shanghai/2026/program?lang=cn" rel="noopener" target="_blank">完整议程和嘉宾资料</a>仍保留在官网。</p>

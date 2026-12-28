@@ -1,6 +1,6 @@
 <section aria-label="这篇在讲什么" class="tldr"><h2>TL;DR</h2><ul><li><p>我从2023年起就说，AI是两样东西：一台用自然语言调用的通用计算机，和可以规模化的智能。这个判断一直没变。今天有了computer use的Codex和Claude Code，已经非常接近这个形态，读得到你的文件，几乎什么事都能做。可它还被束缚着：它离不开那台电脑，而大多数人只有手机。</p></li><li><p>云电脑把Agent搬到了云上，哪儿都能用，却把文件绑在了自己的机器上。你得先进那台云电脑，才看得到自己的文件；Agent也只读得到那台机器里的东西。人和Agent，都不是这些文件的一等公民。</p></li><li><p>我们想要的AI，随时都在，懂你，还会主动替你做事。本地的Agent懂你，却不能随时都在；云电脑随时都在，却看不到完整的你。</p></li><li><p>往下推一层，要的是你和你的Agent在任何设备上，随时拿得到属于你的东西。再往下推一层，是文件系统，它需要一次大的革新：文件归人，不归设备，也不归哪一家的云；在哪儿打开都是同一份；录音、照片也读得懂；哪个Agent能读写什么，由你来定。</p></li><li><p>盖茨1990年就想要这样的东西。为此做的WinFS在2006年取消，卡在“读得懂”上：那时只能让人提前把每一种数据的格式定好。今天模型补上了这一层，剩下的是“归人”和“同一份”。</p></li><li><p>我的预测：AI的下一步，通用Agent要得到的突破在文件系统上。它未必明年就来，但谁先把这一层做好，谁就能把今天Codex的体验，带给没有电脑的人。</p></li></ul></section>
 <h2>1. Codex已经很接近“自然语言计算机”，可它离不开电脑</h2>
-<p>2023年3月，ChatGPT刚火起来的时候，我在<a href="https://www.superlinear.academy/c/ai-resources/chatgpt" rel="noopener" target="_blank">《关于ChatGPT最重要的五个问题》</a>里说，AI最重要的是两件事：它是一台用自然语言调用的通用计算机，也是可以规模化的智能。当时我把它们叫作“自然语言计算机”和“智力分发”。这个判断，到今天没变过。</p>
+<p>2023年3月，ChatGPT刚火起来的时候，我在<a href="/writing/five-questions-about-chatgpt">《关于ChatGPT最重要的五个问题》</a>里说，AI最重要的是两件事：它是一台用自然语言调用的通用计算机，也是可以规模化的智能。当时我把它们叫作“自然语言计算机”和“智力分发”。这个判断，到今天没变过。</p>
 <p>那年4月我录过一期<a href="https://youtu.be/e_h6aIPBXKw" rel="noopener" target="_blank">《盖茨和Altman眼中的GPT，是什么？》</a>，讲的也是这两件事。盖茨说，他这辈子见过两次革命性的技术演示，第一次是图形界面，第二次是GPT。图形界面的每个按钮实现一种特定的功能，需求稍微个性化一点，它就满足不了；GPT让我们第一次能用自然语言，去调用非常通用的技术。</p>
 <figure class="video"><a href="https://www.youtube.com/watch?v=e_h6aIPBXKw" rel="noopener" target="_blank"><img alt="视频《盖茨和Altman眼中的GPT，是什么？》" decoding="async" height="360" loading="lazy" src="https://i.ytimg.com/vi/e_h6aIPBXKw/hqdefault.jpg" width="480"/><span>在YouTube看视频</span></a><figcaption>视频《盖茨和Altman眼中的GPT，是什么？》</figcaption></figure>
 <p>现在，有了computer use的Codex和Claude Code，已经非常接近这个形态了。一句话下去，它们就在我的电脑上读文件、改文件、跑程序、上网查资料，还能直接操作电脑上的各种软件，几乎什么事都能做。比如，换车以后，过路费账户Good To Go的贴纸和账号弄乱了，我也记不清以前用的是哪个账号。我让Codex从邮件里找出账户、理清情况，再接着处理合并。</p>
@@ -20,7 +20,7 @@
 <p><strong>本地的Agent懂你，却不能随时都在；云电脑随时都在，却看不到完整的你。</strong></p>
 <h2>4. 往下推一层：随时随地拿得到属于你的东西</h2>
 <p>三个支柱往下推一层，要的是同一个条件：你和你的Agent，在任何时候、任何设备上，都拿得到属于你的东西，也拿得到属于互联网的东西。</p>
-<p>主动智能最能说明这一点。竞争对手的公告，是属于互联网的东西；你那个还在内测的项目，是属于你的东西。两边都看得到，Agent才知道这条公告要紧。属于互联网的那一半，今天的Agent已经做得不错，会搜，会读网页。难的是属于你的那一半，它散在你的电脑上、手机的各个App里，还有各家的云上。我以前写过：<strong>对AI来说，</strong><strong><a href="https://www.superlinear.academy/c/ai-resources/ai-mastery" rel="noopener" target="_blank">读不到的信息就等于不存在</a></strong><strong>。</strong></p>
+<p>主动智能最能说明这一点。竞争对手的公告，是属于互联网的东西；你那个还在内测的项目，是属于你的东西。两边都看得到，Agent才知道这条公告要紧。属于互联网的那一半，今天的Agent已经做得不错，会搜，会读网页。难的是属于你的那一半，它散在你的电脑上、手机的各个App里，还有各家的云上。我以前写过：<strong>对AI来说，</strong><strong><a href="/writing/ai-user-vs-ai-builder">读不到的信息就等于不存在</a></strong><strong>。</strong></p>
 <p>所以要打通本地和云端，打通手机和电脑。你在手机上叫起来的Agent，和你电脑上的那个，看到的是同一个你；你的电脑关了，它照样能干活。</p>
 <h2>5. 再往下推一层：文件系统需要一次大的革新</h2>
 <p>打通靠什么？你的东西放在哪，归谁，人和Agent怎么从任何地方读写它，回答这几件事的是文件系统。可今天的文件系统只管一台机器，网盘归某一家公司，App里的数据归各个App。<strong>所以我说，文件系统需要一次大的革新。</strong></p>

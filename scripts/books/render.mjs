@@ -3,8 +3,10 @@
 // PLAYWRIGHT_MODULE (default: the copy npx caches on this Mac).
 //
 //   node scripts/books/render.mjs shot <page.html> <out.png> <width> <height>
+//   node scripts/books/render.mjs shots <list.json> <width> <height>   (many pages, one browser: [[page.html, out.png], …])
 //   node scripts/books/render.mjs pdf <page.html> <out.pdf> [--cover]
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const moduleDir =
@@ -14,6 +16,12 @@ const { chromium } = createRequire(import.meta.url)(moduleDir);
 
 const [mode, input, output, ...rest] = process.argv.slice(2);
 const url = pathToFileURL(input).href;
+async function shoot(page, address, target) {
+  await page.goto(address);
+  await page.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 60000 });
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: target, type: "png" });
+}
 const browser = await chromium.launch({
   ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}),
 });
@@ -21,11 +29,11 @@ const browser = await chromium.launch({
 try {
   if (mode === "shot") {
     const [width, height] = rest.map(Number);
+    await shoot(await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 }), url, output);
+  } else if (mode === "shots") {
+    const [width, height] = [output, ...rest].map(Number);
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
-    await page.goto(url);
-    await page.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 60000 });
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: output, type: "png" });
+    for (const [source, target] of JSON.parse(readFileSync(input, "utf8"))) await shoot(page, pathToFileURL(source).href, target);
   } else if (mode === "pdf") {
     const cover = rest.includes("--cover");
     const page = await browser.newPage();

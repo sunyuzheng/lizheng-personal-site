@@ -70,7 +70,9 @@ export function essayIndex(): string {
 
 const STYLE = `
 .keep{display:inline-block}.orig a{white-space:nowrap}
-.group{margin-top:56px;font:700 clamp(21px,2.2vw,24px)/1.45 var(--serif)}
+.jump{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:22px;font-size:14.5px}
+.jump a{padding:6px 0;color:var(--on-forest-2);text-decoration:underline;text-decoration-color:rgb(248 241 228/.3);text-underline-offset:5px}.jump a:hover{color:var(--on-forest)}
+.group{margin-top:56px;scroll-margin-top:24px;font:700 clamp(21px,2.2vw,24px)/1.45 var(--serif)}
 .group:first-child{margin-top:0}
 .group+.posts{margin-top:16px}
 .tldr{margin-bottom:44px;padding:22px 24px 24px;border-radius:10px;background:#f3efe6}
@@ -80,13 +82,14 @@ const STYLE = `
 .prose .tldr p,.prose .tldr li{font-size:16px;line-height:1.85}
 .prose .tldr p{margin-top:8px}.prose .tldr li>p{margin-top:0}
 .prose figure.small img,.prose figure.small video{width:auto;max-width:min(100%,360px);max-height:560px;margin:0}
+.prose figure>video{display:block;width:100%;height:auto;border-radius:6px;background:#000}
 .prose figure.small video{display:block;border-radius:6px;background:#000;height:auto}
 .prose figure.video a{position:relative;display:block;max-width:480px;color:var(--ink)}
 .prose figure.video img{aspect-ratio:16/9;object-fit:cover}
 .prose figure.video span{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:999px;background:var(--forest);color:var(--on-forest);font-size:13.5px;line-height:1.5}
 .prose figure+p,.prose figure+ul,.prose figure+ol{margin-top:22px}
 @media(max-width:640px){.prose figure.data td{min-width:0}.prose figure.data th,.prose figure.data td{padding:9px 7px}.prose figure.data table{font-size:14px}}
-.prose tbody th{border-bottom:1px solid var(--rule);white-space:nowrap}
+.prose tbody th{border-bottom:1px solid var(--rule);white-space:nowrap}.prose .long tbody th{width:38%;white-space:normal;vertical-align:top}
 .prose pre{margin:16px 0 0;padding:14px 16px;border-radius:8px;background:#efe9dd;overflow-x:auto}
 .prose pre code{padding:0;background:none;font-size:13.5px}
 .also{margin-top:64px;padding-top:24px;border-top:2px solid var(--ink)}
@@ -111,7 +114,7 @@ function renderIndex(collection: EssayCollection, essays: Essay[]): string {
   const url = `${SITE_URL}${collection.path}`;
   const ordered = collection.groups.flatMap(group => essays.filter(essay => essay.group === group.key));
   const groups = collection.groups
-    .map(group => `<h2 class="group">${escapeHtml(group.title)}</h2>\n<ol class="posts">\n${essays.filter(essay => essay.group === group.key).map(essay => row(collection, essay)).join("\n")}\n</ol>`)
+    .map(group => `<h2 class="group" id="${group.key}">${escapeHtml(group.title)}</h2>\n<ol class="posts">\n${essays.filter(essay => essay.group === group.key).map(essay => row(collection, essay)).join("\n")}\n</ol>`)
     .join("\n");
   return frame({
     title: "立正的文章：AI、工作和职业 · 孙煜征",
@@ -133,10 +136,11 @@ function renderIndex(collection: EssayCollection, essays: Essay[]): string {
     },
     head: `<div class="head"><p class="kicker"><span>孙煜征</span><span>${essays.length}篇</span></p>
 <h1>${escapeHtml(collection.title)}</h1>
-<p class="lede">${escapeHtml(collection.lede)}</p></div>`,
+<p class="lede">${escapeHtml(collection.lede)}</p>
+<nav class="jump" aria-label="按题目找">${[...collection.groups, { key: "data", title: "数据科学和A/B实验" }].map(group => `<a href="#${group.key}">${escapeHtml(group.title)}</a>`).join("")}</nav></div>`,
     main: `<div class="body">
 ${groups}
-<h2 class="group">数据科学和A/B实验</h2>
+<h2 class="group" id="data">数据科学和A/B实验</h2>
 <ol class="posts">
 <li><a href="${STATSIG_WRITING_PATH}"><time>2024—2025</time><span><b>在Statsig写的19篇文章（中文版）</b></span><p>A/B实验、假设检验、贝叶斯与频率学派、因果推断和营销归因。</p></a></li>
 </ol>

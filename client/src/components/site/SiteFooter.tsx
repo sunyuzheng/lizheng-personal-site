@@ -2,7 +2,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { Mail } from "lucide-react";
 import { Link } from "wouter";
-import { STATSIG_WRITING_PATH } from "@shared/writing-links";
+import { WRITING_PATH } from "@shared/writing-links";
 import LizhengMark from "./LizhengMark";
 import { CONTACT_EMAIL, SHOP_URL, SITE_COPY, SITE_PAGES } from "./site-content";
 import { SocialIcon, socialLinks } from "./social";
@@ -85,7 +85,7 @@ export default function SiteFooter() {
                     <a href="/topics">按问题阅读</a>
                   </li>
                   <li>
-                    <a href={STATSIG_WRITING_PATH}>Statsig文章</a>
+                    <a href={WRITING_PATH}>文章</a>
                   </li>
                 </>
               )}

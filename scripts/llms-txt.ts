@@ -11,6 +11,7 @@
  *   members               shared/community-facts.ts (the community map's daily count)
  *   Ask Lizheng material  shared/ask-corpus.ts (the answer service's own counts)
  *   featured essays       the homepage's 代表文章 (client/src/components/home/content.ts)
+ *   essays on this site   content/writing/essays (scripts/essay-pages.ts)
  *   project topics        shared/wall-hubs.ts
  *
  * The prose is still written here by hand. Facts that are typed in keep their date; when one is
@@ -36,6 +37,7 @@ import {
 import { GUEST_COUNT, GUEST_VIDEO_COUNT, guestsFigure } from "../shared/guest-facts.ts";
 import { topicIds, topicLink } from "../shared/reading.ts";
 import { WALL_HUBS } from "../shared/wall-hubs.ts";
+import { essayIndex } from "./essay-pages.ts";
 
 /** The day the hand-written facts below were last checked against their sources. */
 export const LLMS_REVIEWED_AT = "2026-12-21";
@@ -195,6 +197,12 @@ Each figure keeps the date it was read.
 - [真本事：从会工作到会赚钱](${SITE}/zbs): written by Yuzheng Sun and published by 人民邮电出版社; career agency, capability building, side projects, and compounding work.
 - [Content Creation from Zero to One](${WHITE_LYU_AMAZON_URL}) by White Lyu (吕白): the English edition of 《从零开始做内容》, published by Superlinear Press in 2026. Yuzheng is its publisher, not its author.
 
+## Essays on This Site
+
+[lizheng.ai/writing](${SITE}/writing) has the full text of essays Yuzheng wrote in Chinese and first posted in Superlinear Academy, where people can answer him. Each page links its original post and carries the date it was first posted.
+
+${essayIndex()}
+
 ## Statsig Blog Posts in Chinese
 
 - [在Statsig写的文章](${SITE}/writing/statsig): Chinese editions of the 19 posts Yuzheng wrote on the Statsig blog between February 2024 and August 2025, one page each, on A/B testing, hypothesis testing, Bayesian and frequentist statistics, correlation and causation, marketing attribution, and experimentation systems. Every chart is kept and every page links its English original. Two posts are co-authored (with Pushpendra Nagtode and with Alexey Komissarouk, each listed first on the original), and one is a recap of a webinar with Ronny Kohavi; those pages say whose views are whose.
@@ -223,6 +231,7 @@ Chinese is the site's default language; English versions live under /en.
 - Enterprise AI training and deck library: [lizheng.ai/decks](${SITE}/decks) / [English](${SITE}/en/decks)
 - Podcast and creator invitations: [lizheng.ai/collab/creators](${SITE}/collab/creators) / [English](${SITE}/en/collab/creators)
 - Recommending Superlinear Academy with a discount code, for podcast hosts, creators and course alumni (in Chinese): [lizheng.ai/collab/affiliate](${SITE}/collab/affiliate)
+- Essays in Chinese: [lizheng.ai/writing](${SITE}/writing)
 - Statsig posts in Chinese: [lizheng.ai/writing/statsig](${SITE}/writing/statsig)
 - Sitemaps: ${SITE}/sitemap.xml (pages, guests, decks, book chapters, essays), ${SITE}/wall/sitemap.xml (member projects), ${SITE}/ask/sitemap.xml (public questions and answers)
 - GitHub: [github.com/sunyuzheng](https://github.com/sunyuzheng)

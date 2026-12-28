@@ -12,15 +12,16 @@ import { SEAL } from "../shared/ask-seal.ts";
 import { JOIN_STYLE, joinEntry } from "../shared/join-entry.ts";
 import { addCompanion } from "./library/companions.ts";
 import { pageKey, tagAnchors } from "../shared/outbound.ts";
+import { WRITING_PATH } from "../shared/writing-links.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = path.join(ROOT, "content", "writing", "statsig-blog-zh");
-const SITE_URL = "https://www.lizheng.ai";
+export const SITE_URL = "https://www.lizheng.ai";
 const PERSON_ID = `${SITE_URL}/#person`;
-const WEBSITE_ID = `${SITE_URL}/#website`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
 // The same person the rest of the site describes at PERSON_ID, named here too so a page read on its own
 // still says who wrote it.
-const PERSON = { "@type": "Person", "@id": PERSON_ID, name: "Yuzheng Sun", alternateName: ["孙煜征", "立正", "课代表立正"], url: `${SITE_URL}/` };
+export const PERSON = { "@type": "Person", "@id": PERSON_ID, name: "Yuzheng Sun", alternateName: ["孙煜征", "立正", "课代表立正"], url: `${SITE_URL}/` };
 
 interface Collection {
   path: string;
@@ -59,7 +60,7 @@ const authorName = (author: Post["authors"][number]) => (author.yuzheng ? "孙�
 const others = (post: Post) => post.authors.filter(author => !author.yuzheng).map(author => author.name).join("、");
 
 /** 2024-07-22 → 2024年7月22日 */
-function chineseDate(iso: string): string {
+export function chineseDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return `${y}年${m}月${d}日`;
 }
@@ -73,7 +74,7 @@ export function writingSitemapUrls(): Array<{ loc: string; lastmod: string }> {
   ];
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
@@ -81,7 +82,7 @@ function body(slug: string): string {
   return fs.readFileSync(path.join(SOURCE, "html", `${slug}.html`), "utf-8").trim();
 }
 
-const STYLE = `
+export const STYLE = `
 :root{--paper:#fbf9f5;--ink:#141714;--ink-2:#3b3f3a;--muted:#6b6e67;--faint:#9a9b93;--rule:#e6e0d4;--rule-2:#d5cebf;--green:#238343;--green-deep:#1c6f38;--green-text:#1c6b37;--forest:#0f3d23;--forest-2:#0b2f1b;--forest-glow:#1a5132;--on-forest:#f8f1e4;--on-forest-2:rgb(248 241 228/.78);--on-forest-3:rgb(248 241 228/.56);--serif:"Noto Serif SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--measure:700px;--gut:clamp(20px,5vw,56px);color-scheme:light}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:inherit;text-decoration:none}h1,h2,h3,h4,p,ol,ul,figure,blockquote{margin:0}
@@ -155,8 +156,26 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}footer a:hover{color:var(--g
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 
-function frame(collection: Collection, page: { title: string; description: string; canonical: string; type: "website" | "article"; jsonLd: unknown; head: string; main: string }): string {
-  const index = collection.path;
+/** What a page under /writing says about itself; the two collections (Statsig and the essays) share the frame. */
+export interface WritingPage {
+  title: string;
+  description: string;
+  canonical: string;
+  type: "website" | "article";
+  jsonLd: unknown;
+  head: string;
+  main: string;
+  /** The share image, 1200 by 630, as a path on this site. */
+  image: string;
+  imageAlt: string;
+  /** The list this page belongs to. */
+  index: string;
+  footer: string;
+  extraStyle?: string;
+}
+
+export function frame(page: WritingPage): string {
+  const index = page.index;
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -172,20 +191,20 @@ function frame(collection: Collection, page: { title: string; description: strin
 <meta property="og:title" content="${escapeHtml(page.title)}">
 <meta property="og:description" content="${escapeHtml(page.description)}">
 <meta property="og:url" content="${escapeHtml(page.canonical)}">
-<meta property="og:image" content="${SITE_URL}${index}/og.jpg">
+<meta property="og:image" content="${SITE_URL}${page.image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${escapeHtml(collection.title)}">
+<meta property="og:image:alt" content="${escapeHtml(page.imageAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(page.title)}">
 <meta name="twitter:description" content="${escapeHtml(page.description)}">
-<meta name="twitter:image" content="${SITE_URL}${index}/og.jpg">
+<meta name="twitter:image" content="${SITE_URL}${page.image}">
 <meta name="theme-color" content="#0f3d23">
 <link rel="icon" href="/favicon.jpg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.jpg">
 <link rel="preload" as="style" href="/fonts/serif.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="/fonts/serif.css"></noscript>
-<style>${STYLE.trim()}</style>
+<style>${STYLE.trim()}${page.extraStyle ?? ""}</style>
 <script type="application/ld+json">${JSON.stringify(page.jsonLd).replace(/</g, "\\u003c")}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -201,11 +220,18 @@ ${page.head}
 <main id="main">
 ${page.main}
 </main>
-<footer><div class="body"><span>${escapeHtml(collection.title)} · 中文版</span><nav aria-label="更多"><a href="${index}">全部文章</a><a href="/about">关于我</a><a href="/">lizheng.ai</a></nav></div></footer>
+<footer><div class="body"><span>${escapeHtml(page.footer)}</span><nav aria-label="更多"><a href="${index}">全部文章</a><a href="/about">关于我</a><a href="/">lizheng.ai</a></nav></div></footer>
 </body>
 </html>
 `;
 }
+
+const framed = (collection: Collection) => ({
+  image: `${collection.path}/og.jpg`,
+  imageAlt: collection.title,
+  index: collection.path,
+  footer: `${collection.title} · 中文版`,
+});
 
 function authorNodes(post: Post) {
   return post.authors.map(author => (author.yuzheng ? PERSON : { "@type": "Person", name: author.name }));
@@ -214,6 +240,7 @@ function authorNodes(post: Post) {
 function breadcrumbs(collection: Collection, last?: { name: string; url: string }) {
   const items = [
     { name: "立正", url: `${SITE_URL}/` },
+    { name: "文章", url: `${SITE_URL}${WRITING_PATH}` },
     { name: collection.title, url: `${SITE_URL}${collection.path}` },
     ...(last ? [last] : []),
   ];
@@ -233,13 +260,14 @@ function renderIndex(collection: Collection, posts: Post[]): string {
       { ...breadcrumbs(collection), "@id": `${url}#breadcrumb` },
     ],
   };
-  return frame(collection, {
+  return frame({
+    ...framed(collection),
     title: `${collection.title}（中文版）· 孙煜征`,
     description: collection.description,
     canonical: url,
     type: "website",
     jsonLd,
-    head: `<div class="head"><p class="kicker"><span>${escapeHtml(collection.kicker)}</span><span>${posts.length}篇</span></p>
+    head: `<div class="head"><p class="kicker"><a href="${WRITING_PATH}">文章</a><span>中文版</span><span>${posts.length}篇</span></p>
 <h1>${escapeHtml(collection.title)}</h1>
 <p class="lede">${escapeHtml(collection.lede)}</p></div>`,
     main: `<div class="body"><ol class="posts" reversed>
@@ -291,7 +319,8 @@ function renderPost(collection: Collection, posts: Post[], index: number): strin
   };
   const byline = post.coauthored ? `<p class="orig">作者：${post.authors.map(author => escapeHtml(authorName(author))).join("、")}（按原文署名顺序）</p>` : "";
   const notes = post.notes.length ? `<div class="note">${post.notes.map(note => `<p>${escapeHtml(note)}</p>`).join("")}</div>\n` : "";
-  return frame(collection, {
+  return frame({
+    ...framed(collection),
     title: `${post.title} · 孙煜征`,
     description: post.description,
     canonical: url,
@@ -310,15 +339,17 @@ ${pager}
   });
 }
 
+export function writePage(dist: string, route: string, html: string): void {
+  const directory = path.join(dist, ...route.split("/").filter(Boolean));
+  fs.mkdirSync(directory, { recursive: true });
+  fs.writeFileSync(path.join(directory, "index.html"), tagAnchors(addCompanion(html, route), pageKey(route)), "utf-8");
+}
+
 /** Writes the list page and every post page into the built site (dist/public). */
 export function writeWritingPages(dist: string): number {
   const collection = loadCollection();
   const posts = loadPosts();
-  const write = (route: string, html: string) => {
-    const directory = path.join(dist, ...route.split("/").filter(Boolean));
-    fs.mkdirSync(directory, { recursive: true });
-    fs.writeFileSync(path.join(directory, "index.html"), tagAnchors(addCompanion(html,route), pageKey(route)), "utf-8");
-  };
+  const write = (route: string, html: string) => writePage(dist, route, html);
   write(collection.path, renderIndex(collection, posts));
   posts.forEach((_, i) => write(postPath(collection, posts[i]), renderPost(collection, posts, i)));
   return posts.length + 1;

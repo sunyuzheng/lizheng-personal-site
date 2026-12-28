@@ -1,0 +1,217 @@
+[
+ {
+  "slug": "embodied-ai-under-one-percent",
+  "title": "通用具身智能，我给的概率不到1%：AI能取代的，是语言说得清的那部分",
+  "description": "AI的智能是从语言里压缩出来的。一个三维物体怎么表示成数据，到今天没有共识。所以通用具身智能等的是一次科学突破，不能从ChatGPT外推。",
+  "date": "2026-12-11",
+  "group": "ai",
+  "post": "https://www.superlinear.academy/c/ai-resources/embodied-ai-under-one-percent",
+  "figures": 6,
+  "videos": [],
+  "image": "/writing/essays/embodied-ai-under-one-percent/01.webp",
+  "characters": 4997
+ },
+ {
+  "slug": "office-next-factory",
+  "title": "写字楼是下一个工厂：AI拿走的，是人最薄的那层智能",
+  "description": "AI接手写字楼里的工作，GPT-2之后就能看到了。它拿走的是能写成文字的那层智能，这一层在人身上很薄。人的大头，一直是写不下来的那部分。",
+  "date": "2026-11-30",
+  "group": "work",
+  "post": "https://www.superlinear.academy/c/ai-resources/office-next-factory",
+  "figures": 7,
+  "videos": [],
+  "image": "/writing/essays/office-next-factory/01.webp",
+  "characters": 5501
+ },
+ {
+  "slug": "ai-spend-per-engineer",
+  "title": "公司每天为一个程序员花1800美元，为他的AI只花80，这说明AI的发展才刚刚开始",
+  "description": "公司雇一个程序员，一天花1800美元。给他用AI，一天只花80美元，而且这已经是用得最多的那5%。这笔账算出来的，是AI还有多早，和公司接下来最想要什么样的人。",
+  "date": "2026-11-22",
+  "group": "ai",
+  "post": "https://www.superlinear.academy/c/ai-resources/to-b-token-ceiling",
+  "figures": 0,
+  "videos": [],
+  "image": null,
+  "characters": 6395
+ },
+ {
+  "slug": "anthropic-ipo-s1",
+  "title": "Anthropic招股书六问：野心是取代所有知识工作｜历史最大IPO",
+  "description": "前九个月净亏1040亿美元，其中1046亿是估值上涨带来的账面变动。把几百页招股书拆成六个问题：赚不赚钱、增长真不真、为什么还要上市、贵不贵，配图都标了页码。",
+  "date": "2026-11-18",
+  "group": "ai",
+  "post": "https://www.superlinear.academy/c/posts/anthropic-ipo-s1",
+  "figures": 14,
+  "videos": [
+   {
+    "id": "tOCXPnwkT4s",
+    "title": "视频《Anthropic是下一张AI船票，还是历史最大资本泡沫？》，32分钟"
+   }
+  ],
+  "image": "/writing/essays/anthropic-ipo-s1/01.webp",
+  "characters": 6858
+ },
+ {
+  "slug": "agent-file-system",
+  "title": "Agent的下一个突破，在文件系统",
+  "description": "本地的Agent懂你，却离不开那台电脑。云电脑随时都在，却看不到完整的你。再往下推一层，缺的是一个归人、不归设备的文件系统，盖茨1990年就想要它。",
+  "date": "2026-11-09",
+  "group": "ai",
+  "post": "https://www.superlinear.academy/c/ai-resources/agent-file-system",
+  "figures": 5,
+  "videos": [
+   {
+    "id": "e_h6aIPBXKw",
+    "title": "视频《盖茨和Altman眼中的GPT，是什么？》"
+   }
+  ],
+  "image": "/writing/essays/agent-file-system/01.webp",
+  "characters": 5915
+ },
+ {
+  "slug": "short-video-editing-with-ai",
+  "title": "短视频剪辑，我已经全部交给AI了｜为什么不让AI去点剪映",
+  "description": "录完说一句“剪了发了吧”，剪辑、字幕、配图、封面、上传排期都由AI做完，8月到10月底剪了105条。为什么让它直接写代码剪，不让它去点剪映。",
+  "date": "2026-10-31",
+  "group": "make",
+  "post": "https://www.superlinear.academy/c/ai-resources/short-video-editing-with-ai",
+  "figures": 5,
+  "videos": [],
+  "image": "/writing/essays/short-video-editing-with-ai/01.webp",
+  "characters": 5107
+ },
+ {
+  "slug": "ai-narrative-traps",
+  "title": "通过Jev，辨清AI新技术的叙事陷阱：谁替你决定了什么叫“厉害”？",
+  "description": "新技术常先让你接受怎样才算“厉害”，再证明自己厉害。用Jev走一遍五步判断，再回头看当时为什么建议不必追LangChain、MCP、OpenClaw。",
+  "date": "2026-09-20",
+  "group": "ai",
+  "post": "https://www.superlinear.academy/c/ai-resources/ai-builders-learning-path",
+  "figures": 3,
+  "videos": [],
+  "image": "/writing/essays/ai-narrative-traps/01.webp",
+  "characters": 11341
+ },
+ {
+  "slug": "life-after-work",
+  "title": "AI接过工作之后，人生的问题才刚刚开始",
+  "description": "AI仍然是图灵机，能接过越来越多的执行。任务清单空出来以后，怎样过这一生，是我们还没有开始回答的问题。",
+  "date": "2026-09-18",
+  "group": "people",
+  "post": "https://www.superlinear.academy/c/ai-resources/ai-limits-and-human-renaissance",
+  "figures": 0,
+  "videos": [
+   {
+    "id": "XndRPrmQOWU",
+    "title": "马兆远的演讲《人生必修课——揭秘世界的底层逻辑》"
+   }
+  ],
+  "image": null,
+  "characters": 6513
+ },
+ {
+  "slug": "video-podcast-workflow",
+  "title": "我是怎样做视频播客的",
+  "description": "从2020年做视频播客到现在，用Riverside远程录制，用Transistor托管。选麦克风、分轨剪辑、中文字幕、RSS、直播、自己做播客网站，一步一步写全。",
+  "date": "2026-09-14",
+  "group": "make",
+  "post": "https://www.superlinear.academy/c/posts/video-podcast-workflow",
+  "figures": 6,
+  "videos": [],
+  "image": "/writing/essays/video-podcast-workflow/01.webp",
+  "characters": 9234
+ },
+ {
+  "slug": "apple-voice-memos-ai-context",
+  "title": "Intake Skill：用好苹果设备，把上下文留在自己手里",
+  "description": "不用再买录音设备。苹果的语音备忘录负责录音和同步，Intake Skill接着转录、整理。音频和文字都是自己的文件，以后换什么模型都能接着用。",
+  "date": "2026-09-10",
+  "group": "make",
+  "post": "https://www.superlinear.academy/c/tools/intake-skill-apple-voice-memos-context",
+  "figures": 2,
+  "videos": [],
+  "image": "/writing/essays/apple-voice-memos-ai-context/01.webp",
+  "characters": 2680
+ },
+ {
+  "slug": "second-renaissance",
+  "title": "AI会带来第二次文艺复兴，我们需要自己的佛罗伦萨",
+  "description": "工业革命让我们富足，也把人变成了零件。AI接手这些工作以后，人要重新回答自己的价值是什么，也需要一座能互相看见的城。",
+  "date": "2026-09-07",
+  "group": "people",
+  "post": "https://www.superlinear.academy/c/ai-resources/ai-second-renaissance-florence",
+  "figures": 2,
+  "videos": [],
+  "image": "/writing/essays/second-renaissance/01.webp",
+  "characters": 3463
+ },
+ {
+  "slug": "video-post-production-skill",
+  "title": "我的视频后期流水线skill",
+  "description": "一期视频录完，字幕、高光、文章、标题和简介由一条9步流水线做出来，每一步都留下文件。能用规则确定的，不交给模型自由发挥。",
+  "date": "2026-06-18",
+  "group": "make",
+  "post": "https://www.superlinear.academy/c/tools/post-production",
+  "figures": 1,
+  "videos": [],
+  "image": "/writing/essays/video-post-production-skill/01.webp",
+  "characters": 4047
+ },
+ {
+  "slug": "one-year-one-thing",
+  "title": "真正难懂的建议：把一年押在一件事上",
+  "description": "学校让人以为多投入一点就多收获一点。真实世界的回报来自复利和阈值：每天3小时，连续一年，押在一件够聚焦、有空间、自己感兴趣的事上。",
+  "date": "2026-05-07",
+  "group": "work",
+  "post": "https://www.superlinear.academy/c/posts/superlinear",
+  "figures": 1,
+  "videos": [
+   {
+    "id": "4V8aNnJZAJw",
+    "title": "视频《三条反直觉公式讲透复利》"
+   }
+  ],
+  "image": "/writing/essays/one-year-one-thing/02.webp",
+  "characters": 2091
+ },
+ {
+  "slug": "one-person-company",
+  "title": "AI时代的超级个体，最重要的不是生产力：不要用更快的速度原地打转",
+  "description": "一人公司的上限在销售。产品要投入5年，决定利润空间；销售要练3个月，决定规模；换AI工具只要1周，只影响增速。",
+  "date": "2026-03-19",
+  "group": "work",
+  "post": "https://www.superlinear.academy/c/posts/opc",
+  "note": "这篇改写自我的一期视频，讲的是一人公司“做什么”和“为什么难”。",
+  "figures": 1,
+  "videos": [],
+  "image": "/writing/essays/one-person-company/01.webp",
+  "characters": 4952
+ },
+ {
+  "slug": "history-of-white-collar-work",
+  "title": "白领工作的诞生与消亡：第四次浪潮的前夜",
+  "description": "白领成为主导阶层，还不到一个人的一辈子。从农业、工业到白领时代，看这份工作是怎么来的，AI替代的是哪一部分，价值接下来流向哪里。",
+  "date": "2025-11-22",
+  "group": "work",
+  "post": "https://www.superlinear.academy/c/posts/knowledge_worker",
+  "note": "这篇是我和Gemini一起写的。",
+  "figures": 0,
+  "videos": [],
+  "image": null,
+  "characters": 8166
+ },
+ {
+  "slug": "high-value-work",
+  "title": "如何抓住那10%真正有价值的工作？",
+  "description": "工作会自动填满空白时间，也会找到最擅长它的人。所以拒绝低价值工作最好的办法，是主动去做高价值的工作。怎么找，怎么练判断力，讲了三个方法。",
+  "date": "2025-03-30",
+  "group": "work",
+  "post": "https://www.superlinear.academy/c/posts/12-10",
+  "note": "这篇是我课程里一节课的逐字稿，由o1-pro改写成文。",
+  "figures": 0,
+  "videos": [],
+  "image": null,
+  "characters": 4229
+ }
+]

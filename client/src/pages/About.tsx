@@ -16,7 +16,7 @@ import {
   membersWan,
 } from "@shared/community-facts";
 import { guestsFigure } from "@shared/guest-facts";
-import { STATSIG_WRITING_PATH } from "@shared/writing-links";
+import { STATSIG_WRITING_PATH, WRITING_PATH } from "@shared/writing-links";
 import { pick, useLanguage, type Lang } from "@/contexts/LanguageContext";
 import { withLanguage } from "@/lib/language-url";
 import { applyPageSeo } from "@/lib/seo";
@@ -570,10 +570,15 @@ export default function About() {
                     <i aria-hidden="true">→</i>
                   </a>
                   {lang === "zh" && (
-                    // A static page outside the React app, so a plain link.
-                    <a className="lz-link" href={STATSIG_WRITING_PATH}>
-                      在Statsig写的19篇文章（中文版） <i aria-hidden="true">→</i>
-                    </a>
+                    // Static pages outside the React app, so plain links.
+                    <>
+                      <a className="lz-link" href={WRITING_PATH}>
+                        立正的文章 <i aria-hidden="true">→</i>
+                      </a>
+                      <a className="lz-link" href={STATSIG_WRITING_PATH}>
+                        在Statsig写的19篇文章（中文版） <i aria-hidden="true">→</i>
+                      </a>
+                    </>
                   )}
                   <a
                     className="lz-link"

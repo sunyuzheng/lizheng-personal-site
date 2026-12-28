@@ -51,6 +51,7 @@ import { bookSitemapUrls } from "./book-pages.ts";
 import { englishGuest, englishSlugs, hasEnglishEdition } from "../shared/english-guests.ts";
 import { guestPageModified } from "../shared/guest-reading.ts";
 import { readingSitemap } from "./reading-pages.ts";
+import { essaySitemapUrls } from "./essay-pages.ts";
 import { writingSitemapUrls } from "./writing-pages.ts";
 import { deckSitemapUrls } from "./deck-pages.ts";
 import { planTranscripts } from "./transcripts/plan.ts";
@@ -276,6 +277,7 @@ function buildSitemapXml(guests: GuestProfile[]) {
     ...deckSitemapUrls(),
     ...bookSitemapUrls(),
     ...writingSitemapUrls(),
+    ...essaySitemapUrls(),
     ...readingSitemap,
     { loc: "https://www.lizheng.ai/ideas", lastmod: "2026-12-21" },
     ...englishSlugs.map(slug => ({ loc: `${SITE_URL}/en/guests/${slug}`, lastmod: guestPageModified(guests.find(guest => guest.slug === slug)!) })),

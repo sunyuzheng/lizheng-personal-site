@@ -1,0 +1,508 @@
+{
+ "path": "/writing",
+ "title": "文章",
+ "kicker": "立正 · 孙煜征",
+ "lede": "我写的长文：AI怎么改变工作，一项新技术值不值得追，内容怎么做，机器接过工作以后人做什么。",
+ "description": "孙煜征（立正）写的长文：AI怎么改变工作、怎么判断一项新技术、怎么用AI做视频和播客，以及机器接过工作以后人做什么。另有19篇Statsig英文文章的中文版。",
+ "dateModified": "2026-12-27",
+ "groups": [
+  {
+   "key": "work",
+   "title": "工作和职业"
+  },
+  {
+   "key": "ai",
+   "title": "看懂AI"
+  },
+  {
+   "key": "make",
+   "title": "我怎么用AI做内容"
+  },
+  {
+   "key": "people",
+   "title": "AI之后的人"
+  }
+ ],
+ "articles": [
+  {
+   "slug": "embodied-ai-under-one-percent",
+   "title": "通用具身智能，我给的概率不到1%：AI能取代的，是语言说得清的那部分",
+   "post": "https://www.superlinear.academy/c/ai-resources/embodied-ai-under-one-percent",
+   "date": "2026-12-11",
+   "group": "ai",
+   "description": "AI的智能是从语言里压缩出来的。一个三维物体怎么表示成数据，到今天没有共识。所以通用具身智能等的是一次科学突破，不能从ChatGPT外推。",
+   "images": {
+    "1": "课程画面：「压缩可能就是泛化」，能解释数据的最短规则，在新情况上最管用",
+    "2": "AI Builders卫衣背面：几个点之间的连线，最粗的那条写着here's to the crazy ones",
+    "3": "和刘嘉教授对谈的画面：从脑科学来看，AI必然会取代大脑，但很难取代小脑",
+    "4": "立正拿着手机，讲机器为什么很难拿起并转动它",
+    "5": "和郑昌熙教授对谈的画面，字幕是「机器人等不来GPT时刻」",
+    "6": "冰山图：水面上是提示词、工具、教程，水面下是技术直觉和产品直觉"
+   },
+   "replace": [
+    [
+     "在评论区告诉我为什么",
+     "在<a href=\"@post\">原帖评论区</a>告诉我为什么"
+    ],
+    [
+     "这是我们在超线性学院想和大家一起做的事",
+     "这是我们在<a href=\"https://www.superlinear.academy/\">超线性学院</a>想和大家一起做的事"
+    ]
+   ]
+  },
+  {
+   "slug": "office-next-factory",
+   "title": "写字楼是下一个工厂：AI拿走的，是人最薄的那层智能",
+   "post": "https://www.superlinear.academy/c/ai-resources/office-next-factory",
+   "date": "2026-11-30",
+   "group": "work",
+   "description": "AI接手写字楼里的工作，GPT-2之后就能看到了。它拿走的是能写成文字的那层智能，这一层在人身上很薄。人的大头，一直是写不下来的那部分。",
+   "images": {
+    "1": "Sam Altman 2021年文章《Moore's Law for Everything》的开头",
+    "2": "2023年4月的视频《盖茨和Altman眼中的GPT，是什么？》",
+    "3": "和刘嘉教授对谈的画面：从脑科学来看，AI必然会取代大脑，但很难取代小脑",
+    "4": "冰山图：水面上是人人抄得走的提示词、工具、教程，水面下是技术直觉、产品直觉、世界模型和手艺",
+    "6": "一本书的封底，中间写着Everyday Consciousness，外圈是爱、童年、历史等十二个词",
+    "7": "立正在社区写下的三个课题：三年看工作方式与人才标准，十年看AI时代的教育，二十年看自己的世界模型",
+    "8": "冯骥文章截图：「这次AI革命，至少有两点不一样。一是迁徙的高地没了。」"
+   },
+   "drop_images": [
+    5
+   ],
+   "replace": [
+    [
+     "你在这个社区里，其实已经是一个很好的开始了。",
+     ""
+    ],
+    [
+     "我们做这个社区，是想让大家有一个能好好转型的环境。",
+     "我们做<a href=\"https://www.superlinear.academy/\">超线性学院</a>这个社区，是想让大家有一个能好好转型的环境。"
+    ],
+    [
+     "欢迎大家在评论里说说自己的看法，尤其是有孩子的朋友。",
+     "欢迎在<a href=\"@post\">原帖的评论</a>里说说自己的看法，尤其是有孩子的朋友。"
+    ]
+   ]
+  },
+  {
+   "slug": "ai-spend-per-engineer",
+   "title": "公司每天为一个程序员花1800美元，为他的AI只花80，这说明AI的发展才刚刚开始",
+   "post": "https://www.superlinear.academy/c/ai-resources/to-b-token-ceiling",
+   "date": "2026-11-22",
+   "group": "ai",
+   "description": "公司雇一个程序员，一天花1800美元。给他用AI，一天只花80美元，而且这已经是用得最多的那5%。这笔账算出来的，是AI还有多早，和公司接下来最想要什么样的人。",
+   "replace": [
+    [
+     "在我们社区里，已经有人",
+     "在超线性学院里，已经有人"
+    ]
+   ]
+  },
+  {
+   "slug": "anthropic-ipo-s1",
+   "title": "Anthropic招股书六问：野心是取代所有知识工作｜历史最大IPO",
+   "post": "https://www.superlinear.academy/c/posts/anthropic-ipo-s1",
+   "date": "2026-11-18",
+   "group": "ai",
+   "description": "前九个月净亏1040亿美元，其中1046亿是估值上涨带来的账面变动。把几百页招股书拆成六个问题：赚不赚钱、增长真不真、为什么还要上市、贵不贵，配图都标了页码。",
+   "images": {
+    "1": "净亏1040亿美元的构成：1046亿是账面变动，其余为正5.6亿，经营现金流净流入66亿",
+    "2": "每收1块钱的服务成本：2024年1.95块，2025年0.60块，2026年前九个月0.15块，毛利率从负95%到85%",
+    "3": "332亿美元收入花到哪去：服务客户的算力48亿，训练和研究约140亿，人49亿，渠道和市场55亿，其他53亿，多花12.6亿",
+    "4": "Anthropic每年收入：2023年0.41亿，2024年3.86亿，2025年46亿，2026年前九个月332亿美元",
+    "5": "同一批客户一年后花的钱：上市云软件公司中位数1.08倍，Snowflake 1.58倍，Anthropic 9倍",
+    "6": "每人每月花在Claude上的钱：不用Claude Code的不到75美元，用得最多的5%约1500美元",
+    "7": "二季度经营利润9.7亿，三季度负5.7亿，临时买短期算力50亿，替员工配捐股票20亿",
+    "8": "已签的算力合同9009亿美元：未来12个月707亿，到2030年底累计4516亿，2031到2045年4493亿",
+    "9": "算力合同付给谁：博通1612亿，谷歌云1213亿起，SpaceXAI 1205亿，亚马逊1100亿起",
+    "10": "2026年三季度对比：Anthropic收入170亿、调整后经营利润25亿，OpenAI收入约100亿、调整后约负109亿",
+    "11": "按发行价估值1.50万亿美元，约为过去12个月收入的43倍、年化收入的19倍",
+    "12": "财富500强客户花在Claude上的钱不到总支出的0.1%，用得最深的10家不到1%",
+    "13": "Anthropic自己怎么干活：90%以上代码由Claude写，每个工程师每天代码量是2024年的45倍，5300人，人均创收660万美元",
+    "14": "立正和Joe Kumar在Anthropic楼外的街边合影"
+   },
+   "videos": {
+    "1": "视频《Anthropic是下一张AI船票，还是历史最大资本泡沫？》，32分钟"
+   },
+   "replace": [
+    [
+     "我们社区里就有人一个月",
+     "超线性学院里就有人一个月"
+    ]
+   ]
+  },
+  {
+   "slug": "agent-file-system",
+   "title": "Agent的下一个突破，在文件系统",
+   "post": "https://www.superlinear.academy/c/ai-resources/agent-file-system",
+   "date": "2026-11-09",
+   "group": "ai",
+   "description": "本地的Agent懂你，却离不开那台电脑。云电脑随时都在，却看不到完整的你。再往下推一层，缺的是一个归人、不归设备的文件系统，盖茨1990年就想要它。",
+   "images": {
+    "1": "立正Mac上给Agent读的文件：AGENTS.md 43行、CLAUDE.md 1行、MAP.md 154行，Claude Code的记忆165个文件",
+    "2": "电脑上的Codex和云电脑的对比：前者读得到你的文件但离不开电脑，后者手机上就能用但只懂那台机器里的你",
+    "3": "一层层往下推：我们要的AI，需要在任何设备上拿得到你的东西，最底下是文件系统的一次大革新",
+    "4": "2003年的WinFS把理解放在数据库，今天的Agent把理解放在模型，文件保持普通文件夹和Markdown",
+    "5": "2013年盖茨在Reddit上回答最希望上市的未完成产品，网友猜是WinFS，他回Correct!"
+   },
+   "videos": {
+    "1": "视频《盖茨和Altman眼中的GPT，是什么？》"
+   },
+   "replace": [
+    [
+     "欢迎留言告诉我。",
+     "欢迎在<a href=\"@post\">原帖</a>里留言告诉我。"
+    ]
+   ]
+  },
+  {
+   "slug": "short-video-editing-with-ai",
+   "title": "短视频剪辑，我已经全部交给AI了｜为什么不让AI去点剪映",
+   "post": "https://www.superlinear.academy/c/ai-resources/short-video-editing-with-ai",
+   "date": "2026-10-31",
+   "group": "make",
+   "description": "录完说一句“剪了发了吧”，剪辑、字幕、配图、封面、上传排期都由AI做完，8月到10月底剪了105条。为什么让它直接写代码剪，不让它去点剪映。",
+   "images": {
+    "1": "AI剪的短视频累计条数：8月15条，9月31条，10月59条，到10月31日共105条",
+    "2": "最近发的12条短视频的封面",
+    "3": "11月的排期：YouTube后台排好30条，每天下午5点一条",
+    "4": "冰山图：提示词、教程、工具在水面上，一分钟就能抄走",
+    "5": "同一期视频改前改后：第一版画面上只有人，改后留下了真实的评论区和原页面"
+   },
+   "replace": [
+    [
+     "欢迎把链接贴在评论区。",
+     "欢迎把链接贴在<a href=\"@post\">原帖评论区</a>。"
+    ]
+   ]
+  },
+  {
+   "slug": "ai-narrative-traps",
+   "title": "通过Jev，辨清AI新技术的叙事陷阱：谁替你决定了什么叫“厉害”？",
+   "post": "https://www.superlinear.academy/c/ai-resources/ai-builders-learning-path",
+   "date": "2026-09-20",
+   "group": "ai",
+   "description": "新技术常先让你接受怎样才算“厉害”，再证明自己厉害。用Jev走一遍五步判断，再回头看当时为什么建议不必追LangChain、MCP、OpenClaw。",
+   "images": {
+    "1": "Jev官网的宣传语：193.6倍更快，444.6倍更便宜",
+    "2": "一条玩笑帖：马斯克花10亿美元也买不到我的薄肌，所以薄肌才是顶级稀缺资产",
+    "4": "AI Builders课程页：在OpenAI、Anthropic、Google工作的学员写的公开评价"
+   },
+   "drop_images": [
+    3
+   ]
+  },
+  {
+   "slug": "life-after-work",
+   "title": "AI接过工作之后，人生的问题才刚刚开始",
+   "post": "https://www.superlinear.academy/c/ai-resources/ai-limits-and-human-renaissance",
+   "date": "2026-09-18",
+   "group": "people",
+   "description": "AI仍然是图灵机，能接过越来越多的执行。任务清单空出来以后，怎样过这一生，是我们还没有开始回答的问题。",
+   "videos": {
+    "1": "马兆远的演讲《人生必修课——揭秘世界的底层逻辑》"
+   }
+  },
+  {
+   "slug": "video-podcast-workflow",
+   "title": "我是怎样做视频播客的",
+   "post": "https://www.superlinear.academy/c/posts/video-podcast-workflow",
+   "date": "2026-09-14",
+   "group": "make",
+   "description": "从2020年做视频播客到现在，用Riverside远程录制，用Transistor托管。选麦克风、分轨剪辑、中文字幕、RSS、直播、自己做播客网站，一步一步写全。",
+   "images": {
+    "1": "2020年8月的第一期视频《人工智能@互联网大厂》",
+    "2": "Riverside后台：两位参与者的素材分别列在Tracks里",
+    "3": "Riverside的AI工具面板：Magic Audio和Smart layouts已开启",
+    "4": "Transistor上的单集页，有播放器、节目介绍和订阅入口",
+    "5": "用Transistor搭的播客主页",
+    "6": "自己做的播客页面"
+   },
+   "captions": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "replace": [
+    [
+     "或在社区<a href=\"https://www.superlinear.academy/u/452cd000\" target=\"_blank\" rel=\"noopener noreferrer\">私信我</a>",
+     "或在社区<a href=\"https://www.superlinear.academy/u/452cd000\">私信我</a>"
+    ]
+   ]
+  },
+  {
+   "slug": "apple-voice-memos-ai-context",
+   "title": "Intake Skill：用好苹果设备，把上下文留在自己手里",
+   "post": "https://www.superlinear.academy/c/tools/intake-skill-apple-voice-memos-context",
+   "date": "2026-09-10",
+   "group": "make",
+   "description": "不用再买录音设备。苹果的语音备忘录负责录音和同步，Intake Skill接着转录、整理。音频和文字都是自己的文件，以后换什么模型都能接着用。",
+   "images": {
+    "1": "Mac上的语音备忘录：手表录的那一条Recording 104已经自动同步过来",
+    "2": "Intake的本地看板：累计24段音频，按日期列出转录和报告"
+   },
+   "replace": [
+    [
+     "如果还需要群里提到的 speaker diarization",
+     "如果还需要 speaker diarization"
+    ]
+   ]
+  },
+  {
+   "slug": "second-renaissance",
+   "title": "AI会带来第二次文艺复兴，我们需要自己的佛罗伦萨",
+   "post": "https://www.superlinear.academy/c/ai-resources/ai-second-renaissance-florence",
+   "date": "2026-09-07",
+   "group": "people",
+   "description": "工业革命让我们富足，也把人变成了零件。AI接手这些工作以后，人要重新回答自己的价值是什么，也需要一座能互相看见的城。",
+   "images": {
+    "1": "王慧文的即刻帖：落在清华以南、大钟寺以北这个方框里的项目，业绩远超方框以外",
+    "2": "立正在佛罗伦萨旅行时的旧照，背景是领主广场"
+   },
+   "captions": [
+    1,
+    2
+   ],
+   "replace": [
+    [
+     "我在斯斯私董群看到这张图，也因此把这篇酝酿了很久的文章发了出来。",
+     ""
+    ],
+    [
+     "我邀请社区里的所有人，一起",
+     "我邀请<a href=\"https://www.superlinear.academy/\">超线性学院</a>里的所有人，一起"
+    ]
+   ]
+  },
+  {
+   "slug": "video-post-production-skill",
+   "title": "我的视频后期流水线skill",
+   "post": "https://www.superlinear.academy/c/tools/post-production",
+   "date": "2026-06-18",
+   "group": "make",
+   "description": "一期视频录完，字幕、高光、文章、标题和简介由一条9步流水线做出来，每一步都留下文件。能用规则确定的，不交给模型自由发挥。",
+   "images": {
+    "1": "工作流总览：转录、精校、断句、说话人标注、高光、文章、标题、YouTube简介、Google Doc交付九步，以及各步的输出文件和引擎"
+   },
+   "drop_images": [
+    2
+   ],
+   "drop": [
+    "生成的给嘉宾看的",
+    "生成的封面"
+   ],
+   "replace": [
+    [
+     "<p><a href=\"https://github.com/sunyuzheng/lizheng-video-production\" target=\"_blank\" rel=\"noopener noreferrer\">https://github.com/sunyuzheng/lizheng-video-production</a></p>",
+     "<p>开源在GitHub：<a href=\"https://github.com/sunyuzheng/lizheng-video-production\">sunyuzheng/lizheng-video-production</a></p>"
+    ],
+    [
+     "简单版介绍：",
+     "简单版介绍"
+    ],
+    [
+     "详细版介绍：",
+     "详细版介绍"
+    ]
+   ]
+  },
+  {
+   "slug": "one-year-one-thing",
+   "title": "真正难懂的建议：把一年押在一件事上",
+   "post": "https://www.superlinear.academy/c/posts/superlinear",
+   "date": "2026-05-07",
+   "group": "work",
+   "description": "学校让人以为多投入一点就多收获一点。真实世界的回报来自复利和阈值：每天3小时，连续一年，押在一件够聚焦、有空间、自己感兴趣的事上。",
+   "images": {
+    "2": "一条帖子讲2014年DeepMind创始人哈萨比斯和扎克伯格吃饭，发现他对AI、VR、3D打印一样热情，最后把公司卖给了谷歌"
+   },
+   "drop_images": [
+    1
+   ],
+   "videos": {
+    "1": "视频《三条反直觉公式讲透复利》"
+   }
+  },
+  {
+   "slug": "one-person-company",
+   "title": "AI时代的超级个体，最重要的不是生产力：不要用更快的速度原地打转",
+   "post": "https://www.superlinear.academy/c/posts/opc",
+   "date": "2026-03-19",
+   "group": "work",
+   "description": "一人公司的上限在销售。产品要投入5年，决定利润空间；销售要练3个月，决定规模；换AI工具只要1周，只影响增速。",
+   "images": {
+    "1": "白板上的提纲：OPC的上限是销售；三要素是产品5年、销售3个月、效率1周；Agentic AI操作系统"
+   },
+   "drop_images": [
+    2
+   ],
+   "note": "这篇改写自我的一期视频，讲的是一人公司“做什么”和“为什么难”。",
+   "drop": [
+    "课代表立正（YZ）",
+    "那我在这出两期视频",
+    "这两期视频的分工是这样的",
+    "下期视频我们会给大家",
+    "下期预告",
+    "希望这期视频"
+   ],
+   "replace": [
+    [
+     "但比\"how\"更重要的其实是\"what\"和\"why\"。",
+     "比\"how\"更重要的其实是\"what\"和\"why\"。"
+    ]
+   ]
+  },
+  {
+   "slug": "history-of-white-collar-work",
+   "title": "白领工作的诞生与消亡：第四次浪潮的前夜",
+   "post": "https://www.superlinear.academy/c/posts/knowledge_worker",
+   "date": "2025-11-22",
+   "group": "work",
+   "description": "白领成为主导阶层，还不到一个人的一辈子。从农业、工业到白领时代，看这份工作是怎么来的，AI替代的是哪一部分，价值接下来流向哪里。",
+   "drop_images": [
+    1
+   ],
+   "drop": [
+    "本文链接："
+   ],
+   "tables": {
+    "2": {
+     "caption": "三次经济浪潮的比较",
+     "rows": [
+      [
+       "特征",
+       "农业时代",
+       "工业时代",
+       "后工业／白领时代"
+      ],
+      [
+       "主要经济单位",
+       "家庭农场",
+       "公司／工厂",
+       "公司／组织"
+      ],
+      [
+       "核心资源",
+       "土地",
+       "资本",
+       "信息／知识"
+      ],
+      [
+       "主导工作类型",
+       "耕作／自给自足",
+       "体力／工厂劳动",
+       "知识／信息处理"
+      ],
+      [
+       "主要工作场所",
+       "田野",
+       "工厂",
+       "办公室"
+      ],
+      [
+       "通往繁荣之路",
+       "土地所有权",
+       "工会工作／手艺",
+       "大学学位"
+      ],
+      [
+       "社会结构",
+       "封建／等级制",
+       "阶级制",
+       "理想化的精英制"
+      ]
+     ]
+    },
+    "3": {
+     "caption": "美国劳动力按行业分布（1900—2015年，%）",
+     "note": "综合估算。1956年是白领工人数量首次超过蓝领工人的标志性年份。",
+     "rows": [
+      [
+       "年份",
+       "农业",
+       "商品生产／制造业",
+       "服务业／白领"
+      ],
+      [
+       "1900",
+       "38",
+       "31",
+       "31"
+      ],
+      [
+       "1910",
+       "31",
+       "31",
+       "38"
+      ],
+      [
+       "1950",
+       "12",
+       "33",
+       "55"
+      ],
+      [
+       "1956",
+       "约9",
+       "约32",
+       "约59"
+      ],
+      [
+       "1980",
+       "3",
+       "26",
+       "71"
+      ],
+      [
+       "2000",
+       "小于3",
+       "19",
+       "78"
+      ],
+      [
+       "2015",
+       "小于2",
+       "14",
+       "84"
+      ]
+     ]
+    }
+   },
+   "note": "这篇是我和Gemini一起写的。"
+  },
+  {
+   "slug": "high-value-work",
+   "title": "如何抓住那10%真正有价值的工作？",
+   "post": "https://www.superlinear.academy/c/posts/12-10",
+   "date": "2025-03-30",
+   "group": "work",
+   "description": "工作会自动填满空白时间，也会找到最擅长它的人。所以拒绝低价值工作最好的办法，是主动去做高价值的工作。怎么找，怎么练判断力，讲了三个方法。",
+   "drop_images": [
+    1
+   ],
+   "note": "这篇是我课程里一节课的逐字稿，由o1-pro改写成文。",
+   "drop": [
+    "这是 #第12课",
+    "如果你想深入学习",
+    "下次再见"
+   ],
+   "drop_after": "prompt",
+   "replace": [
+    [
+     "大家好，欢迎回到我们的第12课。今天要讨论的主题是——在工作中，如何抓住那条主线，或者说，如何甄别并投入到真正有价值的10%工作中。先来分享两个“定理”",
+     "在工作中，怎么抓住主线，怎么找到并投入真正有价值的10%？先来分享两个“定理”"
+    ],
+    [
+     "我之前出过几期视频专门讲“如何识别并推动高价值工作”，所以在这里就不重复所有细节了。大方向上，你只要知道：",
+     "大方向上，你只要知道："
+    ],
+    [
+     "希望本课的思路能给你一些实际启发。欢迎在评论区留下你的实践心得和疑问，我们一起讨论、一起进步。",
+     ""
+    ]
+   ]
+  }
+ ]
+}

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { SITE_COPY } from "../client/src/components/site/site-content";
 import { writeBookPages } from "../scripts/book-pages.ts";
 import { writeDeckPages } from "../scripts/deck-pages.ts";
+import { writeEssayPages } from "../scripts/essay-pages.ts";
 import { renderIdeas } from "../scripts/library/ideas.ts";
 import { renderReading } from "../scripts/reading-pages.ts";
 import { writeWritingPages } from "../scripts/writing-pages.ts";
@@ -27,7 +28,10 @@ describe("the way into the community on the pages people reach from a search", (
   it("is once in the header of every article, chapter, deck, topic, answer and project page", () => {
     const dist = fs.mkdtempSync(path.join(os.tmpdir(), "join-entry-"));
     const written =
-      writeWritingPages(dist) + writeBookPages(dist) + writeDeckPages(dist);
+      writeWritingPages(dist) +
+      writeEssayPages(dist) +
+      writeBookPages(dist) +
+      writeDeckPages(dist);
     const pages = new Map(
       (fs.readdirSync(dist, { recursive: true }) as string[])
         .filter(file => file.endsWith("index.html"))

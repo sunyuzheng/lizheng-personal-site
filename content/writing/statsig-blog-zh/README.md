@@ -2,7 +2,7 @@
 
 立正（Yuzheng Sun）2024年2月到2025年8月在Statsig博客（https://www.statsig.com/blog）发表的19篇英文文章的中文版。不是逐句翻译：按立正的中文表达习惯重写，保留原文的论证、例子、数字、公式和结论，正文图表全部保留。改写由AI协助完成，立正说明他是这些内容的权利方，授权在lizheng.ai公开。
 
-线上地址：`/writing/statsig`（列表页）和 `/writing/statsig/<原文slug>`（每篇一页）。入口在关于页「经历」一节和中文页脚，首页不放。
+线上地址：`/writing/statsig`（列表页）和 `/writing/statsig/<原文slug>`（每篇一页）。入口在 `/writing` 和关于页「经历」一节，首页不放。
 
 ## 这里有什么
 

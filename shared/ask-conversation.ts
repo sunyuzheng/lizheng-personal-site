@@ -6,7 +6,7 @@
  * When the database cannot say, there are none and the question stands alone.
  */
 import { withPlainSourceLabels } from "./ask-source-labels.js";
-import { isMoved, readShare, type SharedTurn } from "./ask-share-link.js";
+import { readFollowUps, type SharedTurn } from "./ask-share-link.js";
 import type { PageFollowUp, PublicAnswer } from "./ask-public-page.js";
 
 const PAGE = /^https:\/\/ask\.lizheng\.ai\/s\/(\d{4}-\d{2}-\d{2})\/([a-z0-9]{1,40}(?:-[a-z0-9]{1,40}){0,4})$/;
@@ -27,8 +27,7 @@ export function followUp(turn: SharedTurn): PageFollowUp {
 /** The follow-ups of the conversation whose page this is (ask.lizheng.ai/s/<day>/<word>), oldest first. */
 export async function followUpsOf(day: string, slug: string): Promise<PageFollowUp[]> {
   try {
-    const share = await readShare(day, slug, { reader: false });
-    return share && !isMoved(share) ? share.turns.map(followUp) : [];
+    return (await readFollowUps(day, slug)).map(followUp);
   } catch { return []; }
 }
 

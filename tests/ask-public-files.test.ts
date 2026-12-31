@@ -46,6 +46,54 @@ describe("what readers see, from files", () => {
     expect(ops).not.toHaveBeenCalled();
   });
 
+  it("shares heartbeat and related links across renders only while confirmed, never answers", async () => {
+    const files = { [PUBLIC_FILES.state]: current, [PUBLIC_FILES.recent]: JSON.stringify(recent),
+      [PUBLIC_FILES.detail(ID)]: '{"v":1}' };
+    const { read, reads } = store(files);
+    const links = (when: number) => publicJson(LISTS, { read, now: NOW + when, recentOnly: true });
+    const batch = await Promise.all(Array.from({ length: 20 }, () => links(0)));
+    expect(reads).toEqual([PUBLIC_FILES.state, PUBLIC_FILES.recent]);
+    batch[0].recent = [];
+    expect(await links(10_000)).toEqual(recent);
+    await publicJson(DETAIL, { read, now: NOW + 10_000 });
+    delete (files as Record<string, string>)[PUBLIC_FILES.detail(ID)];
+    await expect(publicJson(DETAIL, { read, now: NOW + 10_001 })).rejects.toMatchObject({ status: 404 });
+    files[PUBLIC_FILES.state] = JSON.stringify({ ...JSON.parse(beat(-55_000)), recent_v: 1 });
+    await Promise.all([links(60_000), links(60_000)]);
+    expect(reads.filter(path => path === PUBLIC_FILES.state)).toHaveLength(2);
+    expect(reads.filter(path => path === PUBLIC_FILES.recent)).toHaveLength(1);
+    // No new completed export at the next check. Revalidate even when the epoch is identical.
+    await links(75_000);
+    expect(reads.filter(path => path === PUBLIC_FILES.recent)).toHaveLength(2);
+    const withdrawn = { v: 1, epoch: 8, recent: [] };
+    files[PUBLIC_FILES.state] = JSON.stringify({ ...JSON.parse(beat(-89_000)), recent_v: 1, epoch: 8 });
+    files[PUBLIC_FILES.recent] = JSON.stringify(withdrawn);
+    expect(await links(90_000)).toEqual(withdrawn);
+    expect(reads.filter(path => path === PUBLIC_FILES.recent)).toHaveLength(3);
+  });
+
+  it("isolates stores and expires a heartbeat during the 15-second window", async () => {
+    const first = store({ [PUBLIC_FILES.state]: JSON.stringify({ ...JSON.parse(beat(179_000)), recent_v: 1 }),
+      [PUBLIC_FILES.recent]: JSON.stringify(recent) });
+    const old = store({ [PUBLIC_FILES.state]: beat(0), [PUBLIC_FILES.lists]: JSON.stringify(full) });
+    const opts = { now: NOW, recentOnly: true, ops: fromOps({ recent: [] }) };
+    expect(await publicJson(LISTS, { ...opts, read: first.read })).toEqual(recent);
+    expect(await publicJson(LISTS, { ...opts, read: old.read })).toEqual(full);
+    expect(await publicJson(LISTS, { ...opts, read: first.read, now: NOW + 1000 })).toEqual({ recent: [] });
+    expect(opts.ops).toHaveBeenCalledOnce();
+  });
+
+  it("retries a broken recent file and discards links on exporter rollback", async () => {
+    const files = { [PUBLIC_FILES.state]: current, [PUBLIC_FILES.recent]: "{", [PUBLIC_FILES.lists]: JSON.stringify(full) };
+    const { read } = store(files);
+    const links = (when: number) => publicJson(LISTS, { read, now: NOW + when, recentOnly: true });
+    expect(await links(0)).toEqual(full);
+    files[PUBLIC_FILES.recent] = JSON.stringify(recent);
+    expect(await links(10)).toEqual(recent);
+    files[PUBLIC_FILES.state] = beat(-16_000);
+    expect(await links(16_000)).toEqual(full);
+  });
+
   it("falls back to full lists on old exporters, version skew, missing or broken projections", async () => {
     for (const value of [null, new Error("missing"), "{", { ...recent, epoch: 6 }, { ...recent, epoch: 8 }, { ...recent, recent: null }]) {
       const { read } = store({ [PUBLIC_FILES.state]: current, [PUBLIC_FILES.lists]: JSON.stringify(full),
@@ -65,6 +113,22 @@ describe("what readers see, from files", () => {
     expect(await publicJson(LISTS, { ...opts, ops: fromOps({ recent: [] }) })).toEqual({ recent: [] });
     expect((await publicJson(LISTS, { ...opts, ops: fromOps(new AccessError("ops_gateway_unavailable")) })).recent).toEqual([]);
     expect(reads).not.toContain(PUBLIC_FILES.recent);
+  });
+
+  it("reuses the real reader between requests but never across credential rotations", async () => {
+    const ok = (text: string) => ({ statusCode: 200, stream: new Response(text).body, blob: { etag: "tag", size: text.length } });
+    const getBlob = vi.mocked(get);
+    getBlob.mockResolvedValueOnce(ok(current)).mockResolvedValueOnce(ok(JSON.stringify(recent)))
+      .mockResolvedValueOnce(ok(current)).mockResolvedValueOnce(ok(JSON.stringify({ ...recent, recent: [] })));
+    vi.stubEnv("ASK_FILES_BLOB_TOKEN", "vercel_blob_rw_synthetic_first");
+    const links = () => publicJson(LISTS, { now: NOW, recentOnly: true });
+    expect(await links()).toEqual(recent);
+    expect(await links()).toEqual(recent);
+    expect(getBlob).toHaveBeenCalledTimes(2);
+    vi.stubEnv("ASK_FILES_BLOB_TOKEN", "vercel_blob_rw_synthetic_second");
+    expect((await links()).recent).toEqual([]);
+    expect(getBlob).toHaveBeenCalledTimes(4);
+    expect(getBlob.mock.calls[3][1].ifNoneMatch).toBeUndefined();
   });
 
   it("revalidates before reuse, observes edits and removals, and never memoizes answer bodies", async () => {

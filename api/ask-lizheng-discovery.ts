@@ -16,8 +16,7 @@ import { detailWithPlainSourceLabels } from "../shared/ask-source-labels.js";
 // minute too, and none come when the database cannot say.
 const SHARED = "public, max-age=0, s-maxage=60, stale-while-revalidate=60";
 
-// How many questions and answers are public, as www.lizheng.ai/ask counts them (the list of days,
-// one small file, since 2026-10-15); the lists stand without it if that cannot be read.
+// Older exports lack the count. Fall back to the same day index as /ask during upgrades or rollback.
 async function publicTotal(): Promise<{ total?: number }> {
   try {
     const days = publicDaysFile(await publicJson("/api/discovery?action=days"));
@@ -68,7 +67,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       result = await publicJson(discoveryReadPath(url, action), { onSource: source => res.setHeader("X-Ask-Public-Source", source) });
       // A question is its whole conversation (2026-10-15): its follow-ups come with it, read live.
       if (action === "detail") result = { ...detailWithPlainSourceLabels(result), turns: await followUpsOfPage(result?.share_url) };
-      if (action === "lists") result = { ...result, ...(await publicTotal()) };
+      if (action === "lists" && (!Number.isSafeInteger(result.total) || Number(result.total) < 0)) {
+        const { total: _invalid, ...lists } = result;
+        result = { ...lists, ...(await publicTotal()) };
+      }
       res.setHeader("Cache-Control", SHARED); res.removeHeader("Vary");
     }
     res.statusCode = 200;

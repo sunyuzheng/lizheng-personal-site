@@ -60,8 +60,9 @@ def share(r, n=1, word='career-choice', count=1, surface='ask', at=1000):
                   count, surface, U+'day:20730', U+'total', 400*86400, at)
 
 
-def page(r, slug='career-choice', day=D, count=1, most=40):
-    return r.eval(SHARE['SHARE_PAGE_SCRIPT'], 1, P+'share:'+day+':'+slug, P, day, slug, count, U+'day:20730', U+'total', 400*86400, most)
+def page(r, slug='career-choice', day=D, count=1, most=40, followups=False):
+    return r.eval(SHARE['SHARE_PAGE_SCRIPT'], 1, P+'share:'+day+':'+slug, P, day, slug, count, U+'day:20730', U+'total', 400*86400, most,
+                  *(['followups'] if followups else []))
 
 
 def test_a_share_takes_its_question_day_and_word_once(r):
@@ -239,6 +240,23 @@ def test_private_diagnostics_are_first_finish_only_per_turn_and_never_shared(r):
     public = page(r)
     assert public[0] == 'OK' and len(public) == 9
     assert 'course_candidates' not in json.dumps(public)
+
+
+def test_followup_read_omits_a_lone_head_and_observes_live_changes(r):
+    first = record(r, 1, conversation=C, question='合成问题', word='career-choice')
+    def turns(): return page(r, count=0, followups=True)
+    assert turns() == ['NO_FOLLOWUPS']
+    assert page(r, count=0)[1] == '合成问题'
+    record(r, 2, conversation=C, question='合成问题')  # same-question retry
+    assert turns() == ['NO_FOLLOWUPS']
+    other = record(r, 3, conversation=C, question='合成追问')
+    assert turns() == page(r, count=0) and turns()[5] == '合成追问'
+    r.delete(P+'record:'+other)
+    assert turns() == ['NO_FOLLOWUPS']
+    assert not r.hexists(U+'total', 'all:share_view')
+    assert page(r, count=1, followups=True)[0] == 'OK'
+    r.set(P+'deleted:'+first, '1')
+    assert turns() == ['MISSING']
 
 
 def test_a_conversation_s_page_shows_its_follow_ups_in_order(r):

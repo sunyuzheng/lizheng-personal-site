@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import handler from "../api/ask-lizheng-share";
 import {
-  claimShareBonus, createShare, listShares, quotaDay, readShare, shareBonusOpen, shareRequest,
+  claimShareBonus, createShare, listShares, quotaDay, readFollowUps, readShare, shareBonusOpen, shareRequest,
   SHARE_BONUS_SCRIPT, SHARE_COUNT_SCRIPT, SHARE_LIST_SCRIPT, SHARE_PAGE_SCRIPT, SHARE_SCRIPT, SHARE_TURNS_MAX, verifyShareProof,
   type SharedAnswer,
 } from "../shared/ask-share-link";
@@ -118,6 +118,21 @@ describe("storage", () => {
     expect(await shareBonusOpen(identity, NOW, async () => 1)).toBe(false);
     expect(await shareBonusOpen(identity, NOW, async () => { throw new Error("down"); })).toBeUndefined();
     expect(await shareBonusOpen({ ...identity, tier: "founding" }, NOW, vi.fn())).toBe(false);
+  });
+
+  it("requests the short reply only for uncounted follow-up checks and validates multi-turn heads", async () => {
+    const turn = (q: string) => [q, JSON.stringify(answer()), "understand", "2026-10-04T03:00:00.000Z"];
+    const send = vi.fn(async (_command: (string | number)[]) => ["NO_FOLLOWUPS"]);
+    const read = () => readFollowUps("2026-10-04", "career-choice", send);
+    expect(await read()).toEqual([]);
+    expect(send.mock.calls[0][0][7]).toBe(0);
+    expect(send.mock.calls[0][0].at(-1)).toBe("followups");
+    send.mockResolvedValueOnce(["OK", ...turn("合成问题"), ...turn("合成追问")]);
+    expect(await read()).toMatchObject([{ question: "合成追问" }]);
+    send.mockResolvedValueOnce(["OK", "head", "{}", "apply", "", ...turn("合成追问")]);
+    expect(await read()).toEqual([]);
+    send.mockResolvedValueOnce(["MOVED", "2026-10-03", "career-choice"]);
+    expect(await read()).toEqual([]);
   });
 
   it("reads a page's record, counting real readers only", async () => {

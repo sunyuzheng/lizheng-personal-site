@@ -141,6 +141,17 @@ describe("public read and browser vote gateway", () => {
     expect(failed.status).toBe(503);
     expect(failed.headers["cache-control"]).toBe("no-store, no-transform");
   });
+  it.each([0, 1123])("uses the published count %i without asking for the day index", async total => {
+    const snapshot = { v: 1, recent: [], frequent: [], total };
+    vi.mocked(fetch).mockResolvedValue(Response.json(snapshot));
+    expect((await call(discovery, "/api/ask-lizheng/discovery/lists")).body).toEqual(snapshot);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+  it("ignores a broken count even when the fallback is down", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ v: 1, recent: [], frequent: [], total: -2 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }));
+    expect((await call(discovery, "/api/ask-lizheng/discovery/lists")).body).toEqual({ v: 1, recent: [], frequent: [] });
+  });
   it("counts the public questions from the list of days (one small file), and stands without it", async () => {
     const lists = () => Response.json({ v: 1, recent: [], frequent: [] });
     vi.mocked(fetch).mockImplementation(async url => String(url).includes("action=days")

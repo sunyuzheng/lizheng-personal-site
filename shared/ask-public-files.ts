@@ -52,17 +52,17 @@ function token() {
   const value = process.env.ASK_FILES_BLOB_TOKEN?.trim();
   return value && TOKEN.test(value) ? value : null;
 }
-// At most three public indexes per warm instance. Never cache answers or share copies.
-// A saved body is usable only if the origin confirms this exact version with a 304.
-const indexes = new Map<string, { store: string; etag: string; body: string }>();
+// One reader per warm instance. Rotating the credential also discards its heartbeat and indexes.
+let active: { key: string; read: FileReader } | undefined;
 /** Reads a file past the cache, so a file Ops just removed is not read back. */
 export function fileReader(): FileReader | null {
   const key = token();
-  if (!key) return null;
-  const store = key.split("_")[3];
-  return async pathname => {
-    const saved = indexes.get(pathname);
-    const prior = saved?.store === store ? saved : undefined;
+  if (!key) { active = undefined; return null; }
+  if (active?.key === key) return active.read;
+  // Only three public indexes. Each actual GET still requires the matching ETag to reuse bytes.
+  const indexes = new Map<string, { etag: string; body: string }>();
+  const read: FileReader = async pathname => {
+    const prior = indexes.get(pathname);
     const result = await get(pathname, { access: "private", token: key, useCache: false, abortSignal: AbortSignal.timeout(5_000),
       ...(prior && { ifNoneMatch: prior.etag }) });
     if (!result) { indexes.delete(pathname); return null; }
@@ -70,10 +70,12 @@ export function fileReader(): FileReader | null {
     if (result.statusCode !== 200 || !result.stream || (result.blob.size ?? 0) > OPS_GATEWAY_MAX_RESPONSE_BYTES) throw new Error("file_unreadable");
     const body = await new Response(result.stream).text();
     if (result.blob.etag && [PUBLIC_FILES.lists, PUBLIC_FILES.recent, PUBLIC_FILES.days].includes(pathname)) {
-      indexes.set(pathname, { store, etag: result.blob.etag, body });
-    }
+      indexes.set(pathname, { etag: result.blob.etag, body });
+    } else indexes.delete(pathname);
     return body;
   };
+  active = { key, read };
+  return read;
 }
 export function fileWriter(): FileWriter | null {
   const key = token();
@@ -100,22 +102,39 @@ export function publicFileFor(opsPath: string): string | null {
   return null;
 }
 
-// A warm function asks for the heartbeat at most every 15 seconds.
-type Heartbeat = { at: number; fresh: boolean; recentEpoch?: number };
-let heartbeat: Heartbeat | undefined;
-export function forgetHeartbeat() { heartbeat = undefined; }
-async function filesFresh(read: FileReader, now: number) {
-  if (heartbeat && now - heartbeat.at < 15_000 && now >= heartbeat.at) return heartbeat;
-  const next: Heartbeat = { at: now, fresh: false };
+// Share a single in-flight check per reader. No answer, topic, day or share copy lives here.
+type Heartbeat = { until: number; recentEpoch?: number; recent?: Promise<string | null> };
+type Check = { at: number; result: Promise<Heartbeat> };
+let checks = new WeakMap<FileReader, Check>();
+export function forgetHeartbeat() { checks = new WeakMap(); }
+async function refresh(read: FileReader, now: number, previous?: Check) {
+  const next: Heartbeat = { until: now };
   try {
     const raw = await read(PUBLIC_FILES.state);
     const state = raw === null ? null : JSON.parse(raw);
     const checked = Date.parse(String(state?.checked_at));
-    next.fresh = state?.v === 1 && Number.isSafeInteger(state.epoch) && Number.isFinite(checked) && now - checked < FRESH_MS && checked - now < 60_000;
-    if (next.fresh && state.recent_v === 1) next.recentEpoch = state.epoch;
+    if (state?.v === 1 && Number.isSafeInteger(state.epoch) && Number.isFinite(checked) && checked - now < 60_000) {
+      next.until = checked + FRESH_MS;
+      if (now < next.until && state.recent_v === 1) {
+        next.recentEpoch = state.epoch;
+        // Carry links across checks only when a newer, completed export confirms the same
+        // version. A stalled export, rollback or repeated timestamp requires a new file read.
+        if (previous && previous.at < checked && checked <= now) {
+          const prior = await previous.result;
+          if (now < prior.until && prior.until < next.until && prior.recentEpoch === state.epoch) next.recent = prior.recent;
+        }
+      }
+    }
   } catch { /* Ask Ops without a trustworthy heartbeat. */ }
-  heartbeat = next;
   return next;
+}
+
+function filesFresh(read: FileReader, now: number) {
+  const previous = checks.get(read);
+  if (previous && now >= previous.at && now - previous.at < 15_000) return previous.result;
+  const result = refresh(read, now, previous);
+  checks.set(read, { at: now, result });
+  return result;
 }
 function object(raw: string): Record<string, unknown> {
   const value = JSON.parse(raw);
@@ -142,19 +161,21 @@ export async function publicJson(opsPath: string, options: {
   const file = publicFileFor(opsPath);
   const fromOps = async () => { const value = await ops(opsPath, { method: "GET" }); heard("ops"); return value; };
   if (!read || !file) return fromOps();
-  const state = await filesFresh(read, options.now ?? Date.now());
-  if (state.fresh) {
+  const now = options.now ?? Date.now();
+  const state = await filesFresh(read, now);
+  if (now < state.until) {
     // Only the related links on a question page need this subset. Never use it as a last
     // resort: a previous exporter, a partial write or a rollback may have left it behind.
     if (options.recentOnly && file === PUBLIC_FILES.lists && state.recentEpoch !== undefined) {
       try {
-        const raw = await read(PUBLIC_FILES.recent);
+        const raw = await (state.recent ??= read(PUBLIC_FILES.recent));
         const value = raw && object(raw);
         if (value && value.v === 1 && value.epoch === state.recentEpoch && Array.isArray(value.recent)) {
           heard("files");
           return value;
         }
       } catch { /* The full list below has the same recent cards. */ }
+      state.recent = undefined; // Retry on the next read, even during this check.
     }
     let raw: string | null | undefined;
     try { raw = await read(file); } catch { raw = undefined; }

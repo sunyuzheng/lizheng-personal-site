@@ -124,6 +124,7 @@ export const SHARE_TURNS_MAX = 40;
 // before 2026-10-15 moves to it ({'MOVED', day, slug}), and is gone with it. A question asked again
 // right after itself (a retry whose first try was answered but never reached the page) shows once.
 // Returns {'OK'} and then question, answer, intent, created_at for each question shown.
+// A public page already has the head. ARGV[9] may request a short reply if it has no follow-ups.
 export const SHARE_PAGE_SCRIPT = `${CONVERSATION_HEAD_LUA}
 local id=redis.call('GET',KEYS[1])
 if not id or redis.call('EXISTS',ARGV[1]..'deleted:'..id)==1 then return {'MISSING'} end
@@ -158,6 +159,8 @@ for _,other in ipairs(redis.call('ZRANGE',ARGV[1]..'conversation:'..(row[9] or '
   end
  end
 end
+-- A real conversation still needs the full head for the same archivedAnswer checks as a share.
+if ARGV[4]=='0' and ARGV[9]=='followups' and #out==5 then return {'NO_FOLLOWUPS'} end
 return out`;
 
 // KEYS: today's used count, pending reservations and bonus mark of one quota subject (the keys
@@ -264,13 +267,24 @@ function sharedTurn(question: string, raw: string, intent: string, created_at: s
 }
 
 /** The conversation behind an address, where it moved, or null when there is none. */
-export async function readShare(day: string, slug: string, options: { reader: boolean; now?: number; send?: Sender }):
+export function readShare(day: string, slug: string, options: { reader: boolean; now?: number; send?: Sender }) {
+  return readPage(day, slug, options, false);
+}
+
+/** Check live on each render, without counting a reader or transferring a lone first answer twice. */
+export async function readFollowUps(day: string, slug: string, send: Sender = redis): Promise<SharedTurn[]> {
+  const page = await readPage(day, slug, { reader: false, send }, true);
+  return page && !isMoved(page) ? page.turns : [];
+}
+
+async function readPage(day: string, slug: string, options: { reader: boolean; now?: number; send?: Sender }, followUpsOnly: boolean):
   Promise<SharedAnswer | MovedShare | null> {
   if (!SHARE_DAY.test(day) || !SHARE_SLUG.test(slug) || slug.length > 120) return null;
   const now = options.now ?? Date.now(), send = options.send ?? redis;
   const [dayKey, totalKey] = usageKeys(now);
   const result = await send(["EVAL", SHARE_PAGE_SCRIPT, 1, `${OPS_PREFIX}share:${day}:${slug}`,
-    OPS_PREFIX, day, slug, options.reader && counting() ? 1 : 0, dayKey, totalKey, USAGE_TTL_SECONDS, SHARE_TURNS_MAX]);
+    OPS_PREFIX, day, slug, options.reader && counting() ? 1 : 0, dayKey, totalKey, USAGE_TTL_SECONDS, SHARE_TURNS_MAX,
+    ...(followUpsOnly ? ["followups"] : [])]);
   if (!Array.isArray(result) || typeof result[0] !== "string") unavailable();
   const values = result as string[];
   if (values.some(value => typeof value !== "string")) unavailable();

@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { get } from "@vercel/blob";
+vi.mock("@vercel/blob", () => ({ get: vi.fn(), put: vi.fn() }));
 import { AccessError } from "../shared/ask-access";
 import {
-  forgetHeartbeat, PUBLIC_FILES, publicFileFor, publicJson, readShareCopy, saveShareCopy, shareFile, type FileReader,
+  fileReader, forgetHeartbeat, PUBLIC_FILES, publicFileFor, publicJson, readShareCopy, saveShareCopy, shareFile, type FileReader,
 } from "../shared/ask-public-files";
 import type { SharedAnswer } from "../shared/ask-share-link";
 
@@ -27,8 +29,66 @@ const fromOps = (value: Record<string, unknown> | AccessError) => vi.fn(async ()
   return value;
 });
 beforeEach(() => forgetHeartbeat());
+afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
 describe("what readers see, from files", () => {
+  const current = JSON.stringify({ ...JSON.parse(beat(0)), recent_v: 1 });
+  const recent = { v: 1, epoch: 7, recent: [{ public_id: ID }] };
+  const full = { v: 1, recent: recent.recent, frequent: [{ similar: [ID] }] };
+
+  it("uses only the matching recent projection on detail pages and keeps both lists for the app", async () => {
+    const { read, reads } = store({ [PUBLIC_FILES.state]: current, [PUBLIC_FILES.recent]: JSON.stringify(recent),
+      [PUBLIC_FILES.lists]: JSON.stringify(full) });
+    const ops = fromOps(new AccessError("ops_gateway_unavailable"));
+    expect(await publicJson(LISTS, { read, ops, now: NOW, recentOnly: true })).toEqual(recent);
+    expect(reads).toEqual([PUBLIC_FILES.state, PUBLIC_FILES.recent]);
+    expect(await publicJson(LISTS, { read, ops, now: NOW })).toEqual(full);
+    expect(ops).not.toHaveBeenCalled();
+  });
+
+  it("falls back to full lists on old exporters, version skew, missing or broken projections", async () => {
+    for (const value of [null, new Error("missing"), "{", { ...recent, epoch: 6 }, { ...recent, epoch: 8 }, { ...recent, recent: null }]) {
+      const { read } = store({ [PUBLIC_FILES.state]: current, [PUBLIC_FILES.lists]: JSON.stringify(full),
+        [PUBLIC_FILES.recent]: value instanceof Error ? value : JSON.stringify(value) });
+      expect(await publicJson(LISTS, { read, now: NOW, recentOnly: true })).toEqual(full);
+    }
+    forgetHeartbeat();
+    const { read, reads } = store({ [PUBLIC_FILES.state]: beat(0), [PUBLIC_FILES.lists]: JSON.stringify(full) });
+    expect(await publicJson(LISTS, { read, now: NOW, recentOnly: true })).toEqual(full);
+    expect(reads).not.toContain(PUBLIC_FILES.recent);
+  });
+
+  it("never trusts a projection after a stale heartbeat, even on fallback", async () => {
+    const { read, reads } = store({ [PUBLIC_FILES.state]: current, [PUBLIC_FILES.recent]: JSON.stringify(recent),
+      [PUBLIC_FILES.lists]: '{"recent":[],"frequent":[]}' });
+    const opts = { read, now: NOW + 181_000, recentOnly: true };
+    expect(await publicJson(LISTS, { ...opts, ops: fromOps({ recent: [] }) })).toEqual({ recent: [] });
+    expect((await publicJson(LISTS, { ...opts, ops: fromOps(new AccessError("ops_gateway_unavailable")) })).recent).toEqual([]);
+    expect(reads).not.toContain(PUBLIC_FILES.recent);
+  });
+
+  it("revalidates before reuse, observes edits and removals, and never memoizes answer bodies", async () => {
+    vi.stubEnv("ASK_FILES_BLOB_TOKEN", "vercel_blob_rw_synthetic_notlive");
+    const fetchBlob = vi.mocked(get);
+    const read = fileReader()!, path = PUBLIC_FILES.recent;
+    const ok = (text: string, etag: string) => ({ statusCode: 200, stream: new Response(text).body, blob: { etag, size: text.length } });
+    fetchBlob.mockResolvedValueOnce(ok("old", "one")).mockResolvedValueOnce({ statusCode: 304, stream: null })
+      .mockResolvedValueOnce(ok("edited", "two")).mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null).mockResolvedValueOnce(ok("answer", "three")).mockResolvedValueOnce(null);
+    expect(await read(path)).toBe("old");
+    expect(await read(path)).toBe("old");
+    expect(fetchBlob.mock.calls[1][1]).toMatchObject({ useCache: false, ifNoneMatch: "one" });
+    expect(await read(path)).toBe("edited");
+    await expect(read(path)).rejects.toThrow("offline");
+    expect(await read(path)).toBeNull();
+    expect(fetchBlob.mock.calls[4][1].ifNoneMatch).toBe("two");
+    expect(await read(path)).toBeNull();
+    expect(fetchBlob.mock.calls[5][1].ifNoneMatch).toBeUndefined();
+    await read(PUBLIC_FILES.detail(ID));
+    await read(PUBLIC_FILES.detail(ID));
+    expect(fetchBlob.mock.calls[7][1].ifNoneMatch).toBeUndefined();
+  });
+
   it("knows which file holds each public read, and that the paged list has none", () => {
     expect(publicFileFor(LISTS)).toBe(PUBLIC_FILES.lists);
     expect(publicFileFor(DAYS)).toBe("public/days.json");

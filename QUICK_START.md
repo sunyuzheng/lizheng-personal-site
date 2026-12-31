@@ -92,8 +92,10 @@ pnpm refresh:guests   # 同步嘉宾快照 → 类型检查 → 重新构建
 ```bash
 pnpm build        # 本地构建（Vite + 预渲染嘉宾页和合作页）
 ./deploy.sh       # 一条命令上线已提交的改动：检查→预先构建→确认能启动→切域名→确认线上→推 main
-./deploy.sh live  # 只检查线上（推 main 后 Vercel 自动再构建一份，接管后跑这个）
+./deploy.sh live  # 只检查线上
 ```
+
+`deploy.sh` 先验证构建再切换域名。候选构建带有 `staged-release.json`，只含提交指纹和构建时间。推送到 main 时，Vercel 仅在正式站提供相同指纹且构建未满15分钟时取消重复构建。常规推送、其他提交和验证失败都继续构建。如需立即重建同一提交，在 Vercel 的 Redeploy 中跳过 Ignored Build Step。
 
 **Vercel 环境变量**：纯静态页面不需要。问问立正用的见 `docs/ask-lizheng.md`，社区地图用的见 `docs/community-graph.md`。
 

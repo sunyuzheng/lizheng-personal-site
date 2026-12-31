@@ -26,7 +26,7 @@ import {
 //
 // Since 2026-10-15 (the owner: assume 100,000 and 1,000,000 public answers; nothing computed for
 // each visit) no page reads every question: a question's page reads its own file, its topic's and
-// the lists'; /ask the list of days and the newest days'; a day, and its sitemap, that day's.
+// the recent cards; /ask the list of days and the newest days'; a day, and its sitemap, that day's.
 const CACHE = "public, max-age=0, s-maxage=600, stale-while-revalidate=600";
 const POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -89,7 +89,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       // What to read next: its topic's newest and the newest asked; the page stands without them.
       const [topic, lists, followUps] = await Promise.all([
         optional({ action: "topic", topic_key: detail.topic_key }, publicTopicFile).catch(() => null),
-        read({ action: "lists" }).catch(() => null),
+        publicJson("/api/discovery?action=lists", { recentOnly: true, onSource: heard }).catch(() => null),
         day ? followUpsOf(day, slug) : Promise.resolve([]),
       ]);
       const recent = Array.isArray(lists?.recent) ? lists.recent.map(publicCard).filter((card: PublicCard | null): card is PublicCard => !!card) : [];

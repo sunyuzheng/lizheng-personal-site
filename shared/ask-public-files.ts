@@ -31,6 +31,7 @@ import { isMoved, readShare, SHARE_DAY, SHARE_SLUG, type SharedAnswer } from "./
 export const PUBLIC_FILES = {
   state: "public/state.json",
   lists: "public/lists.json",
+  recent: "public/recent.json",
   detail: (publicId: string) => `public/detail/${publicId}.json`,
   page: (day: string, slug: string) => `public/page/${day}/${slug}.json`,
   topic: (topic: string) => `public/topic/${topic}.json`,
@@ -51,15 +52,27 @@ function token() {
   const value = process.env.ASK_FILES_BLOB_TOKEN?.trim();
   return value && TOKEN.test(value) ? value : null;
 }
+// At most three public indexes per warm instance. Never cache answers or share copies.
+// A saved body is usable only if the origin confirms this exact version with a 304.
+const indexes = new Map<string, { store: string; etag: string; body: string }>();
 /** Reads a file past the cache, so a file Ops just removed is not read back. */
 export function fileReader(): FileReader | null {
   const key = token();
   if (!key) return null;
+  const store = key.split("_")[3];
   return async pathname => {
-    const result = await get(pathname, { access: "private", token: key, useCache: false, abortSignal: AbortSignal.timeout(5_000) });
-    if (!result) return null;
+    const saved = indexes.get(pathname);
+    const prior = saved?.store === store ? saved : undefined;
+    const result = await get(pathname, { access: "private", token: key, useCache: false, abortSignal: AbortSignal.timeout(5_000),
+      ...(prior && { ifNoneMatch: prior.etag }) });
+    if (!result) { indexes.delete(pathname); return null; }
+    if (result.statusCode === 304 && prior) return prior.body;
     if (result.statusCode !== 200 || !result.stream || (result.blob.size ?? 0) > OPS_GATEWAY_MAX_RESPONSE_BYTES) throw new Error("file_unreadable");
-    return new Response(result.stream).text();
+    const body = await new Response(result.stream).text();
+    if (result.blob.etag && [PUBLIC_FILES.lists, PUBLIC_FILES.recent, PUBLIC_FILES.days].includes(pathname)) {
+      indexes.set(pathname, { store, etag: result.blob.etag, body });
+    }
+    return body;
   };
 }
 export function fileWriter(): FileWriter | null {
@@ -88,19 +101,21 @@ export function publicFileFor(opsPath: string): string | null {
 }
 
 // A warm function asks for the heartbeat at most every 15 seconds.
-let heartbeat: { at: number; fresh: boolean } | undefined;
+type Heartbeat = { at: number; fresh: boolean; recentEpoch?: number };
+let heartbeat: Heartbeat | undefined;
 export function forgetHeartbeat() { heartbeat = undefined; }
 async function filesFresh(read: FileReader, now: number) {
-  if (heartbeat && now - heartbeat.at < 15_000 && now >= heartbeat.at) return heartbeat.fresh;
-  let fresh = false;
+  if (heartbeat && now - heartbeat.at < 15_000 && now >= heartbeat.at) return heartbeat;
+  const next: Heartbeat = { at: now, fresh: false };
   try {
     const raw = await read(PUBLIC_FILES.state);
     const state = raw === null ? null : JSON.parse(raw);
     const checked = Date.parse(String(state?.checked_at));
-    fresh = state?.v === 1 && Number.isSafeInteger(state.epoch) && Number.isFinite(checked) && now - checked < FRESH_MS && checked - now < 60_000;
-  } catch { fresh = false; }
-  heartbeat = { at: now, fresh };
-  return fresh;
+    next.fresh = state?.v === 1 && Number.isSafeInteger(state.epoch) && Number.isFinite(checked) && now - checked < FRESH_MS && checked - now < 60_000;
+    if (next.fresh && state.recent_v === 1) next.recentEpoch = state.epoch;
+  } catch { /* Ask Ops without a trustworthy heartbeat. */ }
+  heartbeat = next;
+  return next;
 }
 function object(raw: string): Record<string, unknown> {
   const value = JSON.parse(raw);
@@ -119,6 +134,7 @@ export type PublicSource = "files" | "ops" | "last-files";
  */
 export async function publicJson(opsPath: string, options: {
   read?: FileReader | null; ops?: typeof fetchOpsJson; now?: number; onSource?: (source: PublicSource) => void;
+  recentOnly?: boolean;
 } = {}) {
   const ops = options.ops ?? fetchOpsJson;
   const heard = options.onSource ?? (() => {});
@@ -126,7 +142,20 @@ export async function publicJson(opsPath: string, options: {
   const file = publicFileFor(opsPath);
   const fromOps = async () => { const value = await ops(opsPath, { method: "GET" }); heard("ops"); return value; };
   if (!read || !file) return fromOps();
-  if (await filesFresh(read, options.now ?? Date.now())) {
+  const state = await filesFresh(read, options.now ?? Date.now());
+  if (state.fresh) {
+    // Only the related links on a question page need this subset. Never use it as a last
+    // resort: a previous exporter, a partial write or a rollback may have left it behind.
+    if (options.recentOnly && file === PUBLIC_FILES.lists && state.recentEpoch !== undefined) {
+      try {
+        const raw = await read(PUBLIC_FILES.recent);
+        const value = raw && object(raw);
+        if (value && value.v === 1 && value.epoch === state.recentEpoch && Array.isArray(value.recent)) {
+          heard("files");
+          return value;
+        }
+      } catch { /* The full list below has the same recent cards. */ }
+    }
     let raw: string | null | undefined;
     try { raw = await read(file); } catch { raw = undefined; }
     if (raw !== undefined) {

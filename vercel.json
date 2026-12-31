@@ -1,12 +1,14 @@
 {
   "crons": [{ "path": "/api/ask-lizheng-db-watch", "schedule": "0 4 * * *" }],
   "functions": { "api/ask-lizheng-db-watch.ts": { "maxDuration": 90 }, "api/ask-lizheng-ops.ts": { "maxDuration": 90 } },
-  "buildCommand": "pnpm build",
+  "ignoreCommand": "node scripts/staged-release.mjs check",
+  "buildCommand": "pnpm build && node scripts/staged-release.mjs write",
   "outputDirectory": "dist/public",
   "framework": "vite",
   "cleanUrls": true,
   "trailingSlash": false,
   "routes": [
+    { "src": "^/staged-release\\.json$", "continue": true, "headers": { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
     { "src": "^/ops/independent/?$", "has": [{ "type": "host", "value": "www.lizheng.ai" }], "dest": "/api/independent-ops" },
     { "src": "^/book/growth-data-analytics-playbook/growth-data-analytics-playbook-zh\\.(?:pdf|epub)$", "status": 307, "headers": { "Location": "https://coffee.staysuperlinear.com/books#growth-data-analytics-playbook-zh", "Cache-Control": "no-store" } },
     { "src": "^/en(?:/books)?/?$", "has": [{ "type": "host", "value": "books\\.lizheng\\.ai" }], "status": 308, "headers": { "Location": "https://www.lizheng.ai/en/books" } },

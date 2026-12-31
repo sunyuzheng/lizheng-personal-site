@@ -2,7 +2,7 @@
 # One release of the main site, start to finish, with a line of output per step.
 #
 #   ./deploy.sh        release the commit this checkout is on (any branch or worktree)
-#   ./deploy.sh live   check the live site only (after the git build takes over)
+#   ./deploy.sh live   check the live site only
 #
 # A release: type check and tests, a build that does not take the domain, a check that the
 # build starts, the domain pointed at it, a check of the live pages, the commit pushed to main.
@@ -44,12 +44,18 @@ fi
 git fetch -q origin || stop "拉取远端失败"
 [ "$(git rev-list --count HEAD..origin/main)" = 0 ] || stop "main 上有这里没有的提交，先 rebase 再发"
 [ "$(git rev-list --count origin/main..HEAD)" != 0 ] || stop "这里没有 main 还没有的提交"
+RELEASE=$(git rev-parse HEAD) || stop "无法确认发布版本"
+unchanged() {
+  [ "$(git rev-parse HEAD)" = "$RELEASE" ] && [ -z "$(git status --porcelain)" ] ||
+    stop "发布期间本地代码变了，请重新检查"
+}
 
 pnpm check >"$LOG" 2>&1 || stop "类型检查没过"
 pnpm test >"$LOG" 2>&1 || stop "测试没过"
 say "✅ 类型检查和测试通过"
 
-vercel deploy --prod --skip-domain --yes >"$LOG" 2>&1 || stop "构建失败"
+unchanged
+vercel deploy --prod --skip-domain --build-env "LIZHENG_STAGED_SHA=$RELEASE" --yes >"$LOG" 2>&1 || stop "构建失败"
 BUILD=$(grep -Eo 'https://[a-z0-9-]+\.vercel\.app' "$LOG" | tail -1)
 [ -n "$BUILD" ] || stop "构建没有给出地址"
 
@@ -66,6 +72,7 @@ say "✅ 新构建能正常启动"
 
 # Another session may have released while this one built: promoting now would undo its work.
 git fetch -q origin || stop "拉取远端失败"
+unchanged
 [ "$(git rev-list --count HEAD..origin/main)" = 0 ] || stop "构建期间 main 有了新提交，先 rebase 再发"
 
 BEFORE=$(serving)
@@ -73,6 +80,6 @@ vercel promote "$BUILD" --yes >>"$LOG" 2>&1 || stop "切换域名失败"
 sleep 6
 live || stop "切换后线上不对。退回上一版：vercel rollback $BEFORE"
 
-git push -q origin HEAD:main || stop "线上已切换，但推送失败：手动把当前提交推到 main"
-say "✅ 已上线 $(git rev-parse --short HEAD)。一两分钟后 Vercel 会按 main 再构建一份接管域名，届时可跑 ./deploy.sh live"
+git push -q origin "$RELEASE:refs/heads/main" || stop "线上已切换，但推送失败：请核对 main 和 $RELEASE"
+say "✅ 已上线 ${RELEASE:0:7}，已推送 main。可跑 ./deploy.sh live 复查线上。"
 rm -f "$LOG"

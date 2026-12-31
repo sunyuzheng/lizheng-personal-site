@@ -1,6 +1,9 @@
 import { Readable } from "node:stream";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { get } from "@vercel/blob";
+import { forgetHeartbeat, PUBLIC_FILES } from "../shared/ask-public-files.js";
+vi.mock("@vercel/blob", () => ({ get: vi.fn(), put: vi.fn() }));
 import handler from "../api/ask-lizheng-public.js";
 import { sourceReading } from "../shared/ask-reading.js";
 import { interviewEditions, interviewsByVideo } from "../shared/ask-reading.generated.js";
@@ -245,6 +248,40 @@ const actions = () => vi.mocked(fetch).mock.calls.map(c => new URL(String(c[0]))
 describe("public answer page handler", () => {
   beforeEach(() => { vi.stubEnv("ASK_OPS_BACKEND_ORIGIN", OPS_BACKEND_ORIGIN); });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+
+  it("renders identical HTML with the small index, including when the full index has many unrelated rows", async () => {
+    vi.stubEnv("ASK_FILES_BLOB_TOKEN", "vercel_blob_rw_synthetic_notlive");
+    vi.stubGlobal("fetch", ops());
+    const recent = [card(2, "周末带孩子去哪里玩比较好？")];
+    const files = new Map<string, unknown>([
+      [PUBLIC_FILES.page("2026-10-14", "career-choice"), { ...detail(1, "一个合成的问题？"), share_url: SHARE }],
+      [PUBLIC_FILES.topic("1".padStart(32, "a")), { v: 1, topic_key: "1".padStart(32, "a"), topic_label: "Topic 1", count: 1,
+        cards: [card(1, "一个合成的问题？", { share_url: SHARE })] }],
+      [PUBLIC_FILES.lists, { v: 1, recent, frequent: Array(30).fill(card(7, "不会用到的其他问题？")) }],
+      [PUBLIC_FILES.recent, { v: 1, epoch: 5, recent }],
+    ]);
+    const reads: string[] = [];
+    vi.mocked(get).mockImplementation(async path => {
+      reads.push(String(path));
+      const text = JSON.stringify(files.get(String(path)));
+      return text ? { statusCode: 200, stream: new Response(text).body, blob: { size: text.length } } : null;
+    });
+    const render = async (compact: boolean) => {
+      forgetHeartbeat();
+      reads.length = 0;
+      files.set(PUBLIC_FILES.state, { v: 1, epoch: 5, checked_at: new Date().toISOString(), ...(compact && { recent_v: 1 }) });
+      return call("/api/ask-lizheng-public?__route=page&day=2026-10-14&slug=career-choice");
+    };
+    const before = await render(false);
+    expect(reads).toContain(PUBLIC_FILES.lists);
+    const after = await render(true);
+    expect(reads).toContain(PUBLIC_FILES.recent);
+    expect(reads).not.toContain(PUBLIC_FILES.lists);
+    expect(after.status).toBe(200);
+    expect(after.body).toContain("周末带孩子去哪里玩比较好？");
+    expect(after).toEqual(before);
+    forgetHeartbeat();
+  });
 
   it("renders a published question from its own piece, its topic's and the newest, cached at the CDN", async () => {
     vi.stubGlobal("fetch", ops());

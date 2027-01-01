@@ -1,0 +1,22 @@
+:root{--green:#238343;--ink:#14291c;--line:#dce6da;background:#fbf9f5;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(100% - 40px,780px);font-size:17px;line-height:1.8;padding-bottom:56px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:22px 0}
+header img{display:block;width:140px}
+nav{display:flex;gap:20px;font-size:15px;font-weight:600}
+a{color:#166c35;text-underline-offset:4px;overflow-wrap:anywhere}
+nav a{text-decoration:none}a:hover,nav a[aria-current]{text-decoration:underline}
+main{margin:44px auto;max-width:680px}
+h1{font-size:clamp(31px,5vw,44px);line-height:1.24;letter-spacing:-.03em;margin:0 0 10px}
+h2{font-size:22px;line-height:1.4;margin:34px 0 10px}
+p{margin:8px 0 14px;color:#35483a}
+.intro{display:flex;gap:22px;align-items:center;margin-bottom:25px}
+.intro img{width:84px;border-radius:22%}
+.intro p{margin:0}
+figure{margin:24px 0 36px}
+figure img{width:100%;display:block;border-radius:16px}
+figcaption,footer{font-size:14px;color:#536859}
+figcaption{margin-top:8px}
+footer{border-top:1px solid var(--line);border-bottom:0}
+aside{border-left:4px solid var(--green);padding:3px 18px;background:#e8efe5;margin:22px 0}
+@media(max-width:560px){body{font-size:16px}header img{width:116px}nav{gap:14px;font-size:14px}main{margin:30px auto}.intro img{width:56px}.intro{gap:14px}h2{font-size:20px}}

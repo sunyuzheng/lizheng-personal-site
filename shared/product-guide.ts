@@ -110,7 +110,7 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
         "一次购买，三门课终身权限与后续更新；当前另含12个月Stay Superlinear会员。会员到期不影响课程权限。购买后14天内可申请无理由退款。",
       price: "$1,048 / ¥6,999 · 一次购买",
       priceNote:
-        "2027年2月1日起，美元价格调整为$1,299。人民币价格用微信或支付宝付款。",
+        "北京时间2027年2月1日起，美元价格调整为$1,299。人民币价格用微信或支付宝付款。",
       distinction:
         "需要完整学习主线和终身课程权限时，选这个计划；课程所含的12个月会员无需再重复购买。",
       links: [
@@ -221,7 +221,7 @@ export const GUIDE_PRODUCTS: Record<SiteLang, GuideProduct[]> = {
         "One purchase includes lifetime access and future updates to all three courses, plus 12 months of Stay Superlinear. Course access continues after membership ends. A no-reason refund can be requested within 14 days of purchase.",
       price: "$1,048 / ¥6,999 · one-time purchase",
       priceNote:
-        "The USD price becomes $1,299 on February 1, 2027. The CNY price is paid through WeChat Pay or Alipay.",
+        "The USD price becomes $1,299 on February 1, 2027, Beijing time. The CNY price is paid through WeChat Pay or Alipay.",
       distinction:
         "Choose this for the complete learning path and lifetime course access. Its included 12-month membership does not need to be purchased again.",
       links: [

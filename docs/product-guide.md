@@ -13,10 +13,12 @@ This page is a consumer of existing product facts. It does not own pricing, memb
 
 ## Sources checked on 2026-12-03
 
+Prices read again on 2027-01-01 against the course site, the Stay pages and fact sheet, and the enterprise page: unchanged, except that the USD course price now rises on 2027-02-01. The checkouts were not reopened.
+
 | Subject | Canonical owner / evidence |
 | --- | --- |
 | Identity and product family | `yuzheng-profile/ECOSYSTEM.md`; personal site's About and `shared/structured-data.ts` |
-| AI Builders audience, curriculum, access, price and refund | `course-marketing-system/01_offers/ai-builders-2027-offer.md` (last verified there 2026-11-19); the live course site, read 2026-12-03: three self-paced courses, lifetime access and updates, 12 months of Stay, $1,048 or ¥6,999 (the CNY price since 2026-11-14, paid through WeChat Pay or Alipay), $1,299 from 2027-01-01 Beijing time, 14-day no-reason refund |
+| AI Builders audience, curriculum, access, price and refund | `course-marketing-system/01_offers/ai-builders-2027-offer.md` (last verified there 2026-11-19); the live course site, read 2026-12-03: three self-paced courses, lifetime access and updates, 12 months of Stay, $1,048 or ¥6,999 (the CNY price since 2026-11-14, paid through WeChat Pay or Alipay), $1,299 from 2027-02-01 (moved from 2027-01-01; 立正 set the new date, the course site has shown it since 2027-01-01), 14-day no-reason refund |
 | AI Builders checkout | Not reopened on 2026-12-03: the WeChat/Alipay purchase page renders its price with a script, and the Circle checkout was last opened in a browser on 2026-10-15. The figures above are the course site's and the offer file's |
 | Stay price, access and standalone membership | `stay-superlinear-membership/docs/10-fact-sheet.md` at `origin/main`; https://stay.superlinear.academy/ and `/join/`, read 2026-12-03: Founding annual $149 / ¥999 for the first 3,000 new annual members, later $299 / ¥1,999, WeChat Pay or Alipay ¥999 for 12 months without auto-renewal, a 14-day trial for $1 / ¥8; the quarterly plan was retired on 2026-11-15 |
 | Free community entry and participation | `superlinear-academy-onboarding/README.md`; https://www.superlinear.academy/community |
